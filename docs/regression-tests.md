@@ -1639,10 +1639,10 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - **Stories:** CAL-6 · **Priority:** P2
 - **Preconditions:** signed in (`signedIn()`), with FakeSupabase; a body weight of 80 kg, dated.
 - **Steps:**
-    1. Open You. Tick "I agree that my body weight, which is health data, is kept with my account".
-    2. Untick it.
+    1. Open You. Under Kept with your account, turn on **Keep body weight with my account**.
+    2. Turn it off.
 - **Expected:**
-    1. Unticked to begin with, with the hint "For calories burnt. Kept on this device only". Ticked, `give_body_weight_consent` is called with the notice's date, it says "Agreed on …", the hint says "Kept with your account", and a `body-weight` record is pushed.
+    1. Off to begin with, with the hint "For calories burnt. Kept on this device only". On, `give_body_weight_consent` is called with the notice's date, it says "Agreed on …", the hint says "Kept with your account", and a `body-weight` record is pushed.
     2. `withdraw_body_weight_consent` is called, the hint is back to "Kept on this device only", and the box still has 80.
 
 ---

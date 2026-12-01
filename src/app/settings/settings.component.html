@@ -3,11 +3,11 @@
         <app-top-bar url="/account" label="You" />
         <h2 class="settings__title">Settings</h2>
 
-        <section class="settings__section" aria-labelledby="appearance-heading">
-            <h3 class="settings__heading" id="appearance-heading">Appearance</h3>
+        <section class="settings__section" aria-labelledby="theme-heading">
+            <h3 class="settings__heading" id="theme-heading">Theme</h3>
 
-            <fieldset class="segmented">
-                <legend class="setting__name">Theme</legend>
+            <!-- Named by the section's heading, so "Theme" isn't said twice -->
+            <fieldset class="segmented setting setting--stacked" aria-labelledby="theme-heading">
                 <div class="segmented__options" [style.--chosen]="chosenIndex()">
                     <!-- The highlight behind the chosen option, which slides between them -->
                     <span class="segmented__thumb settings__theme-thumb" aria-hidden="true"></span>
@@ -35,8 +35,13 @@
             <h3 class="settings__heading" id="workouts-heading">Workouts</h3>
 
             <!-- For exercises done one side at a time (BLD-10) -->
-            <fieldset class="segmented">
-                <legend class="setting__name">Each side: start with</legend>
+            <fieldset class="segmented setting setting--stacked" aria-describedby="each-side-hint">
+                <legend class="setting__text">
+                    <span class="setting__name">Each side: start with</span>
+                    <span class="setting__hint" id="each-side-hint">
+                        The side an exercise done one side at a time starts on
+                    </span>
+                </legend>
                 <div
                     class="segmented__options"
                     [style.--count]="sides.length"
@@ -66,7 +71,8 @@
                 <div class="setting__text">
                     <span class="setting__name" id="switch-sides-label">Switch sides</span>
                     <span class="setting__hint" id="switch-sides-hint">
-                        Time between a timed exercise's two sides, e.g. a side plank
+                        Time between a timed exercise's two sides, e.g. a side plank. Off goes
+                        straight on
                     </span>
                 </div>
                 <app-wheel-picker
@@ -110,18 +116,46 @@
                 />
             </div>
 
+            <!-- Ticks are beeps too, so with Sound off there are none: it says so, and is off -->
             <div class="setting">
                 <div class="setting__text">
                     <span class="setting__name" id="countdown-label">Countdown beeps</span>
                     <span class="setting__hint" id="countdown-hint">
-                        Ticks in the last 3 seconds of each timed step and rest
+                        {{
+                            settings.sound()
+                                ? 'Ticks in the last 3 seconds of each timed step and rest'
+                                : 'Needs Sound on'
+                        }}
                     </span>
                 </div>
                 <app-toggle-switch
-                    [checked]="settings.countdownBeeps()"
+                    [checked]="settings.countdownBeeps() && settings.sound()"
                     (checkedChange)="settings.update({ countdownBeeps: $event })"
+                    [disabled]="!settings.sound()"
                     labelledBy="countdown-label"
                     describedBy="countdown-hint"
+                />
+            </div>
+
+            <!-- Beeps stop when the phone locks, so by default it's kept awake mid-workout:
+                 next to Sound, as that's what it's for -->
+            <div class="setting">
+                <div class="setting__text">
+                    <span class="setting__name" id="screen-label">Keep screen on</span>
+                    <span class="setting__hint" id="screen-hint">
+                        {{
+                            keepAwake.supported
+                                ? 'So the beeps keep going: they stop if the phone locks'
+                                : "This browser can't keep the screen on, so the beeps stop if the phone locks"
+                        }}
+                    </span>
+                </div>
+                <app-toggle-switch
+                    [checked]="settings.keepScreenOn() && keepAwake.supported"
+                    (checkedChange)="settings.update({ keepScreenOn: $event })"
+                    [disabled]="!keepAwake.supported"
+                    labelledBy="screen-label"
+                    describedBy="screen-hint"
                 />
             </div>
 
@@ -144,27 +178,6 @@
                     describedBy="vibration-hint"
                 />
             </div>
-
-            <!-- Alarms stop when the phone locks, so by default it's kept awake mid-workout -->
-            <div class="setting">
-                <div class="setting__text">
-                    <span class="setting__name" id="screen-label">Keep screen on</span>
-                    <span class="setting__hint" id="screen-hint">
-                        {{
-                            keepAwake.supported
-                                ? 'Stops the phone locking mid-workout'
-                                : "This browser can't keep the screen on"
-                        }}
-                    </span>
-                </div>
-                <app-toggle-switch
-                    [checked]="settings.keepScreenOn() && keepAwake.supported"
-                    (checkedChange)="settings.update({ keepScreenOn: $event })"
-                    [disabled]="!keepAwake.supported"
-                    labelledBy="screen-label"
-                    describedBy="screen-hint"
-                />
-            </div>
         </section>
 
         <section class="settings__section" aria-labelledby="sounds-heading">
@@ -174,20 +187,20 @@
                 @for (preview of previews; track preview.kind) {
                     <li class="setting">
                         <div class="setting__text">
-                            <span class="setting__name">{{ preview.name }}</span>
+                            <span class="setting__name">
+                                <!-- Timed and Rest in the ring's own colours -->
+                                @if (preview.phase) {
+                                    <span
+                                        class="settings__phase"
+                                        [class]="'settings__phase--' + preview.phase"
+                                        aria-hidden="true"
+                                    ></span>
+                                }
+                                {{ preview.name }}
+                            </span>
                             <span class="setting__hint">{{ preview.description }}</span>
                         </div>
-                        <button
-                            type="button"
-                            class="btn-pill play-button"
-                            [attr.aria-label]="'Play the ' + preview.name.toLowerCase() + ' alarm'"
-                            (click)="alarms.preview(preview.kind)"
-                        >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M8 5v14l11-7z" />
-                            </svg>
-                            Play
-                        </button>
+                        <app-alarm-preview [kind]="preview.kind" [name]="preview.name" />
                     </li>
                 }
             </ul>

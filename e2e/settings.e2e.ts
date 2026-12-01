@@ -84,7 +84,11 @@ test.describe('alarm previews', () => {
                 await expect(page.getByRole('switch', { name: 'Vibration' })).toBeDisabled();
                 await expect(page.getByText("This device can't vibrate")).toBeVisible();
                 await expect(page.getByRole('switch', { name: 'Keep screen on' })).toBeDisabled();
-                await expect(page.getByText("This browser can't keep the screen on")).toBeVisible();
+                await expect(
+                    page.getByText(
+                        "This browser can't keep the screen on, so the beeps stop if the phone locks"
+                    )
+                ).toBeVisible();
             }
         );
     });

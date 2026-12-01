@@ -51,10 +51,11 @@
     display: flex;
 }
 
-// Visually hidden, but still the real, focusable radio button
+// Visually hidden, but still the real, focusable radio button; it reaches into the gaps
+// above and below its option, for a 44px target
 .segmented__input {
     position: absolute;
-    inset: 0;
+    inset: calc(-1 * var(--gap)) 0;
     margin: 0;
     opacity: 0;
     cursor: pointer;
@@ -69,11 +70,13 @@
     color: var(--text-muted);
     font-size: 0.85rem;
     text-align: center;
-    // Cut short with "…" where its share is too narrow (the largest text sizes), as iOS's
-    // segmented controls are; the radio button keeps its whole name for a screen reader
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    // At least 44px tall with the gaps around it; where its share is too narrow (the largest
+    // text sizes), it wraps rather than being cut short
+    min-height: calc(44px - 2 * var(--gap));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-wrap: break-word;
     pointer-events: none;
     transition: color 0.2s ease;
 

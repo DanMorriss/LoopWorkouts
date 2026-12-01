@@ -43,12 +43,16 @@ describe('SettingsComponent', () => {
         const labels = () => radios().map((r) => r.closest('label')!.textContent!.trim());
         const checked = () => radios().find((r) => r.checked)?.value;
 
-        it('offers Dark, Light and System as radio buttons in a labelled group', () => {
+        it('offers Dark, Light and System as radio buttons in a group named by its heading', () => {
             create();
 
             expect(labels()).toEqual(['Dark', 'Light', 'System']);
             const group = fixture.nativeElement.querySelector('fieldset') as HTMLFieldSetElement;
-            expect(group.querySelector('legend')!.textContent).toBe('Theme');
+            const heading = fixture.nativeElement.querySelector(
+                '#' + group.getAttribute('aria-labelledby')
+            ) as HTMLElement;
+            expect(heading.tagName).toBe('H3');
+            expect(heading.textContent).toBe('Theme');
         });
 
         it('has Dark chosen to begin with', () => {
@@ -187,24 +191,78 @@ describe('SettingsComponent', () => {
         expect(fixture.nativeElement.textContent).toContain("This device can't vibrate");
     });
 
-    it('plays each alarm sound from its Play button', async () => {
+    it('plays each alarm sound from its Play button, saying so while it plays', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
         create();
         const play = fixture.nativeElement.querySelector(
             'button[aria-label="Play the rest alarm"]'
         ) as HTMLButtonElement;
+        const status = () =>
+            (play.parentElement!.querySelector('[role="status"]') as HTMLElement).textContent;
 
-        expect(play.textContent).toContain('Play');
+        expect(play.textContent!.trim()).toBe('Play');
         play.click();
-        await fixture.whenStable();
+        await vi.waitFor(() => expect(audio.scheduledNotes().length).toBe(1));
+        fixture.detectChanges();
 
-        // The rest alarm's one low note
+        // The rest alarm's one low note, Playing while it lasts, and read out
         expect(audio.scheduledNotes()).toEqual([expect.stringMatching(/^440@/)]);
+        expect(play.textContent!.trim()).toBe('Playing');
+        expect(status()).toBe('Playing the rest alarm');
+
+        vi.advanceTimersByTime(800);
+        fixture.detectChanges();
+        expect(play.textContent!.trim()).toBe('Play');
+        expect(status()).toBe('');
+        vi.useRealTimers();
+    });
+
+    it("says No sound where the browser won't play it", async () => {
+        audio.allowResume = false;
+        create();
+        const play = fixture.nativeElement.querySelector(
+            'button[aria-label="Play the timed alarm"]'
+        ) as HTMLButtonElement;
+
+        play.click();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(play.textContent!.trim()).toBe('No sound');
+        });
+        expect(play.parentElement!.querySelector('[role="status"]')!.textContent).toBe(
+            "This browser couldn't play the sound."
+        );
+    });
+
+    it('colours Timed and Rest as the ring does, and says Timed starts rep steps too', () => {
+        create();
+        const text = fixture.nativeElement.textContent.replace(/\s+/g, ' ');
+
+        expect(fixture.nativeElement.querySelector('.settings__phase--work')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('.settings__phase--rest')).not.toBeNull();
+        expect(text).toContain('Two short high beeps, as a timed or rep step starts');
+    });
+
+    it('turns Countdown beeps off, saying it needs Sound, while Sound is off', () => {
+        create();
+        expect(isOn('countdown')).toBe(true);
+
+        toggle('sound').click();
+        fixture.detectChanges();
+
+        expect(toggle('countdown').disabled).toBe(true);
+        expect(isOn('countdown')).toBe(false);
+        expect(fixture.nativeElement.querySelector('#countdown-hint').textContent.trim()).toBe(
+            'Needs Sound on'
+        );
+        // Still kept on, for when Sound is
+        expect(settings.countdownBeeps()).toBe(true);
     });
 
     it('offers a preview of the work, rest, finish and countdown alarms', () => {
         create();
         const labels = Array.from(
-            fixture.nativeElement.querySelectorAll('.play-button') as NodeListOf<HTMLElement>
+            fixture.nativeElement.querySelectorAll('.alarm-preview') as NodeListOf<HTMLElement>
         ).map((b) => b.getAttribute('aria-label'));
 
         expect(labels).toEqual([
@@ -247,7 +305,7 @@ describe('SettingsComponent', () => {
             expect(toggle('screen').disabled).toBe(true);
             expect(isOn('screen')).toBe(false);
             expect(fixture.nativeElement.textContent).toContain(
-                "This browser can't keep the screen on"
+                "This browser can't keep the screen on, so the beeps stop if the phone locks"
             );
         });
     });

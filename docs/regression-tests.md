@@ -1242,7 +1242,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 - **Stories:** SET-3, SET-2, ALM-3 · **Priority:** P2 · **[Audio] [Device]**
 - **Preconditions:** `guest()`, Sound off. A second case without `navigator.vibrate` and `navigator.wakeLock`.
 - **Steps:** Press Play on each of Timed, Rest, Finish, Countdown ("Play the rest alarm" and so on).
-- **Expected:** The audio stub records each alarm at once, even with Sound off (Rest is one 440 Hz note). Without the APIs, Vibration is disabled saying "This device can't vibrate" and Keep screen on "This browser can't keep the screen on".
+- **Expected:** The audio stub records each alarm at once, even with Sound off (Rest is one 440 Hz note). Without the APIs, Vibration is disabled saying "This device can't vibrate" and Keep screen on "This browser can't keep the screen on, so the beeps stop if the phone locks".
 - **In the pack:** previews are checked by the notes the audio stand-in records.
 
 ### REG-SET-03 · Profile: name, sex, units, training for

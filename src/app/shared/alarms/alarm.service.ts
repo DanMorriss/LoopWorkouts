@@ -165,19 +165,23 @@ export class AlarmService {
     /**
      * Plays one alarm straight away, e.g. to try it out in settings. Plays even with sound
      * turned off, as it's always asked for. Must be called from a click, tap or key press.
+     * Says how long it lasts, in seconds, or 0 if this browser couldn't play it.
      */
-    async preview(kind: AlarmKind) {
+    async preview(kind: AlarmKind): Promise<number> {
         this.unlock();
         const context = this.context;
         if (!context) {
-            return;
+            return 0;
         }
         await context.resume().catch(() => undefined);
-        if (context.state === 'running') {
-            for (const note of SOUNDS[kind]) {
-                this.playNote(context, context.destination, note, context.currentTime);
-            }
+        if (context.state !== 'running') {
+            return 0;
         }
+        const notes = SOUNDS[kind];
+        for (const note of notes) {
+            this.playNote(context, context.destination, note, context.currentTime);
+        }
+        return Math.max(...notes.map((note) => note.offset + note.length));
     }
 
     /**

@@ -1,21 +1,16 @@
 @use 'type' as *;
 @use 'switch-row' as *;
 
-// The page's title in the display face; its sections' headings in the reading face, semibold
-.settings__title,
-.settings__heading {
-    margin: 0;
+// The page's title in the display face; its sections' headings at the Title size, as You's
+.settings__title {
+    @include page-title;
+    margin: 0 0 1rem;
     color: var(--text-strong);
 }
 
-.settings__title {
-    @include page-title;
-    margin-bottom: 1rem;
-}
-
 .settings__heading {
-    margin-bottom: 0.5rem;
-    font-size: 1rem;
+    @include section-title;
+    margin-bottom: 0.25rem;
 }
 
 .settings__section + .settings__section {
@@ -28,6 +23,8 @@
     list-style: none;
 }
 
+// Every row the same: its name and hint, then its control beside them, or under them for a
+// picker (--stacked); a divider between rows
 .setting {
     @include switch-row;
     padding: 0.75rem 0;
@@ -35,6 +32,12 @@
     & + & {
         border-top: 1px solid var(--border-soft);
     }
+}
+
+.setting--stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
 }
 
 .setting__text {
@@ -47,16 +50,34 @@
 
 .setting__hint {
     @include switch-row-hint;
+    text-wrap: pretty;
 }
 
-// A shared .btn-pill; its play icon is an SVG, filled with the label colour
-.play-button svg {
-    fill: currentColor;
+// A dot in the ring's colour for that phase (pink for timed, blue for rest)
+.settings__phase {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    vertical-align: 0.05em;
 }
 
-// The pickers' look is shared (styles/_segmented.scss); here, their spacing in a section
-.segmented {
-    padding-top: 0.75rem;
+.settings__phase--work {
+    background: var(--work);
+}
+
+.settings__phase--rest {
+    background: var(--rest);
+}
+
+// The pickers' look is shared (styles/_segmented.scss); a legend that is a row's name and hint
+// sits as the other rows' text does
+legend.setting__text {
+    float: left;
+    width: 100%;
+    margin: 0;
+    padding: 0;
 }
 
 // The theme's highlight is its own layer in the theme fade, which moves it from the old

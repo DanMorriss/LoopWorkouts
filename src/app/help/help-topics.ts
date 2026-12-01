@@ -1,7 +1,9 @@
 /**
  * The Help page's questions and answers (NAV-7), in sections, most needed first. Each answer
  * is a few short paragraphs, using the app's own words for its buttons and pages, so it can
- * be found by searching for them. A topic's `id` is its address on the page
+ * be found by searching for them, with those words between pairs of asterisks, shown in bold
+ * (`tools/check-help-labels.mjs` checks each still appears in the app). Words people might
+ * search for that the answer doesn't use go in its `keywords`. A topic's `id` is its address on the page
  * (`/help?q=<id>`), which the ? links beside the app's harder parts open; it never changes.
  * Keep these true to what the app does: change one in the same PR as the feature it explains.
  */
@@ -12,6 +14,8 @@ export interface HelpTopic {
     answer: readonly string[];
     /** Where in the app to go to do it, if anywhere. */
     link?: { label: string; url: string };
+    /** Other words for it that people search with, e.g. "beep" for no sound. */
+    keywords?: readonly string[];
 }
 
 export interface HelpSection {
@@ -27,32 +31,36 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         topics: [
             {
                 id: 'lose-workouts',
+                keywords: ['lost', 'gone', 'disappeared', 'missing', 'save', 'saved', 'phone'],
                 question: 'Will I lose my workouts?',
                 answer: [
                     "As a guest, everything is saved in this browser, on this device only. Clearing the site's data, using a private window or changing phone loses it.",
-                    'To keep it, sign in on the You tab, so it syncs to your account, or export a backup from You, under Your data.',
+                    'To keep it, sign in on the **You** tab, so it syncs to your account, or export a backup from You, under **Your data**.',
                 ],
                 link: { label: 'Go to You', url: '/account' },
             },
             {
                 id: 'what-syncs',
+                keywords: ['sync', 'synced', 'account', 'devices'],
                 question: "What's kept when I'm signed in?",
                 answer: [
-                    'Your workouts, plan, history, your own exercises and notes, and your profile (name, goal, equipment, body and units) are the same on every device you sign in on.',
+                    "Your workouts, plan, history, your own exercises and your profile (name, goal, equipment, body and units) are the same on every device you sign in on. So are your notes and body weight, if you agree: they're health data, so it asks.",
                     "Other settings, such as the theme and sound, are a choice for each device. Everything works offline, and catches up when you're back online.",
                 ],
             },
             {
                 id: 'backup',
+                keywords: ['export', 'exported', 'import', 'file', 'transfer', 'new phone'],
                 question: 'How do I back up my data, or move it to another device?',
                 answer: [
-                    'On You, under Your data, Export backup saves everything to one file.',
-                    "Import backup, on another device or browser, brings it in, merged with what's there, so nothing already there is lost.",
+                    'On You, under **Your data**, **Export backup** saves everything to one file.',
+                    "**Import backup**, on another device or browser, brings it in, merged with what's there, so nothing already there is lost.",
                 ],
                 link: { label: 'Go to You', url: '/account' },
             },
             {
                 id: 'sign-out',
+                keywords: ['log out', 'logout'],
                 question: 'What happens when I sign out?',
                 answer: [
                     'Signing out syncs first, then removes your workouts, plan and history from this device. Your account keeps them, and signing in again brings them back. This device keeps its settings.',
@@ -61,10 +69,11 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
             },
             {
                 id: 'delete-or-clear',
+                keywords: ['remove', 'erase', 'reset', 'wipe'],
                 question: "What's the difference between Delete account and Clear this device?",
                 answer: [
-                    'Delete account removes your account and everything of yours, on the server and on this device.',
-                    "Clear this device, on You under Your data, removes everything from this device only. If you're signed in, your account keeps its copy.",
+                    '**Delete account** removes your account and everything of yours, on the server and on this device.',
+                    "**Clear this device** removes everything from this device only. If you're signed in, your account keeps its copy. Both are on You, under **Leaving**.",
                     "Neither can be undone, so both ask first. Export a backup if you'd like a copy.",
                 ],
             },
@@ -76,15 +85,29 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         topics: [
             {
                 id: 'no-sound',
+                keywords: [
+                    'beep',
+                    'beeps',
+                    'alarm',
+                    'alarms',
+                    'quiet',
+                    'silent',
+                    'mute',
+                    'muted',
+                    'volume',
+                    'hear',
+                    'audio',
+                ],
                 question: 'Why is there no sound?',
                 answer: [
-                    "Browsers only play sound after you've tapped the page. Any tap turns it on. After a refresh mid-workout, the workout shows Sound off · tap to turn on, on the ring's top edge.",
-                    "If it's still quiet, check that Sound is on in Settings, and your phone's volume, and that it isn't on silent.",
+                    "Browsers only play sound after you've tapped the page. Any tap turns it on. After a refresh mid-workout, the workout shows **Sound off · tap to turn on** at the top of the ring.",
+                    "If it's still quiet, check that **Sound** is on in Settings, and your phone's volume, and that it isn't on silent. If the beeps stop when the phone locks, see Will the alarms play with my phone locked?",
                 ],
                 link: { label: 'Open Settings', url: '/settings' },
             },
             {
                 id: 'iphone-vibration',
+                keywords: ['buzz', 'haptic'],
                 question: "Why doesn't my iPhone vibrate?",
                 answer: [
                     "iPhones don't let websites vibrate, so Settings says this device can't vibrate. The sounds still play.",
@@ -92,18 +115,29 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
             },
             {
                 id: 'locked-phone',
+                keywords: [
+                    'lock',
+                    'sleep',
+                    'asleep',
+                    'screen off',
+                    'background',
+                    'stopped',
+                    'beeps',
+                    'alarm',
+                ],
                 question: 'Will the alarms play with my phone locked?',
                 answer: [
-                    'Not reliably: a locked phone can silence a website, iPhones especially. So while a workout runs, the screen is kept on (Keep screen on, in Settings).',
+                    'Not reliably: a locked phone can silence a website, iPhones especially. So while a workout runs, the screen is kept on (**Keep screen on**, in Settings).',
                     'If it does lock, the timer still keeps the right time, and catches up as soon as you come back.',
                 ],
             },
             {
                 id: 'sounds',
+                keywords: ['beep', 'beeps', 'alarm', 'tone', 'tick', 'ticks', 'countdown'],
                 question: 'What do the sounds mean?',
                 answer: [
                     'Two short high beeps: a timed or rep step starts. One long low tone: a rest starts. Three rising notes: finished.',
-                    'Ticks count down the last 3 seconds of a timed step or rest of 10 seconds or more. Play each sound in Settings, and turn the countdown beeps off there if you like.',
+                    "Ticks count down the last 3 seconds of a timed step or rest of 10 seconds or more, and a time limit's last 10, 3, 2 and 1 seconds. Play each sound in Settings, and turn **Countdown beeps** off there if you like.",
                 ],
                 link: { label: 'Open Settings', url: '/settings' },
             },
@@ -118,7 +152,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 question: "What's a ready-made plan?",
                 answer: [
                     'A week of ready-made workouts, the same every week, such as 3-day beginner gym or Fitness, 4 days.',
-                    'Use this plan puts its ready-made workouts on their days, as they are. Find the plans on Today, or on the Plan page under Start from a ready-made plan.',
+                    '**Use this plan** puts its ready-made workouts on their days, as they are. Find the plans on Today, or on the Plan page under **Ready-made plans**.',
                 ],
                 link: { label: 'See the ready-made plans', url: '/ready-made-plans' },
             },
@@ -127,7 +161,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 question: 'What happens to my plan if I use a ready-made one?',
                 answer: [
                     "It replaces your plan. Your own workouts stay in Workouts, they're just not on the plan any more.",
-                    'Changed your mind? Press Undo in the bar at the bottom straight away: your plan comes back.',
+                    'Changed your mind? Press **Undo** in the bar at the bottom straight away: your plan comes back.',
                 ],
             },
             {
@@ -135,7 +169,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 question: 'Can I change a workout in a ready-made plan?',
                 answer: [
                     "A ready-made plan's workouts are ready-made ones. Their reps, weights and times change as you go, or before you start, on the workout's page, but not their exercises.",
-                    'To change those, open it on Workouts and press Make a copy: the copy is yours, to change as you like.',
+                    'To change those, open it on Workouts and press **Make a copy**: the copy is yours, to change as you like.',
                     'Then put your copy on its days on the Plan page, in place of the ready-made one.',
                 ],
             },
@@ -143,9 +177,9 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'own-plan',
                 question: 'How do I plan my own week?',
                 answer: [
-                    'On Today, press Edit plan (or Make your own plan). Press Add on a day and pick a workout; take one off with its ✕.',
+                    'On Today, press **Edit plan** (or **Make your own plan**). Press **Add a workout** on a day and pick one; take one off with its ✕.',
                     'The list has your workouts, then the ready-made ones. Need another? Make a new workout, at the top of the list, opens Create; once saved, it goes on that day and you come back to the plan.',
-                    'Or plan a workout from Workouts: Add to plan, in its options (⋮) or on its page, picks as many days as you like at once.',
+                    'Or plan a workout from Workouts: **Add to plan**, in its options (⋮) or on its page, picks as many days as you like at once.',
                 ],
                 link: { label: 'Open the plan', url: '/plan' },
             },
@@ -180,22 +214,24 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         topics: [
             {
                 id: 'rep-steps',
+                keywords: ['next', 'done', 'reps', 'count'],
                 question: "Why doesn't a rep step count down?",
                 answer: [
-                    "A rep step waits for you, however long the set takes. When you've finished, press Done: the Next: pill under the ring (or Space, on a keyboard).",
+                    "A rep step waits for you, however long the set takes. When you've finished, press **Done**: the **Up next** card under the ring (or Space, on a keyboard).",
                 ],
             },
             {
                 id: 'skip',
                 question: 'What does Skip do?',
                 answer: [
-                    "Skip, beside Pause, moves on without finishing the step. A skipped set of reps isn't logged; a timed exercise is logged with the time it ran.",
-                    'A skipped exercise is kept under Later, beside Pause, to pick and do next when you can, and before the workout finishes it asks whether to do any still there.',
+                    "**Skip**, beside **Pause**, moves on without finishing the step. A skipped set of reps isn't logged; a timed exercise is logged with the time it ran.",
+                    'A skipped exercise is kept under **Later**, beside Pause, to pick and do next when you can, and before the workout finishes it asks whether to do any still there.',
                     'With a time limit, the time you save goes to more rounds, and nothing is kept for later.',
                 ],
             },
             {
                 id: 'change-weight',
+                keywords: ['heavier', 'lighter', 'kg', 'lb'],
                 question: 'Can I change the weight or reps mid-workout?',
                 answer: [
                     'Yes: tap the reps or the weight on the face and turn the wheel. It changes this set, the rest of the workout and the saved workout, so next time starts from there.',
@@ -203,9 +239,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
             },
             {
                 id: 'swap-exercise',
+                keywords: ['replace', 'busy', 'machine', 'alternative'],
                 question: "Someone's on the machine. Can I swap the exercise?",
                 answer: [
-                    "Open the step's details with the (i) by its name, and press Swap exercise. It offers the closest exercises for the same muscles that your equipment allows.",
+                    "Open the step's details with the (i) by its name, and press **Swap exercise**. It offers the closest exercises for the same muscles that your equipment allows.",
                     'When you finish, the summary asks whether to use the swap next time.',
                 ],
             },
@@ -218,13 +255,15 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
             },
             {
                 id: 'end-early',
+                keywords: ['stop', 'quit', 'finish', 'early', 'abandon'],
                 question: 'How do I end a workout early?',
                 answer: [
-                    "Press End workout, or swipe the bar above the tabs to the right. You'll see how it went, and it's kept in Progress as stopped. Back to workout, on the summary, takes it up again.",
+                    "Press **Pause**, then **End workout**. Or, on another page, swipe the bar above the tabs to the right. You'll see how it went, and it's kept in Progress as stopped. **Back to workout**, on the summary, takes it up again.",
                 ],
             },
             {
                 id: 'time-limit-score',
+                keywords: ['amrap', 'emom', 'score', 'rounds'],
                 question: 'How is a time-limit workout scored?',
                 answer: [
                     "It's as many rounds as you can before time's up. The score is the full rounds, then the steps done of the last one, e.g. 7 rounds + 3.",
@@ -235,10 +274,11 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
     },
     {
         id: 'workouts',
-        title: 'Making and finding workouts',
+        title: 'Making workouts',
         topics: [
             {
                 id: 'step-kinds',
+                keywords: ['exercise', 'interval'],
                 question: 'What kinds of steps are there?',
                 answer: [
                     'Timed, e.g. 0:30 of jumping jacks; Reps, e.g. 10 squats, with a weight if you like; and Rest.',
@@ -248,6 +288,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
             },
             {
                 id: 'repeat',
+                keywords: ['amrap', 'emom', 'loop', 'infinite', 'forever'],
                 question: 'What do rounds, ∞ and Time limit do?',
                 answer: [
                     'Repeat runs the whole workout 1 to 30 times. ∞ goes round and round until you stop. Time limit fits in as many rounds as you can in a set time, such as 20:00.',
@@ -255,18 +296,42 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
             },
             {
                 id: 'sets-and-supersets',
+                keywords: ['superset', 'circuit', 'section', 'warmup'],
                 question: 'How do I do sets, supersets and headings?',
                 answer: [
-                    'Give an exercise Sets, with a Rest after each set. Its Join with next button makes it a superset with the next exercise: done back to back, then a rest, for a number of rounds.',
-                    'Add heading splits a long workout into parts, such as Warmup.',
+                    'Give an exercise **Sets**, with a **Rest** after each set. Its **Join with next** button makes it a superset with the next exercise: done back to back, then a rest, for a number of rounds.',
+                    '**Add heading** splits a long workout into parts, such as Warmup.',
                 ],
             },
+            {
+                id: 'copy-workout',
+                keywords: ['duplicate', 'clone'],
+                question: 'How do I try a change but keep my workout as it is?',
+                answer: [
+                    '**Make a copy**, in a workout\'s options (⋮) or at the bottom of its details: "Legs day (copy)" is added beside it, and opens in Create to change. The one it\'s a copy of stays as it was.',
+                    "It works on ready-made workouts too, whose exercises can't be changed themselves (only their reps and weights).",
+                ],
+            },
+            {
+                id: 'ai-import',
+                question: 'Can I bring in a plan from a coach, a book or a spreadsheet?',
+                answer: [
+                    'Yes. On You, under **Your data**, press **Bring in a plan**. Copy the prompt it gives you, and paste it into an AI chat with your plan. Copy what it writes, and paste it in step 2. A file it writes goes in with Import backup.',
+                ],
+                link: { label: 'Go to You', url: '/account' },
+            },
+        ],
+    },
+    {
+        id: 'finding',
+        title: 'Finding workouts',
+        topics: [
             {
                 id: 'ready-made-workouts',
                 question: 'Where can I find workouts to start with?',
                 answer: [
                     'On Workouts: the ones with the Ready-made badge, for no equipment, a kettlebell, dumbbells, a gym and other kit, listed A to Z with yours. Start one, plan it or make it a favourite as it is.',
-                    'To change one, press Make a copy, in its options or its details: the copy is yours, and opens in Create. Ready-made, at the top of Workouts, shows only those.',
+                    'To change one, press **Make a copy**, in its options or its details: the copy is yours, and opens in Create. **Ready-made**, at the top of Workouts, shows only those.',
                 ],
                 link: { label: 'See the ready-made workouts', url: '/library' },
             },
@@ -274,23 +339,15 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'only-what-i-have',
                 question: 'What does Only what I have do?',
                 answer: [
-                    'It shows only the exercises, ready-made workouts and plans your equipment allows. Pick your equipment under My equipment; those that need nothing always show.',
+                    'It shows only the exercises, ready-made workouts and plans your equipment allows. Pick your equipment under **My equipment**; those that need nothing always show.',
                     "It's one setting for all three, so set it once.",
-                ],
-            },
-            {
-                id: 'copy-workout',
-                question: 'How do I try a change but keep my workout as it is?',
-                answer: [
-                    'Make a copy, in a workout\'s options (⋮) or at the bottom of its details: "Legs day (copy)" is added beside it, and opens in Create to change. The one it\'s a copy of stays as it was.',
-                    "It works on ready-made workouts too, whose exercises can't be changed themselves (only their reps and weights).",
                 ],
             },
             {
                 id: 'workout-steps',
                 question: "How do I see what's in a workout without editing it?",
                 answer: [
-                    "On Workouts, press a workout to open its details. What's in it, at the bottom, lists every step and its sets.",
+                    "On Workouts, press a workout to open its details. **What's in it**, at the bottom, lists every step and its sets.",
                 ],
             },
             {
@@ -301,14 +358,6 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                     'Under them, a ready-made workout that covers the most of them, with Add to a day to plan it.',
                 ],
                 link: { label: 'Go to the Plan page', url: '/plan' },
-            },
-            {
-                id: 'ai-import',
-                question: 'Can I bring in a plan from a coach, a book or a spreadsheet?',
-                answer: [
-                    'Yes. On You, under Your data, press Bring in a plan. Copy the prompt it gives you, and paste it into an AI chat with your plan. Copy what it writes, and paste it in step 2. A file it writes goes in with Import backup.',
-                ],
-                link: { label: 'Go to You', url: '/account' },
             },
         ],
     },
@@ -327,15 +376,17 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
             },
             {
                 id: 'log',
+                keywords: ['history', 'past', 'delete', 'note'],
                 question: "Where are the workouts I've done?",
                 answer: [
-                    'On Progress, under Log: every workout you finished, or stopped after at least one step, by day, with its sets.',
+                    'On Progress, under **Log**: every workout you finished, or stopped after at least one step, by day, with its sets.',
                     'Each one\'s ⋮ menu adds a note, such as "felt strong", or deletes it, with Undo.',
                 ],
                 link: { label: 'Go to Progress', url: '/history' },
             },
             {
                 id: 'bests',
+                keywords: ['pb', 'pr', 'personal best', 'record'],
                 question: 'Where can I see my best lifts?',
                 answer: [
                     "Each exercise's page, in Exercises, shows your bests, a chart and your recent workouts. New personal bests show on the summary when you finish a workout.",
@@ -357,9 +408,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
             },
             {
                 id: 'how-to-sign-in',
+                keywords: ['log in', 'login', 'code', 'email', 'google'],
                 question: 'How do I sign in?',
                 answer: [
-                    'On You, press Continue with Google, or type your email and press the arrow.',
+                    'On You, press **Continue with Google**, or type your email and press **Email me a code**.',
                     "We'll email you a 6-digit code: type it in the app to sign in. There's no link to follow, so you never leave the app.",
                 ],
                 link: { label: 'Go to You', url: '/account' },
@@ -387,7 +439,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'where-workouts',
                 question: 'Workouts',
                 answer: [
-                    'Your saved workouts: start, change or delete them, make a new one with New, or add one from Ready-made workouts.',
+                    'Your saved workouts: start, change or delete them, make a new one with **New**, or add one from the ready-made workouts.',
                 ],
                 link: { label: 'Go to Workouts', url: '/library' },
             },
@@ -419,7 +471,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'where-plan',
                 question: 'The plan',
                 answer: [
-                    "On Today: press Edit plan, or Make your own plan if nothing's planned yet.",
+                    "On Today: press **Edit plan**, or **Make your own plan** if nothing's planned yet.",
                 ],
                 link: { label: 'Open the plan', url: '/plan' },
             },
@@ -440,14 +492,92 @@ export function allTopics(): { section: HelpSection; topic: HelpTopic }[] {
     return HELP_SECTIONS.flatMap((section) => section.topics.map((topic) => ({ section, topic })));
 }
 
+/** A part of an answer's paragraph: its words, and whether they're a label, shown in bold. */
+export interface AnswerPart {
+    text: string;
+    label: boolean;
+}
+
+/** A paragraph cut into its words and the labels in it, which are between pairs of asterisks. */
+export function answerParts(paragraph: string): AnswerPart[] {
+    return paragraph
+        .split('**')
+        .map((text, i) => ({ text, label: i % 2 === 1 }))
+        .filter((part) => part.text);
+}
+
+/** The questions asked most, first on the page and when a search finds nothing. */
+export const MOST_ASKED: readonly string[] = [
+    'no-sound',
+    'locked-phone',
+    'lose-workouts',
+    'end-early',
+];
+
+/** Words that say nothing about what's wanted, left out of a search. */
+const FILLER = new Set(
+    'a an and are can could did didnt do does doesnt dont for from get how i in is isnt it its me my no not of on or so the there this to was what when where which who why will with wont you your'.split(
+        ' '
+    )
+);
+
+/** A word cut to its stem, so "beeps", "exported" and "planning" find "beep", "export", "plan". */
+function stem(word: string): string {
+    for (const ending of ['ing', 'ed', 's']) {
+        if (word.length > ending.length + 3 && word.endsWith(ending)) {
+            const cut = word.slice(0, -ending.length);
+            // "planning" and "stopped" double their last letter: "plan", "stop"
+            return ending.length > 1 && cut.at(-1) === cut.at(-2) ? cut.slice(0, -1) : cut;
+        }
+    }
+    return word;
+}
+
+/** The stems of the words in some text, without filler, apostrophes, stars or punctuation. */
+function stems(text: string): string[] {
+    return text
+        .toLowerCase()
+        .replace(/['’*]/g, '')
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((word) => word && !FILLER.has(word))
+        .map(stem);
+}
+
 /**
- * The topics matching a search: every word of it, in any order, found in the question or the
- * answer, ignoring case. Empty, everything.
+ * The topics matching a search, best first. Filler words ("why", "the", "didn't") are left out,
+ * and words match their other forms ("beeps", "beep") and the start of a longer word ("back"
+ * finds "backup"). Only the topics with the most of its words show; of those, a word in the
+ * question or keywords counts three times one in the answer, and ties keep the page's order.
+ * Empty, or only filler, everything, in order.
  */
 export function searchTopics(query: string): { section: HelpSection; topic: HelpTopic }[] {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return allTopics().filter(({ topic }) => {
-        const text = [topic.question, ...topic.answer].join(' ').toLowerCase();
-        return words.every((word) => text.includes(word));
+    const words = [...new Set(stems(query))];
+    const topics = allTopics();
+    if (words.length === 0) {
+        return topics;
+    }
+    const scored = topics.map((entry, order) => {
+        const title = stems([entry.topic.question, ...(entry.topic.keywords ?? [])].join(' '));
+        const body = stems(entry.topic.answer.join(' '));
+        const has = (list: string[], word: string) => list.some((w) => w.startsWith(word));
+        let matched = 0;
+        let score = 0;
+        for (const word of words) {
+            const inTitle = has(title, word);
+            const inBody = has(body, word);
+            if (inTitle || inBody) {
+                matched++;
+                score += (inTitle ? 3 : 0) + (inBody ? 1 : 0);
+            }
+        }
+        return { entry, order, matched, score };
     });
+    const most = Math.max(...scored.map((topic) => topic.matched));
+    if (most === 0) {
+        return [];
+    }
+    return scored
+        .filter((topic) => topic.matched === most)
+        .sort((a, b) => b.score - a.score || a.order - b.order)
+        .map((topic) => topic.entry);
 }

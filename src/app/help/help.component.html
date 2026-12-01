@@ -1,79 +1,65 @@
 <div class="flex justify-center" [appSwipeBack]="'/account'">
     <div class="w-full max-w-md p-4">
         <app-top-bar url="/account" label="You" />
-        <h2 class="help__title">Help</h2>
+        <!-- Focused on arriving, unless a question was asked for, so a screen reader starts here -->
+        <h2 class="help__title" id="help-title" tabindex="-1">Help</h2>
 
         <app-search-field
             class="help__search"
             inputId="help-search"
             label="Search help"
-            placeholder="e.g. sound, plan, backup"
-            [(value)]="query"
+            placeholder="e.g. no sound, plan, backup"
+            [value]="query()"
+            (valueChange)="search($event)"
         />
         <p class="sr-only" role="status">{{ resultText() }}</p>
 
-        <!-- The tours, to take again any time: of the app (NAV-8), Create (BLD-17), the workout
-             page (RUN-13), the Plan page (PLN-8) and an exercise's page.
-             Always here, whatever's searched for, as they aren't answers -->
-        <section class="help__section" aria-labelledby="help-section-tours">
-            <h3 class="help__heading" id="help-section-tours">Tours</h3>
-            <div class="help__tours">
-                <button type="button" class="btn-pill" (click)="tour.start()">
-                    <app-icon>explore</app-icon>
-                    Tour of the app
-                </button>
-                <button type="button" class="btn-pill" (click)="tourOfCreate()">
-                    <app-icon class="icon-outline">add_circle</app-icon>
-                    Making a workout
-                </button>
-                <button
-                    type="button"
-                    id="help-tour-workout"
-                    class="btn-pill"
-                    (click)="tourOfWorkout()"
-                >
-                    <app-icon>timer</app-icon>
-                    Running a workout
-                </button>
-                <button type="button" class="btn-pill" (click)="tourOfPlan()">
-                    <app-icon>event</app-icon>
-                    Planning your week
-                </button>
-                <button type="button" class="btn-pill" (click)="tourOfExercise()">
-                    <app-icon>fitness_center</app-icon>
-                    An exercise's page
-                </button>
-            </div>
-        </section>
+        @if (searching()) {
+            @if (results().length > 0) {
+                <!-- Best first, the best opened, to read at once -->
+                <section class="help__section" aria-labelledby="help-section-results">
+                    <h3 class="help__heading" id="help-section-results">
+                        {{ resultsHeading() }}
+                    </h3>
+                    @for (topic of results(); track topic.id; let first = $first) {
+                        <app-help-topic
+                            [topic]="topic"
+                            [open]="first || topic.id === opened()"
+                            (following)="remember(topic.id)"
+                        />
+                    }
+                </section>
+            } @else {
+                <p class="help__none">
+                    Nothing matches "{{ query().trim() }}". Try other words, or one of these.
+                </p>
+                <ng-container [ngTemplateOutlet]="mostAskedSection" />
+            }
+        } @else {
+            <ng-container [ngTemplateOutlet]="mostAskedSection" />
 
-        @for (section of sections(); track section.id) {
-            <section class="help__section" [attr.aria-labelledby]="'help-section-' + section.id">
-                <h3 class="help__heading" [id]="'help-section-' + section.id">
-                    {{ section.title }}
-                </h3>
-                @for (topic of section.topics; track topic.id) {
-                    <!-- Open when a ? link asked for it, or when searching, to read at once -->
-                    <details
-                        class="help__topic"
-                        [id]="'help-' + topic.id"
-                        [open]="topic.id === opened() || !!query().trim()"
-                    >
-                        <summary class="help__question">{{ topic.question }}</summary>
-                        <div class="help__answer">
-                            @for (paragraph of topic.answer; track $index) {
-                                <p>{{ paragraph }}</p>
-                            }
-                            @if (topic.link; as link) {
-                                <a class="help__link" [routerLink]="link.url">{{ link.label }}</a>
-                            }
-                        </div>
-                    </details>
-                }
-            </section>
-        } @empty {
-            <p class="help__none">
-                Nothing matches "{{ query().trim() }}". Try other words, or email us below.
-            </p>
+            @for (section of sections; track section.id) {
+                <section
+                    class="help__section"
+                    [attr.aria-labelledby]="'help-section-' + section.id"
+                >
+                    <h3 class="help__heading" [id]="'help-section-' + section.id">
+                        {{ section.title }}
+                    </h3>
+                    @for (topic of section.topics; track topic.id) {
+                        <app-help-topic
+                            [topic]="topic"
+                            [open]="topic.id === opened()"
+                            (following)="remember(topic.id)"
+                        />
+                    }
+                </section>
+            }
+
+            <!-- The tours, to take again any time: of the app (NAV-8), Create (BLD-17), the
+                 workout page (RUN-13), the Plan page (PLN-8) and an exercise's page. After the
+                 answers, and not while searching, as they aren't answers -->
+            <app-help-tours />
         }
 
         <p class="help__more">
@@ -84,3 +70,17 @@
         </p>
     </div>
 </div>
+
+<!-- The questions asked most: first on the page, and when a search finds nothing -->
+<ng-template #mostAskedSection>
+    <section class="help__section" aria-labelledby="help-section-most-asked">
+        <h3 class="help__heading" id="help-section-most-asked">Most asked</h3>
+        @for (topic of mostAsked; track topic.id) {
+            <app-help-topic
+                [topic]="topic"
+                [open]="topic.id === opened()"
+                (following)="remember(topic.id)"
+            />
+        }
+    </section>
+</ng-template>

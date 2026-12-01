@@ -146,12 +146,14 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     1. You → **Help**.
     2. Type "iphone" in **Search help**.
     3. Type "zzzz".
-    4. Open `/help?q=starts-next-week`, as a ? link does.
+    4. Type "no sound", press its **Open Settings**, then Back.
+    5. Open `/help?q=starts-next-week`, as a ? link does.
 - **Expected:**
-    1. Help slides in at `/help` with every section closed and ‹ You; You stays current in the tab bar.
-    2. Only the two questions mentioning iPhones show, opened, and a status says "2 answers".
-    3. 'Nothing matches "zzzz". Try other words, or email us below.'
-    4. Help opens on "Why does Today say my plan starts next week?", opened, scrolled to and focused.
+    1. Help slides in at `/help` with every question closed, Most asked first, and ‹ You; You stays current in the tab bar.
+    2. Only the two questions mentioning iPhones show, the best opened, a status says "2 answers", and the address is `/help?s=iphone`.
+    3. 'Nothing matches "zzzz". Try other words, or one of these.', with the four questions asked most.
+    4. Help is back with "no sound" searched, Why is there no sound? opened and focused.
+    5. Help opens on "Why does Today say my plan starts next week?", opened, scrolled to and focused.
 - **In the pack:** the topics are `<details>` (role group); the opened one is checked by its `open` attribute and its question's focus.
 
 ---

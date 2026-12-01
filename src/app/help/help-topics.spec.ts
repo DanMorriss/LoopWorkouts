@@ -1,5 +1,5 @@
 import { routes } from '../app.routes';
-import { allTopics, HELP_SECTIONS, searchTopics } from './help-topics';
+import { allTopics, answerParts, HELP_SECTIONS, MOST_ASKED, searchTopics } from './help-topics';
 
 describe('HELP_SECTIONS (NAV-7)', () => {
     it('has unique ids, in kebab case, for sections and topics', () => {
@@ -34,6 +34,12 @@ describe('HELP_SECTIONS (NAV-7)', () => {
         }
     );
 
+    it('asks most about sound, a locked phone, losing workouts and ending early', () => {
+        const ids = allTopics().map(({ topic }) => topic.id);
+        expect(MOST_ASKED).toEqual(['no-sound', 'locked-phone', 'lose-workouts', 'end-early']);
+        MOST_ASKED.forEach((id) => expect(ids).toContain(id));
+    });
+
     it('has a line for each tab, and where the plan and Settings are', () => {
         const where = HELP_SECTIONS.find((section) => section.id === 'where')!;
         expect(where.topics.map((topic) => topic.question)).toEqual([
@@ -59,8 +65,43 @@ describe('searchTopics', () => {
         );
     });
 
-    it('finds everything with nothing typed, and nothing for nonsense', () => {
+    it('finds everything with nothing typed, or only filler, and nothing for nonsense', () => {
         expect(searchTopics('  ')).toHaveLength(allTopics().length);
+        expect(searchTopics('why the')).toHaveLength(allTopics().length);
         expect(searchTopics('zzqx')).toEqual([]);
+    });
+
+    it('leaves out filler, and puts the best match first', () => {
+        expect(questions("why didn't the beeps sound")[0]).toBe('Why is there no sound?');
+        expect(questions('no sound')[0]).toBe('Why is there no sound?');
+    });
+
+    it("finds a word's other forms, other words for it, and the start of a longer one", () => {
+        expect(questions('exported')[0]).toBe(
+            'How do I back up my data, or move it to another device?'
+        );
+        expect(questions('beep')).toContain('Why is there no sound?');
+        expect(questions('emom')).toContain('How is a time-limit workout scored?');
+        expect(questions('stopped')).toContain('How do I end a workout early?');
+        expect(questions('back')).toContain(
+            'How do I back up my data, or move it to another device?'
+        );
+    });
+
+    it('keeps only the topics with the most of the words', () => {
+        const found = questions('iphone vibrate');
+        expect(found).toEqual(["Why doesn't my iPhone vibrate?"]);
+    });
+});
+
+describe('answerParts', () => {
+    it('cuts a paragraph into its words and the labels between pairs of asterisks', () => {
+        expect(answerParts('Press **Done**, then **Next**.')).toEqual([
+            { text: 'Press ', label: false },
+            { text: 'Done', label: true },
+            { text: ', then ', label: false },
+            { text: 'Next', label: true },
+            { text: '.', label: false },
+        ]);
     });
 });

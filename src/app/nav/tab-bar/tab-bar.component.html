@@ -1,6 +1,8 @@
 @if (shown()) {
     <nav
         class="tab-bar"
+        id="tabs"
+        tabindex="-1"
         aria-label="Main"
         data-tour-tabs
         [style.--count]="tabs.length"

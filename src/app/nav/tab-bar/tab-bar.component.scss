@@ -28,6 +28,11 @@
         0 10px 30px var(--shadow);
 }
 
+// Skip to tabs's target (#tabs), for axe and without script; it moves focus on to a tab
+.tab-bar:focus {
+    outline: none;
+}
+
 // One tab wide, moved along by --chosen tab widths, on a spring
 .tab-bar__thumb {
     position: absolute;

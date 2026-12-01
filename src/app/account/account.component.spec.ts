@@ -128,7 +128,7 @@ describe('AccountComponent', () => {
             const input = element.querySelector<HTMLInputElement>('#account-email')!;
             expect(input.type).toBe('email');
             expect(input.autocomplete).toBe('email');
-            expect(button('Email me a sign-in code')).toBeTruthy();
+            expect(button('Email me a code')).toBeTruthy();
             // No error until something's been tried
             expect(element.querySelector('#account-email-error')).toBeNull();
         });
@@ -142,7 +142,7 @@ describe('AccountComponent', () => {
         });
 
         it("says what's wrong with the email, on the field, and doesn't send", async () => {
-            await press('Email me a sign-in code');
+            await press('Email me a code');
 
             const input = element.querySelector<HTMLInputElement>('#account-email')!;
             expect(element.querySelector('#account-email-error')!.textContent).toBe(
@@ -184,7 +184,7 @@ describe('AccountComponent', () => {
         it('is ready again when come back to from Google without signing in', async () => {
             await press('Continue with Google');
             await type('account-email', 'me@example.com');
-            expect(button('Email me a sign-in code').disabled).toBe(true);
+            expect(button('Email me a code').getAttribute('aria-disabled')).toBe('true');
 
             // Back from Google: the browser shows the page as it was left
             window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
@@ -192,7 +192,7 @@ describe('AccountComponent', () => {
 
             expect(status()).toBe('');
             expect(button('Continue with Google').disabled).toBe(false);
-            expect(button('Email me a sign-in code').disabled).toBe(false);
+            expect(button('Email me a code').getAttribute('aria-disabled')).toBeNull();
         });
 
         it("says when Google can't be reached, and can be tried again", async () => {
@@ -207,7 +207,7 @@ describe('AccountComponent', () => {
 
         it('sends the code, then asks for it', async () => {
             await type('account-email', ' me@example.com ');
-            await press('Email me a sign-in code');
+            await press('Email me a code');
 
             expect(client.auth.signInWithOtp).toHaveBeenCalledWith(
                 expect.objectContaining({ email: 'me@example.com' })
@@ -223,7 +223,7 @@ describe('AccountComponent', () => {
 
         it('signs in as soon as the whole code is entered, then goes Home', async () => {
             await type('account-email', 'me@example.com');
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             await type('account-code', '123456');
 
             expect(client.auth.verifyOtp).toHaveBeenCalledOnce();
@@ -237,7 +237,7 @@ describe('AccountComponent', () => {
 
         it("says when a code didn't work, or isn't one", async () => {
             await type('account-email', 'me@example.com');
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             await type('account-code', '12');
             await press('Sign in');
             expect(element.querySelector('#account-code-error')!.textContent).toBe(
@@ -265,7 +265,7 @@ describe('AccountComponent', () => {
 
         it('goes back to the email on Use another email', async () => {
             await type('account-email', 'me@example.com');
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             await press('Use another email');
 
             expect(document.activeElement!.id).toBe('account-email');
@@ -274,14 +274,14 @@ describe('AccountComponent', () => {
         it("says when the email couldn't be sent, or too many have been", async () => {
             await type('account-email', 'me@example.com');
             client.auth.signInWithOtp.mockResolvedValueOnce({ data: {}, error: { status: 429 } });
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             // Under the email
             expect(element.querySelector('#account-email-error')!.textContent!.trim()).toBe(
                 'Too many sign-in emails for now. Wait a while, then try again.'
             );
 
             client.auth.signInWithOtp.mockResolvedValueOnce({ data: {}, error: { status: 500 } });
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             expect(alert()).toBe(
                 "The email couldn't be sent. Check your connection and try again."
             );
@@ -298,7 +298,7 @@ describe('AccountComponent', () => {
                     message: 'For security purposes, you can only request this after 42 seconds.',
                 },
             });
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             expect(alert()).toBe(
                 'Too many sign-in emails for now. Wait 42 seconds, then try again.'
             );
@@ -324,7 +324,7 @@ describe('AccountComponent', () => {
 
             it('waits a minute after sending, counting down, then sends another', async () => {
                 await type('account-email', 'me@example.com');
-                await press('Email me a sign-in code');
+                await press('Email me a code');
                 expect(resend().disabled).toBe(true);
                 expect(resend().textContent!.trim()).toBe('Send another code in 60s');
 
@@ -348,7 +348,7 @@ describe('AccountComponent', () => {
 
             it('waits as long as Supabase says, when it sends no more yet', async () => {
                 await type('account-email', 'me@example.com');
-                await press('Email me a sign-in code');
+                await press('Email me a code');
                 await wait(60);
                 client.auth.signInWithOtp.mockResolvedValueOnce({
                     data: {},

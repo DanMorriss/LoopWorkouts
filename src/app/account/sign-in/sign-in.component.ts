@@ -13,7 +13,6 @@ import { email, form, FormField, pattern, required } from '@angular/forms/signal
 import { AccountService, SendResult } from '../account.service';
 import { SIGN_IN_PROVIDERS, SignInProvider } from '../account-client';
 import { injectFocusAfterRender } from '../../shared/focus-after-render';
-import { IconComponent } from '../../shared/components/icon/icon.component';
 import { CodeInputComponent, CODE_LENGTH } from './code-input/code-input.component';
 import { ResendCodeComponent } from './resend-code/resend-code.component';
 import { counted } from '../../shared/format-count';
@@ -46,7 +45,7 @@ function tooManyMessage(wait: number | null): string {
  */
 @Component({
     selector: 'app-sign-in',
-    imports: [CodeInputComponent, FormField, IconComponent, ResendCodeComponent],
+    imports: [CodeInputComponent, FormField, ResendCodeComponent],
     templateUrl: './sign-in.component.html',
     styleUrl: './sign-in.component.scss',
     // Supabase's code loads as soon as the form's used, so it's there by the time it's sent
@@ -181,6 +180,9 @@ export class SignInComponent {
      */
     protected async sendCode(event: Event) {
         event.preventDefault();
+        if (this.busy()) {
+            return;
+        }
         this.emailForm.email().markAsTouched();
         if (this.emailForm().invalid()) {
             this.focus('account-email');

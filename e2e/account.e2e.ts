@@ -10,7 +10,7 @@ const legs = workout('Legs', { steps: [timed(30, 'Squats')] });
 /** The You tab's sign-in. */
 const signIn = (page: import('@playwright/test').Page) => ({
     email: page.getByRole('textbox', { name: 'Email' }),
-    send: page.getByRole('button', { name: 'Email me a sign-in code' }),
+    send: page.getByRole('button', { name: 'Email me a code' }),
     /** The first of the code's six boxes, which takes a whole code typed or filled into it. */
     code: page.getByRole('group', { name: 'Code' }).getByRole('textbox', { name: 'Digit 1 of 6' }),
     submit: page.getByRole('button', { name: 'Sign in', exact: true }),

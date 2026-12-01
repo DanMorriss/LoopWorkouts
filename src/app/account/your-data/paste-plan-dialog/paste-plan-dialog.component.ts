@@ -3,6 +3,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { BackupService, ImportResult } from '../../../shared/backup/backup.service';
 import { pastedJson } from '../../../shared/backup/pasted-json';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';
+import { injectFocusAfterRender } from '../../../shared/focus-after-render';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { planPrompt } from '../../../shared/backup/plan-prompt';
 
@@ -73,7 +74,14 @@ export type PastedImport = Extract<ImportResult, { ok: true }>;
                     </li>
                 </ol>
                 <div class="paste__actions">
-                    <button type="submit" class="btn-main" [disabled]="importing()">Import</button>
+                    <!-- Busy, not disabled, so a turned-down import keeps focus in the dialog -->
+                    <button
+                        type="submit"
+                        class="btn-main"
+                        [attr.aria-disabled]="importing() || null"
+                    >
+                        Import
+                    </button>
                 </div>
             </form>
         </app-dialog>
@@ -91,6 +99,7 @@ export class PastePlanDialogComponent {
     /** Why the last Import was turned down, if it was. */
     protected readonly problem = signal('');
     protected readonly importing = signal(false);
+    private readonly focus = injectFocusAfterRender();
     /** Whether the prompt was copied, read out. */
     protected readonly copied = signal('');
 
@@ -110,9 +119,13 @@ export class PastePlanDialogComponent {
      */
     protected async import(event: Event) {
         event.preventDefault();
+        if (this.importing()) {
+            return;
+        }
         const text = this.model().text;
         if (text.trim() === '') {
             this.problem.set("Paste the AI's reply first.");
+            this.focus('paste-plan-text');
             return;
         }
         this.importing.set(true);
@@ -124,6 +137,8 @@ export class PastePlanDialogComponent {
             this.imported.emit(result);
         } else {
             this.problem.set(pasteProblem(result.problem));
+            // Back to the box, which says why, to try again
+            this.focus('paste-plan-text');
         }
     }
 }

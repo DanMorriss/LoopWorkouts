@@ -170,7 +170,9 @@ test.describe('about', () => {
     test('REG-SET-04 about, privacy and terms', { tag: '@p3' }, async ({ app, page }) => {
         await app.goto('/account');
         const about = page.getByRole('region', { name: 'About' });
-        await expect(about).toContainText('Loop Workouts: build a workout, then let it loop.');
+        await expect(about).toContainText(
+            'Loop Workouts: the workout timer that remembers what you lifted.'
+        );
         await expect(about.getByRole('link', { name: 'dan@loopworkouts.com' })).toHaveAttribute(
             'href',
             /^mailto:dan@loopworkouts\.com\?subject=Loop%20Workouts%20feedback/

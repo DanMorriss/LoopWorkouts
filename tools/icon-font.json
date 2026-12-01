@@ -6,7 +6,6 @@
         "arrow_back",
         "arrow_downward",
         "arrow_drop_down",
-        "arrow_forward",
         "arrow_upward",
         "backspace",
         "bedtime",
@@ -58,5 +57,5 @@
         "visibility_off",
         "volume_off"
     ],
-    "sha256": "969a0615a120b56bf4c7feaef59a168a9141bb6aafcf902e307c2ac45660912d"
+    "sha256": "4c4873809295ce88f7d9d1b05f134dd6f847a04545730ceb01b759e946299460"
 }

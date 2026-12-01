@@ -167,7 +167,7 @@ test.describe('import', () => {
             await paste.click();
             const dialog = page.getByRole('dialog', { name: 'Bring in a plan' });
             const copy = dialog.getByRole('button', { name: 'Copy AI prompt' });
-            await expect(copy).toBeFocused();
+            await expect(dialog.getByRole('heading', { name: 'Bring in a plan' })).toBeFocused();
             await copy.click();
             await expect(
                 dialog.getByText('Copied. Paste it into an AI chat, then add your plan.')

@@ -1302,7 +1302,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     2. Workouts opens, with the two new ones; the bar goes.
     3. (b) "That file couldn't be read. Is it a Loop Workouts backup?"; (c) "That file isn't a Loop Workouts backup."; (d) "That backup is from a newer version of Loop Workouts. Update the app and try again." Nothing changes.
     4. "Legs 2" is added with step 1 linked to `builtin:back-squat` and step 2 to a new own exercise "Sled push"; the second import adds nothing.
-    5. Copy AI prompt has focus as the dialog opens; "Copied. Paste it into an AI chat, then add your plan." in the dialog; the clipboard text ends with "MY PLAN" and names built-in exercises.
+    5. The title, Bring in a plan, has focus as the dialog opens; "Copied. Paste it into an AI chat, then add your plan." in the dialog; the clipboard text ends with "MY PLAN" and names built-in exercises.
     6. The first says "That isn't a plan for Loop Workouts." in the dialog, which stays; the second closes it, "Added 1 workout." shows, focus is on Bring in a plan and "Legs 3" is saved.
 - **In the pack:** files are picked through the Import backup's file chooser, made in the test.
 

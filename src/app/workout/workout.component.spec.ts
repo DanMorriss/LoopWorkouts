@@ -4349,7 +4349,7 @@ describe('WorkoutComponent', () => {
                 fixture.destroy();
             });
 
-            it('closes the dialog alone on Escape, back on its line, changing nothing', async () => {
+            it('asks on Escape with a change, then closes the dialog alone, back on its line, changing nothing', async () => {
                 const run = endInRound2();
                 openChanges();
                 choose(0, 'reps', '18', false);
@@ -4357,6 +4357,14 @@ describe('WorkoutComponent', () => {
                 dialog()!
                     .querySelector('.dialog-card')!
                     .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+                fixture.detectChanges();
+                const discard = [
+                    ...document.querySelectorAll<HTMLButtonElement>(
+                        'app-unsaved-changes-dialog button'
+                    ),
+                ].find((button) => button.textContent!.includes('Discard changes'))!;
+                expect(discard).toBeTruthy();
+                discard.click();
                 fixture.detectChanges();
                 await fixture.whenStable();
 
@@ -5113,7 +5121,7 @@ describe('WorkoutComponent', () => {
             expect(options()).toHaveLength(5);
             expect(options()).not.toContain('Back squat');
             expect(el('.swap__heading')!.textContent!.trim()).toBe('Same muscles');
-            expect(document.activeElement).toBe(el('#swap-search'));
+            expect(document.activeElement).toBe(el('#swap-title'));
         });
 
         it('finds any other rep exercise by name', () => {

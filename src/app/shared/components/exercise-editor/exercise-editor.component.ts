@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { form, FormField, maxLength, validate } from '@angular/forms/signals';
 import { MatIconModule } from '@angular/material/icon';
 import {
@@ -155,6 +155,21 @@ export class ExerciseEditorComponent {
     });
 
     protected readonly nameError = computed(() => this.editorForm.name().errors().at(0)?.message);
+    /** Save was pressed, so what's wrong shows even where nothing's been typed. */
+    private readonly saveTried = signal(false);
+    /** A name that's missing says so once it's been left empty, or Save pressed, not before. */
+    protected readonly nameErrorShown = computed(() =>
+        this.editorForm.name().touched() || this.saveTried() ? this.nameError() : undefined
+    );
+    /** Changed from how it opened, so closing asks first. */
+    protected readonly unsaved = computed(() => {
+        if (!this.editorForm().dirty()) {
+            return null;
+        }
+        return this.isNew()
+            ? "Your new exercise hasn't been saved."
+            : `Your changes to ${this.exercise().name} haven't been saved.`;
+    });
     protected readonly stepsError = computed(() => this.editorForm.steps().errors().at(0)?.message);
     protected readonly tipsError = computed(() => this.editorForm.tips().errors().at(0)?.message);
     protected readonly chosenEffortIndex = computed(() => EFFORTS.indexOf(this.model().effort));
@@ -220,6 +235,7 @@ export class ExerciseEditorComponent {
      */
     protected save(event: Event) {
         event.preventDefault();
+        this.saveTried.set(true);
         if (this.editorForm().invalid()) {
             // The first field that's wrong, perhaps scrolled out of sight
             const wrong = [

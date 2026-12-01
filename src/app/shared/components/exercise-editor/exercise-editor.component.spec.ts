@@ -260,11 +260,15 @@ describe('ExerciseEditorComponent', () => {
             expect(button('Quads', 1).getAttribute('aria-pressed')).toBe('false');
         });
 
-        it('needs a name', async () => {
+        it('needs a name, saying so once the name is left, not before', async () => {
             await open(exercises.addOwn('Sled push', 'reps'));
 
             await fill('#exercise-editor-name', '   ');
+            expect(el('#exercise-editor-name-error')).toBeNull();
 
+            el('#exercise-editor-name').dispatchEvent(new Event('blur'));
+            fixture.detectChanges();
+            await fixture.whenStable();
             expect(el('#exercise-editor-name-error').textContent!.trim()).toBe('Give it a name');
         });
     });
@@ -308,13 +312,20 @@ describe('ExerciseEditorComponent', () => {
         });
     });
 
-    it('closes without saving on ‹ Back or Escape', async () => {
+    it('closes on ‹ Back or Escape, asking first once something has changed', async () => {
         await open(BUILT_IN_EXERCISES[0]);
-        await fill('#exercise-editor-note', 'Not kept');
-
         el('.dialog-back').click();
-        el('.dialog-overlay').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        expect(host.closed).toBe(1);
 
+        await fill('#exercise-editor-note', 'Not kept');
+        el('.dialog-overlay').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        fixture.detectChanges();
+        expect(host.closed).toBe(1);
+        expect(el('app-unsaved-changes-dialog').textContent).toContain(
+            "Your changes to Back squat haven't been saved."
+        );
+
+        button('Discard changes').click();
         expect(host.closed).toBe(2);
         expect(exercises.noteFor(BUILT_IN_EXERCISES[0].id)).toBeUndefined();
     });

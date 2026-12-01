@@ -1485,7 +1485,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 
 - **Stories:** A11Y-1 · **Priority:** P1
 - **Preconditions:** `guest()` with workouts.
-- **Steps:** For each of: Plan's Add (start: first option), an exercise's Add to workout (New workout), Create's Details (‹ Back), Create's Swap and Browse (the search box), the Discard dialog (Keep editing), and the mid-workout details and Swap dialogs:
+- **Steps:** For each of: Plan's Add, an exercise's Add to workout, Create's Details, Swap and Browse (each starting on its title), the Discard dialog (Keep editing), and the mid-workout details and Swap dialogs:
     1. Open it with the keyboard; note `document.activeElement`.
     2. Press Tab past the last control.
     3. Close it with Escape; reopen and close with ‹ Back (or ✕); reopen and click the backdrop.

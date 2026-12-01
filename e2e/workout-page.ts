@@ -130,14 +130,17 @@ export class WorkoutPage {
 
     /**
      * Swaps the exercise whose details are open for the one whose name starts with `name`,
-     * typing `search` into the swap dialog's search box (RUN-11). Types only once the box has
-     * focus: the dialog gives it focus a moment after it opens, and keys pressed before then go
-     * to the button that opened it, so only the last letters would reach the box.
+     * typing `search` into the swap dialog's search box (RUN-11). Taps the box once the dialog
+     * has put focus on its title, a moment after it opens: keys pressed before then go to the
+     * button that opened it.
      */
     async swapTo(search: string, name: string) {
         await this.page.getByRole('button', { name: 'Swap exercise' }).click();
         const swap = this.page.getByRole('dialog', { name: /^Swap / });
-        await expect(swap.getByRole('searchbox', { name: 'Search exercises' })).toBeFocused();
+        // Focus starts on its title, so a phone's keyboard doesn't open over it; the
+        // search is tapped to type in it
+        await expect(swap.getByRole('heading', { level: 2 })).toBeFocused();
+        await swap.getByRole('searchbox', { name: 'Search exercises' }).click();
         await this.page.keyboard.type(search);
         await swap.getByRole('button', { name: new RegExp(`^${name}`) }).click();
     }

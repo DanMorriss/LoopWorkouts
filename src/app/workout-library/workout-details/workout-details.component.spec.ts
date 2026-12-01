@@ -554,11 +554,13 @@ describe('WorkoutDetailsComponent (LIB-4)', () => {
                 );
             });
 
-            it('changes nothing when closed without Save, with focus back', async () => {
+            it('changes nothing when closed without Save, asking first, with focus back', async () => {
                 squat().click();
                 await render();
                 await turn(wheels()[0]);
                 document.querySelector<HTMLButtonElement>('app-dialog-back button')!.click();
+                await render();
+                document.querySelector<HTMLButtonElement>('.unsaved__discard')!.click();
                 await render();
 
                 expect(lines()[0]).toBe('Change Back squat, 12, 10, 8');

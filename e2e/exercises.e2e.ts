@@ -370,7 +370,7 @@ test.describe('adding to a workout from its page', () => {
             await expect(dialog).toContainText(
                 'It goes at the end with 3 sets, to change before you save.'
             );
-            await expect(dialog.getByRole('button', { name: 'New workout' })).toBeFocused();
+            await expect(dialog.getByRole('heading', { name: 'Add Back squat to' })).toBeFocused();
             await expect(dialog.getByRole('button', { name: /^Arms/ })).toBeDisabled();
             await expect(dialog.getByRole('button', { name: /^Arms/ })).toContainText('Full');
             await page.keyboard.press('Escape');

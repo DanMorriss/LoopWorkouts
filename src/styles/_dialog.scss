@@ -2,6 +2,18 @@
 // motion). Where a dialog is used, its element has animate.leave="dialog-leave", which keeps
 // it on the page while it goes: these are the parts outside the dialog's own styles.
 
+// A dialog's buttons, put at its foot by `dialogActions` (in DialogComponent's actions): the
+// full width, centred, each its own row. A title focused as a dialog opens (tabindex -1)
+// shows no ring, as it's where reading starts rather than something to press.
+.dialog-actions > * {
+    width: 100%;
+    justify-content: center;
+}
+
+.dialog-card [tabindex='-1']:focus {
+    outline: none;
+}
+
 // Angular keeps the dialog for as long as its own element animates, so it carries an
 // animation that changes nothing, as long as the card's spring away (SheetDrag.leave)
 .dialog-leave {

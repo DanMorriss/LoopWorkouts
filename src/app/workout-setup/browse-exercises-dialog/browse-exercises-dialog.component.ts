@@ -15,8 +15,8 @@ import { SearchFieldComponent } from '../../shared/components/search-field/searc
  * them (search, Only what I have, the main-muscle chips, a card each with its muscles and
  * equipment), over Create so the workout being made stays as it is. Picking a card emits it.
  * Hidden ones are left out, as the picker leaves them out, unless their whole name is typed.
- * Focus starts on the search box and is trapped inside while it's open; ‹ Back, Escape or a click
- * outside close it. Where it's used, it has animate.leave="dialog-leave".
+ * Focus starts on its title, so a phone's keyboard doesn't open over it, and is trapped
+ * inside while it's open; ‹ Back, Escape or a click outside close it. Where it's used, it has animate.leave="dialog-leave".
  */
 @Component({
     selector: 'app-browse-exercises-dialog',
@@ -32,12 +32,7 @@ import { SearchFieldComponent } from '../../shared/components/search-field/searc
             <h2 id="browse-title" class="browse__title">Browse exercises</h2>
             <p id="browse-hint" class="browse__hint">Pick one for step {{ stepNumber() }}.</p>
 
-            <app-search-field
-                class="browse__search"
-                inputId="browse-search"
-                [focusFirst]="true"
-                [(value)]="query"
-            />
+            <app-search-field class="browse__search" inputId="browse-search" [(value)]="query" />
 
             <app-equipment-filter class="browse__kit" idPrefix="browse" things="Exercises" />
 

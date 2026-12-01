@@ -859,6 +859,11 @@ describe('HistoryComponent', () => {
             await pick(0, '12');
             dialog()!.querySelector<HTMLElement>('app-dialog-back button')!.click();
             fixture.detectChanges();
+            // Changed, it asks first
+            [...dialog()!.querySelectorAll<HTMLButtonElement>('app-unsaved-changes-dialog button')]
+                .find((button) => button.textContent!.includes('Discard changes'))!
+                .click();
+            fixture.detectChanges();
             await fixture.whenStable();
             expect(dialog()).toBeNull();
 

@@ -67,7 +67,7 @@
 
 - **Change reps or weight** in an entry's ⋮ menu (for one with rep sets) makes each rep exercise's line a button (✎), as on the workout summary, with focus on the first and **Done changing** under them, which puts the lines back with focus on the ⋮. One entry at a time; it closes a note being written, and the card isn't a link meanwhile.
 - Pressing a line opens that exercise's sets in a dialog: "Set 1", "Set 2" ("Set 1, left" for one done each side), each with a Reps and a Weight wheel, and **Save**. Timed lines ran as set, so stay as text.
-- Saving changes only that entry's sets, at once, and the **Undo bar** says "Changed Back squat" with **Undo**, which puts them back. Saved as it was, nothing changes and nothing's offered. ‹ Back, Escape or a click outside change nothing.
+- Saving changes only that entry's sets, at once, and the **Undo bar** says "Changed Back squat" with **Undo**, which puts them back. Saved as it was, nothing changes and nothing's offered. ‹ Back, Escape or a click outside change nothing, asking "Discard your changes?" first once a set's been changed.
 - The saved workout isn't changed: this is what was done, not what to do next time (the workout summary asks that). Bests, volume and progress on Progress and an exercise's page follow, as they're worked out from the history. The change syncs as a note does, the latest winning.
 
 ### Delete and Undo

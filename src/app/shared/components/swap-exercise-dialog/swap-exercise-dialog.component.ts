@@ -19,8 +19,9 @@ import { SearchFieldComponent } from '../search-field/search-field.component';
  * Something to do instead of a step's exercise: mid-workout (RUN-11), e.g. when the machine is
  * taken, or while setting a workout up (BLD-14): the closest few by the muscles they work,
  * doable with your equipment, and a search of the rest. Only exercises measured as the step
- * is (reps or time) are offered, as the step keeps its reps or time. Focus starts on the
- * search box and is trapped inside while it's open; ‹ Back, Escape or a click outside close it.
+ * is (reps or time) are offered, as the step keeps its reps or time. Focus starts on its
+ * title, so a phone's keyboard doesn't open over it, and is trapped inside while it's open;
+ * ‹ Back, Escape or a click outside close it.
  * Where it's used, it has animate.leave="dialog-leave".
  */
 @Component({
@@ -37,7 +38,6 @@ import { SearchFieldComponent } from '../search-field/search-field.component';
                 class="swap__search"
                 inputId="swap-search"
                 label="Search exercises"
-                [focusFirst]="true"
                 [(value)]="query"
             />
 

@@ -1,0 +1,12 @@
+@use 'type' as *;
+
+.unsaved__title {
+    @include dialog-title;
+}
+
+.unsaved__hint {
+    margin: 0;
+    color: var(--text);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}

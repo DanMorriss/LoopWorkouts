@@ -1,4 +1,4 @@
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { DialogComponent } from '../dialog/dialog.component';
 import { ReadyMadeBadgeComponent } from '../ready-made-badge/ready-made-badge.component';
@@ -29,7 +29,7 @@ let nextId = 0;
  * a day (PLN-1); or, with each choice's `icon`, something else, such as the days to plan one on,
  * choosing several (`chosen`) with a Done button. With `newLabel`, a row for a new workout
  * comes first, which picks null. Focus
- * starts on the first row and is trapped inside while it's open; ‹ Back, Escape or a click outside
+ * starts on its title and is trapped inside while it's open; ‹ Back, Escape or a click outside
  * close it. Where it's used, it has animate.leave="dialog-leave".
  */
 @Component({
@@ -40,6 +40,7 @@ let nextId = 0;
             [labelledBy]="id + '-title'"
             [describedBy]="hint() ? id + '-hint' : null"
             [width]="420"
+            [unsaved]="unsaved()"
             (closed)="closed.emit()"
         >
             <h2 class="choice__title" [id]="id + '-title'">{{ heading() }}</h2>
@@ -53,7 +54,6 @@ let nextId = 0;
                             <button
                                 type="button"
                                 class="menu__item choice__choice"
-                                cdkFocusInitial
                                 (click)="picked.emit(null)"
                             >
                                 <mat-icon aria-hidden="true">add</mat-icon>
@@ -61,7 +61,7 @@ let nextId = 0;
                             </button>
                         </li>
                     }
-                    @for (choice of choices(); track choice.id; let first = $first, i = $index) {
+                    @for (choice of choices(); track choice.id; let i = $index) {
                         @let on = picks()?.has(choice.id) ?? false;
                         @if (choice.group && choice.group !== choices()[i - 1]?.group) {
                             <li>
@@ -75,7 +75,6 @@ let nextId = 0;
                                 [class.choice__choice--on]="on"
                                 [disabled]="choice.disabled && !on"
                                 [attr.aria-pressed]="picks() ? on : null"
-                                [attr.cdkFocusInitial]="first && !newLabel() ? '' : null"
                                 (click)="press(choice.id)"
                             >
                                 <mat-icon aria-hidden="true">{{
@@ -95,13 +94,18 @@ let nextId = 0;
                         </li>
                     }
                 </ul>
-                @if (picks(); as picks) {
-                    <button type="button" class="btn-main choice__done" (click)="finish(picks)">
-                        Done
-                    </button>
-                }
             } @else {
                 <p class="choice__none">{{ emptyText() }}</p>
+            }
+            @if (donePicks(); as picks) {
+                <button
+                    type="button"
+                    dialogActions
+                    class="btn-main choice__done"
+                    (click)="finish(picks)"
+                >
+                    Done
+                </button>
             }
         </app-dialog>
     `,
@@ -131,6 +135,19 @@ export class WorkoutChoiceDialogComponent {
     protected readonly picks = linkedSignal(() => {
         const chosen = this.chosen();
         return chosen ? new Set(chosen) : null;
+    });
+
+    /** Choosing several, from a list with any in it: what Done gives. */
+    protected readonly donePicks = computed(() =>
+        this.newLabel() || this.choices().length ? this.picks() : null
+    );
+    /** Choosing several, and changed from how it opened, so closing asks first. */
+    protected readonly unsaved = computed(() => {
+        const picks = this.picks();
+        const chosen = this.chosen() ?? [];
+        const changed =
+            !!picks && (picks.size !== chosen.length || chosen.some((id) => !picks.has(id)));
+        return changed ? "What you've picked hasn't been saved." : null;
     });
 
     protected press(id: string) {

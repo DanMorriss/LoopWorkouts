@@ -40,6 +40,7 @@ let nextId = 0;
             [labelledBy]="id + '-title'"
             [describedBy]="id + '-hint'"
             [width]="420"
+            [unsaved]="unsaved()"
             (closed)="closed.emit()"
         >
             <h2 class="amounts__title" [id]="id + '-title'">{{ name() }}</h2>
@@ -83,6 +84,7 @@ let nextId = 0;
             }
             <button
                 type="button"
+                dialogActions
                 class="btn-main amounts__save"
                 [disabled]="noTime()"
                 (click)="save()"
@@ -138,7 +140,8 @@ export class StepAmountsDialogComponent {
         return `${what}${each}${side}. ${kept}`;
     });
 
-    protected readonly rows = linkedSignal((): Row[] =>
+    /** Each set's amount as it opened, in the wheels' terms. */
+    private readonly startRows = computed((): Row[] =>
         this.amounts().map((amount) =>
             'seconds' in amount
                 ? { first: Math.floor(amount.seconds / 60), second: amount.seconds % 60 }
@@ -148,6 +151,15 @@ export class StepAmountsDialogComponent {
                   }
         )
     );
+    protected readonly rows = linkedSignal(() => this.startRows());
+    /** Changed from how it opened, so closing asks first. */
+    protected readonly unsaved = computed(() => {
+        const start = this.startRows();
+        const changed = this.rows().some(
+            (row, i) => row.first !== start[i]?.first || row.second !== start[i]?.second
+        );
+        return changed ? `Your changes to ${this.name()} haven't been saved.` : null;
+    });
     /** A timed set set to 0:00, which can't be run. */
     protected readonly noTime = computed(
         () => this.timed() && this.rows().some((row) => row.first === 0 && row.second === 0)

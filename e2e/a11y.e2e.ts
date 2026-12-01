@@ -187,7 +187,7 @@ test.describe('dialogs', () => {
             page,
             page.getByRole('button', { name: 'Add a workout to Thursday' }),
             plan,
-            plan.getByRole('button', { name: 'Make a new workout' })
+            plan.getByRole('heading', { name: 'Plan on Thursday' })
         );
     });
 
@@ -201,7 +201,7 @@ test.describe('dialogs', () => {
                 page,
                 page.getByRole('button', { name: 'Add to workout' }),
                 add,
-                add.getByRole('button', { name: 'New workout' })
+                add.getByRole('heading', { name: 'Add Back squat to' })
             );
         }
     );
@@ -229,7 +229,7 @@ test.describe('dialogs', () => {
             page,
             page.getByRole('button', { name: 'Swap Back squat' }),
             swap,
-            swap.getByRole('searchbox', { name: 'Search exercises' }),
+            swap.getByRole('heading', { name: 'Swap Back squat' }),
             create.menu(1)
         );
     });
@@ -242,7 +242,7 @@ test.describe('dialogs', () => {
             page,
             page.getByRole('button', { name: 'Browse exercises for step 1' }),
             browse,
-            browse.getByRole('searchbox').first()
+            browse.getByRole('heading', { name: 'Browse exercises' })
         );
     });
 

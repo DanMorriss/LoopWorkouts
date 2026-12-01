@@ -1,5 +1,5 @@
-<app-dialog labelledBy="exercise-editor-title" (closed)="cancel()">
-    <form class="editor__form" novalidate (submit)="save($event)">
+<app-dialog labelledBy="exercise-editor-title" [unsaved]="unsaved()" (closed)="cancel()">
+    <form class="editor__form" id="exercise-editor-form" novalidate (submit)="save($event)">
         <h2 id="exercise-editor-title" class="editor__title">
             {{ title() }}
         </h2>
@@ -15,11 +15,11 @@
                     id="exercise-editor-name"
                     autocomplete="off"
                     [formField]="editorForm.name"
-                    [attr.aria-invalid]="!!nameError()"
-                    [attr.aria-describedby]="nameError() ? 'exercise-editor-name-error' : null"
+                    [attr.aria-invalid]="!!nameErrorShown()"
+                    [attr.aria-describedby]="nameErrorShown() ? 'exercise-editor-name-error' : null"
                 />
             </label>
-            @if (nameError(); as error) {
+            @if (nameErrorShown(); as error) {
                 <p id="exercise-editor-name-error" class="editor__error">{{ error }}</p>
             }
             @if (!isNew()) {
@@ -226,9 +226,7 @@
         <p id="exercise-editor-note-hint" class="editor__hint">
             Shown with this exercise mid-workout. Up to {{ maxNote }} characters.
         </p>
-
-        <div class="editor__actions">
-            <button type="submit" class="btn-pill editor__save">Save</button>
-        </div>
     </form>
+    <!-- At the dialog's foot, so the form's by its id -->
+    <button type="submit" form="exercise-editor-form" dialogActions class="btn-main">Save</button>
 </app-dialog>

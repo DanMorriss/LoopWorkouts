@@ -17,22 +17,20 @@ import { Exercise } from '../../../models/exercise';
     imports: [DialogComponent, MatIconModule, ExerciseDetailsComponent],
     template: `
         <app-dialog labelledBy="exercise-details-title" (closed)="closed.emit()">
-            <!-- Focus starts here, so it opens at the top rather than at the buttons -->
-            <h2 id="exercise-details-title" class="details__title" tabindex="-1" cdkFocusInitial>
+            <h2 id="exercise-details-title" class="details__title">
                 {{ exercise().name }}
             </h2>
             <app-exercise-details [exercise]="exercise()" [brief]="brief()" />
             @if (canPickAnother()) {
-                <div class="details__actions">
-                    <button
-                        type="button"
-                        class="btn-pill details__pick-another"
-                        (click)="pickAnother.emit()"
-                    >
-                        <mat-icon aria-hidden="true">swap_horiz</mat-icon>
-                        {{ pickAnotherLabel() }}
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    dialogActions
+                    class="btn-pill details__pick-another"
+                    (click)="pickAnother.emit()"
+                >
+                    <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+                    {{ pickAnotherLabel() }}
+                </button>
             }
         </app-dialog>
     `,

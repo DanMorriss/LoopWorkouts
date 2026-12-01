@@ -1,23 +1,37 @@
-<app-legal-page heading="Privacy notice" [updated]="updated">
-    <h3>In short</h3>
-    <p>
-        Loop Workouts has no ads and no cookies, and counts visits and measures its speed only
-        anonymously. Your workouts, exercises, history and settings are saved in this browser, on
-        this device. An account is optional: without one, none of it is sent anywhere. If you sign
-        in, your workouts, exercises and history are also kept with your account, on servers in
-        Europe, so they're the same on every device you sign in on, with your profile (your name, if
-        you give one, and the choices you make when you start). Your other settings stay on each
-        device.
-    </p>
+<app-legal-page heading="Privacy notice" [updated]="updated" contents>
+    <div legalSummary>
+        <h3>In short</h3>
+        <ul>
+            <li>
+                No ads and no cookies. Loop Workouts counts visits and measures its speed only
+                anonymously.
+            </li>
+            <li>
+                Your workouts, exercises, history and settings are saved in this browser, on this
+                device.
+            </li>
+            <li>An account is optional: without one, none of it is sent anywhere.</li>
+            <li>
+                If you sign in, your workouts, exercises, history and profile are also kept with
+                your account, on servers in Europe, so they're the same on every device you sign in
+                on. Your other settings stay on each device.
+            </li>
+            <li>
+                Notes, which may mention your health, and your body weight are kept with your
+                account only if you agree.
+            </li>
+            <li>We don't sell what's kept with your account, or share it with anyone else.</li>
+        </ul>
+    </div>
 
-    <h3>Who's responsible</h3>
+    <h3 appLegalHeading="responsible">Who's responsible</h3>
     <p>
         Loop Workouts is run by Dan Morriss, in the UK, who is responsible for your data under UK
         data protection law (its "controller"), and is "we" in this notice. To get in touch, email
         <a href="mailto:dan@loopworkouts.com">dan&#64;loopworkouts.com</a>.
     </p>
 
-    <h3>What's saved on your device</h3>
+    <h3 appLegalHeading="on-your-device">What's saved on your device</h3>
     <ul>
         <li>Your workouts and your own exercises.</li>
         <li>
@@ -35,7 +49,7 @@
         <li>
             Your body weight, if you give it, to estimate the calories each workout burns. It's
             health data, so it stays on this device unless you agree to keep it with your account
-            (see Health details).
+            (see <a appJumpTo="health-details">Health details</a>).
         </li>
         <li>The workout in progress, so a refresh carries on where you were.</li>
     </ul>
@@ -47,14 +61,14 @@
         never get a copy.
     </p>
 
-    <h3>What leaves your device</h3>
+    <h3 appLegalHeading="leaves-your-device">What leaves your device</h3>
     <ul>
         <li>
             <strong>Loading the app.</strong> Loop Workouts is hosted by Vercel. As with any
             website, Vercel's servers see your IP address, your browser's details and the pages it
             asks for, and may keep them in logs for a while to run and protect the service. See
-            <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener"
-                >Vercel's privacy policy</a
+            <app-external-link href="https://vercel.com/legal/privacy-policy"
+                >Vercel's privacy policy</app-external-link
             >.
         </li>
         <li>
@@ -66,11 +80,8 @@
             is recognised only by a code worked out from the request, which is discarded after 24
             hours, and your IP address isn't stored. None of your workouts, history or other data is
             sent. See
-            <a
-                href="https://vercel.com/docs/analytics/privacy-policy"
-                target="_blank"
-                rel="noopener"
-                >Vercel's Web Analytics privacy page</a
+            <app-external-link href="https://vercel.com/docs/analytics/privacy-policy"
+                >Vercel's Web Analytics privacy page</app-external-link
             >.
         </li>
         <li>
@@ -80,11 +91,8 @@
             network speed and country. It uses no cookies, keeps nothing on your device, and isn't
             linked to you or your IP address. None of your workouts, history or other data is sent.
             See
-            <a
-                href="https://vercel.com/docs/speed-insights/privacy-policy"
-                target="_blank"
-                rel="noopener"
-                >Vercel's Speed Insights privacy page</a
+            <app-external-link href="https://vercel.com/docs/speed-insights/privacy-policy"
+                >Vercel's Speed Insights privacy page</app-external-link
             >.
         </li>
         <li>
@@ -92,41 +100,46 @@
             in Europe. When you sign in, your email address goes to Supabase, which keeps it with
             your account, and sees your IP address and browser's details as you sign in. A sign-in
             token is then kept in this browser to keep you signed in. See
-            <a href="https://supabase.com/privacy" target="_blank" rel="noopener"
-                >Supabase's privacy policy</a
+            <app-external-link href="https://supabase.com/privacy"
+                >Supabase's privacy policy</app-external-link
             >.
         </li>
         <li>
             <strong>Signing in with Google, if you choose to.</strong> Google checks it's you, and
             tells Supabase your email address. Google knows you've signed in to Loop Workouts, and
             sees what it would on any sign-in of its own. Nothing else is shared with it. See
-            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener"
-                >Google's privacy policy</a
+            <app-external-link href="https://policies.google.com/privacy"
+                >Google's privacy policy</app-external-link
             >.
         </li>
         <li>
             <strong>Sign-in emails.</strong> The email with your sign-in code is sent by Resend,
             from Europe, so Resend sees your email address and the email, and keeps a record of
             sending it for a while. See
-            <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener"
-                >Resend's privacy policy</a
+            <app-external-link href="https://resend.com/legal/privacy-policy"
+                >Resend's privacy policy</app-external-link
             >.
         </li>
         <li>
-            <strong>Syncing, while you're signed in.</strong> Your workouts, their order and your
-            weekly plan, your history (with the sets, reps, weights and notes in it), your own
-            exercises, your notes on exercises, which exercises you've hidden, and what you've
-            deleted of these, and your profile, are sent to Supabase, in Europe, and kept with your
-            account, so your other devices can fetch them. So is your body weight, but only if you
-            agree to it. Your other settings and the workout in progress aren't sent. Signing out
-            removes your name from the device, and your body weight if it was kept with your
-            account. We can reach what's kept there, as whoever runs a service like this can, and
-            don't sell it or share it with anyone else.
+            <p>
+                <strong>Syncing, while you're signed in.</strong> Your workouts, their order and
+                your weekly plan, your history (with the sets, reps, weights and notes in it), your
+                own exercises, your notes on exercises, which exercises you've hidden, and what
+                you've deleted of these, and your profile, are sent to Supabase, in Europe, and kept
+                with your account, so your other devices can fetch them. So is your body weight, but
+                only if you agree to it.
+            </p>
+            <p>
+                Your other settings and the workout in progress aren't sent. Signing out removes
+                your name from the device, and your body weight if it was kept with your account. We
+                can reach what's kept there, as whoever runs a service like this can, and don't sell
+                it or share it with anyone else.
+            </p>
         </li>
     </ul>
-    <p>Nothing else is sent anywhere.</p>
+    <p><strong>Nothing else is sent anywhere.</strong></p>
 
-    <h3>Why it's used</h3>
+    <h3 appLegalHeading="why">Why it's used</h3>
     <ul>
         <li>
             <strong>Your account, and syncing it,</strong> are the service you've asked for, so we
@@ -143,33 +156,34 @@
         </li>
     </ul>
 
-    <h3>Health details</h3>
+    <h3 appLegalHeading="health-details">Health details</h3>
     <p>
         The body you choose in your profile only picks which figure the muscle maps draw. Notes are
         free text, so they may mention your health, such as an injury or a condition, which UK law
         protects more closely. On your device, they're saved like any other note. They're kept with
         your account only with your explicit consent: just after you sign in, we ask once, and you
         tick a box agreeing that notes you write, which may mention your health, are kept with your
-        account. You can also turn on Keep notes with my account on the You tab. Until you agree,
-        your notes stay on your device and aren't sent with the rest of your account. We record when
-        you agreed, and the date of this notice, with your account, and the You tab shows them.
+        account. You can also turn on <strong>Keep notes with my account</strong> on the You tab.
+        Until you agree, your notes stay on your device and aren't sent with the rest of your
+        account. We record when you agreed, and the date of this notice, with your account, and the
+        You tab shows them.
     </p>
     <p>
-        You can withdraw your consent at any time: turn off Keep notes with my account, and your
-        notes are deleted from your account at once, staying only on the device you're using and any
-        others that already had them; or delete your account. Withdrawing doesn't affect what was
-        done with them before.
+        You can withdraw your consent at any time: turn off
+        <strong>Keep notes with my account</strong>, and your notes are deleted from your account at
+        once, staying only on the device you're using and any others that already had them; or
+        delete your account. Withdrawing doesn't affect what was done with them before.
     </p>
     <p>
         Your body weight, if you give it, is health data too, used only to estimate the calories
         your workouts burn. It stays on your device unless you agree to keep it with your account,
         so your other devices have it, by ticking a box on Profile, on the You tab, which says so.
-        That's a separate consent from notes': we record when you agreed, and the date of this
-        notice. To withdraw it, untick the box: your body weight is deleted from your account at
-        once, and stays only on the device you're using, and any others that already had it.
+        That's a separate consent from the one for notes: we record when you agreed, and the date of
+        this notice. To withdraw it, untick the box: your body weight is deleted from your account
+        at once, and stays only on the device you're using, and any others that already had it.
     </p>
 
-    <h3>Who else handles it</h3>
+    <h3 appLegalHeading="who-else">Who else handles it</h3>
     <p>
         Vercel, Supabase and Resend handle your data for us, only to provide Loop Workouts, under
         contracts that require them to keep it safe. Google handles its own sign-in under its own
@@ -179,9 +193,19 @@
         the US or the UK's standard contract terms.
     </p>
 
-    <h3>How long it's kept</h3>
+    <h3 appLegalHeading="ai-prompt">Copy AI prompt</h3>
+    <p>
+        <strong>Copy AI prompt</strong>, in <strong>Bring in a plan</strong> on the You tab, only
+        copies some text to your clipboard. If you paste it into an AI chat, with a plan of your
+        own, that service's privacy policy covers what you share there.
+    </p>
+
+    <h3 appLegalHeading="how-long">How long it's kept</h3>
     <ul>
-        <li>On your device: until you delete it, as described above.</li>
+        <li>
+            On your device: until you delete it, as described in
+            <a appJumpTo="on-your-device">What's saved on your device</a>.
+        </li>
         <li>
             With your account: until you delete it. What you delete on one device is deleted from
             your account too, and Delete account deletes all of it at once. Supabase's backups of
@@ -193,47 +217,40 @@
         </li>
     </ul>
 
-    <h3>Age</h3>
+    <h3 appLegalHeading="age">Age</h3>
     <p>You need to be 13 or older to make an account.</p>
 
-    <h3>Copy AI prompt</h3>
+    <h3 appLegalHeading="your-rights">Your choices and rights</h3>
     <p>
-        Copy AI prompt, in Bring in a plan on the You tab, only copies some text to your clipboard.
-        If you paste it into an AI chat, with a plan of your own, that service's privacy policy
-        covers what you share there.
-    </p>
-
-    <h3>Your choices and rights</h3>
-    <p>
-        Everything on your device is yours to see and change in the app, export with Export backup,
-        and delete with Clear this device (or by clearing this site's data in your browser). If you
-        have an account, the You tab shows its email address, and
-        <strong>Delete account</strong> there deletes it, with everything kept with it on the
-        server, at once, and then removes it from your device too. Signing out syncs, then removes
-        your workouts, history and exercises from the device (your account keeps them).
+        Everything on your device is yours to see and change in the app, export with
+        <strong>Export backup</strong>, and delete with <strong>Clear this device</strong> (or by
+        clearing this site's data in your browser). If you have an account, the You tab shows its
+        email address, and <strong>Delete account</strong> there deletes it, with everything kept
+        with it on the server, at once, and then removes it from your device too. Signing out syncs,
+        then removes your workouts, history and exercises from the device (your account keeps them).
     </p>
     <p>
         You also have the right to ask us for a copy of your data, to have it corrected or deleted,
         to have it given to you in a form you can take elsewhere, and to object to how it's used.
         Email us to ask, and we'll answer within a month. If you're unhappy with how we've handled
         your data, you can complain to the
-        <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener"
-            >Information Commissioner's Office</a
+        <app-external-link href="https://ico.org.uk/make-a-complaint/"
+            >Information Commissioner's Office</app-external-link
         >, the UK's data protection regulator, or to the regulator where you live.
     </p>
 
-    <h3>Changes</h3>
+    <h3 appLegalHeading="changes">Changes</h3>
     <p>
         Before Loop Workouts saves any more of your data anywhere else, this notice will say so, and
         the date at the top will change.
     </p>
 
-    <h3>Questions</h3>
+    <h3 appLegalHeading="questions">Questions</h3>
     <p>
         Email <a href="mailto:dan@loopworkouts.com">dan&#64;loopworkouts.com</a>, for anything about
         your data or your account. For anything else, you can also ask on
-        <a href="https://github.com/DanMorriss/LoopWorkouts/issues" target="_blank" rel="noopener"
-            >Loop Workouts' GitHub page</a
+        <app-external-link href="https://github.com/DanMorriss/LoopWorkouts/issues"
+            >Loop Workouts' GitHub page</app-external-link
         >.
     </p>
 </app-legal-page>

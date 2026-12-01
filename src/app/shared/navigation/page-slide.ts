@@ -4,6 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { spring, springCurve } from '../spring';
 import { pathOf } from './current-url';
 import { findSpot, FocusSpot, focusSpot } from './focus-spot';
+import { isPlainClick } from './go-to-section';
 import { LeaveCheck } from './leave-check';
 import { letInputThrough } from './let-input-through';
 import { prefersReducedMotion } from '../reduced-motion';
@@ -71,13 +72,7 @@ export class PageSlide {
      * href.
      */
     follow(event: MouseEvent, url: string, way: SlideWay) {
-        if (
-            event.button !== 0 ||
-            event.ctrlKey ||
-            event.metaKey ||
-            event.shiftKey ||
-            event.altKey
-        ) {
+        if (!isPlainClick(event)) {
             return;
         }
         event.preventDefault();

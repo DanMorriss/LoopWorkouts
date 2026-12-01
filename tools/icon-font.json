@@ -34,6 +34,7 @@
         "link_off",
         "manage_search",
         "more_vert",
+        "open_in_new",
         "pause",
         "play_arrow",
         "playlist_add",
@@ -57,5 +58,5 @@
         "visibility_off",
         "volume_off"
     ],
-    "sha256": "4c4873809295ce88f7d9d1b05f134dd6f847a04545730ceb01b759e946299460"
+    "sha256": "639fb3e419183bd28bbe6d9dfef48be12c01eb5d123519869b180c0fbad0fd38"
 }

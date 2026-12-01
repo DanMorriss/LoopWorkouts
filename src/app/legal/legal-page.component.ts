@@ -1,24 +1,53 @@
-import { Component, input } from '@angular/core';
+import {
+    afterNextRender,
+    booleanAttribute,
+    Component,
+    computed,
+    contentChildren,
+    DOCUMENT,
+    inject,
+    input,
+} from '@angular/core';
+import { formatDate } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
 import { SwipeBackDirective } from '../nav/swipe-back.directive';
-
-/** Where the legal pages are linked from, and go back to. */
-const BACK_URL = '/account';
+import { LegalHeadingDirective } from './legal-heading.directive';
+import { JumpToDirective } from './jump-to.directive';
+import { goToSection } from '../shared/navigation/go-to-section';
 
 /**
- * The frame of the Privacy notice and Terms of use: ‹ Account, the title, when it was last
- * changed, and the text. It slides in over Account, and back off with ‹ Account or a swipe
- * right, as an exercise's page does over the list.
+ * The frame of the Privacy notice and Terms of use: ‹ You, the title, when it was last
+ * changed, and the text, with what's put first (`[legalSummary]`, e.g. In short) above a list
+ * of its sections where it has `contents`. It slides in over You, and back off with ‹ You or
+ * a swipe right, as an exercise's page does over the list; opened from the Terms of use
+ * (`?from=terms`), it goes back to them instead. Opened at a section (/privacy#health-details),
+ * it starts there.
  */
 @Component({
     selector: 'app-legal-page',
-    imports: [TopBarComponent, SwipeBackDirective],
+    imports: [TopBarComponent, SwipeBackDirective, JumpToDirective],
     template: `
-        <div class="flex justify-center" [appSwipeBack]="backUrl">
+        <div class="flex justify-center" [appSwipeBack]="back().url">
             <article class="w-full max-w-md p-4" aria-labelledby="legal-title">
-                <app-top-bar [url]="backUrl" label="You" />
+                <app-top-bar [url]="back().url" [label]="back().label" />
                 <h2 class="legal__title" id="legal-title">{{ heading() }}</h2>
-                <p class="legal__updated">Last updated {{ updated() }}</p>
+                <p class="legal__updated">Last updated {{ updatedText() }}</p>
+                <ng-content select="[legalSummary]" />
+                @if (contents()) {
+                    <nav class="legal__contents" aria-labelledby="legal-contents">
+                        <h3 class="legal__contents-title" id="legal-contents">On this page</h3>
+                        <ol class="legal__contents-list">
+                            @for (section of sections(); track section.id) {
+                                <li>
+                                    <a class="legal__contents-link" [appJumpTo]="section.id">{{
+                                        section.title
+                                    }}</a>
+                                </li>
+                            }
+                        </ol>
+                    </nav>
+                }
                 <ng-content />
             </article>
         </div>
@@ -28,8 +57,38 @@ const BACK_URL = '/account';
 export class LegalPageComponent {
     /** e.g. "Privacy notice". */
     readonly heading = input.required<string>();
-    /** When the text last changed, e.g. "26 October 2026". */
+    /** When the text last changed, as a date (ISO), e.g. "2026-10-26". */
     readonly updated = input.required<string>();
+    /** Whether it lists its sections, under On this page: for a long one. */
+    readonly contents = input(false, { transform: booleanAttribute });
 
-    protected readonly backUrl = BACK_URL;
+    private readonly headings = contentChildren(LegalHeadingDirective, { descendants: true });
+
+    protected readonly updatedText = computed(() =>
+        formatDate(this.updated(), 'd MMMM y', 'en-US')
+    );
+    protected readonly sections = computed(() =>
+        this.headings().map((heading) => ({
+            id: heading.appLegalHeading(),
+            title: heading.title(),
+        }))
+    );
+    protected readonly back = computed(() =>
+        this.from === 'terms'
+            ? { url: '/terms', label: 'Terms' }
+            : { url: '/account', label: 'You' }
+    );
+
+    private readonly from = inject(ActivatedRoute).snapshot.queryParamMap.get('from');
+
+    constructor() {
+        const route = inject(ActivatedRoute);
+        const document = inject(DOCUMENT);
+        afterNextRender(() => {
+            const fragment = route.snapshot.fragment;
+            if (fragment) {
+                goToSection(document, fragment, false);
+            }
+        });
+    }
 }

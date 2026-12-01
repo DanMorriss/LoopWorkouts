@@ -1268,8 +1268,8 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 
 - **Stories:** SET-6 · **Priority:** P3
 - **Preconditions:** `guest()`.
-- **Steps:** On You, find About; press **Privacy notice**, ‹ You, **Terms of use**, ‹ You.
-- **Expected:** The logo, "Loop Workouts: the workout timer that remembers what you lifted.", a `mailto:dan@loopworkouts.com` link with the subject "Loop Workouts feedback"; `/privacy` and `/terms` slide in with ‹ You and You current.
+- **Steps:** On You, find About; press **Privacy notice**, then **Health details** under On this page, ‹ You, **Terms of use**, its **Privacy notice** link, ‹ Terms, ‹ You.
+- **Expected:** The logo, "Loop Workouts: the workout timer that remembers what you lifted.", a `mailto:dan@loopworkouts.com` link with the subject "Loop Workouts feedback"; `/privacy` and `/terms` slide in with ‹ You and You current; Health details goes to `/privacy#health-details` with its heading focused; the privacy notice opened from the terms has ‹ Terms, which goes back to them.
 
 ---
 

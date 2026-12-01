@@ -185,8 +185,20 @@ test.describe('about', () => {
         await about.getByRole('link', { name: 'Privacy notice' }).click();
         await expect(page).toHaveURL('/privacy');
         await expect(app.tab('You')).toHaveAttribute('aria-current', 'true');
+        // On this page jumps to a section, focusing its heading
+        await page
+            .getByRole('navigation', { name: 'On this page' })
+            .getByRole('link', { name: 'Health details' })
+            .click();
+        await expect(page).toHaveURL('/privacy#health-details');
+        await expect(page.getByRole('heading', { name: 'Health details' })).toBeFocused();
         await app.backLink('You').click();
         await about.getByRole('link', { name: 'Terms of use' }).click();
+        await expect(page).toHaveURL('/terms');
+        // The privacy notice from the terms goes back to them
+        await page.getByRole('link', { name: 'Privacy notice' }).click();
+        await expect(page).toHaveURL('/privacy?from=terms');
+        await app.backLink('Terms').click();
         await expect(page).toHaveURL('/terms');
         await app.backLink('You').click();
         await expect(page).toHaveURL('/account');

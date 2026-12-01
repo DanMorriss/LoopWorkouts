@@ -1,5 +1,6 @@
+import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 import { PageSlide } from '../shared/navigation/page-slide';
@@ -46,20 +47,53 @@ describe('the Privacy notice and Terms of use', () => {
         expect(page.textContent).toContain('Last updated');
     });
 
-    it('has terms of use, linking to the privacy notice', async () => {
+    it('has terms of use, sliding in to the privacy notice, which goes back to them', async () => {
         const harness = await RouterTestingHarness.create();
         await harness.navigateByUrl('/terms');
         const page: HTMLElement = harness.routeNativeElement!;
 
         expect(page.querySelector('h2')!.textContent!.trim()).toBe('Terms of use');
         expect(page.textContent).toContain('the law of England and Wales');
-        page.querySelector<HTMLAnchorElement>('a[href="/privacy"]')!.click();
-        await harness.fixture.whenStable();
+        expect(page.textContent).toContain('Last updated 8 November 2026');
+        page.querySelector<HTMLAnchorElement>('a[href="/privacy?from=terms"]')!.click();
 
-        expect(TestBed.inject(Router).url).toBe('/privacy');
+        expect(navigate).toHaveBeenCalledWith('/privacy?from=terms', 'in');
+
+        await harness.navigateByUrl('/privacy?from=terms');
+        const back = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.back-link')!;
+
+        expect(back.getAttribute('href')).toBe('/terms');
+        expect(back.textContent).toContain('Terms');
     });
 
-    it('goes back to Account, sliding out', async () => {
+    it("lists the privacy notice's sections, each a jump to it", async () => {
+        const harness = await RouterTestingHarness.create();
+        await harness.navigateByUrl('/privacy');
+        const page: HTMLElement = harness.routeNativeElement!;
+        const links = [...page.querySelectorAll<HTMLAnchorElement>('.legal__contents-link')];
+
+        expect(links.length).toBe(12);
+        expect(links[0].textContent!.trim()).toBe("Who's responsible");
+        const health = links.find((link) => link.textContent!.trim() === 'Health details')!;
+        expect(health.getAttribute('href')).toBe('/privacy#health-details');
+        health.click();
+
+        expect(document.activeElement).toBe(page.querySelector('#health-details'));
+        expect(TestBed.inject(Location).path(true)).toBe('/privacy#health-details');
+    });
+
+    it('says a link to another site opens in a new tab', async () => {
+        const harness = await RouterTestingHarness.create();
+        await harness.navigateByUrl('/privacy');
+        const link = harness.routeNativeElement!.querySelector<HTMLAnchorElement>(
+            'a[href="https://ico.org.uk/make-a-complaint/"]'
+        )!;
+
+        expect(link.target).toBe('_blank');
+        expect(link.querySelector('.sr-only')!.textContent).toBe(' (opens in a new tab)');
+    });
+
+    it('goes back to You, sliding out', async () => {
         const harness = await RouterTestingHarness.create();
         await harness.navigateByUrl('/privacy');
         const back = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.back-link')!;

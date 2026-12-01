@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, DOCUMENT, inject, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { sessionsByExercise } from '../../../models/progress';
-import { prefersReducedMotion } from '../../../shared/reduced-motion';
+import { goToSection } from '../../../shared/navigation/go-to-section';
 import { HistoryStore } from '../../../shared/state/history-store.service';
 import { SettingsStore } from '../../../shared/state/settings-store.service';
 import { latestAndBest } from '../../progress-format';
@@ -59,11 +59,6 @@ export class ExerciseLastTimeComponent {
     });
 
     protected goToProgress() {
-        const heading = this.document.getElementById(this.progressId());
-        heading?.scrollIntoView({
-            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-            block: 'start',
-        });
-        heading?.focus({ preventScroll: true });
+        goToSection(this.document, this.progressId());
     }
 }

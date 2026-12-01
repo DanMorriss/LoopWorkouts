@@ -1,20 +1,32 @@
+@use 'type' as *;
+@use 'interaction' as *;
+
 // The text of the Privacy notice and Terms of use, inside LegalPageComponent's frame
 
 :host {
     display: block;
 }
 
+// A section's heading, the Title role, with more room above than below, so each section
+// starts clearly when the page is scrolled through fast. Jumped to, it stops a little below
+// the top bar (which html's scroll-padding-top clears).
 h3 {
-    margin: 1.5rem 0 0.4rem;
-    color: var(--text-strong);
-    font-size: 1rem;
+    @include section-title;
+    margin: 2rem 0 0;
+    text-wrap: balance;
+    scroll-margin-top: 1rem;
+
+    &:focus {
+        outline: none;
+    }
 }
 
 p,
 li {
     color: var(--text);
-    font-size: 0.9rem;
+    font-size: 1rem;
     line-height: 1.55;
+    text-wrap: pretty;
 }
 
 p {
@@ -23,10 +35,20 @@ p {
 
 ul {
     margin: 0.5rem 0 0;
-    padding-left: 1.2rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+}
+
+li::marker {
+    color: var(--text-muted);
 }
 
 li + li {
+    margin-top: 0.5rem;
+}
+
+// A longer item's second paragraph
+li > p {
     margin-top: 0.35rem;
 }
 
@@ -38,13 +60,5 @@ strong {
 // Underlined, as Tailwind's reset takes it off: a link in running text can't be told apart
 // by its colour alone
 a {
-    color: var(--glow-text);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-
-    &:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-        border-radius: 2px;
-    }
+    @include text-link;
 }

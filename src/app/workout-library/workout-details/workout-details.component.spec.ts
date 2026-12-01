@@ -646,7 +646,7 @@ describe('WorkoutDetailsComponent (LIB-4)', () => {
         await open(sprints.id);
         const back = el().querySelector('.back-link')!;
 
-        expect(text(back)).toBe('chevron_left Workouts');
+        expect(text(back)).toBe('chevron_left Back to Workouts');
         expect(back.getAttribute('href')).toBe(`/library?details=${sprints.id}`);
     });
 
@@ -656,7 +656,7 @@ describe('WorkoutDetailsComponent (LIB-4)', () => {
         harness.fixture.detectChanges();
 
         const back = el().querySelector('.back-link')!;
-        expect(text(back)).toBe('chevron_left Progress');
+        expect(text(back)).toBe('chevron_left Back to Progress');
         expect(back.getAttribute('href')).toBe(`/history?run=123-${sprints.id}`);
     });
 

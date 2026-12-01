@@ -27,9 +27,10 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
         @if (url(); as url) {
             <a [href]="url" class="back-link" (click)="slide.follow($event, url, 'out')">
                 <app-icon>chevron_left</app-icon>
-                <!-- The space keeps it apart from the icon's name for anything reading the text -->
+                <!-- The space (kept by &ngsp;) keeps it apart from the icon's name for anything
+                     reading the text -->
                 <span class="back-link__label"
-                    ><span class="sr-only">Back to</span> {{ label() }}</span
+                    >&ngsp;<span class="sr-only">Back to</span> {{ label() }}</span
                 >
             </a>
         }

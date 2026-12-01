@@ -22,7 +22,9 @@
             <p id="account-code-error" class="sign-in__error" role="alert">{{ error }}</p>
         }
         <div class="sign-in__actions">
-            <button type="submit" class="btn-pill" [disabled]="busy()">Sign in</button>
+            <button type="submit" class="btn-pill" [attr.aria-disabled]="busy() || null">
+                Sign in
+            </button>
             <button type="button" class="btn-pill" (click)="useAnotherEmail()">
                 Use another email
             </button>
@@ -98,30 +100,27 @@
     <form class="sign-in__form" novalidate (submit)="sendCode($event)">
         <div class="picker-field">
             <label class="picker-field__label" for="account-email">Email</label>
-            <div class="sign-in__email-row">
-                <input
-                    class="picker-field__input sign-in__email-input"
-                    id="account-email"
-                    type="email"
-                    autocomplete="email"
-                    spellcheck="false"
-                    [formField]="emailForm.email"
-                    [attr.aria-invalid]="!!emailError()"
-                    [attr.aria-describedby]="emailDescribedBy()"
-                />
-                <button
-                    type="submit"
-                    class="btn-icon sign-in__send"
-                    aria-label="Email me a sign-in code"
-                    [disabled]="busy()"
-                >
-                    <app-icon>arrow_forward</app-icon>
-                </button>
-            </div>
+            <input
+                class="picker-field__input"
+                id="account-email"
+                type="email"
+                autocomplete="email"
+                spellcheck="false"
+                [formField]="emailForm.email"
+                [attr.aria-invalid]="!!emailError()"
+                [attr.aria-describedby]="emailDescribedBy()"
+            />
         </div>
         @if (emailMessage(); as error) {
             <p id="account-email-error" class="sign-in__error" role="alert">{{ error }}</p>
         }
+        <!-- Says what it does; busy rather than disabled while sending, so a send that fails
+             leaves focus on it to try again -->
+        <div class="sign-in__actions">
+            <button type="submit" class="btn-pill" [attr.aria-disabled]="busy() || null">
+                Email me a code
+            </button>
+        </div>
     </form>
 }
 

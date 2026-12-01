@@ -22,12 +22,15 @@ describe('YourDataComponent', () => {
     function create(signedIn = false) {
         fixture = TestBed.createComponent(YourDataComponent);
         fixture.componentRef.setInput('signedIn', signedIn);
+        // In the page, so focus can move
+        document.body.appendChild(fixture.nativeElement);
         fixture.detectChanges();
     }
 
     beforeEach(() => localStorage.clear());
     afterEach(() => {
         fixture.destroy();
+        (fixture.nativeElement as HTMLElement).remove();
         localStorage.clear();
     });
 
@@ -192,6 +195,9 @@ describe('YourDataComponent', () => {
                 "That doesn't look like what the AI wrote. Copy its whole reply, and paste it here."
             );
             expect(box.value).toBe('not json');
+            // Never disabled while it worked, so focus stays in the dialog, back on the box
+            expect(button('Import').disabled).toBe(false);
+            expect(document.activeElement).toBe(box);
             expect(status()).toBe('');
         });
 

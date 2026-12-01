@@ -19,9 +19,7 @@ test.describe('a device new to the app', () => {
             ).toBeVisible();
             await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
             await expect(page.getByRole('textbox', { name: 'Email' })).toBeVisible();
-            await expect(
-                page.getByRole('button', { name: 'Email me a sign-in code' })
-            ).toBeVisible();
+            await expect(page.getByRole('button', { name: 'Email me a code' })).toBeVisible();
             await expect(app.tabBar).toBeHidden();
             expect(await app.storageItem('setup')).toBe('due');
 

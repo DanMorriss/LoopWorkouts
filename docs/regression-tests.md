@@ -70,7 +70,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     1. Open `/`.
     2. Press **Start without an account**.
 - **Expected:**
-    1. `/` redirects to `/home`, which redirects to `/welcome`: the ∞ logo, the heading "Keep your workouts on every device" over the sign-in (Continue with Google, Email, Email me a sign-in code) and **Start without an account**, with no tab bar.
+    1. `/` redirects to `/home`, which redirects to `/welcome`: the ∞ logo, the heading "Keep your workouts on every device" over the sign-in (Continue with Google, Email, Email me a code) and **Start without an account**, with no tab bar.
     2. localStorage has `setup = "due"` once the welcome screen is shown.
     3. After Start without an account: `welcomed = "guest"`, and Today's guard sends it on to `/welcome/setup`, showing "Question 1 of 6" and "What should we call you?" with that heading focused, no Back button, Next, and Skip for now. No tab bar.
 - **Variants (same test file):**
@@ -1267,7 +1267,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 - **Stories:** SET-6 · **Priority:** P3
 - **Preconditions:** `guest()`.
 - **Steps:** On You, find About; press **Privacy notice**, ‹ You, **Terms of use**, ‹ You.
-- **Expected:** The logo, "Loop Workouts: build a workout, then let it loop.", a `mailto:dan@loopworkouts.com` link with the subject "Loop Workouts feedback"; `/privacy` and `/terms` slide in with ‹ You and You current.
+- **Expected:** The logo, "Loop Workouts: the workout timer that remembers what you lifted.", a `mailto:dan@loopworkouts.com` link with the subject "Loop Workouts feedback"; `/privacy` and `/terms` slide in with ‹ You and You current.
 
 ---
 
@@ -1362,7 +1362,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - **Stories:** SYN-3, SYN-10 · **Priority:** P1
 - **Preconditions:** `guest()`, stub as above.
 - **Steps:** 0. Open You.
-    1. Empty the field and press **Email me a sign-in code**.
+    1. Empty the field and press **Email me a code**.
     2. Type "nope"; press it.
     3. With `otp` answering 429, type "me@example.com"; press it.
     4. With `otp` aborted (offline), press it.
@@ -1377,7 +1377,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - **Stories:** SYN-3, SYN-4 · **Priority:** P1
 - **Preconditions:** `guest()` with workout "Legs"; stubs answering `otp`, `verify` and an empty pull.
 - **Steps:**
-    1. Type " me@example.com " and press Email me a sign-in code.
+    1. Type " me@example.com " and press Email me a code.
     2. After a minute (`page.clock`), press **Send another code**.
     3. Type "12a" as the code; press **Sign in**.
     4. With `verify` answering 403, press the first box and type 123456 a key at a time.

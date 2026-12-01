@@ -330,12 +330,24 @@ test.describe('help', () => {
                 '2 answers'
             );
             await expect(page.getByRole('group')).toHaveCount(2);
-            await expect(opened).toHaveCount(2);
+            // The best match opened, and kept in the address
+            await expect(opened).toHaveCount(1);
+            await expect(page).toHaveURL('/help?s=iphone');
 
             await search.fill('zzzz');
             await expect(
-                page.getByText('Nothing matches "zzzz". Try other words, or email us below.')
+                page.getByText('Nothing matches "zzzz". Try other words, or one of these.')
             ).toBeVisible();
+            // The questions asked most, in their place
+            await expect(page.getByRole('group')).toHaveCount(4);
+
+            // Following an answer's link, and coming back, finds Help as it was left
+            await search.fill('no sound');
+            await page.getByRole('link', { name: 'Open Settings' }).first().click();
+            await expect(page).toHaveURL('/settings');
+            await page.goBack();
+            await expect(search).toHaveValue('no sound');
+            await expect(page.getByText('Why is there no sound?')).toBeFocused();
 
             // As the workout page's ? links to one
             await app.goto('/help?q=starts-next-week');

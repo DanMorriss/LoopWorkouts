@@ -1,6 +1,8 @@
 @if (shown()) {
     <nav
         class="tab-bar"
+        id="tabs"
+        tabindex="-1"
         aria-label="Main"
         data-tour-tabs
         [style.--count]="tabs.length"
@@ -14,7 +16,8 @@
             <a
                 class="tab-bar__tab"
                 [class.tab-bar__tab--chosen]="i === chosen()"
-                [routerLink]="tab.path"
+                [href]="tab.path"
+                (click)="open($event, i)"
                 [attr.data-tour-tab]="tab.path"
                 [attr.aria-current]="currentFor(i)"
             >

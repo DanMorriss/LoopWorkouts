@@ -1,3 +1,5 @@
+import { isOnPage } from '../../shared/navigation/current-url';
+
 /**
  * The tab bar's tabs, in order, each named for what you come to it for: what to do today, your
  * workouts, the exercises, how you're getting on, and you. A tab is chosen on its own page, the
@@ -24,3 +26,8 @@ export const TABS = [
         holds: ['/settings', '/help', '/privacy', '/terms'],
     },
 ] as const;
+
+/** Whether the tabs show at `url`: not on the workout, nor the welcome screen, which are one thing at a time. */
+export function tabBarShown(url: string): boolean {
+    return !isOnPage(url, '/workout') && !isOnPage(url, '/welcome');
+}

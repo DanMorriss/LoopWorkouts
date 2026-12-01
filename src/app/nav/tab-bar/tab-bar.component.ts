@@ -1,17 +1,20 @@
-import { Component, computed } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { injectCurrentUrl, isOnPage, pathOf } from '../../shared/navigation/current-url';
-import { TABS } from './tabs';
+import { isPlainClick } from '../../shared/navigation/go-to-section';
+import { prefersReducedMotion } from '../../shared/reduced-motion';
+import { TABS, tabBarShown } from './tabs';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * The tabs along the bottom: Today, Workouts, Exercises, Progress and You, as on an iPhone. A
  * highlight sits behind the chosen one and slides to the next. Not on the workout page,
  * which has the whole screen; the workout shows in the bar above the tabs everywhere else.
+ * Tapping the tab you're on takes its page back to the top, as a phone's tab bar does.
  */
 @Component({
     selector: 'app-tab-bar',
-    imports: [IconComponent, RouterLink],
+    imports: [IconComponent],
     templateUrl: './tab-bar.component.html',
     styleUrl: './tab-bar.component.scss',
 })
@@ -19,10 +22,9 @@ export class TabBarComponent {
     protected readonly tabs = TABS;
     private readonly url = injectCurrentUrl();
 
-    // Not on the workout, nor the welcome screen, which are one thing at a time
-    protected readonly shown = computed(
-        () => !isOnPage(this.url(), '/workout') && !isOnPage(this.url(), '/welcome')
-    );
+    private readonly router = inject(Router);
+
+    protected readonly shown = computed(() => tabBarShown(this.url()));
     /** The chosen tab's index, or -1 when the page isn't one of theirs. */
     protected readonly chosen = computed(() =>
         TABS.findIndex(
@@ -40,5 +42,19 @@ export class TabBarComponent {
             return null;
         }
         return pathOf(this.url()) === TABS[index].path ? 'page' : 'true';
+    }
+
+    /** Goes to a tab's page, or on it already, back to its top (keeping its filters). */
+    protected open(event: MouseEvent, index: number) {
+        if (!isPlainClick(event)) {
+            return;
+        }
+        event.preventDefault();
+        const path = TABS[index].path;
+        if (pathOf(this.url()) === path) {
+            scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+        } else {
+            void this.router.navigateByUrl(path);
+        }
     }
 }

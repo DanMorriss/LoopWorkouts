@@ -400,10 +400,7 @@ test.describe('the ready-made plans', () => {
             ).toHaveCount(0);
 
             // Back to the plans, with focus on the link it came from
-            await page
-                .getByRole('link', { name: /^Ready-made plans|^Plans/ })
-                .first()
-                .click();
+            await app.backLink(/Plans$/).click();
             await expect(page).toHaveURL('/ready-made-plans');
             await expect(tabata).toBeFocused();
         }

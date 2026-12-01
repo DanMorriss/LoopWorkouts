@@ -17,6 +17,18 @@ class PageComponent {
     url = signal<string | undefined>('/account');
 }
 
+@Component({
+    imports: [TopBarComponent],
+    template: `
+        <div>
+            <app-top-bar smallTitle="Today" />
+            <h2>Good evening</h2>
+            <div style="height: 3000px"></div>
+        </div>
+    `,
+})
+class TodayComponent {}
+
 describe('TopBarComponent', () => {
     let fixture: ComponentFixture<PageComponent>;
 
@@ -44,10 +56,11 @@ describe('TopBarComponent', () => {
         await fixture.whenStable();
     }
 
-    it('has ‹ back to the page it slid in over', () => {
+    it('has ‹ back to the page it slid in over, named "Back to" it', () => {
         const link = bar().querySelector('.back-link') as HTMLAnchorElement;
         expect(link.getAttribute('href')).toBe('/account');
-        expect(link.textContent!.replace('chevron_left', '').trim()).toBe('You');
+        expect(link.textContent!.replace('chevron_left', '').trim()).toBe('Back to You');
+        expect(link.querySelector('.sr-only')!.textContent).toBe('Back to');
     });
 
     it("has no ‹ on a tab's own page", async () => {
@@ -75,5 +88,20 @@ describe('TopBarComponent', () => {
         await scrollToY(0);
         await vi.waitFor(() => expect(small()).toBeNull());
         expect(bar().classList).not.toContain('top-bar--under');
+    });
+
+    it('shows a small title of its own where it has one, as Today does over its greeting', async () => {
+        const today = TestBed.createComponent(TodayComponent);
+        today.detectChanges();
+        await today.whenStable();
+        scrollTo(0, 1000);
+        dispatchEvent(new Event('scroll'));
+        await frame();
+        await frame();
+        today.detectChanges();
+        await today.whenStable();
+
+        expect(today.nativeElement.querySelector('.top-bar__title')?.textContent).toBe('Today');
+        today.destroy();
     });
 });

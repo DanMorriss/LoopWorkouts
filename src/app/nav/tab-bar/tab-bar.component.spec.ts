@@ -43,6 +43,26 @@ describe('TabBarComponent', () => {
         ]);
     });
 
+    it('goes to a tab on a tap', async () => {
+        tabs()[2].click();
+        await fixture.whenStable();
+
+        expect(TestBed.inject(Router).url).toBe('/exercises');
+    });
+
+    it("takes the page you're on back to its top on its own tab, keeping its filters", async () => {
+        await go('/exercises?muscles=quads');
+        const page = document.createElement('div');
+        page.style.height = '5000px';
+        document.body.append(page);
+        scrollTo(0, 1500);
+        tabs()[2].click();
+        await vi.waitFor(() => expect(scrollY).toBe(0));
+
+        expect(TestBed.inject(Router).url).toBe('/exercises?muscles=quads');
+        page.remove();
+    });
+
     it('marks the page you are on, and slides the highlight to it', async () => {
         await go('/history');
 

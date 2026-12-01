@@ -60,10 +60,10 @@ describe("ReadyMadeWorkoutComponent, a ready-made plan's workout (PLN-6)", () =>
     });
 
     it.each([
-        ['today', 'chevron_left Today', '/home'],
-        ['plans', 'chevron_left Plans', '/ready-made-plans'],
-        ['plan', 'chevron_left Plans', '/ready-made-plans?from=plan'],
-        ['elsewhere', 'chevron_left Plans', '/ready-made-plans'],
+        ['today', 'chevron_left Back to Today', '/home'],
+        ['plans', 'chevron_left Back to Plans', '/ready-made-plans'],
+        ['plan', 'chevron_left Back to Plans', '/ready-made-plans?from=plan'],
+        ['elsewhere', 'chevron_left Back to Plans', '/ready-made-plans'],
     ])('goes back from %s to where the card was', async (from, label, url) => {
         await openFrom('gym-legs', from);
         const back = el().querySelector('.back-link')!;

@@ -7,6 +7,7 @@ import { injectCurrentUrl, isOnPage } from '../shared/navigation/current-url';
 import { TABS } from './tab-bar/tabs';
 import { WorkoutMorph } from './workout-morph';
 import { IconComponent } from '../shared/components/icon/icon.component';
+import { SkipToTabsComponent } from './tab-bar/skip-to-tabs.component';
 
 /** Where the workout page's back link goes if it was opened straight from an address. */
 const FALLBACK = '/library';
@@ -16,11 +17,12 @@ const FALLBACK = '/library';
  * a ⌄ link at the top left back to the page you came from, as that page has no tab bar, leaving
  * the workout running in the bar above the tabs (RunBarComponent). Other pages have their own
  * bar at the top (TopBarComponent), with the app's name left only as the heading over the
- * page's own for a screen reader; getting about is the tab bar's job (TabBarComponent).
+ * page's own for a screen reader; getting about is the tab bar's job (TabBarComponent), with
+ * Skip to tabs first, for a keyboard.
  */
 @Component({
     selector: 'app-nav',
-    imports: [IconComponent],
+    imports: [IconComponent, SkipToTabsComponent],
     templateUrl: './nav.component.html',
     styleUrl: './nav.component.scss',
 })

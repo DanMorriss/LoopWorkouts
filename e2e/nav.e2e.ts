@@ -218,8 +218,29 @@ test.describe('getting about', () => {
             await app.tab('Workouts').click();
             await expect(page).toHaveURL('/library');
             await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+            // The tab you're on takes its page back to the top, keeping its filters
+            await app.goto('/exercises?muscles=quads');
+            await page.mouse.wheel(0, 1500);
+            await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+            await app.tab('Exercises').click();
+            await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+            await expect(page).toHaveURL('/exercises?muscles=quads');
         }
     );
+
+    test('REG-NAV-04 Skip to tabs, first for a keyboard', { tag: '@p2' }, async ({ app, page }) => {
+        await app.goto('/exercises');
+        const skip = page.getByRole('link', { name: 'Skip to tabs' });
+        await expect(skip).not.toBeInViewport();
+
+        await page.keyboard.press('Tab');
+        await expect(skip).toBeFocused();
+        await expect(skip).toBeInViewport();
+        await page.keyboard.press('Enter');
+        await expect(app.tab('Exercises')).toBeFocused();
+        await expect(page).toHaveURL('/exercises');
+    });
 
     test(
         "REG-NAV-04 a page keeps its ‹ and title at the top as it's scrolled",

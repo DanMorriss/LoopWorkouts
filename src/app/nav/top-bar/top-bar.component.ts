@@ -28,7 +28,9 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
             <a [href]="url" class="back-link" (click)="slide.follow($event, url, 'out')">
                 <app-icon>chevron_left</app-icon>
                 <!-- The space keeps it apart from the icon's name for anything reading the text -->
-                <span class="back-link__label"> {{ label() }}</span>
+                <span class="back-link__label"
+                    ><span class="sr-only">Back to</span> {{ label() }}</span
+                >
             </a>
         }
         <!-- The page's heading says it to a screen reader already -->
@@ -50,6 +52,8 @@ export class TopBarComponent {
     readonly url = input<string>();
     /** The page it goes back to, e.g. "You". */
     readonly label = input('');
+    /** What it says once the page's title has scrolled up, where that isn't the title itself. */
+    readonly smallTitle = input<string>();
 
     protected readonly slide = inject(PageSlide);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -87,7 +91,7 @@ export class TopBarComponent {
         this.under.set(scrollY > 0 && bar.top <= 0);
         const heading = this.heading();
         this.titleShown.set(!!heading && heading.getBoundingClientRect().bottom <= bar.bottom);
-        this.title.set(heading?.textContent?.trim() ?? '');
+        this.title.set(this.smallTitle() ?? heading?.textContent?.trim() ?? '');
     }
 
     /** The page's title: the first <h2> after the bar in the box that holds them. */

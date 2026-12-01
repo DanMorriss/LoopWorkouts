@@ -111,6 +111,8 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     2. Visit each tab in turn, then Settings (You → Settings), `/plan` (Today → Edit plan or Make your own plan), `/setup` (Workouts → New) and `/ready-made`.
     3. On Exercises, scroll to the bottom, open an exercise near it, press **‹ Exercises**.
     4. Scroll Progress down, then press the Workouts tab.
+    5. On Exercises filtered to a muscle, scroll down and press the Exercises tab.
+    6. On Exercises, press Tab, then Enter.
 - **Expected:**
     1. The "Main" navigation has Today, Workouts, Exercises, Progress and You, with Today `aria-current="page"`.
     2. The current tab is marked as the current page on its own page, and as the current item on pages under it: You for Settings, Help, Privacy, Terms; Today for `/plan` and `/ready-made-plans`; Workouts for `/setup`, `/ready-made` and `/library/<id>`.
@@ -118,6 +120,8 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     4. Workouts opens at its top.
     5. Each tab is at least 44px wide at 320px viewport width.
     6. An exercise's page scrolled down keeps ‹ Exercises at the top of the screen, with the exercise's name small beside it once its title has gone up out of sight.
+    7. Pressing the tab you're on takes the page back to its top, keeping the filter in its address.
+    8. The first Tab shows and focuses Skip to tabs; Enter moves focus to the Exercises tab.
 - **In the pack:** a page under a tab marks it `aria-current="true"` (its own page, `"page"`). `/ready-made` now redirects to `/library`, so it isn't in the list. Coming back to Exercises also puts focus back on the card.
 
 ### REG-NAV-05 · The run bar, and back to the workout

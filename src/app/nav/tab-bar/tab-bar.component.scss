@@ -65,9 +65,12 @@
 
     @include pressed-scale(0.92);
 
+    // Outside the tab, with a gap, so it isn't taken for the chosen tab's highlight, which is
+    // the same shape; above the tabs beside it, which it reaches into
     &:focus-visible {
+        z-index: 1;
         outline: 2px solid var(--accent);
-        outline-offset: -2px;
+        outline-offset: 2px;
     }
 }
 

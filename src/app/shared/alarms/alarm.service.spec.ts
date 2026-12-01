@@ -192,7 +192,8 @@ describe('AlarmService', () => {
 
     describe('preview', () => {
         it('plays an alarm straight away, unlocking sound if needed', async () => {
-            await alarms.preview('rest');
+            // Saying how long it lasts: the rest alarm's one half-second tone
+            expect(await alarms.preview('rest')).toBe(0.5);
 
             expect(alarms.unlocked()).toBe(true);
             expect(context.scheduledNotes()).toEqual(['440@0']);
@@ -218,7 +219,7 @@ describe('AlarmService', () => {
         it('plays nothing if the browser still will not allow sound', async () => {
             context.allowResume = false;
 
-            await alarms.preview('work');
+            expect(await alarms.preview('work')).toBe(0);
 
             expect(context.scheduledNotes()).toEqual([]);
         });

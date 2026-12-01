@@ -13,11 +13,14 @@ import { injectPrefersReducedMotion } from '../shared/reduced-motion';
 import { KeepAwakeService } from '../shared/run/keep-awake.service';
 import { SettingsStore, Theme } from '../shared/state/settings-store.service';
 import { AlarmKind } from '../models/alarm-schedule';
+import { AlarmPreviewComponent } from './alarm-preview/alarm-preview.component';
 
 interface AlarmPreview {
     kind: AlarmKind;
     name: string;
     description: string;
+    /** The ring's colour it goes with, for Timed and Rest. */
+    phase?: 'work' | 'rest';
 }
 
 /** On <html> while the theme changes, so the picker's highlight can leave the sliding to the fade. */
@@ -29,7 +32,13 @@ const SWITCHING_CLASS = 'theme-switching';
  */
 @Component({
     selector: 'app-settings',
-    imports: [TopBarComponent, SwipeBackDirective, ToggleSwitchComponent, WheelPickerComponent],
+    imports: [
+        AlarmPreviewComponent,
+        TopBarComponent,
+        SwipeBackDirective,
+        ToggleSwitchComponent,
+        WheelPickerComponent,
+    ],
     templateUrl: './settings.component.html',
     styleUrl: './settings.component.scss',
 })
@@ -71,10 +80,24 @@ export class SettingsComponent {
     ];
 
     protected readonly previews: AlarmPreview[] = [
-        { kind: 'work', name: 'Timed', description: 'Two short high beeps' },
-        { kind: 'rest', name: 'Rest', description: 'One long low tone' },
-        { kind: 'finish', name: 'Finish', description: 'Three rising notes' },
-        { kind: 'countdown', name: 'Countdown', description: 'One short tick' },
+        {
+            kind: 'work',
+            name: 'Timed',
+            description: 'Two short high beeps, as a timed or rep step starts',
+            phase: 'work',
+        },
+        {
+            kind: 'rest',
+            name: 'Rest',
+            description: 'One long low tone, as a rest starts',
+            phase: 'rest',
+        },
+        { kind: 'finish', name: 'Finish', description: 'Three rising notes, at the end' },
+        {
+            kind: 'countdown',
+            name: 'Countdown',
+            description: 'One short tick, in each of the last 3 seconds',
+        },
     ];
 
     /**

@@ -1,4 +1,5 @@
 @use 'type' as *;
+@use 'interaction' as *;
 $off-color: var(--control-off); // 3:1 or more against the box, as a control's state must be
 $on-color: var(--glow);
 
@@ -25,6 +26,8 @@ $on-color: var(--glow);
     cursor: pointer;
     // Up and down scroll the page; sideways drags the knob
     touch-action: pan-y;
+    // 36px drawn, 44px to touch
+    @include hit-area(0.25rem);
     -webkit-tap-highlight-color: transparent;
 
     &:focus-visible {

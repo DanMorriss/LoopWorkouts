@@ -3,8 +3,9 @@
         <app-top-bar />
         <h2 class="account__title" id="account-title" tabindex="-1">You</h2>
 
-        <section class="account__section" aria-labelledby="sync-heading" data-tour="sync">
-            <h3 class="account__heading" id="sync-heading">Sync</h3>
+        <!-- Who's signed in and how sync is going, or signing in -->
+        <section class="account__section" aria-labelledby="account-heading" data-tour="sync">
+            <h3 class="account__heading" id="account-heading">Account</h3>
 
             @switch (account.state().status) {
                 @case ('loading') {
@@ -20,33 +21,7 @@
                         sign in on. Other settings stay a choice for each device.
                     </p>
                     <p class="account__text account__sync">{{ syncText() }}</p>
-                    <app-notes-consent />
-                    @if (confirmingDelete()) {
-                        <div
-                            class="account__ask"
-                            role="group"
-                            aria-labelledby="account-delete-warning"
-                        >
-                            <p class="account__warning" id="account-delete-warning" tabindex="-1">
-                                This deletes your account and everything of yours, on the server and
-                                on this device. It can't be undone. To keep a copy, export a backup
-                                first.
-                            </p>
-                            <div class="account__actions">
-                                <button
-                                    type="button"
-                                    class="btn-pill btn-pill--danger"
-                                    [disabled]="busy()"
-                                    (click)="deleteAccount()"
-                                >
-                                    Delete my account
-                                </button>
-                                <button type="button" class="btn-pill" (click)="cancelDelete()">
-                                    Cancel
-                                </button>
-                            </div>
-                        </div>
-                    } @else if (confirmingSignOut()) {
+                    @if (confirmingSignOut()) {
                         <div
                             class="account__ask"
                             role="group"
@@ -67,7 +42,7 @@
                                 <button
                                     type="button"
                                     class="btn-pill btn-pill--danger"
-                                    [disabled]="busy()"
+                                    [attr.aria-disabled]="busy() || null"
                                     (click)="signOut(true)"
                                 >
                                     Sign out anyway
@@ -87,18 +62,10 @@
                                 type="button"
                                 class="btn-pill"
                                 id="account-sign-out"
-                                [disabled]="busy()"
+                                [attr.aria-disabled]="busy() || null"
                                 (click)="signOut()"
                             >
                                 Sign out
-                            </button>
-                            <button
-                                type="button"
-                                class="btn-pill btn-pill--danger"
-                                id="account-delete"
-                                (click)="askToDelete()"
-                            >
-                                Delete account
                             </button>
                         </div>
                     }
@@ -113,55 +80,67 @@
             <p class="account__hint account__status" role="status">{{ message() }}</p>
         </section>
 
+        <!-- The health data an account keeps only with consent (SYN-10, CAL-6), side by side,
+             once the account's answers are known -->
+        @if (account.state().status === 'signed-in' && consentsKnown()) {
+            <section class="account__section" aria-labelledby="kept-heading">
+                <h3 class="account__heading" id="kept-heading">Kept with your account</h3>
+                <app-notes-consent />
+                <app-body-weight-consent class="account__consent" />
+            </section>
+        }
+
         <section class="account__section" aria-labelledby="profile-heading">
             <h3 class="account__heading" id="profile-heading">Profile</h3>
             <app-profile />
         </section>
-
-        <!-- This device's own choices, which don't sync: they slide in over Account -->
-        <a
-            href="/settings"
-            class="account__link"
-            aria-describedby="settings-link-hint"
-            (click)="slide.follow($event, '/settings', 'in')"
-        >
-            <mat-icon class="account__link-icon" aria-hidden="true">settings</mat-icon>
-            <span class="account__link-text">
-                <span class="account__link-name">Settings</span>
-                <span class="account__hint" id="settings-link-hint">
-                    Theme, alarms and sounds
-                </span>
-            </span>
-            <mat-icon class="account__link-chevron" aria-hidden="true">chevron_right</mat-icon>
-        </a>
-        <!-- The questions people ask (NAV-7), sliding in as Settings does -->
-        <a
-            href="/help"
-            class="account__link account__link--next"
-            aria-describedby="help-link-hint"
-            (click)="slide.follow($event, '/help', 'in')"
-        >
-            <mat-icon class="account__link-icon icon-outline" aria-hidden="true">help</mat-icon>
-            <span class="account__link-text">
-                <span class="account__link-name">Help</span>
-                <span class="account__hint" id="help-link-hint">
-                    Questions and answers, from planning to sound
-                </span>
-            </span>
-            <mat-icon class="account__link-chevron" aria-hidden="true">chevron_right</mat-icon>
-        </a>
 
         <section class="account__section" aria-labelledby="data-heading">
             <h3 class="account__heading" id="data-heading">Your data</h3>
             <app-your-data [signedIn]="account.state().status === 'signed-in'" />
         </section>
 
+        <!-- Onward to this device's own choices and the questions people ask (NAV-7), rows
+             to tap into as on a phone, sliding in over You -->
+        <nav class="account__links" aria-label="More">
+            <a
+                href="/settings"
+                class="account__link"
+                aria-describedby="settings-link-hint"
+                (click)="slide.follow($event, '/settings', 'in')"
+            >
+                <mat-icon class="account__link-icon" aria-hidden="true">settings</mat-icon>
+                <span class="account__link-text">
+                    <span class="account__link-name">Settings</span>
+                    <span class="account__hint" id="settings-link-hint">
+                        Theme, alarms and sounds
+                    </span>
+                </span>
+                <mat-icon class="account__link-chevron" aria-hidden="true">chevron_right</mat-icon>
+            </a>
+            <a
+                href="/help"
+                class="account__link"
+                aria-describedby="help-link-hint"
+                (click)="slide.follow($event, '/help', 'in')"
+            >
+                <mat-icon class="account__link-icon icon-outline" aria-hidden="true">help</mat-icon>
+                <span class="account__link-text">
+                    <span class="account__link-name">Help</span>
+                    <span class="account__hint" id="help-link-hint">
+                        Questions and answers, from planning to sound
+                    </span>
+                </span>
+                <mat-icon class="account__link-chevron" aria-hidden="true">chevron_right</mat-icon>
+            </a>
+        </nav>
+
         <!-- The ∞ logo lives here now the app opens on the library -->
         <section class="account__section" aria-labelledby="about-heading">
             <h3 class="account__heading" id="about-heading">About</h3>
             <app-loop-logo class="account__logo" />
             <p class="account__hint account__about">
-                Loop Workouts: build a workout, then let it loop.
+                Loop Workouts: the workout timer that remembers what you lifted.
             </p>
             <!-- Opens a new email, its subject filled in so feedback is easy to find -->
             <p class="account__hint account__about account__feedback">

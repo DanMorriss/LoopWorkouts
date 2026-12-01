@@ -2,6 +2,7 @@ import { Component, inject, input, signal } from '@angular/core';
 import { BackupService, ImportResult } from '../../shared/backup/backup.service';
 import { planPrompt } from '../../shared/backup/plan-prompt';
 import { ClearDeviceComponent } from '../../shared/components/clear-device/clear-device.component';
+import { DeleteAccountComponent } from '../delete-account/delete-account.component';
 import { UndoOffer, UndoService } from '../../shared/undo/undo.service';
 import { counted } from '../../shared/format-count';
 import { injectFocusAfterRender } from '../../shared/focus-after-render';
@@ -12,11 +13,12 @@ import {
 
 /**
  * Account → Your data: Export backup and Import backup (SYN-1, SYN-2), Copy AI prompt and Paste
- * plan for bringing in a plan (SYN-6), and Clear this device (SYN-9).
+ * plan for bringing in a plan (SYN-6), Clear this device (SYN-9) and, signed in, Delete account
+ * (SYN-8).
  */
 @Component({
     selector: 'app-your-data',
-    imports: [ClearDeviceComponent, PastePlanDialogComponent],
+    imports: [ClearDeviceComponent, DeleteAccountComponent, PastePlanDialogComponent],
     templateUrl: './your-data.component.html',
     styleUrl: './your-data.component.scss',
 })

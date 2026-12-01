@@ -1,6 +1,10 @@
 <p class="data__hint" id="data-hint">
-    Your workouts and history are saved on this device, and with your account if you sign in. Export
-    a backup to keep a copy of your own.
+    @if (signedIn()) {
+        Your workouts and history are saved on this device and with your account.
+    } @else {
+        Your workouts and history are saved on this device, and with your account if you sign in.
+    }
+    Export a backup to keep a copy of your own.
 </p>
 <div class="data__actions">
     <button type="button" class="btn-pill" aria-describedby="data-hint" (click)="exportBackup()">
@@ -60,3 +64,11 @@
     }
 </p>
 <app-clear-device class="data__clear" />
+
+<!-- The other thing that removes everything, beside Clear this device and away from Sign out -->
+@if (signedIn()) {
+    <p class="data__hint data__gap">
+        Done with Loop Workouts? Delete your account and everything kept with it.
+    </p>
+    <app-delete-account class="data__clear" />
+}

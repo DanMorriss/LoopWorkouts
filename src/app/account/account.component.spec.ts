@@ -122,13 +122,13 @@ describe('AccountComponent', () => {
             const input = element.querySelector<HTMLInputElement>('#account-email')!;
             expect(input.type).toBe('email');
             expect(input.autocomplete).toBe('email');
-            expect(button('Email me a sign-in code')).toBeTruthy();
+            expect(button('Email me a code')).toBeTruthy();
             // No error until something's been tried
             expect(element.querySelector('#account-email-error')).toBeNull();
         });
 
         it("says what's wrong with the email, on the field, and doesn't send", async () => {
-            await press('Email me a sign-in code');
+            await press('Email me a code');
 
             const input = element.querySelector<HTMLInputElement>('#account-email')!;
             expect(element.querySelector('#account-email-error')!.textContent).toBe(
@@ -170,7 +170,7 @@ describe('AccountComponent', () => {
         it('is ready again when come back to from Google without signing in', async () => {
             await press('Continue with Google');
             await type('account-email', 'me@example.com');
-            expect(button('Email me a sign-in code').disabled).toBe(true);
+            expect(button('Email me a code').getAttribute('aria-disabled')).toBe('true');
 
             // Back from Google: the browser shows the page as it was left
             window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
@@ -178,7 +178,7 @@ describe('AccountComponent', () => {
 
             expect(status()).toBe('');
             expect(button('Continue with Google').disabled).toBe(false);
-            expect(button('Email me a sign-in code').disabled).toBe(false);
+            expect(button('Email me a code').getAttribute('aria-disabled')).toBeNull();
         });
 
         it("says when Google can't be reached, and can be tried again", async () => {
@@ -192,7 +192,7 @@ describe('AccountComponent', () => {
 
         it('sends the code, then asks for it', async () => {
             await type('account-email', ' me@example.com ');
-            await press('Email me a sign-in code');
+            await press('Email me a code');
 
             expect(client.auth.signInWithOtp).toHaveBeenCalledWith(
                 expect.objectContaining({ email: 'me@example.com' })
@@ -208,7 +208,7 @@ describe('AccountComponent', () => {
 
         it('signs in as soon as the whole code is entered, then goes Home', async () => {
             await type('account-email', 'me@example.com');
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             await type('account-code', '123456');
 
             expect(client.auth.verifyOtp).toHaveBeenCalledOnce();
@@ -222,7 +222,7 @@ describe('AccountComponent', () => {
 
         it("says when a code didn't work, or isn't one", async () => {
             await type('account-email', 'me@example.com');
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             await type('account-code', '12');
             await press('Sign in');
             expect(element.querySelector('#account-code-error')!.textContent).toBe(
@@ -232,20 +232,28 @@ describe('AccountComponent', () => {
 
             client.auth.verifyOtp.mockResolvedValueOnce({ data: {}, error: { status: 403 } });
             await type('account-code', '654321');
-            expect(status()).toBe(
-                "That code didn't work: it may be wrong, or expired. Check it, or send another code."
+            // Under the boxes, read out at once, with the boxes emptied and the first one focused
+            const error = element.querySelector('#account-code-error')!;
+            expect(error.textContent).toBe(
+                "That code didn't work: it may be wrong, or expired. Type it again, or send another code."
             );
+            expect(error.getAttribute('role')).toBe('alert');
+            expect(element.querySelector('#account-code')!.getAttribute('aria-invalid')).toBe(
+                'true'
+            );
+            expect(document.activeElement!.id).toBe('account-code');
+            expect(element.querySelector<HTMLInputElement>('#account-code')!.value).toBe('');
             expect(navigate).not.toHaveBeenCalled();
 
-            // Sign in tries the same code again
-            await press('Sign in');
+            // Typed again, it's sent again
+            await type('account-code', '654321');
             expect(client.auth.verifyOtp).toHaveBeenCalledTimes(2);
             expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
         });
 
         it('goes back to the email on Use another email', async () => {
             await type('account-email', 'me@example.com');
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             await press('Use another email');
 
             expect(document.activeElement!.id).toBe('account-email');
@@ -254,15 +262,17 @@ describe('AccountComponent', () => {
         it("says when the email couldn't be sent, or too many have been", async () => {
             await type('account-email', 'me@example.com');
             client.auth.signInWithOtp.mockResolvedValueOnce({ data: {}, error: { status: 429 } });
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             expect(status()).toBe('Too many sign-in emails for now. Wait a while, then try again.');
 
             client.auth.signInWithOtp.mockResolvedValueOnce({ data: {}, error: { status: 500 } });
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             expect(status()).toBe(
                 "The email couldn't be sent. Check your connection and try again."
             );
             expect(element.querySelector('#account-code')).toBeNull();
+            // Never disabled while it waited, so a press that fails keeps focus on it
+            expect(button('Email me a code').disabled).toBe(false);
         });
 
         it('says how long to wait, when Supabase says', async () => {
@@ -274,7 +284,7 @@ describe('AccountComponent', () => {
                     message: 'For security purposes, you can only request this after 42 seconds.',
                 },
             });
-            await press('Email me a sign-in code');
+            await press('Email me a code');
             expect(status()).toBe(
                 'Too many sign-in emails for now. Wait 42 seconds, then try again.'
             );
@@ -300,7 +310,7 @@ describe('AccountComponent', () => {
 
             it('waits a minute after sending, counting down, then sends another', async () => {
                 await type('account-email', 'me@example.com');
-                await press('Email me a sign-in code');
+                await press('Email me a code');
                 expect(resend().disabled).toBe(true);
                 expect(resend().textContent!.trim()).toBe('Send another code in 60s');
 
@@ -324,7 +334,7 @@ describe('AccountComponent', () => {
 
             it('waits as long as Supabase says, when it sends no more yet', async () => {
                 await type('account-email', 'me@example.com');
-                await press('Email me a sign-in code');
+                await press('Email me a code');
                 await wait(60);
                 client.auth.signInWithOtp.mockResolvedValueOnce({
                     data: {},
@@ -435,6 +445,34 @@ describe('AccountComponent', () => {
             expect(clear).toHaveBeenCalledWith({ leaving: 'signed-out' });
         });
 
+        it('keeps Delete account in Your data, beside Clear this device and away from Sign out', () => {
+            const yourData = element.querySelector('app-your-data')!;
+            expect(yourData.contains(button('Delete account')!)).toBe(true);
+            expect(yourData.contains(button('Clear this device')!)).toBe(true);
+            expect(yourData.contains(button('Sign out')!)).toBe(false);
+        });
+
+        it('goes account, both consents, profile, your data, then Settings and Help', () => {
+            const headings = [...element.querySelectorAll('.account__heading')].map((h) =>
+                h.textContent!.trim()
+            );
+            expect(headings).toEqual([
+                'Account',
+                'Kept with your account',
+                'Profile',
+                'Your data',
+                'About',
+            ]);
+            const kept = element.querySelector('[aria-labelledby="kept-heading"]')!;
+            expect(kept.querySelector('#keep-notes-label')).not.toBeNull();
+            expect(kept.querySelector('#keep-weight-label')).not.toBeNull();
+            const links = element.querySelector('.account__links')!;
+            expect(
+                element.querySelector('app-your-data')!.compareDocumentPosition(links) &
+                    Node.DOCUMENT_POSITION_FOLLOWING
+            ).toBeTruthy();
+        });
+
         it('asks before deleting the account, with focus on the warning', async () => {
             await press('Delete account');
 
@@ -444,7 +482,7 @@ describe('AccountComponent', () => {
             expect(client.rpc).not.toHaveBeenCalledWith('delete_my_account');
 
             await press('Cancel');
-            expect(document.activeElement!.id).toBe('account-delete');
+            expect(document.activeElement).toBe(button('Delete account'));
         });
 
         it('deletes the account, then removes its data from this device too', async () => {
@@ -511,48 +549,55 @@ describe('AccountComponent', () => {
     });
 
     describe('keeping the body weight with the account (CAL-6)', () => {
-        const box = () => element.querySelector<HTMLInputElement>('#body-weight-consent');
+        /** The switch, beside notes' under Kept with your account. */
+        const weightSwitch = () =>
+            element.querySelector<HTMLButtonElement>('[aria-labelledby="keep-weight-label"]');
+        const on = () => weightSwitch()!.getAttribute('aria-checked');
         const hint = () => element.querySelector('#body-weight-hint')!.textContent!.trim();
         async function toggle() {
-            box()!.click();
+            weightSwitch()!.click();
             await settle();
         }
 
         it("isn't offered signed out", async () => {
             await create();
-            expect(box()).toBeNull();
+            expect(weightSwitch()).toBeNull();
+            expect(text()).not.toContain('Kept with your account');
             expect(hint()).toBe('For calories burnt. Kept on this device only');
         });
 
-        it('signed in, asks for consent, saves it when ticked, and withdraws it unticked', async () => {
+        it('signed in, asks for consent, saves it switched on, and withdraws it off', async () => {
             await create('me@example.com');
             expect(client.rpc).toHaveBeenCalledWith('my_body_weight_consent');
-            expect(box()!.checked).toBe(false);
-            expect(box()!.closest('label')!.textContent).toContain(
-                'I agree that my body weight, which is health data, is kept with my account'
+            expect(on()).toBe('false');
+            expect(element.querySelector('#keep-weight-label')!.textContent).toBe(
+                'Keep body weight with my account'
+            );
+            expect(element.querySelector('#keep-weight-hint')!.textContent).toContain(
+                'Body weight is health data, so it stays on this device.'
             );
 
             await toggle();
             expect(client.rpc).toHaveBeenCalledWith('give_body_weight_consent', {
                 notice_date: '2026-11-21',
             });
-            expect(box()!.checked).toBe(true);
+            expect(on()).toBe('true');
             expect(hint()).toBe('For calories burnt. Kept with your account');
-            expect(status()).toContain('Agreed on 14 November 2026.');
+            expect(text()).toContain('Agreed on 14 November 2026.');
 
             await toggle();
             expect(client.rpc).toHaveBeenCalledWith('withdraw_body_weight_consent');
-            expect(box()!.checked).toBe(false);
+            expect(on()).toBe('false');
             expect(hint()).toBe('For calories burnt. Kept on this device only');
         });
 
-        it("says when it couldn't be saved, leaving the tick as it was", async () => {
+        it("says when it couldn't be saved, putting the switch back", async () => {
             await create('me@example.com');
             client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'down' } });
 
             await toggle();
 
-            expect(box()!.checked).toBe(false);
+            expect(on()).toBe('false');
             expect(status()).toContain("That couldn't be saved.");
         });
 
@@ -579,7 +624,7 @@ describe('AccountComponent', () => {
         });
     });
 
-    describe('below sync', () => {
+    describe('after your data', () => {
         beforeEach(() => create());
 
         it('links to Settings, saying what is in it, sliding it in', () => {

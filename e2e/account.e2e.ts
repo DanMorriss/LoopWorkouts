@@ -10,7 +10,7 @@ const legs = workout('Legs', { steps: [timed(30, 'Squats')] });
 /** The You tab's sign-in. */
 const signIn = (page: import('@playwright/test').Page) => ({
     email: page.getByRole('textbox', { name: 'Email' }),
-    send: page.getByRole('button', { name: 'Email me a sign-in code' }),
+    send: page.getByRole('button', { name: 'Email me a code' }),
     /** The first of the code's six boxes, which takes a whole code typed or filled into it. */
     code: page.getByRole('group', { name: 'Code' }).getByRole('textbox', { name: 'Digit 1 of 6' }),
     submit: page.getByRole('button', { name: 'Sign in', exact: true }),
@@ -97,13 +97,15 @@ test.describe('signing in by email', () => {
         // A digit to a box, each moving on to the next
         await form.code.click();
         await page.keyboard.type('123456');
-        await expect(page.getByRole('textbox', { name: 'Digit 6 of 6' })).toBeFocused();
-        // Sent as soon as the last digit's in, with nothing to press
+        // Sent as soon as the last digit's in, with nothing to press; turned down, the boxes
+        // are emptied and the first is focused, to type it again
         await expect(
-            page.getByText(
-                "That code didn't work: it may be wrong, or expired. Check it, or send another code."
-            )
+            page.getByRole('alert').filter({
+                hasText:
+                    "That code didn't work: it may be wrong, or expired. Type it again, or send another code.",
+            })
         ).toBeVisible();
+        await expect(page.getByRole('textbox', { name: 'Digit 1 of 6' })).toBeFocused();
         expect(supabase.callsTo('auth/v1/verify')).toHaveLength(1);
 
         supabase.verify = 200;
@@ -118,11 +120,17 @@ test.describe('signing in by email', () => {
         expect(JSON.stringify(supabase.callsTo('rpc/push_records')[0].body)).toContain('"Legs"');
 
         await app.tab('You').click();
-        const sync = page.getByRole('region', { name: 'Sync' });
-        await expect(sync.getByText('Signed in as me@example.com.')).toBeVisible();
-        await expect(sync.getByText(/Synced at /)).toBeVisible();
-        await expect(sync.getByRole('button', { name: 'Sign out' })).toBeVisible();
-        await expect(sync.getByRole('button', { name: 'Delete account' })).toBeVisible();
+        const account = page.getByRole('region', { name: 'Account' });
+        await expect(account.getByText('Signed in as me@example.com.')).toBeVisible();
+        await expect(account.getByText(/Synced at /)).toBeVisible();
+        await expect(account.getByRole('button', { name: 'Sign out' })).toBeVisible();
+        // Delete account is in Your data, away from Sign out
+        await expect(account.getByRole('button', { name: 'Delete account' })).toHaveCount(0);
+        await expect(
+            page
+                .getByRole('region', { name: 'Your data' })
+                .getByRole('button', { name: 'Delete account' })
+        ).toBeVisible();
         // An account that keeps notes already isn't asked again
         await expect(
             page.getByRole('switch', { name: 'Keep notes with my account' })

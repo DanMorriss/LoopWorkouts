@@ -22,12 +22,15 @@ describe('YourDataComponent', () => {
     function create(signedIn = false) {
         fixture = TestBed.createComponent(YourDataComponent);
         fixture.componentRef.setInput('signedIn', signedIn);
+        // In the page, so focus can move
+        document.body.appendChild(fixture.nativeElement);
         fixture.detectChanges();
     }
 
     beforeEach(() => localStorage.clear());
     afterEach(() => {
         fixture.destroy();
+        (fixture.nativeElement as HTMLElement).remove();
         localStorage.clear();
     });
 
@@ -42,6 +45,18 @@ describe('YourDataComponent', () => {
         create(true);
         expect(text()).toContain('That signs this device out too');
         expect(fixture.nativeElement.querySelector('app-clear-device')).not.toBeNull();
+    });
+
+    it('says where your data is kept, and offers Delete account, only while signed in', () => {
+        create();
+        expect(text()).toContain('saved on this device, and with your account if you sign in.');
+        expect(fixture.nativeElement.querySelector('app-delete-account')).toBeNull();
+        fixture.destroy();
+
+        create(true);
+        expect(text()).toContain('saved on this device and with your account.');
+        expect(text()).not.toContain('if you sign in');
+        expect(fixture.nativeElement.querySelector('app-delete-account')).not.toBeNull();
     });
 
     describe('backup', () => {
@@ -176,9 +191,12 @@ describe('YourDataComponent', () => {
 
             const alert = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement;
             expect(alert.textContent!.trim()).toBe(
-                "That isn't the JSON the AI wrote. Copy its code block, and paste it here."
+                "That doesn't look like a plan from the AI. Copy its whole reply, and paste it here."
             );
             expect(box.value).toBe('not json');
+            // Focus stays in the dialog, on the box, to try again
+            expect(document.activeElement).toBe(box);
+            expect(button('Import').disabled).toBe(false);
             expect(status()).toBe('');
         });
 

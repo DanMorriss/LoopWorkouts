@@ -47,7 +47,10 @@ describe('ClearDeviceComponent', () => {
         await press('Clear everything');
 
         expect(clear).toHaveBeenCalledTimes(1);
-        expect(button('Clear everything').disabled).toBe(true);
+        expect(button('Clear everything').getAttribute('aria-disabled')).toBe('true');
+        // Busy, it says so but keeps focus, and a second press does nothing
+        await press('Clear everything');
+        expect(clear).toHaveBeenCalledTimes(1);
     });
 
     it('goes back to the button on Cancel, with focus on it', async () => {

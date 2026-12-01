@@ -6,6 +6,7 @@
 
 .sign-in__hint {
     margin: 0;
+    text-wrap: pretty;
     font-size: 0.85rem;
     color: var(--text-muted);
 }
@@ -61,7 +62,6 @@
     border: 1px solid transparent;
     border-radius: 999px;
     font: inherit;
-    font-size: 0.95rem;
     font-weight: 500;
     cursor: pointer;
     transition: scale 0.2s ease-out;
@@ -112,16 +112,4 @@
         flex: 1;
         border-top: 1px solid var(--border-soft);
     }
-}
-
-// The email field with its send button beside it, as one step
-.sign-in__email-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.sign-in__email-input {
-    flex: 1;
-    min-width: 0;
 }

@@ -99,7 +99,8 @@
         outline-offset: 4px;
     }
 
-    &:disabled {
+    &:disabled,
+    &[aria-disabled='true'] {
         filter: saturate(0.2);
         opacity: 0.5;
         box-shadow: none;
@@ -199,7 +200,9 @@
         outline-offset: 3px;
     }
 
-    &:disabled {
+    // Busy buttons say so with aria-disabled rather than disabled, so they keep focus
+    &:disabled,
+    &[aria-disabled='true'] {
         opacity: 0.4;
         cursor: not-allowed;
     }

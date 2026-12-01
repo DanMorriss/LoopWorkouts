@@ -13,7 +13,6 @@ import { email, form, FormField, pattern, required } from '@angular/forms/signal
 import { AccountService, SendResult } from '../account.service';
 import { SIGN_IN_PROVIDERS, SignInProvider } from '../account-client';
 import { injectFocusAfterRender } from '../../shared/focus-after-render';
-import { IconComponent } from '../../shared/components/icon/icon.component';
 import { CodeInputComponent, CODE_LENGTH } from './code-input/code-input.component';
 import { ResendCodeComponent } from './resend-code/resend-code.component';
 import { counted } from '../../shared/format-count';
@@ -38,7 +37,7 @@ function tooManyMessage(wait: number | null): string {
  */
 @Component({
     selector: 'app-sign-in',
-    imports: [CodeInputComponent, FormField, IconComponent, ResendCodeComponent],
+    imports: [CodeInputComponent, FormField, ResendCodeComponent],
     templateUrl: './sign-in.component.html',
     styleUrl: './sign-in.component.scss',
     // Supabase's code loads as soon as the form's used, so it's there by the time it's sent
@@ -93,6 +92,11 @@ export class SignInComponent {
         this.codeForm.code().touched() ? this.codeForm.code().errors().at(0)?.message : undefined
     );
 
+    /** Why the server turned the code down, until it's tried again. */
+    private readonly codeProblem = signal<string | null>(null);
+    /** The code's own problem, or else the server's, shown under the boxes. */
+    protected readonly shownCodeError = computed(() => this.codeError() ?? this.codeProblem());
+
     private readonly codeInput = viewChild(CodeInputComponent);
 
     /** The provider being gone to, until the page has left for it. */
@@ -137,6 +141,9 @@ export class SignInComponent {
      */
     protected async sendCode(event: Event) {
         event.preventDefault();
+        if (this.busy()) {
+            return;
+        }
         this.emailForm.email().markAsTouched();
         if (this.emailForm().invalid()) {
             this.focus('account-email');
@@ -169,6 +176,7 @@ export class SignInComponent {
         // Focus goes back to the code either way, as this button's off while it waits
         if (result.status === 'sent') {
             this.codeForm().reset({ code: '' });
+            this.codeProblem.set(null);
             this.resendAt.set(Date.now() + RESEND_AFTER_MS);
             this.message.set(`We've sent another code to ${address}.`);
             // The emptied code's first box, once it's shown empty
@@ -205,15 +213,19 @@ export class SignInComponent {
             this.codeInput()?.focus();
             return;
         }
+        this.codeProblem.set(null);
         this.busy.set(true);
         const signedIn = await this.account.enterCode(address, this.codeModel().code);
         this.busy.set(false);
         if (signedIn) {
             this.signedIn.emit();
         } else {
-            this.message.set(
-                "That code didn't work: it may be wrong, or expired. Check it, or send another code."
+            // Emptied, so the code can be typed again straight away from its first box
+            this.codeForm().reset({ code: '' });
+            this.codeProblem.set(
+                "That code didn't work: it may be wrong, or expired. Type it again, or send another code."
             );
+            this.focus('account-code');
         }
     }
 
@@ -221,6 +233,7 @@ export class SignInComponent {
     protected useAnotherEmail() {
         this.sentTo.set(null);
         this.message.set('');
+        this.codeProblem.set(null);
         this.codeModel.set({ code: '' });
         this.focus('account-email');
     }

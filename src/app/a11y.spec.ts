@@ -1005,7 +1005,7 @@ for (const theme of ['dark', 'light'] as const) {
                 accountClient.change(sessionFor('me@example.com'));
                 await open('/account');
                 await expectNoViolations();
-                click('#account-delete');
+                click('app-delete-account button');
                 await settle();
                 await expectNoViolations();
             });

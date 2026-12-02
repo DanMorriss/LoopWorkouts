@@ -44,7 +44,7 @@ const APP_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'get-started',
-                text: "Start here: add a few workouts, then plan your week. Once you have, Today shows what's due and how your week's going.",
+                text: "Start here: a ready-made week for your goal and kit, planned in one tap, or a workout to try first. Then Today shows what's due and how your week's going.",
             },
             {
                 part: 'week',
@@ -306,6 +306,11 @@ const PLAN_STOPS: readonly TourStop[] = [
     {
         title: 'Your week',
         parts: [
+            // With nothing planned, the ready-made weeks at the top come first
+            {
+                part: 'plan-start',
+                text: 'Start here: a ready-made week for your goal and kit, its workouts planned in one tap. You can change it after.',
+            },
             {
                 part: 'plan-today',
                 text: "Your week, the same every week, as Today shows it. Pick a day to see what's on it, and Add a workout at its foot, of yours or a ready-made one. Swap swaps it with another day.",
@@ -324,11 +329,16 @@ const PLAN_STOPS: readonly TourStop[] = [
         text: "Once a workout's planned, it says how it's going this week: Done, Missed if its day went by, or Due today. From next week means it was planned after its day had gone.",
     },
     {
-        title: 'Ready-made plans',
+        title: 'Another way',
         parts: [
             {
                 part: 'plan-ready-made',
                 text: 'Or start from a ready-made week for your goal and kit, which sets up its workouts and plan in one go.',
+            },
+            // With nothing planned, where the ready-made weeks were the first stop
+            {
+                part: 'plan-today',
+                text: 'Or plan your own, a day at a time: pick a day, then Add a workout, of yours or a ready-made one.',
             },
         ],
         text: 'Or start from a ready-made week for your goal and kit.',

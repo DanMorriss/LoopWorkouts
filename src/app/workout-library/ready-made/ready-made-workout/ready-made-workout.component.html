@@ -13,6 +13,17 @@
                 }
             </ul>
 
+            <!-- To try it before using its plan, as from a workout's details on Workouts -->
+            <button
+                type="button"
+                class="btn-main preview__start"
+                [attr.aria-label]="'Start ' + workout.title"
+                (click)="startIt(workout.id)"
+            >
+                <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                Start workout
+            </button>
+
             <section class="preview__section" aria-labelledby="ready-made-steps">
                 <h3 id="ready-made-steps" class="preview__heading">What's in it</h3>
                 <app-workout-outline [workout]="workout" [exerciseUrl]="exerciseUrl" />

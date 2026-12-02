@@ -173,7 +173,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     2. Press **Use this plan**.
     3. Press **Undo**.
 - **Expected:**
-    1. No This week card and no logo; **Get started** shows "No equipment, 3 days" with its days ("Mon Bodyweight basics", …), **Use this plan** (the main button), no dots (it's the only plan with no equipment), **All plans** and **Make your own plan** (to `/plan`).
+    1. No This week card and no logo; **Get started** shows "No equipment, 3 days" with its days ("Mon Bodyweight basics", …), **Use this plan** (the main button), no dots (it's the only plan with no equipment), **All plans** and **Make your own plan** (to `/plan`), then "Not ready for a week? Try one first:" with Cardio intervals (the plan's for Wednesday) and **Start**.
     2. Workouts now has Bodyweight basics, Cardio intervals, Core in 15 and Tabata; Get started is replaced by This week, its days screen readers hear as tabs ("Monday: Bodyweight basics, from next week", …), with today, Wednesday, picked and Cardio intervals under it with Start; the Undo bar says "Your week is planned: No equipment, 3 days"; focus is on **Edit plan**.
     3. The four workouts are gone, `week-plan` is back to empty, and Get started is back.
 - **In the pack:** Use this plan plans the ready-made workouts **as they are** (nothing is copied into your workouts), and as it's planned on a Wednesday, Monday's says "from next week" (PLN-3) and Friday's "to come". Focus ends on Edit plan, with Undo still in the bar (B1, fixed 2026-11-10).
@@ -190,7 +190,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     5. Pick nothing: press ‹ Back. Then press the ✕ named "Take Push off Thursday".
     6. Press Add on Thursday, then **Make a new workout**.
 - **Expected:**
-    1. Today's This week says "Nothing planned yet." with a ready-made plan's **Use this plan** as the main button and **All plans** and **Make your own plan** under it. The Plan page slides in at `/plan` with ‹ Today, the title Plan, and every day saying "Nothing planned"; Today stays current in the tab bar.
+    1. Today's This week says "Nothing planned yet." with a ready-made plan's **Use this plan** as the main button and **All plans** and **Make your own plan** under it. The Plan page slides in at `/plan` with ‹ Today, the title Plan, no moons in the week, and the open day saying "Nothing planned yet." (not "Rest day"); Today stays current in the tab bar.
     2. A dialog "Plan on Thursday" opens with **Make a new workout** first, then Legs and Push; Escape closes it and focus is back on Thursday's Add.
     3. Thursday lists Push; focus is on Thursday's Add; a live region says "Push planned on Thursday".
     4. Push says "Planned" and can't be picked.
@@ -515,7 +515,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 - **Stories:** LIB-1, LIB-6 · **Priority:** P1
 - **Preconditions:** `guest()`, no workouts.
 - **Steps:** Open Workouts; press **New**.
-- **Expected:** "Workouts" with **New**; "Start any of these, or make your own with New."; the 18 ready-made workouts, A to Z, each with its Ready-made badge. New opens `/setup`.
+- **Expected:** "Workouts" with **New**; "Start any of these, or make your own with New."; the 23 ready-made workouts, A to Z, with no Ready-made badge while none are yours (since 2026-12-02). New opens `/setup`.
 - **In the pack:** the empty list of the first version is gone: since 2026-11-06 the ready-made workouts are on the same list (LIB-6).
 
 ### REG-LIB-02 · What a card says, opening it and starting it

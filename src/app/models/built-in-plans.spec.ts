@@ -3,6 +3,7 @@ import {
     builtInPlanEquipment,
     canDoPlanWith,
     plansForYou,
+    workoutToTry,
     plansFor,
     planWorkouts,
     withoutActiveRest,
@@ -143,5 +144,20 @@ describe('withoutActiveRest', () => {
         }
         const gym = BUILT_IN_PLANS.find((p) => p.title === '3-day beginner gym')!;
         expect(withoutActiveRest(gym).days.map((day) => day.length)).toEqual([1, 0, 1, 0, 1, 0, 0]);
+    });
+});
+
+describe('workoutToTry', () => {
+    const kettlebell = BUILT_IN_PLANS.find((plan) => plan.title === 'Kettlebell, 3 days')!;
+
+    it("is the plan's training on the day, not its active rest", () => {
+        // Wednesday: the swing ladder, then core
+        expect(workoutToTry(kettlebell, 2).id).toBe('builtin:kettlebell-swing-ladder');
+    });
+
+    it('is its first training on a day with none', () => {
+        expect(workoutToTry(kettlebell, 6).id).toBe('builtin:kettlebell-full-body');
+        // Tuesday, a day of active rest
+        expect(workoutToTry(kettlebell, 1).id).toBe('builtin:kettlebell-full-body');
     });
 });

@@ -60,6 +60,13 @@ describe('WorkoutLibraryComponent', () => {
         return fixture.nativeElement.querySelector(selector);
     }
 
+    function search(query: string) {
+        const input = el<HTMLInputElement>('#library-search')!;
+        input.value = query;
+        input.dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+    }
+
     function click(element: HTMLElement | null) {
         expect(element, 'element to click').not.toBeNull();
         element!.click();
@@ -80,7 +87,7 @@ describe('WorkoutLibraryComponent', () => {
     describe('with none of your own', () => {
         beforeEach(() => create());
 
-        it('lists the ready-made ones A to Z, each with its badge, under a line on them', () => {
+        it('lists the ready-made ones A to Z, without badges as all are, under a line on them', () => {
             expect(text()).toContain('Start any of these, or make your own with New.');
             const titles = all('.workout-card__title').map((t) => t.textContent!.trim());
             expect(titles).toHaveLength(BUILT_IN_WORKOUTS.length);
@@ -92,8 +99,49 @@ describe('WorkoutLibraryComponent', () => {
                     [...inIt].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
                 );
             }
-            expect(all('.workout-card app-ready-made-badge')).toHaveLength(titles.length);
+            expect(all('.workout-card app-ready-made-badge')).toHaveLength(0);
             expect(own()).toHaveLength(0);
+        });
+
+        it('puts the few for your equipment first, under their own heading', () => {
+            TestBed.inject(SettingsStore).update({ myEquipment: ['kettlebell'] });
+            fixture.detectChanges();
+
+            const headings = () => all('.library__section').map((h) => h.textContent!.trim());
+            const forYou = () =>
+                all('[data-section="for-you"] .workout-card__title').map((t) =>
+                    t.textContent!.trim()
+                );
+            expect(headings()).toEqual(['For your equipment', 'More ready-made', 'Stretches']);
+            expect(forYou()).toEqual([
+                'Kettlebell AMRAP',
+                'Kettlebell full body',
+                'Kettlebell swing ladder',
+            ]);
+
+            // Searched, it's one list again
+            search('swing');
+            expect(forYou()).toEqual([]);
+        });
+
+        it('says how to have some with My own or Favourites, rather than a search to change', () => {
+            const chip = (name: string) =>
+                all('.library-filters__chip').find((c) => c.textContent!.includes(name))!;
+
+            click(chip('My own'));
+            expect(el('.library__count')?.textContent).toContain('None of your own yet');
+            expect(el('.library__none')?.textContent).toContain('Make one with New');
+            expect(text()).not.toContain('Start any of these');
+
+            click(chip('My own'));
+            click(chip('Favourites'));
+            expect(el('.library__count')?.textContent).toContain('No favourites yet');
+            expect(el('.library__none')?.textContent).toContain('Tap the heart on a workout');
+
+            // A search that finds nothing is still about the search
+            search('zumba');
+            expect(el('.library__count')?.textContent).toContain('No workouts with "zumba"');
+            expect(el('.library__none')?.textContent).toContain("Try an exercise's name");
         });
 
         it('slides in setup from New', () => {
@@ -192,6 +240,10 @@ describe('WorkoutLibraryComponent', () => {
             expect(readyMade.indexOf('20-minute AMRAP')).toBeLessThan(
                 readyMade.indexOf('Gym legs')
             );
+            // Those using it before those needing nothing
+            expect(readyMade.indexOf('Kettlebell AMRAP')).toBeLessThan(
+                readyMade.indexOf('20-minute AMRAP')
+            );
         });
 
         it('labels a workout with a blank title as "Untitled workout"', () => {
@@ -229,12 +281,6 @@ describe('WorkoutLibraryComponent', () => {
         });
 
         describe('searching and filtering', () => {
-            function search(query: string) {
-                const input = el<HTMLInputElement>('#library-search')!;
-                input.value = query;
-                input.dispatchEvent(new Event('input'));
-                fixture.detectChanges();
-            }
             const favouritesChip = () =>
                 all('.library-filters__chip').find((chip) =>
                     chip.textContent?.includes('Favourites')
@@ -531,12 +577,6 @@ describe('WorkoutLibraryComponent', () => {
                 .find((o) => o.textContent!.includes(source))!
                 .querySelector('input')!;
             input.click();
-            fixture.detectChanges();
-        }
-        function search(query: string) {
-            const input = el<HTMLInputElement>('#library-search')!;
-            input.value = query;
-            input.dispatchEvent(new Event('input'));
             fixture.detectChanges();
         }
 

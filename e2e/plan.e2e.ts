@@ -47,6 +47,11 @@ test.describe('a new guest', () => {
             await expect(
                 getStarted.getByRole('link', { name: 'Make your own plan' })
             ).toBeVisible();
+            // Or a workout to try first: the plan's for today, a Wednesday
+            await expect(getStarted).toContainText('Not ready for a week? Try one first:');
+            await expect(
+                getStarted.getByRole('button', { name: 'Start Cardio intervals' })
+            ).toBeVisible();
 
             await getStarted.getByRole('button', { name: 'Use No equipment, 3 days' }).click();
             const week = page.getByRole('region', { name: 'This week' });
@@ -109,12 +114,13 @@ test.describe('planning by hand', () => {
         await expect(app.heading('Plan')).toBeVisible();
         await expect(app.backLink('Today')).toBeVisible();
         await expect(app.tab('Today')).toHaveAttribute('aria-current', 'true');
-        // With nothing planned, a ready-made week first, then each day to fill
+        // With nothing planned, a ready-made week first, then each day to fill: not yet planned,
+        // rather than a rest day
         await expect(
             page.getByRole('region', { name: 'Start with a ready-made week' })
         ).toBeVisible();
         for (const name of ['Monday', 'Tuesday', 'Thursday', 'Sunday']) {
-            await expect(await show(page, name)).toContainText('Rest day. Nothing planned.');
+            await expect(await show(page, name)).toContainText('Nothing planned yet.');
         }
 
         const thursday = await show(page, 'Thursday');

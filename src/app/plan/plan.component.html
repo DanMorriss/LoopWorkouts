@@ -24,6 +24,7 @@
             class="plan__week"
             data-tour="plan-today"
             [days]="view.weekDays()"
+            [unplanned]="!hasPlan()"
             [picked]="picked()"
             [dropOn]="dropOn()"
             (pick)="pick($event)"
@@ -38,7 +39,8 @@
             </p>
         }
 
-        <!-- Every day under the week, so it reads at a glance; the picked one opened to change -->
+        <!-- Every day under the week, so it reads at a glance; the picked one opened to change.
+             With nothing planned, only the picked one, as the others would be a list of nothing -->
         <div
             class="plan__days"
             role="tabpanel"
@@ -95,10 +97,15 @@
                                     }
                                 </ul>
                             } @else {
-                                <p class="plan__rest">
-                                    <app-icon class="icon-outline">bedtime</app-icon>
-                                    Rest day. Nothing planned.
-                                </p>
+                                <!-- A rest day in a planned week; in an empty one, just empty -->
+                                @if (hasPlan()) {
+                                    <p class="plan__rest">
+                                        <app-icon class="icon-outline">bedtime</app-icon>
+                                        Rest day. Nothing planned.
+                                    </p>
+                                } @else {
+                                    <p class="plan__rest">Nothing planned yet.</p>
+                                }
                             }
                         </div>
                         @if (view.canAdd(day.day)) {
@@ -129,7 +136,7 @@
                             </button>
                         }
                     </section>
-                } @else {
+                } @else if (hasPlan()) {
                     <app-plan-day-summary
                         role="region"
                         [attr.aria-labelledby]="'plan-day-' + day.day"

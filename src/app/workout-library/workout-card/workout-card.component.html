@@ -33,7 +33,7 @@
                 >
                     {{ title() || 'Untitled workout' }}
                 </span>
-                @if (readyMade()) {
+                @if (badged()) {
                     <app-ready-made-badge class="workout-card__badge" />
                 }
                 <span class="workout-card__summary">{{ summary().text }} {{ rounds() }}</span>
@@ -60,7 +60,7 @@
         }
     </a>
     <span class="sr-only" [id]="'workout-summary-' + workout().id">
-        {{ readyMade() ? 'Ready-made. ' : '' }}{{ summary().spoken }}{{ spokenRounds()
+        {{ badged() ? 'Ready-made. ' : '' }}{{ summary().spoken }}{{ spokenRounds()
         }}{{ spokenTime() }}{{ spokenWorks() }}
     </span>
 

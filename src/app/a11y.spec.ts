@@ -485,7 +485,10 @@ for (const theme of ['dark', 'light'] as const) {
 
         describe('ready-made workouts', () => {
             it('listed on Workouts with their badges, the filters and equipment open', async () => {
-                await TestBed.inject(WorkoutStore).loadReadyMade();
+                const store = TestBed.inject(WorkoutStore);
+                await store.loadReadyMade();
+                // With one of yours, so the ready-made ones have their badges
+                store.addWorkout(sprints);
                 await open('/library');
                 expect(
                     fixture.nativeElement.querySelector('.workout-card app-ready-made-badge')

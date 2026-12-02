@@ -128,7 +128,15 @@ export function planWorkouts(plan: Pick<BuiltInPlan, 'days'>): BuiltInWorkout[] 
     });
 }
 
-/** Everything a plan's workouts need, as `builtInWorkoutEquipment()` has it for one. */
+/**
+ * A plan's workout to try on its own, before planning a week with it: its training on
+ * `weekday` (0 for Monday), as that's the day it would be done, else its first training.
+ */
+export function workoutToTry(plan: Pick<BuiltInPlan, 'days'>, weekday: number): BuiltInWorkout {
+    const training = planWorkouts(plan).filter((workout) => !isActiveRest(workout));
+    return training.find((workout) => plan.days[weekday].includes(workout.id)) ?? training[0];
+}
+
 /**
  * `plan` without its active rest (its mobility days), for those who'd rather rest: those days
  * are left empty, and its training days stay as they are.
@@ -142,6 +150,7 @@ export function withoutActiveRest(plan: BuiltInPlan): BuiltInPlan {
     return { ...plan, days: plan.days.map((day) => day.filter((id) => !rest.has(id))) };
 }
 
+/** Everything a plan's workouts need, as `builtInWorkoutEquipment()` has it for one. */
 export function builtInPlanEquipment(plan: Pick<BuiltInPlan, 'days'>): EquipmentNeed[] {
     return builtInWorkoutEquipment({
         blocks: planWorkouts(plan).flatMap((workout) => workout.blocks),

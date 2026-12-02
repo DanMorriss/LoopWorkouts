@@ -72,6 +72,11 @@ export class WorkoutCardComponent {
     readonly menuOpen = input(false);
     /** Whether it's the workout just saved in Create, which the library points out. */
     readonly highlighted = input(false);
+    /**
+     * Whether a ready-made one says so: not while none are yours, as then they all are, and a
+     * badge on every card says nothing.
+     */
+    readonly badge = input(true);
 
     readonly started = output<void>();
     readonly menuToggled = output<void>();
@@ -91,6 +96,8 @@ export class WorkoutCardComponent {
     protected readonly detailsUrl = computed(() => `/library/${this.workout().id}`);
     /** A ready-made workout (LIB-6), which can't be changed or deleted, only copied. */
     protected readonly readyMade = computed(() => isReadyMade(this.workout()));
+    /** Whether it shows and says it's ready-made. */
+    protected readonly badged = computed(() => this.badge() && this.readyMade());
     protected readonly title = computed(() => this.workout().title.trim());
     /** Used in accessible names, e.g. "Start Sprints" or "Start workout". */
     protected readonly name = computed(() => this.title() || 'workout');

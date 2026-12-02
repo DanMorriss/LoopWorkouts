@@ -18,14 +18,14 @@ test.describe('no workouts of my own', () => {
             await expect(
                 page.getByText('Start any of these, or make your own with New.')
             ).toBeVisible();
-            // The 23 ready-made ones, A to Z, each with its badge, the 4 of stretches last
+            // The 23 ready-made ones, A to Z, the 4 of stretches last, with no badges, as all are
             await expect(library.cards).toHaveCount(23);
             const titles = await library.titles();
             for (const part of [titles.slice(0, -4), titles.slice(-4)]) {
                 expect(part).toEqual([...part].sort((a, b) => a.localeCompare(b)));
             }
             expect(titles.slice(-4).every((title) => /stretch|Mobility/.test(title))).toBe(true);
-            await expect(library.card('Gym legs')).toContainText('Ready-made');
+            await expect(library.card('Gym legs')).not.toContainText('Ready-made');
 
             await page.getByRole('button', { name: 'New workout' }).click();
             await expect(page).toHaveURL('/setup');

@@ -178,6 +178,16 @@ describe('PlanComponent', () => {
         expect(text(el().querySelector('.plan__so-far')!)).toBe('Your plan starts next week');
     });
 
+    it('shows an empty week as not planned yet, not as a week of rest days', async () => {
+        await open();
+
+        expect(el().querySelectorAll('app-plan-day-summary')).toHaveLength(0);
+        expect(text(el().querySelector('.plan__rest')!)).toBe('Nothing planned yet.');
+        expect(el().querySelectorAll('.week-day__icon app-icon')).toHaveLength(0);
+        expect(el().querySelector('[data-tour="plan-start"]')).not.toBeNull();
+        expect(el().querySelector('#plan-add-2')).not.toBeNull();
+    });
+
     it('lists every day under the week, the picked one open, and opens another pressed', async () => {
         const plan = TestBed.inject(PlanStore);
         plan.add(0, legs.id);
@@ -228,6 +238,7 @@ describe('PlanComponent', () => {
             expect(text(el().querySelector('.plan__day-name')!)).toBe('Wednesday · today');
             expect(text(el().querySelector('[data-tour="plan-workout"]')!)).toContain('Legs');
             expect(el().querySelector('[data-tour="plan-ready-made"]')).not.toBeNull();
+            expect(el().querySelector('[data-tour="plan-start"]')).toBeNull();
             // Where focus goes as it ends
             expect(el().querySelector('#plan-title')!.getAttribute('tabindex')).toBe('-1');
         });

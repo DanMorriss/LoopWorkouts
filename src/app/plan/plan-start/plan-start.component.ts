@@ -16,7 +16,7 @@ import { PlansForYouComponent } from '../plans-for-you/plans-for-you.component';
     selector: 'app-plan-start',
     imports: [PlansForYouComponent],
     template: `
-        <section class="start" aria-labelledby="plan-start-title" data-tour="plan-ready-made">
+        <section class="start" aria-labelledby="plan-start-title" data-tour="plan-start">
             <h3 class="start__title" id="plan-start-title">Start with a ready-made week</h3>
             <p class="start__lead">
                 For your goal and equipment, best first: swipe to compare them. You can change it

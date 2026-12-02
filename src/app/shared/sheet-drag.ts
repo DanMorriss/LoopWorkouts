@@ -47,6 +47,14 @@ export interface SheetDragOptions {
     /** Whether it can go away by dragging now (always, unless this says otherwise). */
     canGoAway?: Signal<boolean>;
     /**
+     * Whether it holds on rather than going when dragged away, e.g. while what's typed in it
+     * hasn't been saved: it resists being pulled down, as it does up, and springs back, and
+     * `heldOn()` is told, to ask whether to let it go.
+     */
+    holdsOn?(): boolean;
+    /** It was dragged to go, but held on (`holdsOn`). */
+    heldOn?(): void;
+    /**
      * Whether a touch on `target` is the sheet's to drag, e.g. not one in a dialog over it,
      * whose wheels are scrolled. Every touch on the content is, unless this says otherwise.
      */
@@ -84,6 +92,9 @@ export class SheetDrag {
         startOffset: number;
         offset: number;
         tracker: VelocityTracker;
+        /** Where the finger has taken it, before any holding on: what decides a flick. */
+        pulled: number;
+        pulledTracker: VelocityTracker;
         /** Caught on the move, where it was going (px down): it goes on there if just held. */
         goingTo: number | null;
     } | null = null;
@@ -286,6 +297,8 @@ export class SheetDrag {
         this.moveTo(offset);
         const tracker = new VelocityTracker();
         tracker.add(offset, time);
+        const pulledTracker = new VelocityTracker();
+        pulledTracker.add(offset, time);
         this.dragging = {
             pointerId: id,
             byTouch,
@@ -293,6 +306,8 @@ export class SheetDrag {
             startOffset: offset,
             offset,
             tracker,
+            pulled: offset,
+            pulledTracker,
             goingTo,
         };
     }
@@ -303,10 +318,14 @@ export class SheetDrag {
             return;
         }
         const pulled = dragging.startOffset + y - dragging.startY;
-        // Down follows the finger; up, past where it sits, resists more the further it goes
-        const offset = pulled < 0 ? rubberband(pulled, this.height()) : pulled;
+        // Down follows the finger, unless it's holding on; up, past where it sits, resists more
+        // the further it goes
+        const offset =
+            pulled < 0 || this.options.holdsOn?.() ? rubberband(pulled, this.height()) : pulled;
         dragging.offset = offset;
         dragging.tracker.add(offset, time);
+        dragging.pulled = pulled;
+        dragging.pulledTracker.add(pulled, time);
         this.moveTo(offset);
     }
 
@@ -322,10 +341,17 @@ export class SheetDrag {
         // rises in doesn't close it); otherwise where the flick would come to rest decides,
         // not where the finger let go
         const held = Math.abs(dragging.offset - dragging.startOffset) < TOUCH_SLOP;
-        const away =
+        // Judged by the finger, not by where a sheet holding on has got to
+        const flung =
             held && dragging.goingTo !== null
                 ? dragging.goingTo > 0
-                : dragging.offset + project(velocity) > height / 2;
+                : dragging.pulled + project(dragging.pulledTracker.velocity(time)) > height / 2;
+        // Holding on, it springs back however it was flung, and asks
+        const holding = flung && !!this.options.holdsOn?.();
+        const away = flung && !holding;
+        if (holding) {
+            this.options.heldOn?.();
+        }
         const grab = this.grabs;
         // Flicked back up, it settles home with a little bounce, as something thrown does
         const thrown = !away && velocity < -THROWN;

@@ -1302,7 +1302,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     2. Workouts opens, with the two new ones; the bar goes.
     3. (b) "That file couldn't be read. Is it a Loop Workouts backup?"; (c) "That file isn't a Loop Workouts backup."; (d) "That backup is from a newer version of Loop Workouts. Update the app and try again." Nothing changes.
     4. "Legs 2" is added with step 1 linked to `builtin:back-squat` and step 2 to a new own exercise "Sled push"; the second import adds nothing.
-    5. Copy AI prompt has focus as the dialog opens; "Copied. Paste it into an AI chat, then add your plan." in the dialog; the clipboard text ends with "MY PLAN" and names built-in exercises.
+    5. The title, Bring in a plan, has focus as the dialog opens; "Copied. Paste it into an AI chat, then add your plan." in the dialog; the clipboard text ends with "MY PLAN" and names built-in exercises.
     6. The first says "That isn't a plan for Loop Workouts." in the dialog, which stays; the second closes it, "Added 1 workout." shows, focus is on Bring in a plan and "Legs 3" is saved.
 - **In the pack:** files are picked through the Import backup's file chooser, made in the test.
 
@@ -1485,7 +1485,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 
 - **Stories:** A11Y-1 · **Priority:** P1
 - **Preconditions:** `guest()` with workouts.
-- **Steps:** For each of: Plan's Add (start: first option), an exercise's Add to workout (New workout), Create's Details (‹ Back), Create's Swap and Browse (the search box), the Discard dialog (Keep editing), and the mid-workout details and Swap dialogs:
+- **Steps:** For each of: Plan's Add, an exercise's Add to workout, Create's Details, Swap and Browse (each starting on its title), the Discard dialog (Keep editing), and the mid-workout details and Swap dialogs:
     1. Open it with the keyboard; note `document.activeElement`.
     2. Press Tab past the last control.
     3. Close it with Escape; reopen and close with ‹ Back (or ✕); reopen and click the backdrop.

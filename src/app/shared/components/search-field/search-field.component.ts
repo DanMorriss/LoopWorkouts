@@ -21,7 +21,6 @@ import { IconComponent } from '../icon/icon.component';
                     autocomplete="off"
                     [id]="inputId()"
                     [placeholder]="placeholder()"
-                    [attr.cdkFocusInitial]="focusFirst() ? '' : null"
                     [value]="value()"
                     (input)="typed($event)"
                 />
@@ -98,8 +97,6 @@ export class SearchFieldComponent {
     readonly inputId = input.required<string>();
     readonly label = input('Search');
     readonly placeholder = input('Name, e.g. squat');
-    /** Where focus starts in a dialog (`cdkFocusInitial`). */
-    readonly focusFirst = input(false);
     readonly value = model('');
 
     private readonly box = viewChild.required<ElementRef<HTMLInputElement>>('box');

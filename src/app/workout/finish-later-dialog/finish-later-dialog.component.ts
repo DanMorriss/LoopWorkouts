@@ -33,17 +33,6 @@ import { WorkoutView } from '../workout-view';
                 <p id="finish-later-hint" class="finish-later__hint">
                     You skipped it earlier · {{ only.detail }}
                 </p>
-                <div class="finish-later__actions">
-                    <button
-                        type="button"
-                        class="btn-main"
-                        cdkFocusInitial
-                        (click)="doNow(only.later)"
-                    >
-                        Do it now
-                    </button>
-                    <button type="button" class="btn-pill" (click)="finish()">Finish</button>
-                </div>
             } @else {
                 <h2 id="finish-later-title" class="finish-later__title">
                     Do them before you finish?
@@ -58,13 +47,11 @@ import { WorkoutView } from '../workout-view';
                     (picked)="doNow($event)"
                     (moved)="picks.move($event.from, $event.to)"
                 />
-                <div class="finish-later__actions">
-                    <button type="button" class="btn-main" cdkFocusInitial (click)="doAll()">
-                        Do them all
-                    </button>
-                    <button type="button" class="btn-pill" (click)="finish()">Finish</button>
-                </div>
             }
+            <button type="button" dialogActions class="btn-main" cdkFocusInitial (click)="doIt()">
+                {{ items.length === 1 ? 'Do it now' : 'Do them all' }}
+            </button>
+            <button type="button" dialogActions class="btn-pill" (click)="finish()">Finish</button>
         </app-dialog>
     `,
     styleUrl: './finish-later-dialog.component.scss',
@@ -82,8 +69,14 @@ export class FinishLaterDialogComponent {
         }
     }
 
-    protected doAll() {
-        if (this.picks.doAllBeforeFinish()) {
+    /** Do it now, with one; Do them all, with more. */
+    protected doIt() {
+        const items = this.items();
+        const done =
+            items.length === 1
+                ? this.picks.doBeforeFinish(items[0].later)
+                : this.picks.doAllBeforeFinish();
+        if (done) {
             this.picked.emit();
         }
     }

@@ -2394,7 +2394,7 @@ describe('WorkoutSetupComponent', () => {
             await press('Add a note to Back squat');
             const note = el<HTMLTextAreaElement>('#exercise-editor-note');
             typeInto(note as unknown as HTMLInputElement, 'Pause at the bottom');
-            el('.editor__save').click();
+            el('[form="exercise-editor-form"]').click();
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -2418,7 +2418,7 @@ describe('WorkoutSetupComponent', () => {
 
             await press('Edit Sled push');
             typeInto(el('#exercise-editor-name'), 'Sled drag');
-            el('.editor__save').click();
+            el('[form="exercise-editor-form"]').click();
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -2547,7 +2547,7 @@ describe('WorkoutSetupComponent', () => {
                 expect(el('.swap__hint').textContent).toContain('Keeps the step');
                 expect(swapNames()).toHaveLength(5);
                 expect(swapNames()).not.toContain('Back squat');
-                expect(document.activeElement).toBe(el('#swap-search'));
+                expect(document.activeElement).toBe(el('.swap__title'));
             });
 
             it('makes the step the new exercise, with its reps, at its weight last time', async () => {
@@ -2672,7 +2672,7 @@ describe('WorkoutSetupComponent', () => {
                 expect(el('.browse__title').textContent!.trim()).toBe('Browse exercises');
                 expect(el('.browse__hint').textContent!.trim()).toBe('Pick one for step 1.');
                 expect(cardNames()).toContain('Back squat');
-                expect(document.activeElement).toBe(el('#browse-search'));
+                expect(document.activeElement).toBe(el('.browse__title'));
             });
 
             it("starts a new step at 10 reps, so it isn't skipped at 0", async () => {

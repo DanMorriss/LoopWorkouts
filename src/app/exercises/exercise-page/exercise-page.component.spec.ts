@@ -436,7 +436,7 @@ describe('ExercisePageComponent', () => {
                 'Legs 1 step',
                 'Untitled workout Full, 20 steps (off)',
             ]);
-            expect(document.activeElement).toBe(el().querySelector('.choice__choice'));
+            expect(document.activeElement).toBe(el().querySelector('.choice__title'));
         });
 
         it('opens Create with it added to the workout picked, or a new one', async () => {

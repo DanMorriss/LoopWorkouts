@@ -24,7 +24,7 @@ import { SetupSteps } from './setup-steps';
 import { SetupSupersets } from './setup-supersets';
 import { StepDragPreviewComponent } from './step-drag-preview/step-drag-preview.component';
 import { BACK_PAGE } from './step-model';
-import { UnsavedChangesDialogComponent } from './unsaved-changes-dialog/unsaved-changes-dialog.component';
+import { UnsavedChangesDialogComponent } from '../shared/components/unsaved-changes-dialog/unsaved-changes-dialog.component';
 import { SetupStepBodyComponent } from './setup-step-body/setup-step-body.component';
 import { SetupStepHeaderComponent } from './setup-step-header/setup-step-header.component';
 import { SetupCarryOnComponent } from './setup-carry-on/setup-carry-on.component';

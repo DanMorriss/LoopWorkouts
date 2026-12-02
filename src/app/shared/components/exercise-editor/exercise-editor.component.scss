@@ -9,10 +9,8 @@
 
 // The dialog's title, in the display face, as the exercise's name is on its page
 .editor__title {
-    @include display;
+    @include dialog-title;
     margin: 0;
-    font-size: 1.2rem;
-    color: var(--text-strong);
 }
 
 .editor__kind,
@@ -115,13 +113,6 @@
 
 .editor__chip-icon {
     @include chip-icon;
-}
-
-.editor__actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.6rem;
-    margin-top: 0.25rem;
 }
 
 // Under the pills, rather than tucked up under a field as the other hints are

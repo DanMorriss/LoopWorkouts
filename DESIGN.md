@@ -266,7 +266,12 @@ Tactile: each shrinks a little the moment it's pressed (`pressed-scale`), and sp
 
 ### Dialogs
 
-On `--raised`, with 0.9rem corners and the dialog shadow over a blurred `--overlay`. On a phone, a dialog is a sheet from the bottom with a grab handle, which can be dragged away. Each closes by ‹ Back, Escape or a click outside.
+On `--raised`, with 0.9rem corners and the dialog shadow over a blurred `--overlay`. On a phone, a dialog is a sheet from the bottom with a grab handle, which can be dragged away. Each closes by ‹ Back, Escape or a click outside. All of this is `app-dialog`'s, and so is:
+
+- **Its buttons, at its foot** (`dialogActions`), held there as the rest scrolls: the main button first, every button the full width, stacked. A dialog doesn't lay out its own.
+- **Focus starts on its title**, so it's read from the top and a phone's keyboard doesn't open over it; only a decision starts on its safe answer (`cdkFocusInitial`, e.g. Keep editing).
+- **Its title, small, beside ‹ Back** once it's scrolled up under the top, as a page's top bar does.
+- **Nothing typed is lost by accident:** with something unsaved (`unsaved`, saying what), every way of closing it asks "Discard your changes?" first, and a drag springs back. A question that must be answered (`dismissable` false) has no ‹ Back and closes only by its own buttons.
 
 ### The workout ring (signature)
 

@@ -1,4 +1,4 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, output, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { BackupService, ImportResult } from '../../../shared/backup/backup.service';
 import { pastedJson } from '../../../shared/backup/pasted-json';
@@ -24,9 +24,10 @@ export type PastedImport = Extract<ImportResult, { ok: true }>;
         <app-dialog
             labelledBy="paste-plan-title"
             describedBy="paste-plan-hint"
+            [unsaved]="unsaved()"
             (closed)="closed.emit()"
         >
-            <form class="paste__form" novalidate (submit)="import($event)">
+            <form class="paste__form" id="paste-plan-form" novalidate (submit)="import($event)">
                 <h2 id="paste-plan-title" class="paste__title">Bring in a plan</h2>
                 <p id="paste-plan-hint" class="paste__hint">
                     Have a plan from a coach, a book or a spreadsheet? An AI chat can turn it into
@@ -43,7 +44,6 @@ export type PastedImport = Extract<ImportResult, { ok: true }>;
                         <button
                             type="button"
                             class="btn-pill paste__copy"
-                            cdkFocusInitial
                             aria-describedby="paste-plan-copy-hint"
                             (click)="copyPrompt()"
                         >
@@ -73,17 +73,18 @@ export type PastedImport = Extract<ImportResult, { ok: true }>;
                         }
                     </li>
                 </ol>
-                <div class="paste__actions">
-                    <!-- Busy, not disabled, so a turned-down import keeps focus in the dialog -->
-                    <button
-                        type="submit"
-                        class="btn-main"
-                        [attr.aria-disabled]="importing() || null"
-                    >
-                        Import
-                    </button>
-                </div>
             </form>
+            <!-- At the dialog's foot, so the form's by its id. Busy, not disabled, so a
+                 turned-down import keeps focus in the dialog. -->
+            <button
+                type="submit"
+                form="paste-plan-form"
+                dialogActions
+                class="btn-main"
+                [attr.aria-disabled]="importing() || null"
+            >
+                Import
+            </button>
         </app-dialog>
     `,
     styleUrl: './paste-plan-dialog.component.scss',
@@ -96,6 +97,10 @@ export class PastePlanDialogComponent {
 
     private readonly model = signal({ text: '' });
     protected readonly pasteForm = form(this.model);
+    /** With a reply pasted, closing asks first, as it would be lost. */
+    protected readonly unsaved = computed(() =>
+        this.model().text.trim() ? "What you pasted hasn't been brought in." : null
+    );
     /** Why the last Import was turned down, if it was. */
     protected readonly problem = signal('');
     protected readonly importing = signal(false);

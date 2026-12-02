@@ -798,7 +798,10 @@ test.describe('swapping mid-workout', () => {
             await expect(swap).toContainText(
                 'For the rest of this workout. Sets done so far stay.'
             );
-            await expect(swap.getByRole('searchbox', { name: 'Search exercises' })).toBeFocused();
+            // Focus starts on its title, so a phone's keyboard doesn't open over it; the
+            // search is tapped to type in it
+            await expect(swap.getByRole('heading', { level: 2 })).toBeFocused();
+            await swap.getByRole('searchbox', { name: 'Search exercises' }).click();
             await page.keyboard.type('goblet');
             await swap.getByRole('button', { name: /^Goblet squat/ }).click();
             await expect(run.face.getByText('Goblet squat', { exact: true })).toBeVisible();
@@ -1095,7 +1098,10 @@ test.describe('changing the workout while it runs', () => {
             await app.goto('/setup?editId=push');
             await (await create.option(3, 'Swap Diamond push-up')).click();
             const swap = page.getByRole('dialog', { name: /^Swap / });
-            await expect(swap.getByRole('searchbox', { name: 'Search exercises' })).toBeFocused();
+            // Focus starts on its title, so a phone's keyboard doesn't open over it; the
+            // search is tapped to type in it
+            await expect(swap.getByRole('heading', { level: 2 })).toBeFocused();
+            await swap.getByRole('searchbox', { name: 'Search exercises' }).click();
             await page.keyboard.type('push-up');
             // The one in the workout already says so
             await expect(swap.getByRole('button', { name: /^Push-up/ }).first()).toContainText(

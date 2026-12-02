@@ -31,21 +31,22 @@ import { HealthConsentComponent } from '../health-consent/health-consent.compone
                     agree.
                 </p>
                 <app-health-consent class="notes-ask__tick" [field]="consentForm.agreed" />
-                <button
-                    type="button"
-                    class="btn-main notes-ask__go"
-                    cdkFocusInitial
-                    [disabled]="busy()"
-                    (click)="answer()"
-                >
-                    Continue
-                </button>
                 <p class="notes-ask__hint" role="status">
                     {{
                         message() ||
                             'Unticked, notes stay on this device. You can change this on the You tab.'
                     }}
                 </p>
+                <button
+                    type="button"
+                    dialogActions
+                    class="btn-main"
+                    cdkFocusInitial
+                    [disabled]="busy()"
+                    (click)="answer()"
+                >
+                    Continue
+                </button>
             </app-dialog>
         }
     `,
@@ -65,16 +66,10 @@ import { HealthConsentComponent } from '../health-consent/health-consent.compone
             margin-top: 1rem;
         }
 
-        .notes-ask__go {
-            width: 100%;
-            margin-top: 1.25rem;
-        }
-
         .notes-ask__hint {
             margin: 0.75rem 0 0;
             font-size: 0.85rem;
             color: var(--text-muted);
-            text-align: center;
         }
     `,
 })

@@ -31,6 +31,8 @@
 }
 
 .dialog-card {
+    // Its padding at the foot, which the buttons there reach over (more on a phone)
+    --dialog-pad-end: 1.2rem;
     position: relative;
     max-height: calc(100dvh - 2rem);
     overflow-y: auto;
@@ -39,17 +41,23 @@
     border: 1px solid var(--border);
     background: var(--raised);
     box-shadow: 0 18px 40px var(--shadow);
-    padding: 1.2rem;
+    padding: 1.2rem 1.2rem var(--dialog-pad-end);
+    container: dialog-card / inline-size;
     animation: dialog-card-in var(--spring-duration) var(--ease-spring);
 }
 
 // Held at the top of the card as the rest scrolls, pulled out over the card's padding (1.2rem
-// in every dialog) so what scrolls under it is covered right to the edges: ‹ Back, and the
-// grabber above it on a phone
+// in every dialog) so what scrolls under it is covered right to the edges: the grabber on a
+// phone, then ‹ Back, with the title small in the middle once it's scrolled up under it, as
+// a page's top bar has it (nav/top-bar)
 .dialog-top {
     position: sticky;
     top: -1.2rem;
     z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(2.75rem, 1fr) minmax(0, max-content) minmax(2.75rem, 1fr);
+    grid-template-rows: auto minmax(44px, auto);
+    align-items: center;
     margin: -1.2rem -1.2rem 0.25rem;
     padding: 0.6rem 1.2rem 0;
     // Twice over, as the dark theme's is a touch see-through, which let a title scrolled
@@ -57,11 +65,52 @@
     background: linear-gradient(var(--raised), var(--raised)) var(--raised);
 }
 
+.dialog-top__back {
+    grid-area: 2 / 1;
+}
+
+.dialog-top__title {
+    grid-area: 2 / 2;
+    overflow: hidden;
+    color: var(--text-strong);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    animation: dialog-title-in 0.2s ease-out;
+}
+
+// Too narrow for both (large text): ‹ Back keeps its room, and the title stays where it is
+@container dialog-card (max-width: 16rem) {
+    .dialog-top__title {
+        display: none;
+    }
+}
+
+// Its buttons, at its foot, held there as the rest scrolls, so the main one is always in reach,
+// over the card's padding so what scrolls under them is covered to the edges. Stacked, the
+// main one first, each the full width (styles/_dialog.scss sets the buttons). None, none of it.
+.dialog-actions {
+    position: sticky;
+    bottom: calc(-1 * var(--dialog-pad-end));
+    z-index: 2;
+    display: grid;
+    gap: 0.6rem;
+    margin: 1.25rem -1.2rem calc(-1 * var(--dialog-pad-end));
+    padding: 0.75rem 1.2rem var(--dialog-pad-end);
+    background: linear-gradient(var(--raised), var(--raised)) var(--raised);
+
+    &:empty {
+        display: none;
+    }
+}
+
 // The handle at the top that drags the sheet down, on a phone only (a card on a wider screen
 // closes with ‹ Back, Escape or a click outside). Pointer only: keyboards and screen readers
 // have those too.
 .dialog-grabber {
     display: none;
+    grid-area: 1 / 1 / 2 / -1;
 }
 
 // On a phone: a sheet along the bottom of the screen, its top under the status bar's height
@@ -75,10 +124,10 @@
     }
 
     .dialog-card {
+        --dialog-pad-end: calc(1.2rem + env(safe-area-inset-bottom));
         max-height: calc(100dvh - var(--sheet-gap));
         border-bottom: 0;
         border-radius: 1rem 1rem 0 0;
-        padding-bottom: calc(1.2rem + env(safe-area-inset-bottom));
         animation-name: dialog-sheet-in;
     }
 
@@ -100,6 +149,12 @@
             border-radius: 999px;
             background: var(--border-strong);
         }
+    }
+}
+
+@keyframes dialog-title-in {
+    from {
+        opacity: 0;
     }
 }
 

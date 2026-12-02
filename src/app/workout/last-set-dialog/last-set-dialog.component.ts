@@ -10,8 +10,9 @@ import { ownExerciseName } from '../own-exercise-name';
 /**
  * Time ran out part-way through a rep step (RUN-8): how many reps of it were done? A card over
  * the finished workout, before the summary, with a Reps wheel starting at the step's reps.
- * Add set logs that many at the step's weight; Skip, ‹ Back, Escape or a click outside leave
- * it out. Either way the summary follows, as
+ * Add set logs that many at the step's weight; Skip leaves it out. It's one or the other: it
+ * has no ‹ Back, and Escape, a click outside or a drag don't close it, so a stray swipe
+ * mid-workout doesn't lose the set. Either way the summary follows, as
  * the run no longer asks (ActiveRunService.askingLastSet). Focus starts on Add set. Where it's used, it has
  * animate.leave="dialog-leave".
  */
@@ -24,7 +25,7 @@ import { ownExerciseName } from '../own-exercise-name';
                 labelledBy="last-set-title"
                 describedBy="last-set-question"
                 [width]="380"
-                (closed)="pass()"
+                [dismissable]="false"
             >
                 <h2 id="last-set-title" class="last-set__title">How many reps?</h2>
                 <p id="last-set-question" class="last-set__question">
@@ -40,13 +41,17 @@ import { ownExerciseName } from '../own-exercise-name';
                     />
                     <span aria-hidden="true">reps</span>
                 </div>
-                <div class="last-set__actions">
-                    <button type="button" class="btn-main" cdkFocusInitial (click)="add()">
-                        <mat-icon aria-hidden="true">add</mat-icon>
-                        Add set
-                    </button>
-                    <button type="button" class="btn-pill" (click)="pass()">Skip</button>
-                </div>
+                <button
+                    type="button"
+                    dialogActions
+                    class="btn-main"
+                    cdkFocusInitial
+                    (click)="add()"
+                >
+                    <mat-icon aria-hidden="true">add</mat-icon>
+                    Add set
+                </button>
+                <button type="button" dialogActions class="btn-pill" (click)="pass()">Skip</button>
             </app-dialog>
         }
     `,

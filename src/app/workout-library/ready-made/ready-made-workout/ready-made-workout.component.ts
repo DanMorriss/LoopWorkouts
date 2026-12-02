@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { BUILT_IN_WORKOUTS } from '../../../models/built-in-workouts';
@@ -10,14 +11,16 @@ import { SwipeBackDirective } from '../../../nav/swipe-back.directive';
 import { BodyMapComponent } from '../../../shared/components/body-map/body-map.component';
 import { WorkoutOutlineComponent } from '../../../shared/components/workout-outline/workout-outline.component';
 import { WorkoutTimeComponent } from '../../../shared/components/workout-time/workout-time.component';
+import { injectStartWorkout } from '../../../shared/run/start-workout';
 import { ExerciseStore } from '../../../shared/state/exercise-store.service';
+import { WorkoutStore } from '../../../shared/state/workout-store.service';
 import { readyMadeCard } from '../ready-made-card';
 
 /**
  * One of a ready-made plan's workouts (PLN-6), from the plan's card, at
  * /ready-made-plans/<its name>, e.g. /ready-made-plans/gym-legs: what it is and needs, how long
- * it takes, every exercise with its sets, and the muscles it works, only to look at, as it
- * comes with the plan. It slides in over the card, and back to where it was with ‹ or a swipe right. Its
+ * it takes, every exercise with its sets, and the muscles it works, and Start, to try it before
+ * using its plan (as you have it, with any amounts changed on Workouts). It slides in over the card, and back to where it was with ‹ or a swipe right. Its
  * exercises link to their pages, which come back to it. On Workouts, a ready-made workout's
  * page is its Details, as yours is.
  */
@@ -26,6 +29,7 @@ import { readyMadeCard } from '../ready-made-card';
     imports: [
         TopBarComponent,
         BodyMapComponent,
+        MatIconModule,
         SwipeBackDirective,
         WorkoutOutlineComponent,
         WorkoutTimeComponent,
@@ -36,6 +40,8 @@ import { readyMadeCard } from '../ready-made-card';
 export class ReadyMadeWorkoutComponent {
     private readonly exercises = inject(ExerciseStore);
     private readonly router = inject(Router);
+    private readonly workouts = inject(WorkoutStore);
+    private readonly start = injectStartWorkout();
 
     private readonly route = inject(ActivatedRoute);
 
@@ -71,6 +77,14 @@ export class ReadyMadeWorkoutComponent {
         }
         return readyMadeCard(workout);
     });
+
+    /** Starts it as you have it: with any reps and weights changed on Workouts. */
+    protected startIt(workoutId: string) {
+        const workout = this.workouts.findAnyWorkout(workoutId);
+        if (workout) {
+            this.start(workout);
+        }
+    }
 
     protected readonly muscles = computed(() => {
         const card = this.card();

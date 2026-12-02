@@ -179,6 +179,31 @@ describe('HomeComponent', () => {
             ]);
         });
 
+        it('offers a workout to try first, from the best plan, started there and then', async () => {
+            await TestBed.inject(WorkoutStore).loadReadyMade();
+            TestBed.inject(SettingsStore).update({ myEquipment: ['kettlebell'] });
+            create();
+            const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+            // NOW is a Sunday, with nothing on it in Kettlebell, 3 days: its first training
+            expect(text('.start__try-lead')).toEqual(['Not ready for a week? Try one first:']);
+            expect(text('.start__try-name')).toEqual(['Kettlebell full body']);
+            element().querySelector<HTMLButtonElement>('.start__try-start')!.click();
+
+            expect(TestBed.inject(WorkoutStore).activeWorkout()?.id).toBe(
+                'builtin:kettlebell-full-body'
+            );
+            expect(navigate).toHaveBeenCalledWith(['/workout']);
+        });
+
+        it('offers no workout to try once one has been done', async () => {
+            await TestBed.inject(WorkoutStore).loadReadyMade();
+            TestBed.inject(HistoryStore).record(yesterday);
+            create();
+
+            expect(element().querySelector('.start__try')).toBeNull();
+        });
+
         it('has a dot for each plan, which shows it, and marks the one shown', async () => {
             TestBed.inject(SettingsStore).update({
                 trainingGoal: 'fitness',

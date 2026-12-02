@@ -21,3 +21,32 @@
     margin: 0;
     color: var(--text);
 }
+
+// One workout to try before planning a week, under the plans and set off from them by a line,
+// as something else on offer: a quieter pill, as Use this plan is the page's main button
+.start__try {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.start__try-lead {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.start__try-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.start__try-name {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-strong);
+    font-weight: 600;
+}

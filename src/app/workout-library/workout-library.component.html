@@ -15,7 +15,7 @@
         </button>
     </div>
 
-    @if (!hasOwn()) {
+    @if (!hasOwn() && filters.shown().length) {
         <p class="library__intro">Start any of these, or make your own with New.</p>
     }
 
@@ -25,10 +25,7 @@
             <p role="status">{{ count }}</p>
             @if (!filters.shown().length) {
                 <!-- Somewhere to go from nothing found -->
-                <p class="library__none">
-                    Try an exercise's name, such as squat, or fewer filters. Or make your own with
-                    New.
-                </p>
+                <p class="library__none">{{ filters.noneHint() }}</p>
             }
             @if (filters.active()) {
                 <button
@@ -58,6 +55,7 @@
                     [workout]="workout"
                     [menuOpen]="openWorkoutMenuId() === workout.id"
                     [highlighted]="highlightedId() === workout.id"
+                    [badge]="hasOwn()"
                     (started)="startWorkout(workout)"
                     (menuToggled)="toggleWorkoutMenu(workout.id)"
                     (menuClosed)="closeWorkoutMenu(workout.id)"

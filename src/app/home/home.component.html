@@ -4,17 +4,18 @@
         <app-top-bar class="home__bar" smallTitle="Today" />
         <h2 class="home__greeting" id="home-title" tabindex="-1">{{ greeting() }}</h2>
 
-        <!-- Until it's taken or turned down on this device, the tour of the app (NAV-8) -->
-        <app-tour-offer class="home__card" />
-
         @if (hasWorkouts() || hasPlan()) {
+            <!-- Until it's taken or turned down on this device, the tour of the app (NAV-8) -->
+            <app-tour-offer class="home__card" />
             <!-- The week's plan (PLN-4), the way in to changing it, with what's on the day
                  picked under it, today's to start (PLN-2); with nothing planned, a nudge to
                  plan it (NAV-6) -->
             <app-week-strip class="home__card" data-tour="week" />
         } @else {
-            <!-- New, with none of your own and nothing planned: a week to start with (NAV-6) -->
+            <!-- New, with none of your own and nothing planned: a week to start with (NAV-6),
+                 its Use this plan kept in the first screenful, so the tour's offer comes after -->
             <app-get-started class="home__card" data-tour="get-started" />
+            <app-tour-offer class="home__card" />
         }
         <!-- With a week planned, the plan says what's next, but a day with nothing planned
              offers a workout that leaves the next one's muscles fresh (unless the week offers

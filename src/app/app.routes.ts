@@ -98,7 +98,7 @@ export const routes: Routes = [
             ),
     },
     {
-        // One of a ready-made plan's workouts, from its card: only to look at, and back there
+        // One of a ready-made plan's workouts, from its card: to look at or start, and back there
         path: 'ready-made-plans/:id',
         canActivate: [exercisesLoaded, readyMadeLoaded],
         loadComponent: () =>

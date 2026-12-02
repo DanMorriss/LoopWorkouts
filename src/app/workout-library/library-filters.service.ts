@@ -11,9 +11,12 @@ import { HistoryStore } from '../shared/state/history-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
 import { WorkoutStore } from '../shared/state/workout-store.service';
 
+/** How many ready-made workouts For your equipment shows, with none of yours yet. */
+const FOR_YOU = 3;
+
 /** One list of cards on the Workouts page, with the heading over it, if any. */
 export interface LibrarySection {
-    id: 'yours' | 'training' | 'stretches';
+    id: 'yours' | 'for-you' | 'training' | 'stretches';
     heading: string | null;
     workouts: Workout[];
 }
@@ -73,8 +76,9 @@ export class LibraryFilters {
 
     /**
      * The lists shown (LIB-11): Yours, your own workouts and your favourites, the last done
-     * first, then those never done, A to Z; then the ready-made ones, those your equipment
-     * allows first (with any picked), else A to Z; then the workouts of only stretches, A to Z,
+     * first, then those never done, A to Z; then the ready-made ones, with any equipment picked
+     * those using it first, then those needing none, then the rest, each A to Z (with none of
+     * yours yet and nothing filtered, the first few under For your equipment); then the workouts of only stretches, A to Z,
      * under their own heading when All's picked (LIB-10). Yours and Ready-made have headings
      * when both are there. A list with nothing in it isn't there.
      */
@@ -89,15 +93,33 @@ export class LibraryFilters {
             .filter(isYours)
             .sort((a, b) => (last.get(b.id) ?? 0) - (last.get(a.id) ?? 0));
         const kit = this.settings.myEquipment();
-        const fits = (workout: Workout) =>
-            !kit.length || canDoWorkoutWith(workout, kit, (id) => this.exercises.byId(id));
+        const byId = (id: string) => this.exercises.byId(id);
+        // Those using your equipment first, then those needing none, then the rest
+        const fit = (workout: Workout) =>
+            !kit.length || !canDoWorkoutWith(workout, kit, byId)
+                ? 2
+                : canDoWorkoutWith(workout, [], byId)
+                  ? 1
+                  : 0;
         const readyMade = training
             .filter((workout) => !isYours(workout))
-            .sort((a, b) => Number(fits(b)) - Number(fits(a)));
-        const both = yours.length > 0 && readyMade.length > 0;
+            .sort((a, b) => fit(a) - fit(b));
+        // With none of yours yet, and nothing searched or filtered, the few that suit your
+        // equipment best come first, under their own heading, so there's somewhere to start
+        const forYou =
+            !yours.length && !this.active() && kit.length
+                ? readyMade.filter((workout) => fit(workout) === 0).slice(0, FOR_YOU)
+                : [];
+        const rest = readyMade.slice(forYou.length);
+        const both = (yours.length > 0 || forYou.length > 0) && rest.length > 0;
         const sections: LibrarySection[] = [
             { id: 'yours', heading: both ? 'Yours' : null, workouts: yours },
-            { id: 'training', heading: both ? 'Ready-made' : null, workouts: readyMade },
+            { id: 'for-you', heading: 'For your equipment', workouts: forYou },
+            {
+                id: 'training',
+                heading: both ? (forYou.length ? 'More ready-made' : 'Ready-made') : null,
+                workouts: rest,
+            },
             {
                 id: 'stretches',
                 heading: this.kind() === 'all' ? 'Stretches' : null,
@@ -124,7 +146,44 @@ export class LibraryFilters {
             return `${shown} of ${counted(all, 'workout')}`;
         }
         const query = this.query().trim();
-        return query ? `No workouts with "${query}"` : 'No workouts match';
+        return query
+            ? `No workouts with "${query}"`
+            : (this.empty()?.status ?? 'No workouts match');
+    });
+
+    /**
+     * Where to go from nothing shown: with only My own or Favourites on, and nothing yet to
+     * show, how to have some, rather than a search to change; else a search or fewer filters.
+     */
+    readonly noneHint = computed(
+        () =>
+            this.empty()?.hint ??
+            "Try an exercise's name, such as squat, or fewer filters. Or make your own with New."
+    );
+
+    /** My own or Favourites, alone, with none yet: what it says, and how to have some. */
+    private readonly empty = computed(() => {
+        const alone =
+            this.kind() === 'all' &&
+            this.query().trim() === '' &&
+            !this.muscles().length &&
+            !this.settings.onlyMyEquipment();
+        if (!alone || this.shown().length) {
+            return null;
+        }
+        if (this.mine() && !this.favourites() && !this.workouts.workouts().length) {
+            return {
+                status: 'None of your own yet',
+                hint: 'Make one with New, or make a copy of a ready-made one from its ⋮ menu, to change it as you like.',
+            };
+        }
+        if (this.favourites() && !this.mine() && !this.favouriteIds().size) {
+            return {
+                status: 'No favourites yet',
+                hint: 'Tap the heart on a workout to keep it here, and at the top of the list.',
+            };
+        }
+        return null;
     });
 
     /** Whether any search or filter is on, for Clear to take off. */

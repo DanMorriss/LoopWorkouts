@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { WorkoutStore } from '../../../shared/state/workout-store.service';
 import { ReadyMadeWorkoutComponent } from './ready-made-workout.component';
 
 describe("ReadyMadeWorkoutComponent, a ready-made plan's workout (PLN-6)", () => {
@@ -37,7 +39,7 @@ describe("ReadyMadeWorkoutComponent, a ready-made plan's workout (PLN-6)", () =>
     const el = (): HTMLElement => fixture.nativeElement;
     const text = (node: Element = el()) => node.textContent!.replace(/\s+/g, ' ').trim();
 
-    it('shows what it needs, its exercises and sets, and its muscles, only to look at', async () => {
+    it('shows what it needs, its exercises and sets, and its muscles', async () => {
         await openFrom('gym-legs');
 
         expect(text(el().querySelector('.preview__title')!)).toBe('Gym legs');
@@ -45,7 +47,20 @@ describe("ReadyMadeWorkoutComponent, a ready-made plan's workout (PLN-6)", () =>
         expect(text()).toContain('Back squat chevron_right 3 sets: 12, 10, 8, rest 2:30');
         expect(text()).toContain('Superset 3 rounds, rest 1:00');
         expect(el().querySelector('app-body-map')).not.toBeNull();
-        expect(el().querySelector('button')).toBeNull();
+    });
+
+    it('starts it from Start workout, to try it before using its plan', async () => {
+        const store = TestBed.inject(WorkoutStore);
+        await store.loadReadyMade();
+        await openFrom('gym-legs', 'today');
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+        const start = el().querySelector<HTMLButtonElement>('.preview__start')!;
+        expect(start.getAttribute('aria-label')).toBe('Start Gym legs');
+        start.click();
+
+        expect(store.activeWorkout()?.id).toBe('builtin:gym-legs');
+        expect(navigate).toHaveBeenCalledWith(['/workout']);
     });
 
     it('says about how long it takes, a first guess until you have done it', async () => {

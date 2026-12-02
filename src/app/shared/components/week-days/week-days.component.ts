@@ -16,7 +16,7 @@ const ICONS = { training: 'fitness_center', 'active-rest': 'self_improvement', r
 /**
  * This week's days on Today (PLN-4), Monday first, as tabs: each its short name, its date, and
  * an icon for what's on it (a dumbbell for training, a stretching figure for only active rest, a
- * moon for a rest day) in a ring split into a segment for each workout in its colour, with a
+ * moon for a rest day, nothing while nothing's planned all week) in a ring split into a segment for each workout in its colour, with a
  * tick once all's done or an empty ring if one was missed. Today's date is in the accent colour,
  * and the picked day is tinted in its first workout's colour. A tap, or the arrow keys, Home and
  * End, picks a day (`picked`), whose workouts show in the panel under them; a tap (or Enter or
@@ -50,9 +50,11 @@ const ICONS = { training: 'fitness_center', 'active-rest': 'self_improvement', r
                     <span class="week-day__date" aria-hidden="true">{{ day.date }}</span>
                     <span class="week-day__ring" aria-hidden="true">
                         <span class="week-day__icon">
-                            <app-icon [class.icon-outline]="day.kind !== 'training'">{{
-                                icons[day.kind]
-                            }}</app-icon>
+                            @if (!unplanned()) {
+                                <app-icon [class.icon-outline]="day.kind !== 'training'">{{
+                                    icons[day.kind]
+                                }}</app-icon>
+                            }
                         </span>
                         @if (day.mark === 'done') {
                             <span class="week-day__badge week-day__badge--done">
@@ -77,6 +79,11 @@ export class WeekDaysComponent {
     readonly pressed = output<number>();
     /** The day a workout dragged over it would go to, outlined; null for none. */
     readonly dropOn = input<number | null>(null);
+    /**
+     * Nothing planned all week (the Plan page, before planning): no moons, as an empty week isn't
+     * a week of rest days, only one not planned yet.
+     */
+    readonly unplanned = input(false);
 
     protected readonly icons = ICONS;
     protected readonly panelId = WEEK_PANEL_ID;

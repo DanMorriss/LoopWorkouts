@@ -149,7 +149,9 @@ describe('TourComponent (NAV-8)', () => {
         expect(router.url).toBe('/home');
         expect(text('.tour__count')).toBe('1 of 7');
         expect(text('.tour__title')).toBe('Today');
-        expect(text('.tour__text')).toContain('Start here: add a few workouts');
+        expect(text('.tour__text')).toContain(
+            'Start here: a ready-made week for your goal and kit'
+        );
         // Getting started, and Today's tab, the way back to it
         expect(lit()).toEqual([
             Math.round(

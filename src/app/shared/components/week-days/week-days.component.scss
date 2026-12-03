@@ -3,12 +3,22 @@
 
 :host {
     display: block;
+    // How wide it is, in the text's own size, says whether seven days fit side by side
+    container: week-days / inline-size;
 }
 
 .week-days {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 0.3rem;
+
+    // Where they'd run into each other (large text, or a narrow screen), two rows, Monday to
+    // Thursday over Friday to Sunday, rather than names, dates and rings drawn over each other.
+    // 15rem grows with the text, so it's the text size that decides.
+    @container week-days (max-width: 15rem) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        row-gap: 0.5rem;
+    }
 }
 
 // A day: its name, its date and its ring, as a tall pill. Picked, it's tinted in its colour

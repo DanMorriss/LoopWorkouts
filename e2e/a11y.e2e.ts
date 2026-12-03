@@ -509,4 +509,60 @@ test.describe('phone widths', () => {
             }
         );
     });
+
+    test.describe('at 200% text', () => {
+        test.use({ viewport: { width: 360, height: 780 }, storage: data });
+
+        test(
+            'REG-A11Y-07 rows that run out of room change shape, rather than overlap',
+            { tag: '@p2' },
+            async ({ app, page, isMobile }) => {
+                test.skip(!isMobile, 'phone widths, on the phone project');
+                // The browser's text size at 200%, as rem follows it
+                await page.addInitScript(() =>
+                    document.addEventListener('DOMContentLoaded', () => {
+                        document.documentElement.style.fontSize = '200%';
+                    })
+                );
+                /** Each one's box, which none of the others' may overlap or leave the screen. */
+                const apart = (items: Locator) =>
+                    items.evaluateAll((els) => {
+                        const boxes = els.map((el) => el.getBoundingClientRect());
+                        const overlapping = boxes.some((a, i) =>
+                            boxes.some(
+                                (b, j) =>
+                                    i < j &&
+                                    a.left < b.right - 1 &&
+                                    b.left < a.right - 1 &&
+                                    a.top < b.bottom - 1 &&
+                                    b.top < a.bottom - 1
+                            )
+                        );
+                        const offScreen = boxes.some(
+                            (box) => box.left < 0 || box.right > window.innerWidth
+                        );
+                        return !overlapping && !offScreen;
+                    });
+
+                // Today's week, in two rows (each day's date and ring, which spill out of a day
+                // too narrow for them), and Start under its workout, on the screen
+                await app.goto('/home');
+                const days = page.getByRole('tablist', { name: 'Days of this week' });
+                expect(await apart(days.locator('.week-day__date')), "Today's dates").toBe(true);
+                expect(await apart(days.locator('.week-day__ring')), "Today's rings").toBe(true);
+                const start = page.getByRole('button', { name: 'Start Intervals' });
+                expect(await apart(start), 'Start').toBe(true);
+
+                // Workouts' All, Training and Stretches, in a list
+                await app.goto('/library');
+                const kinds = page.locator('.library-filters__kind .segmented__label');
+                expect(await apart(kinds), 'All, Training and Stretches').toBe(true);
+
+                // The Privacy notice's On this page, in one column
+                await app.goto('/privacy');
+                const contents = page.getByRole('navigation', { name: 'On this page' });
+                expect(await apart(contents.getByRole('link')), 'On this page').toBe(true);
+            }
+        );
+    });
 });

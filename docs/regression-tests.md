@@ -1537,6 +1537,14 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - **Expected:** No horizontal scroll (`scrollWidth <= innerWidth`); the last content scrolls clear of the tab bar and run bar; the long name fits in up to three lines, never below 70% size. Small controls (the (i), ? links, chips, step-kind pill) take a press 44px across: `document.elementFromPoint` 20px out from their centre still hits them. Optional: screenshot comparisons per page and theme, reviewed by eye, as CLAUDE.md asks for any visual change.
 - **In the pack:** on the phone project only. The long name's lines and its size aren't measured; the touch targets checked are the step-kind pill and the step's (i).
 
+### REG-A11Y-07 · Rows that run out of room at 200% text
+
+- **Stories:** A11Y-1, PLN-4, LIB-1 · **Priority:** P2
+- **Preconditions:** `guest()` with seeded data and a plan with a workout today. Viewport 360 × 780, the page's text at 200% (`html`'s font size, as `rem` follows it).
+- **Steps:** Open Today, then Workouts, then the Privacy notice.
+- **Expected:** Today's days' dates and rings don't overlap each other (the week is two rows) and Start is on the screen (under its workout); Workouts' All, Training and Stretches don't overlap (a list, one under another); the Privacy notice's On this page links don't overlap or leave the screen (one column).
+- **In the pack:** on the phone project only.
+
 ---
 
 ## 13. Touch gestures and dragging
@@ -1695,7 +1703,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Your data and offline     | REG-DATA-01 – 06 | SYN-1, SYN-2, SYN-4, SYN-5, SYN-6, SYN-9, EXR-4                                                                                                        |
 | Calories                  | REG-CAL-01 – 03  | CAL-1, CAL-2, CAL-6                                                                                                                                    |
 | Account (stubbed)         | REG-ACC-01 – 07  | SYN-3, SYN-4, SYN-7 (Google only), SYN-8, SYN-10, NAV-3, NAV-4, SET-7                                                                                  |
-| Accessibility             | REG-A11Y-01 – 06 | A11Y-1, CTL-1, RUN-1, RUN-3, NAV-5, EXR-13                                                                                                             |
+| Accessibility             | REG-A11Y-01 – 07 | A11Y-1, CTL-1, RUN-1, RUN-3, NAV-5, EXR-13                                                                                                             |
 | Gestures and dragging     | REG-GES-01 – 06  | NAV-1, NAV-6, CTL-2, LIB-2, LIB-3, BLD-5, BLD-12, PLN-1, PLN-6                                                                                         |
 
 **Count:** 88 tests: 40 P1, 39 P2, 9 P3.
@@ -1713,9 +1721,9 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | SET       | 2      | 1      | 1     | 4      |
 | DATA      | 4      | 0      | 1     | 5      |
 | ACC       | 5      | 2      | 0     | 7      |
-| A11Y      | 3      | 3      | 0     | 6      |
+| A11Y      | 3      | 4      | 0     | 7      |
 | GES       | 0      | 2      | 3     | 5      |
-| **Total** | **40** | **39** | **9** | **88** |
+| **Total** | **40** | **40** | **9** | **89** |
 
 ### In the pack
 
@@ -1734,7 +1742,7 @@ Tests per project (each runs on `phone` and `desktop`); some ids have more than 
 | SET  | `e2e/settings.e2e.ts`  | 6     | 0                               | 0                                                     |
 | DATA | `e2e/data.e2e.ts`      | 6     | 0                               | 0                                                     |
 | ACC  | `e2e/account.e2e.ts`   | 17    | 0                               | 1 (real Google, manual)                               |
-| A11Y | `e2e/a11y.e2e.ts`      | 21    | 0                               | 0 (the 4 phone-width tests skip on `desktop`)         |
+| A11Y | `e2e/a11y.e2e.ts`      | 22    | 0                               | 0 (the 5 phone-width tests skip on `desktop`)         |
 | GES  | `e2e/gestures.e2e.ts`  | 11    | 1 (Known issue: superset folds) | 1 (iPhone, manual); the touch tests skip on `desktop` |
 
 ### Left out on purpose

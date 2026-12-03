@@ -1,5 +1,5 @@
-import { BUILT_IN_PLANS } from './built-in-plans';
-import { fitToDays, inDayOrder, inOrder, trainingDays } from './fit-plan';
+import { BUILT_IN_PLANS, trainingDays } from './built-in-plans';
+import { fitToDays, inDayOrder, inOrder } from './fit-plan';
 
 const plan = (title: string) => BUILT_IN_PLANS.find((p) => p.title === title)!;
 const beginner = plan('3-day beginner gym');

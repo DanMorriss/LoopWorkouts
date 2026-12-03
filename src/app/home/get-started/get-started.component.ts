@@ -1,9 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
-import { plansForYou, workoutToTry } from '../../models/built-in-plans';
+import { workoutToTry } from '../../models/built-in-plans';
 import { weekdayOf } from '../../models/plan';
 import { WorkoutWatchComponent } from '../../shared/components/workout-watch/workout-watch.component';
 import { injectStartWorkout } from '../../shared/run/start-workout';
 import { HistoryStore } from '../../shared/state/history-store.service';
+import { ReadyMadePlans } from '../../shared/state/ready-made-plans.service';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { PlansForYouComponent } from '../../plan/plans-for-you/plans-for-you.component';
@@ -58,9 +59,7 @@ export class GetStartedComponent {
     private readonly workouts = inject(WorkoutStore);
     protected readonly start = injectStartWorkout();
 
-    protected readonly plans = computed(() =>
-        plansForYou(this.settings.trainingGoal(), this.settings.myEquipment())
-    );
+    protected readonly plans = inject(ReadyMadePlans).forYou;
 
     /**
      * One workout to try before planning a week: the best plan's for today, else its first,

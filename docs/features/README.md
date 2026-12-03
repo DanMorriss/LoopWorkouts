@@ -85,7 +85,7 @@ Status: ✅ done, ◐ partly, — not started. The iOS column fills in as a port
 | NAV-1  | Get to any page from anywhere, and back to a workout in progress             | ✅  | —   | [home-and-navigation](home-and-navigation.md) |
 | NAV-2  | Open on what to do next and how my week is going                             | ✅  | —   | [home-and-navigation](home-and-navigation.md) |
 | NAV-3  | Choose to sign in or carry on as a guest, the first time                     | ✅  | —   | [home-and-navigation](home-and-navigation.md) |
-| NAV-4  | Set up my name, goal, equipment, body and units once, as I start             | ✅  | —   | [home-and-navigation](home-and-navigation.md) |
+| NAV-4  | Set up my name, goal, kit, body, units and week once, as I start             | ✅  | —   | [home-and-navigation](home-and-navigation.md) |
 | NAV-5  | Tabs named for what I come to them for: Today, Workouts, Progress, You       | ✅  | —   | [home-and-navigation](home-and-navigation.md) |
 | NAV-6  | Land on Today after setting up, shown to add workouts, then plan my week     | ✅  | —   | [home-and-navigation](home-and-navigation.md) |
 | NAV-7  | Find answers in the app, with a ? link where sound needs a tap               | ✅  | —   | [home-and-navigation](home-and-navigation.md) |

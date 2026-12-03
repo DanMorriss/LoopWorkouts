@@ -1,5 +1,4 @@
-import { isActiveRest } from './active-rest';
-import { BuiltInPlan, planWorkouts } from './built-in-plans';
+import { BuiltInPlan, trainingDays } from './built-in-plans';
 import { WEEKDAYS } from './plan';
 
 /**
@@ -13,16 +12,6 @@ export function inOrder(): number[] {
 /** The plan's days, Monday first, in `order` (see `inOrder`). */
 export function inDayOrder<T>(days: readonly T[], order: readonly number[]): T[] {
     return order.map((day) => days[day]);
-}
-
-/** The days of a plan with training on them, from 0 for Monday: not rest, nor only active rest. */
-export function trainingDays(plan: Pick<BuiltInPlan, 'days'>): number[] {
-    const rest = new Set(
-        planWorkouts(plan)
-            .filter(isActiveRest)
-            .map((workout) => workout.id)
-    );
-    return plan.days.flatMap((ids, day) => (ids.some((id) => !rest.has(id)) ? [day] : []));
 }
 
 /**

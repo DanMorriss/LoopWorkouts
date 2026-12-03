@@ -72,27 +72,31 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 - **Expected:**
     1. `/` redirects to `/home`, which redirects to `/welcome`: the ∞ logo, the heading "Keep your workouts on every device" over the sign-in (Continue with Google, Email, Email me a code) and **Start without an account**, with no tab bar.
     2. localStorage has `setup = "due"` once the welcome screen is shown.
-    3. After Start without an account: `welcomed = "guest"`, and Today's guard sends it on to `/welcome/setup`, showing "Question 1 of 6" and "What should we call you?" with that heading focused, no Back button, Next, and Skip for now. No tab bar.
+    3. After Start without an account: `welcomed = "guest"`, and Today's guard sends it on to `/welcome/setup`, showing "Question 1 of 11" and "What should we call you?" with that heading focused, no Back button, Next, and Skip for now. No tab bar.
 - **Variants (same test file):**
     - A device with a saved workout but no `welcomed` key (in use before the welcome screen) opens `/home` straight away, and `welcomed` becomes `"guest"`.
     - A new device opening `/exercises/back-squat` directly gets that page, not the welcome screen.
 
 ### REG-NAV-02 · The setup, answered all the way through
 
-- **Stories:** NAV-4, NAV-6, SET-4, SET-5, SET-7, PRG-8, PLN-7, CAL-2 · **Priority:** P1
-- **Preconditions:** as REG-NAV-01, on question 1. Clock at 09:00.
+- **Stories:** NAV-4, NAV-6, SET-4, SET-5, SET-7, PRG-8, PRG-14, PLN-6, PLN-7, CAL-2 · **Priority:** P1
+- **Preconditions:** as REG-NAV-01, on question 1. Clock at 09:00 on Wednesday 11 November 2026.
 - **Steps:**
     1. Type "Sam" and press Enter (Enter is Next).
     2. Pick **Fitness**, Next.
-    3. Pick the **Kettlebell** chip, Next.
-    4. Pick **Female**, Next.
-    5. Leave **Kilograms**, Next.
-    6. Type **72.5** in Body weight and press Enter (Enter is Done).
-    7. Reload. Open You.
+    3. Pick **At home**, Next.
+    4. Pick the **Kettlebell** chip, Next.
+    5. Pick **Female**, Next.
+    6. Leave **Kilograms**, Next.
+    7. Type **16** in Kettlebell and press Enter (Enter is Next).
+    8. Type **72.5** in Body weight and press Enter.
+    9. Leave **3 days**, Next; pick no days, Next; leave **Yes, add stretch days**, Next.
+    10. Press **Use this plan** on **Kettlebell, 3 days**, then **Later**.
+    11. Reload. Open You.
 - **Expected:**
-    1. Each question's heading takes focus as it shows, and "Question N of 6" counts up. Back, Next and Skip for now have the same bounding boxes on every question (they're fixed to the bottom).
-    2. After Done, `/home` opens with "Good morning, Sam" and the Undo bar showing "You're all set, Sam. Change any of it on You, under Profile." with no Undo; the `setup` key is gone.
-    3. Today shows **Get started** offering a ready-made plan. For Fitness with a kettlebell that's **Fitness, 4 days** (the first of `plansForYou()`), not a single workout: see mismatch M3.
+    1. Each question's heading takes focus as it shows, and "Question N of 11" counts up, "of 12" once the kettlebell's picked. Back, Next and Skip for now have the same bounding boxes on every question (they're fixed to the bottom). The week's question has no Next.
+    2. The plans for a fitness goal with a kettlebell, 3 days first, start with **Kettlebell, 3 days**. Used, "You're all set, Sam" takes focus, offering Kettlebell swing ladder (Wednesday's) with **Start now** and **Later**.
+    3. After Later, `/home` opens with "Good morning, Sam", the week planned (Edit plan, no Get started) and the Undo bar showing "You're all set, Sam. Change any of it on You, under Profile." with no Undo; the `setup` key is gone, and the settings have `kettlebellWeight` 16 and `bodyWeight` 72.5.
     4. After reload, Today opens again (not the setup). You → Profile shows Name "Sam", Sex Female, Training for Fitness, Sets a week per muscle 6 (from Fitness), Weight units kg, Body weight 72.5. The Exercises page has **Only what I have** on with "My equipment: 1 piece".
 
 ### REG-NAV-03 · Skipping the setup
@@ -1756,7 +1760,7 @@ Found while checking the docs against the code. None is fixed here.
 
 - **M1. A library card's tap.** _Settled: library.md now says a tap opens the details._ `library.md`'s acceptance criterion "Given a card, when I tap it, then that workout starts and the workout page opens" is out of date: its own rule (and `workout-card.component.html`) say a tap opens the details at `/library/<id>`, and the play button starts it.
 - **M2. New workout ids.** `build-a-workout.md` says "Saving a new workout gives it the next id (one more than the highest saved)". The code uses `crypto.randomUUID()` (`newId()` in `models/sync.ts`), as `data.md` says.
-- **M3. What Today offers after the setup.** `home-and-navigation.md`'s acceptance criterion for the setup ends "offering Kettlebell full body to add". Since 2026-11-03, Get started offers a ready-made plan (the first of `plansForYou()`): for Fitness with a kettlebell, Fitness, 4 days.
+- **M3. What Today offers after the setup.** _Settled: since 2026-12-03 the setup plans the week itself, and the criterion says so._ `home-and-navigation.md`'s acceptance criterion for the setup ends "offering Kettlebell full body to add". Since 2026-11-03, Get started offers a ready-made plan (the first of `plansForYou()`): for Fitness with a kettlebell, Fitness, 4 days.
 - **M4. The suggested workout once today's are done.** `planning.md`'s criterion "when I've run both, then it says All done: Push, Legs and the suggested workout is back" contradicts its own rule and `home.component.html` (`hasHistory() && !hasPlan()`): with a week planned, the suggestion never shows.
 - **M5. A planning criterion that doesn't add up.** `planning.md`: Wednesday, with Push planned Tuesday "run on Wednesday instead" and Push also planned today, gives "1 of 4 done so far this week". A Push run on Wednesday should count for Wednesday's Push, making 2 of 4, unless the run is meant to be before it was planned. REG-PLAN-04 uses an unambiguous seed instead; worth checking which is meant.
 - **M6. The options button's name.** `accessibility.md` names it "Options for …"; the code's is "Open options for <name>".

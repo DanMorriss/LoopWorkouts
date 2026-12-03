@@ -1,13 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { injectThisWeek } from '../../shared/state/this-week';
-import { plansForYou } from '../../models/built-in-plans';
 import { PageSlide } from '../../shared/navigation/page-slide';
 import { injectFocusAfterRender } from '../../shared/focus-after-render';
 import { PlanStore } from '../../shared/state/plan-store.service';
 import { UndoService } from '../../shared/undo/undo.service';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { missedToDoToday, weekdayOf } from '../../models/plan';
-import { SettingsStore } from '../../shared/state/settings-store.service';
+import { ReadyMadePlans } from '../../shared/state/ready-made-plans.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { PlansForYouComponent } from '../../plan/plans-for-you/plans-for-you.component';
 import { injectUsePlanOnToday, WEEK_EDIT_ID } from '../use-plan-on-today';
@@ -70,7 +69,6 @@ export class WeekStripComponent {
     protected readonly usePlan = injectUsePlanOnToday();
     private readonly workouts = inject(WorkoutStore);
     protected readonly slide = inject(PageSlide);
-    private readonly settings = inject(SettingsStore);
     private readonly planStore = inject(PlanStore);
     private readonly undo = inject(UndoService);
     private readonly focusAfterRender = injectFocusAfterRender();
@@ -86,9 +84,7 @@ export class WeekStripComponent {
     private readonly week = computed(() => this.thisWeek(this.now));
 
     /** With nothing planned, the ready-made plans to suggest, for your goal and equipment. */
-    protected readonly suggestedPlans = computed(() =>
-        plansForYou(this.settings.trainingGoal(), this.settings.myEquipment())
-    );
+    protected readonly suggestedPlans = inject(ReadyMadePlans).forYou;
 
     protected readonly emptyLead = computed(
         () =>

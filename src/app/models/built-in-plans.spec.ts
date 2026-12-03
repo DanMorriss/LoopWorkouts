@@ -2,6 +2,7 @@ import {
     BUILT_IN_PLANS,
     builtInPlanEquipment,
     canDoPlanWith,
+    nextTraining,
     plansForYou,
     workoutToTry,
     plansFor,
@@ -121,12 +122,38 @@ describe('plansForYou (PLN-7)', () => {
         expect(plansForYou('fitness', [])[0].title).toBe('No equipment, 3 days');
     });
 
+    it('offers those training on the days a week asked for first, then by your goal', () => {
+        const titles = (days: number | null) =>
+            plansForYou('muscle', ['dumbbells', 'bench'], days).map((plan) => plan.title);
+        expect(titles(null)).toEqual(['Dumbbells at home, 4 days', 'No equipment, 3 days']);
+        expect(titles(3)).toEqual(['No equipment, 3 days', 'Dumbbells at home, 4 days']);
+        expect(titles(4)).toEqual(['Dumbbells at home, 4 days', 'No equipment, 3 days']);
+        // None for that many days: the best for your goal, as ever
+        expect(plansForYou('muscle', [], 4)[0].title).toBe('No equipment, 3 days');
+    });
+
     it('offers the plans needing nothing beside those for your equipment', () => {
         for (const kit of [['kettlebell'], ['band'], ['dumbbells', 'bench']] as const) {
             expect(plansForYou('muscle', kit).map((plan) => plan.title)).toContain(
                 'No equipment, 3 days'
             );
         }
+    });
+});
+
+describe('nextTraining', () => {
+    const beginner = BUILT_IN_PLANS.find((plan) => plan.title === '3-day beginner gym')!;
+
+    it('finds the first training from a day on, past active rest and round the week', () => {
+        expect(nextTraining(beginner, 0)).toEqual({ id: 'builtin:gym-full-body', day: 0 });
+        // Tuesday is mobility, so Wednesday
+        expect(nextTraining(beginner, 1)).toEqual({ id: 'builtin:gym-full-body', day: 2 });
+        // Saturday's stretch and Sunday's rest, so Monday
+        expect(nextTraining(beginner, 5)).toEqual({ id: 'builtin:gym-full-body', day: 0 });
+    });
+
+    it('has none in a plan of only rest', () => {
+        expect(nextTraining({ days: beginner.days.map(() => []) }, 3)).toBeNull();
     });
 });
 

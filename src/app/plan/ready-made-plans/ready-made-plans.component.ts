@@ -8,7 +8,7 @@ import { ReadyMadePlans, weekPlannedText } from '../../shared/state/ready-made-p
 import { SettingsStore } from '../../shared/state/settings-store.service';
 import { UndoService } from '../../shared/undo/undo.service';
 import { PlanCardComponent } from '../plan-card/plan-card.component';
-import { CanTrainOnComponent } from './can-train-on.component';
+import { CanTrainOnComponent } from '../../shared/components/can-train-on/can-train-on.component';
 import { hiddenByEquipmentText } from '../../models/exercise';
 
 /**

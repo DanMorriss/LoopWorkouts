@@ -128,6 +128,16 @@ export function planWorkouts(plan: Pick<BuiltInPlan, 'days'>): BuiltInWorkout[] 
     });
 }
 
+/** The days of a plan with training on them, from 0 for Monday: not rest, nor only active rest. */
+export function trainingDays(plan: Pick<BuiltInPlan, 'days'>): number[] {
+    const rest = new Set(
+        planWorkouts(plan)
+            .filter(isActiveRest)
+            .map((workout) => workout.id)
+    );
+    return plan.days.flatMap((ids, day) => (ids.some((id) => !rest.has(id)) ? [day] : []));
+}
+
 /**
  * A plan's workout to try on its own, before planning a week with it: its training on
  * `weekday` (0 for Monday), as that's the day it would be done, else its first training.
@@ -135,6 +145,29 @@ export function planWorkouts(plan: Pick<BuiltInPlan, 'days'>): BuiltInWorkout[] 
 export function workoutToTry(plan: Pick<BuiltInPlan, 'days'>, weekday: number): BuiltInWorkout {
     const training = planWorkouts(plan).filter((workout) => !isActiveRest(workout));
     return training.find((workout) => plan.days[weekday].includes(workout.id)) ?? training[0];
+}
+
+/**
+ * A plan's next training from `weekday` (0 for Monday) on, round the week: the first workout
+ * that isn't active rest, and its day; null if it has none.
+ */
+export function nextTraining(
+    plan: Pick<BuiltInPlan, 'days'>,
+    weekday: number
+): { id: BuiltInWorkout['id']; day: number } | null {
+    const training = new Set(
+        planWorkouts(plan)
+            .filter((workout) => !isActiveRest(workout))
+            .map((workout) => workout.id)
+    );
+    for (let i = 0; i < 7; i++) {
+        const day = (weekday + i) % 7;
+        const id = plan.days[day].find((planned) => training.has(planned));
+        if (id) {
+            return { id, day };
+        }
+    }
+    return null;
 }
 
 /**
@@ -180,10 +213,21 @@ export function plansFor(
 
 /**
  * The plans Today offers with nothing planned (NAV-6, PLN-7): those your equipment allows,
- * the best for your goal first. No-equipment plans need nothing and suit both goals, so
+ * those training on the days a week you asked for in the setup first (`daysAWeek`, null for
+ * any), then the best for your goal. No-equipment plans need nothing and suit both goals, so
  * there's always one; the first of all, else.
  */
-export function plansForYou(goal: TrainingGoal, kit: readonly Equipment[]): BuiltInPlan[] {
+export function plansForYou(
+    goal: TrainingGoal,
+    kit: readonly Equipment[],
+    daysAWeek: number | null = null
+): BuiltInPlan[] {
     const mine = plansFor(goal, kit, true);
-    return mine.length ? mine : BUILT_IN_PLANS.slice(0, 1);
+    if (!mine.length) {
+        return BUILT_IN_PLANS.slice(0, 1);
+    }
+    const asked = (plan: BuiltInPlan) =>
+        daysAWeek === null || trainingDays(plan).length === daysAWeek ? 0 : 1;
+    // A stable sort, so each keeps its place for your goal within its part
+    return [...mine].sort((a, b) => asked(a) - asked(b));
 }

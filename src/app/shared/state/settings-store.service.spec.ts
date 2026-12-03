@@ -37,6 +37,8 @@ describe('SettingsStore', () => {
             switchSidesSeconds: 5,
             includeActiveRest: true,
             canTrainOn: [],
+            trainAt: null,
+            daysAWeek: null,
             name: '',
             bodyWeight: null,
             bodyWeightUpdatedAt: 0,
@@ -192,6 +194,18 @@ describe('SettingsStore', () => {
         localStorage.setItem('settings', '{"canTrainOn": "Mon"}');
         expect(createStore().canTrainOn()).toEqual([]);
         expect(createStore().includeActiveRest()).toBe(true);
+    });
+
+    it("remembers where you train and the days a week, if they're ones it knows", () => {
+        localStorage.setItem('settings', '{"trainAt": "gym", "daysAWeek": 4}');
+        const store = createStore();
+        expect(store.trainAt()).toBe('gym');
+        expect(store.daysAWeek()).toBe(4);
+
+        TestBed.resetTestingModule();
+        localStorage.setItem('settings', '{"trainAt": "park", "daysAWeek": 9}');
+        expect(createStore().trainAt()).toBeNull();
+        expect(createStore().daysAWeek()).toBeNull();
     });
 
     it('remembers which kind of workout the Workouts page lists (LIB-10)', () => {

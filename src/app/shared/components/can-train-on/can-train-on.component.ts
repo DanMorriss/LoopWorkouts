@@ -1,11 +1,12 @@
-import { Component, computed, inject } from '@angular/core';
-import { WEEKDAYS } from '../../models/plan';
-import { SettingsStore } from '../../shared/state/settings-store.service';
+import { Component, computed, inject, input } from '@angular/core';
+import { WEEKDAYS } from '../../../models/plan';
+import { SettingsStore } from '../../state/settings-store.service';
 
 /**
- * The days you can train (PLN-6), on the Ready-made plans page: a day of the week to a chip,
- * pressed to pick it or not, and each plan's card is fitted to those picked (`fitToDays`).
- * Remembered on the device. None picked, and the plans are as they come.
+ * The days you can train (PLN-6), on the Ready-made plans page and in the setup (NAV-4): a day
+ * of the week to a chip, pressed to pick it or not, and each plan's card is fitted to those
+ * picked (`fitToDays`). Remembered on the device. None picked, and the plans are as they come.
+ * Given `labelledBy` (the setup's question), it has no label or hint of its own.
  */
 @Component({
     selector: 'app-can-train-on',
@@ -13,13 +14,15 @@ import { SettingsStore } from '../../shared/state/settings-store.service';
         <div
             class="train-on"
             role="group"
-            aria-labelledby="train-on-label"
-            aria-describedby="train-on-hint"
+            [attr.aria-labelledby]="labelledBy() ?? 'train-on-label'"
+            [attr.aria-describedby]="labelledBy() ? describedBy() : 'train-on-hint'"
         >
-            <p class="train-on__label" id="train-on-label">Days you can train</p>
-            <p class="train-on__hint" id="train-on-hint">
-                Pick them, and each plan is fitted to your week.
-            </p>
+            @if (!labelledBy()) {
+                <p class="train-on__label" id="train-on-label">Days you can train</p>
+                <p class="train-on__hint" id="train-on-hint">
+                    Pick them, and each plan is fitted to your week.
+                </p>
+            }
             <div class="train-on__days">
                 @for (day of days(); track day.name) {
                     <button
@@ -43,6 +46,10 @@ import { SettingsStore } from '../../shared/state/settings-store.service';
     styleUrl: './can-train-on.component.scss',
 })
 export class CanTrainOnComponent {
+    /** The element naming the days, and what describes them, in place of its own. */
+    readonly labelledBy = input<string>();
+    readonly describedBy = input<string>();
+
     protected readonly settings = inject(SettingsStore);
 
     protected readonly days = computed(() =>

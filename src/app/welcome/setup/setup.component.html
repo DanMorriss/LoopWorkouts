@@ -2,13 +2,28 @@
     <div class="setup w-full max-w-md p-4">
         @if (checking()) {
             <p class="setup__checking" role="status">Getting your profile…</p>
+        } @else if (today(); as workout) {
+            <!-- The week's planned, with training today: start it now, or later from Today -->
+            <h2 #heading class="setup__question" tabindex="-1">
+                {{ allSet() }}
+            </h2>
+            <p class="setup__hint">
+                Your week is planned, and today's workout is {{ workout.title }}. Start it now, or
+                whenever you're ready from Today.
+            </p>
+            <div class="setup__ready">
+                <button type="button" class="btn-main" (click)="startNow(workout)">
+                    Start now
+                </button>
+                <button type="button" class="btn-pill" (click)="later()">Later</button>
+            </div>
         } @else {
             <!-- How far through: said once, in words; the bar is for the eye -->
-            <p class="setup__count">Question {{ number() }} of {{ questionCount }}</p>
+            <p class="setup__count">Question {{ number() }} of {{ questionCount() }}</p>
             <div class="setup__progress" aria-hidden="true">
                 <span
                     class="setup__progress-fill"
-                    [style.width.%]="(number() / questionCount) * 100"
+                    [style.width.%]="(number() / questionCount()) * 100"
                 ></span>
             </div>
 
@@ -38,39 +53,17 @@
                     </form>
                 }
 
-                @case ('goal') {
-                    <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
-                        What do you train for?
-                    </h2>
-                    <p class="setup__hint">
-                        It sets how many sets a week each muscle aims at. Change it any time on You,
-                        under Profile.
-                    </p>
-                    <div class="setup__choices" role="radiogroup" aria-labelledby="setup-question">
-                        @for (option of goals; track option.value) {
-                            <label class="setup__choice">
-                                <input
-                                    type="radio"
-                                    name="trainingGoal"
-                                    class="setup__input"
-                                    [value]="option.value"
-                                    [checked]="settings.trainingGoal() === option.value"
-                                    (change)="settings.update({ trainingGoal: option.value })"
-                                />
-                                <span class="setup__choice-label">{{ option.label }}</span>
-                                <span class="setup__choice-hint">{{ option.hint }}</span>
-                            </label>
-                        }
-                    </div>
-                }
-
                 @case ('equipment') {
                     <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
                         What equipment do you have?
                     </h2>
                     <p class="setup__hint" id="setup-equipment-hint">
-                        Pick what you have, and the lists show what you can do with it. Exercises
-                        that need nothing always show.
+                        @if (settings.trainAt() === 'gym' || settings.trainAt() === 'both') {
+                            Most gyms have all of it, so it's all picked: untick what yours hasn't.
+                        } @else {
+                            Pick what you have, and the lists show what you can do with it.
+                            Exercises that need nothing always show.
+                        }
                     </p>
                     <app-equipment-chips
                         role="group"
@@ -80,59 +73,23 @@
                     />
                 }
 
-                @case ('body') {
-                    <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
-                        Which body should the muscle maps show?
-                    </h2>
-                    <p class="setup__hint">The figure that shows which muscles you've worked.</p>
-                    <div
-                        class="setup__choices setup__choices--row"
-                        role="radiogroup"
-                        aria-labelledby="setup-question"
-                    >
-                        @for (option of bodies; track option.value) {
-                            <label class="setup__choice">
-                                <input
-                                    type="radio"
-                                    name="bodyFigure"
-                                    class="setup__input"
-                                    [value]="option.value"
-                                    [checked]="settings.bodyFigure() === option.value"
-                                    (change)="settings.update({ bodyFigure: option.value })"
-                                />
-                                <span class="setup__choice-label">{{ option.label }}</span>
-                            </label>
-                        }
-                    </div>
-                    <!-- The chosen figure, as the maps will draw it -->
-                    <app-body-map class="setup__body" aria-hidden="true" [figureOnly]="true" />
-                }
-
-                @case ('units') {
-                    <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
-                        Do you lift in kilograms or pounds?
-                    </h2>
-                    <p class="setup__hint">Switching later loses nothing.</p>
-                    <div class="setup__choices" role="radiogroup" aria-labelledby="setup-question">
-                        @for (option of units; track option.value) {
-                            <label class="setup__choice">
-                                <input
-                                    type="radio"
-                                    name="weightUnit"
-                                    class="setup__input"
-                                    [value]="option.value"
-                                    [checked]="settings.weightUnit() === option.value"
-                                    (change)="settings.update({ weightUnit: option.value })"
-                                />
-                                <span class="setup__choice-label">{{ option.label }}</span>
-                            </label>
-                        }
-                    </div>
+                @case ('kettlebell') {
+                    <!-- Asked with a kettlebell picked, in the unit just picked -->
+                    <form class="setup__form" (submit)="next($event)">
+                        <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
+                            What does your kettlebell weigh?
+                        </h2>
+                        <p class="setup__hint" id="setup-kettlebell-hint">
+                            Kettlebell workouts start at it. Leave it empty if you're not sure.
+                        </p>
+                        <app-weight-field kind="kettlebell" describedBy="setup-kettlebell-hint">
+                            Kettlebell
+                        </app-weight-field>
+                    </form>
                 }
 
                 @case ('weight') {
-                    <!-- Optional, and asked last, in the unit just picked. Enter is Done, as the
-                         box saves first -->
+                    <!-- Optional, in the unit just picked. Enter is Next, as the box saves first -->
                     <form class="setup__form" (submit)="next($event)">
                         <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
                             What do you weigh?
@@ -145,6 +102,80 @@
                         </app-weight-field>
                     </form>
                 }
+
+                @case ('which-days') {
+                    <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
+                        Which days suit you?
+                    </h2>
+                    <p class="setup__hint" id="setup-days-hint">
+                        Pick at least {{ daysAWeek() }}, and your plan is spread across them. Pick
+                        none to keep the plan's own days.
+                    </p>
+                    <app-can-train-on labelledBy="setup-question" describedBy="setup-days-hint" />
+                    @if (daysProblem()) {
+                        <p class="setup__problem" role="alert">{{ daysProblem() }}</p>
+                    }
+                }
+
+                @case ('week') {
+                    <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
+                        Here's your week
+                    </h2>
+                    <p class="setup__hint">
+                        @if (plansNote()) {
+                            {{ plansNote() }}
+                        }
+                        Picked for your answers, best first: swipe to compare. Change any of it
+                        later on Plan.
+                    </p>
+                    <app-plans-for-you
+                        [plans]="plans()"
+                        [links]="false"
+                        [headingLevel]="3"
+                        (used)="usePlan($event)"
+                    />
+                }
+
+                @default {
+                    <!-- A question of options, each a card -->
+                    @if (choice(); as question) {
+                        <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
+                            {{ question.heading }}
+                        </h2>
+                        <p class="setup__hint">{{ question.hint }}</p>
+                        <div
+                            class="setup__choices"
+                            [class.setup__choices--row]="question.row"
+                            role="radiogroup"
+                            aria-labelledby="setup-question"
+                        >
+                            @for (option of question.options; track option.id) {
+                                <label class="setup__choice">
+                                    <input
+                                        type="radio"
+                                        class="setup__input"
+                                        [name]="step()"
+                                        [value]="option.id"
+                                        [checked]="option.picked()"
+                                        (change)="option.pick()"
+                                    />
+                                    <span class="setup__choice-label">{{ option.label }}</span>
+                                    @if (option.hint) {
+                                        <span class="setup__choice-hint">{{ option.hint }}</span>
+                                    }
+                                </label>
+                            }
+                        </div>
+                        @if (step() === 'body') {
+                            <!-- The chosen figure, as the maps will draw it -->
+                            <app-body-map
+                                class="setup__body"
+                                aria-hidden="true"
+                                [figureOnly]="true"
+                            />
+                        }
+                    }
+                }
             }
 
             <!-- Fixed to the bottom of the screen, so they're in the same place on every question -->
@@ -156,10 +187,13 @@
                         } @else {
                             <span></span>
                         }
-                        <!-- On the last question it's Done, which goes on to Today -->
-                        <button type="button" class="btn-main btn-main--small" (click)="next()">
-                            {{ number() === questionCount ? 'Done' : 'Next' }}
-                        </button>
+                        <!-- On the week, its plan's Use this plan is the way on; on the last
+                             question otherwise, it's Done, which goes on to Today -->
+                        @if (step() !== 'week') {
+                            <button type="button" class="btn-main btn-main--small" (click)="next()">
+                                {{ isLast() ? 'Done' : 'Next' }}
+                            </button>
+                        }
                     </div>
                     <button type="button" class="setup__skip" (click)="finish()">
                         Skip for now

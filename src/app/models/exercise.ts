@@ -216,6 +216,29 @@ export const HOME_EQUIPMENT: readonly Exclude<Equipment, 'none'>[] = [
     'ab wheel',
 ];
 
+/** Where you train (NAV-4), asked in the setup before the equipment you have. */
+export type TrainAt = 'home' | 'gym' | 'both';
+export const TRAIN_AT_CHOICES: readonly TrainAt[] = ['home', 'gym', 'both'];
+
+/**
+ * The equipment to start the setup's equipment question at, once where you train is picked
+ * (`from` being where it was): at a gym, or both, everything, as most gyms have it all, to
+ * untick what yours hasn't; only at home, the home kit picked, none if it was all picked for a
+ * gym, as the gym's is no use there.
+ */
+export function equipmentAt(
+    at: TrainAt,
+    from: TrainAt | null,
+    mine: readonly Equipment[]
+): Equipment[] {
+    if (at !== 'home') {
+        return [...EQUIPMENT_CHOICES];
+    }
+    return from === 'gym' || from === 'both'
+        ? []
+        : mine.filter((piece) => piece === 'none' || HOME_EQUIPMENT.includes(piece));
+}
+
 /**
  * The equipment you have, as saved: the pieces picked, in the order they're offered, or `['none']`
  * for **No equipment**, said outright (since 2026-11-06), or empty for none picked yet. Pieces

@@ -10,9 +10,14 @@ import {
     viewChild,
     ViewContainerRef,
 } from '@angular/core';
-import { BuiltInPlan, builtInPlanEquipment, withoutActiveRest } from '../../models/built-in-plans';
+import {
+    BuiltInPlan,
+    builtInPlanEquipment,
+    trainingDays,
+    withoutActiveRest,
+} from '../../models/built-in-plans';
 import { capitalise, equipmentPhrases } from '../../models/exercise';
-import { fitToDays, inDayOrder, inOrder, trainingDays } from '../../models/fit-plan';
+import { fitToDays, inDayOrder, inOrder } from '../../models/fit-plan';
 import { WEEKDAYS } from '../../models/plan';
 import { joinAnd } from '../../models/text';
 import { counted } from '../../shared/format-count';

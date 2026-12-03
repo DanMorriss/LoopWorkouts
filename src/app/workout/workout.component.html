@@ -169,8 +169,10 @@
             }
         }
 
-        <!-- At the end with exercises skipped to do later still put aside: do one first? (RUN-16) -->
-        @if (run.askingFinish()) {
+        <!-- At the end with exercises skipped to do later still put aside: do one first? (RUN-16)
+             Not under the summary, once ended with End workout from the run bar; Back to
+             workout asks again -->
+        @if (run.askingFinish() && !view.summaryOpen()) {
             <app-finish-later-dialog animate.leave="dialog-leave" (picked)="pickedAtFinish()" />
         }
 

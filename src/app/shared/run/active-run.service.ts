@@ -968,10 +968,14 @@ export class ActiveRunService {
 
     /**
      * How the run's logged if it ends now: finished at the end, even while it's asking about
-     * exercises put aside (see `askingFinish`), as everything in the workout has been done.
+     * exercises put aside (see `askingFinish`), as everything else in the workout has been
+     * done; but not once ended with End workout there (e.g. by swiping the run bar), which
+     * leaves them undone and logs it as ended, as its summary says.
      */
     private outcome(): HistoryEntry['outcome'] {
-        return this.isComplete() || this.askingFinish() ? 'finished' : 'stopped';
+        return this.isComplete() || (this.askingFinish() && !this.ending())
+            ? 'finished'
+            : 'stopped';
     }
 
     /**

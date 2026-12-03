@@ -942,7 +942,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     5. Skip the push-ups.
     6. **Finish**.
 - **Expected:** 1. "Do them before you finish?", and no summary. 2. Still asking, listing Push-up (10 reps) then Plank (00:30), focus on Do them all. 3. Plank, then Push-up; the sheet stays open. 4. The plank runs, focus on Pause, Up next Push-up; then the push-ups. 5. "Do Push-up before you finish?", focus on Do it now. 6. The summary: Workout finished, with Plank 0:30 and Squat 10 reps, and no push-ups.
-- **Left to Vitest:** the time spent deciding left out, Escape finishing, ↑ and what it says, picking one on its own, and a run ended while it asks logged as finished (`finish-later-dialog.component.spec.ts`, `later-pick.spec.ts`).
+- **Left to Vitest:** the time spent deciding left out, Escape finishing, ↑ and what it says, picking one on its own, and a run ended while it asks logged as finished, but as ended with End workout (`finish-later-dialog.component.spec.ts`, `later-pick.spec.ts`); swiping the run bar to end while it asks is in REG-GES-01.
 
 ### REG-RUN-21 · The workout page on a wide window
 
@@ -1544,9 +1544,11 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - **Steps:**
     1. On Exercises → Back squat, swipe right past halfway; then a short slow swipe.
     2. On Progress, swipe the run bar right past halfway; then (with a new run) a short swipe; then drag it with the mouse.
+    3. Workout "Gym" (10 push-ups, 0:20 rest, 10 squats): start; Skip the push-ups; ⌄; `runFor` 21000; Done on the bar; swipe it right past halfway; Done.
 - **Expected:**
     1. Past halfway the page slides off and the list is back; short, it springs back and stays.
     2. Past halfway: the bar slides off, the workout ends and its summary opens, with Back to workout. Short: it springs back and the run carries on. A mouse drag does nothing.
+    3. The bar says "1 skipped exercise left", with no button. Swiped, the summary is Workout ended, with the squats and no push-ups, and no "Do Push-up before you finish?" over it; the history says "ended in round 1 of 1", not finished (it was logged as finished until 2026-12-03).
 - **Manual (Known issues):** "Try a tap and a swipe mid page-slide on an iPhone" and "Try the summary's drag from its content on an iPhone": both tested only in Chromium; keep them as manual Safari checks.
 
 ### REG-GES-02 · Library cards: swipe to delete, hold for options

@@ -12,6 +12,7 @@ import {
 import { Router } from '@angular/router';
 import { ActiveRunService } from '../../shared/run/active-run.service';
 import { formatSeconds } from '../../shared/format-time';
+import { counted } from '../../shared/format-count';
 import { SideSwipe } from '../../shared/side-swipe';
 import { injectPrefersReducedMotion } from '../../shared/reduced-motion';
 import { criticallyDampedSpring } from '../../shared/spring';
@@ -61,6 +62,13 @@ export class RunBarComponent {
     protected readonly waiting = computed(() => this.run.waiting() && !this.isPaused());
     /** Over, and waiting on its summary. */
     protected readonly finished = this.run.summaryOpen;
+    /**
+     * At the end, held while it asks about exercises skipped to do later (RUN-16), which the
+     * workout page asks: no step and nothing to press here, but it can still be swiped to end.
+     */
+    private readonly asking = computed(() => this.run.askingFinish() && !this.finished());
+    /** Pause or Resume, Done or Start: not once it's over, nor while it asks at the end. */
+    protected readonly hasButton = computed(() => !this.finished() && !this.asking());
 
     private readonly workoutTitle = computed(() => this.run.workout()?.title.trim() || 'Workout');
     /** Colours the dot: the step's kind, or paused, or finished. */
@@ -68,13 +76,17 @@ export class RunBarComponent {
         if (this.finished()) {
             return 'finished';
         }
-        return this.isPaused() ? 'paused' : (this.run.state()?.phase ?? 'work');
+        // Held while it asks, so grey, as paused
+        return this.isPaused() || this.asking() ? 'paused' : (this.run.state()?.phase ?? 'work');
     });
 
     /** The first line: the step, or once it's finished, where to go. */
     protected readonly step = computed(() => {
         if (this.finished()) {
             return 'See how it went';
+        }
+        if (this.asking()) {
+            return `${counted(this.run.aside().length, 'skipped exercise')} left`;
         }
         const step = this.run.state()?.step;
         return step ? step.name || stepKindName(step.kind) : '';
@@ -124,6 +136,9 @@ export class RunBarComponent {
     protected readonly announcement = computed(() => {
         if (this.finished()) {
             return this.run.isComplete() ? 'Finished' : '';
+        }
+        if (this.asking()) {
+            return this.step();
         }
         if (this.isPaused()) {
             return 'Paused';
@@ -182,11 +197,12 @@ export class RunBarComponent {
     });
 
     constructor() {
-        // The button goes as the workout finishes, so focus on it moves to the rest of the
-        // bar, which opens the summary, rather than being lost. Run before the view is
-        // updated, while the button is still there to have focus.
+        // The button goes as the workout finishes, or stops to ask about exercises skipped,
+        // so focus on it moves to the rest of the bar, which opens the summary or the
+        // workout, rather than being lost. Run before the view is updated, while the button
+        // is still there to have focus.
         effect(() => {
-            if (!this.finished()) {
+            if (this.hasButton()) {
                 return;
             }
             const button = untracked(this.actionButton)?.nativeElement;

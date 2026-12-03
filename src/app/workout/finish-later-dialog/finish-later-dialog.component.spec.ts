@@ -247,4 +247,16 @@ describe('FinishLaterDialogComponent', () => {
 
         expect(entries()[0].outcome).toBe('finished');
     });
+
+    it('is logged as ended if ended with End workout while it asks, e.g. by the run bar', () => {
+        start(circuit);
+        skip();
+        wait(20_000);
+
+        run().end();
+        fixture.detectChanges();
+        run().stop();
+
+        expect(entries()[0].outcome).toBe('stopped');
+    });
 });

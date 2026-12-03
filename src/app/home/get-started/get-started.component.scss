@@ -1,5 +1,6 @@
 @use 'type' as *;
 @use 'panel-card' as *;
+@use 'interaction' as *;
 
 :host {
     display: block;
@@ -15,6 +16,24 @@
 
 .start__label {
     @include card-label;
+}
+
+// The label, and the offer of the tour at the other end of its line, wrapping under it at
+// large text
+.start__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 0.75rem;
+}
+
+// Its 44px touch reaching into the card's padding and the gap, rather than pushing the lead down
+.start__tour {
+    @include link-button;
+    @include hit-area(0.75rem);
+    min-height: 0;
+    margin-left: auto;
 }
 
 .start__lead {
@@ -49,4 +68,10 @@
     min-width: 0;
     color: var(--text-strong);
     font-weight: 600;
+}
+
+.start__tour-icon {
+    width: 1.2rem;
+    height: 1.2rem;
+    font-size: 1.2rem;
 }

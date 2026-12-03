@@ -24,6 +24,7 @@ import { PlanCardComponent } from '../plan-card/plan-card.component';
             @for (plan of plans(); track plan.id) {
                 <ng-template appSlide>
                     <app-plan-card
+                        data-tour="plan-card"
                         [plan]="plan"
                         [main]="true"
                         [flat]="true"

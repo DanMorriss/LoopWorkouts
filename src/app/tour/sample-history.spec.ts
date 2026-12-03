@@ -1,4 +1,5 @@
 import { sampleHistory } from './sample-history';
+import { exerciseWeeks } from '../models/progress';
 import { timePerWeek } from '../models/time-per-week';
 
 describe("the tour's example workouts (NAV-8)", () => {
@@ -21,5 +22,15 @@ describe("the tour's example workouts (NAV-8)", () => {
                 .flatMap((entry) => entry.sets ?? [])
                 .every((set) => set.exerciseId?.startsWith('builtin:'))
         ).toBe(true);
+    });
+
+    it('get better, with three new bests in the last week to show', () => {
+        const week = exerciseWeeks(examples, now - 7 * 86_400_000);
+        expect(
+            week
+                .filter((exercise) => Object.keys(exercise.bests).length > 0)
+                .map((exercise) => exercise.exerciseId)
+                .sort()
+        ).toEqual(['builtin:goblet-squat', 'builtin:kettlebell-swing', 'builtin:push-up']);
     });
 });

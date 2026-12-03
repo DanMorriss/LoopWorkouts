@@ -109,6 +109,8 @@ export class BackupService {
                     switchSidesSeconds: this.settings.switchSidesSeconds(),
                     includeActiveRest: this.settings.includeActiveRest(),
                     canTrainOn: this.settings.canTrainOn(),
+                    trainAt: this.settings.trainAt(),
+                    daysAWeek: this.settings.daysAWeek(),
                     name: this.settings.name(),
                     bodyWeight: this.settings.bodyWeight(),
                 },

@@ -2,6 +2,7 @@ import {
     BUILT_IN_PLANS,
     builtInPlanEquipment,
     canDoPlanWith,
+    nextTraining,
     plansForYou,
     workoutToTry,
     plansFor,
@@ -127,6 +128,22 @@ describe('plansForYou (PLN-7)', () => {
                 'No equipment, 3 days'
             );
         }
+    });
+});
+
+describe('nextTraining', () => {
+    const beginner = BUILT_IN_PLANS.find((plan) => plan.title === '3-day beginner gym')!;
+
+    it('finds the first training from a day on, past active rest and round the week', () => {
+        expect(nextTraining(beginner, 0)).toEqual({ id: 'builtin:gym-full-body', day: 0 });
+        // Tuesday is mobility, so Wednesday
+        expect(nextTraining(beginner, 1)).toEqual({ id: 'builtin:gym-full-body', day: 2 });
+        // Saturday's stretch and Sunday's rest, so Monday
+        expect(nextTraining(beginner, 5)).toEqual({ id: 'builtin:gym-full-body', day: 0 });
+    });
+
+    it('has none in a plan of only rest', () => {
+        expect(nextTraining({ days: beginner.days.map(() => []) }, 3)).toBeNull();
     });
 });
 

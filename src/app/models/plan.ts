@@ -1,6 +1,9 @@
 import { HistoryEntry } from './history';
 import { joinAnd } from './text';
 
+/** The days a week the ready-made plans train (PLN-6), which the setup offers to pick from. */
+export const PLAN_DAYS_A_WEEK = [3, 4] as const;
+
 /** The days of the week, Monday first: a plan's days, and the order This week shows them in. */
 export const WEEKDAYS = [
     'Monday',

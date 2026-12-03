@@ -24,6 +24,8 @@ const SETTINGS: Omit<Settings, 'profileUpdatedAt' | 'bodyWeightUpdatedAt'> = {
     switchSidesSeconds: 10,
     includeActiveRest: false,
     canTrainOn: [0, 2, 4],
+    trainAt: 'home',
+    daysAWeek: 3,
     name: 'Sam',
     bodyWeight: 72.5,
 };

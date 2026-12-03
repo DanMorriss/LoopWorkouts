@@ -1,8 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
-import { BuiltInPlan, plansForYou } from '../../models/built-in-plans';
+import { Component, inject } from '@angular/core';
+import { BuiltInPlan } from '../../models/built-in-plans';
 import { injectFocusAfterRender } from '../../shared/focus-after-render';
 import { ReadyMadePlans, weekPlannedText } from '../../shared/state/ready-made-plans.service';
-import { SettingsStore } from '../../shared/state/settings-store.service';
 import { UndoService } from '../../shared/undo/undo.service';
 import { PlansForYouComponent } from '../plans-for-you/plans-for-you.component';
 
@@ -29,15 +28,12 @@ import { PlansForYouComponent } from '../plans-for-you/plans-for-you.component';
     styleUrl: './plan-start.component.scss',
 })
 export class PlanStartComponent {
-    private readonly settings = inject(SettingsStore);
     private readonly readyMade = inject(ReadyMadePlans);
     private readonly undo = inject(UndoService);
     private readonly focusAfterRender = injectFocusAfterRender();
 
     /** The plans for your goal and equipment, best first (PLN-7), swiped between. */
-    protected readonly plans = computed(() =>
-        plansForYou(this.settings.trainingGoal(), this.settings.myEquipment())
-    );
+    protected readonly plans = this.readyMade.forYou;
 
     protected use(plan: BuiltInPlan) {
         const undoUse = this.readyMade.use(plan);

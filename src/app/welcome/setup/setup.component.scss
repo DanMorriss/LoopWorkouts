@@ -129,6 +129,21 @@
     line-height: 1.4;
 }
 
+.setup__problem {
+    margin: 0.75rem 0 0;
+    color: var(--text-danger);
+    font-size: 0.85rem;
+}
+
+// Start now and Later, once the week's planned with training today
+.setup__ready {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
 .setup__body {
     display: block;
     width: min(16rem, 100%);

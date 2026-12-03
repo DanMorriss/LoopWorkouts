@@ -921,37 +921,54 @@ for (const theme of ['dark', 'light'] as const) {
                 await expectNoViolations();
             });
 
-            it('the setup, its name, equipment, body and weight questions, then Today, all set and getting started', async () => {
+            it('the setup, its questions and its week, then Today, all set with the week planned', async () => {
                 // Welcomed as a guest, as the welcome screen does before the setup
                 localStorage.setItem('welcomed', 'guest');
                 localStorage.setItem('setup', 'due');
                 await open('/welcome/setup');
                 await expectNoViolations();
+                const next = async () => {
+                    click('.setup__actions .btn-main');
+                    await settle();
+                };
 
-                // Name, goal, then equipment, with a chip picked
-                click('.setup__actions .btn-main');
-                await settle();
-                click('.setup__actions .btn-main');
-                await settle();
+                // Name, goal, then where (a question of options), and equipment, a chip picked
+                await next();
+                await next();
+                await expectNoViolations();
+                await next();
                 click('app-equipment-chips button');
                 await settle();
                 await expectNoViolations();
 
-                click('.setup__actions .btn-main');
-                await settle();
+                await next();
                 expect(fixture.nativeElement.querySelector('app-body-map')).not.toBeNull();
-                await expectNoViolations();
 
-                // Units, then body weight, then Done: on to Today, with the notice and a workout
-                click('.setup__actions .btn-main');
-                await settle();
-                click('.setup__actions .btn-main');
-                await settle();
+                // Units, then body weight
+                await next();
+                await next();
                 expect(fixture.nativeElement.querySelector('app-weight-field')).not.toBeNull();
                 await expectNoViolations();
-                click('.setup__actions .btn-main');
+
+                // Days a week, which days, stretch days, then the week's plans
+                await next();
+                await next();
+                expect(fixture.nativeElement.querySelector('app-can-train-on')).not.toBeNull();
+                await expectNoViolations();
+                await next();
+                await next();
+                expect(fixture.nativeElement.querySelector('app-plans-for-you')).not.toBeNull();
+                await expectNoViolations();
+
+                // Used: start now or later (with training today), then Today, with the notice
+                click('.plan-card__use');
                 await settle();
-                expect(fixture.nativeElement.querySelector('app-get-started')).not.toBeNull();
+                if (fixture.nativeElement.querySelector('.setup__ready')) {
+                    await expectNoViolations();
+                    click('.setup__ready .btn-pill');
+                    await settle();
+                }
+                expect(fixture.nativeElement.querySelector('app-week-strip')).not.toBeNull();
                 expect(fixture.nativeElement.querySelector('.undo-bar')).not.toBeNull();
                 await expectNoViolations();
             });

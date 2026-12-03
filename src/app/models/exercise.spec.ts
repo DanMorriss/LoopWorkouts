@@ -2,6 +2,8 @@ import { BUILT_IN_EXERCISES } from './built-in-exercises';
 import {
     canDoWith,
     capitalise,
+    EQUIPMENT_CHOICES,
+    equipmentAt,
     equipmentPhrases,
     exercisePath,
     hasNoEquipment,
@@ -88,6 +90,19 @@ describe('exercisePath', () => {
 
         expect(exercisePath(backSquat)).toBe('/exercises/back-squat');
         expect(exercisePath({ ...backSquat, id: 'abc' } as never)).toBe('/exercises/abc');
+    });
+});
+
+describe('equipmentAt (NAV-4)', () => {
+    it('picks everything for a gym, or both', () => {
+        expect(equipmentAt('gym', null, [])).toEqual(EQUIPMENT_CHOICES);
+        expect(equipmentAt('both', 'home', ['kettlebell'])).toEqual(EQUIPMENT_CHOICES);
+    });
+
+    it('keeps only the home kit at home, and none of what was picked for a gym', () => {
+        expect(equipmentAt('home', null, ['barbell', 'kettlebell'])).toEqual(['kettlebell']);
+        expect(equipmentAt('home', null, ['none'])).toEqual(['none']);
+        expect(equipmentAt('home', 'gym', [...EQUIPMENT_CHOICES])).toEqual([]);
     });
 });
 

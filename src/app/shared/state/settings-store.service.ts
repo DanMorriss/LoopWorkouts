@@ -1,5 +1,12 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { BODY_FIGURE_CHOICES, BodyFigure, Equipment, readMyEquipment } from '../../models/exercise';
+import {
+    BODY_FIGURE_CHOICES,
+    BodyFigure,
+    Equipment,
+    readMyEquipment,
+    TRAIN_AT_CHOICES,
+    TrainAt,
+} from '../../models/exercise';
 import {
     DEFAULT_WEEKLY_SETS,
     readWeeklySets,
@@ -14,6 +21,7 @@ import {
     WEIGHT_UNITS,
     WeightUnit,
 } from '../../models/weight';
+import { PLAN_DAYS_A_WEEK } from '../../models/plan';
 import { DEFAULT_RUN_SIDES, MAX_SWITCH_SECONDS, Side } from '../../models/workout';
 import { WORKOUT_KINDS, WorkoutKind } from '../../models/workout-kind';
 import { SyncClock } from './sync-clock.service';
@@ -71,6 +79,13 @@ export interface Settings {
      * none for each as it comes.
      */
     canTrainOn: number[];
+    /** Where you train (NAV-4), as answered in the setup; null if it's not been asked. */
+    trainAt: TrainAt | null;
+    /**
+     * How many days a week you'd like to train (NAV-4), as answered in the setup: the plans
+     * training on that many come first (`plansForYou`). Null if it's not been asked.
+     */
+    daysAWeek: number | null;
     /** What Home greets you by (NAV-4); '' if not given. */
     name: string;
     /**
@@ -107,6 +122,8 @@ const DEFAULT_SETTINGS: Settings = {
     switchSidesSeconds: DEFAULT_RUN_SIDES.switchSeconds,
     includeActiveRest: true,
     canTrainOn: [],
+    trainAt: null,
+    daysAWeek: null,
     name: '',
     bodyWeight: null,
     bodyWeightUpdatedAt: 0,
@@ -141,6 +158,8 @@ export class SettingsStore {
     readonly switchSidesSeconds = computed(() => this.settings().switchSidesSeconds);
     readonly includeActiveRest = computed(() => this.settings().includeActiveRest);
     readonly canTrainOn = computed(() => this.settings().canTrainOn);
+    readonly trainAt = computed(() => this.settings().trainAt);
+    readonly daysAWeek = computed(() => this.settings().daysAWeek);
     readonly name = computed(() => this.settings().name);
     readonly bodyWeight = computed(() => this.settings().bodyWeight);
     /** The body weight as it syncs, with consent (CAL-6); null if it's never been set here. */
@@ -321,6 +340,10 @@ function loadSettings(): Settings {
                 : DEFAULT_SETTINGS.switchSidesSeconds,
         includeActiveRest: flag('includeActiveRest'),
         canTrainOn: readDays(saved['canTrainOn']),
+        trainAt: TRAIN_AT_CHOICES.find((at) => at === saved['trainAt']) ?? DEFAULT_SETTINGS.trainAt,
+        daysAWeek:
+            PLAN_DAYS_A_WEEK.find((days) => days === saved['daysAWeek']) ??
+            DEFAULT_SETTINGS.daysAWeek,
         name: typeof saved['name'] === 'string' ? cleanName(saved['name']) : DEFAULT_SETTINGS.name,
         bodyWeight: readBodyWeightKg(saved['bodyWeight']) ?? DEFAULT_SETTINGS.bodyWeight,
         bodyWeightUpdatedAt:

@@ -26,7 +26,7 @@ test.describe('a device new to the app', () => {
             await page.getByRole('button', { name: 'Start without an account' }).click();
             await expect(page).toHaveURL('/welcome/setup');
             expect(await app.storageItem('welcomed')).toBe('guest');
-            await expect(page.getByText('Question 1 of 6')).toBeVisible();
+            await expect(page.getByText('Question 1 of 11')).toBeVisible();
             await expect(
                 page.getByRole('heading', { name: 'What should we call you?' })
             ).toBeFocused();
@@ -62,7 +62,7 @@ test.describe('a device new to the app', () => {
             // Enter is Next
             await page.getByRole('textbox', { name: 'Your name' }).press('Enter');
 
-            await expect(page.getByText('Question 2 of 6')).toBeVisible();
+            await expect(page.getByText('Question 2 of 11')).toBeVisible();
             await expect(
                 page.getByRole('heading', { name: 'What do you train for?' })
             ).toBeFocused();
@@ -71,30 +71,75 @@ test.describe('a device new to the app', () => {
             await page.getByRole('radio', { name: /^Fitness/ }).check();
             await next.click();
 
-            await expect(page.getByText('Question 3 of 6')).toBeVisible();
+            await expect(page.getByText('Question 3 of 11')).toBeVisible();
+            await expect(page.getByRole('heading', { name: 'Where do you train?' })).toBeFocused();
+            // Each question starts on an answer
+            await expect(page.getByRole('radio', { name: /^At home/ })).toBeChecked();
+            await next.click();
+
             await expect(
                 page.getByRole('heading', { name: 'What equipment do you have?' })
             ).toBeFocused();
             await page.getByRole('button', { name: 'Kettlebell', exact: true }).click();
+            // With a kettlebell, its weight is asked too
+            await expect(page.getByText('Question 4 of 12')).toBeVisible();
             await next.click();
 
-            await expect(page.getByText('Question 4 of 6')).toBeVisible();
+            await expect(page.getByText('Question 5 of 12')).toBeVisible();
             await page.getByRole('radio', { name: 'Female' }).check();
             await next.click();
 
-            await expect(page.getByText('Question 5 of 6')).toBeVisible();
+            await expect(page.getByText('Question 6 of 12')).toBeVisible();
             await expect(
                 page.getByRole('heading', { name: 'Do you lift in kilograms or pounds?' })
             ).toBeFocused();
             await expect(page.getByRole('radio', { name: /^Kilograms/ })).toBeChecked();
             await next.click();
 
-            // Optional, last, in the unit just picked; Enter saves it and goes on to Today
-            await expect(page.getByText('Question 6 of 6')).toBeVisible();
+            // In the unit just picked; Enter saves it and goes on
+            await expect(
+                page.getByRole('heading', { name: 'What does your kettlebell weigh?' })
+            ).toBeFocused();
+            const kettlebell = page.getByRole('textbox', { name: 'Kettlebell in kilograms' });
+            await kettlebell.fill('16');
+            await kettlebell.press('Enter');
+
+            // Optional, in the unit just picked; Enter saves it and goes on
+            await expect(page.getByText('Question 8 of 12')).toBeVisible();
             await expect(page.getByRole('heading', { name: 'What do you weigh?' })).toBeFocused();
             const weight = page.getByRole('textbox', { name: 'Body weight in kilograms' });
             await weight.fill('72.5');
             await weight.press('Enter');
+
+            // Then the week: 3 days to start with, on Mon, Wed and Fri, with stretch days
+            await expect(
+                page.getByRole('heading', { name: 'How many days a week would you like to train?' })
+            ).toBeFocused();
+            await expect(page.getByRole('radio', { name: /^3 days/ })).toBeChecked();
+            await next.click();
+            await expect(page.getByRole('heading', { name: 'Which days suit you?' })).toBeFocused();
+            await expect(page.getByRole('button', { name: 'Wednesday' })).toHaveAttribute(
+                'aria-pressed',
+                'true'
+            );
+            await next.click();
+            await expect(page.getByRole('heading', { name: 'Add stretch days?' })).toBeFocused();
+            await expect(page.getByRole('radio', { name: /^Yes, add stretch days/ })).toBeChecked();
+            await next.click();
+
+            // The plans for the answers, a 3-day one for the kettlebell first; used in a tap
+            await expect(page.getByText('Question 12 of 12')).toBeVisible();
+            await expect(page.getByRole('heading', { name: "Here's your week" })).toBeFocused();
+            await expect(next).toHaveCount(0);
+            await page.getByRole('button', { name: 'Use Kettlebell, 3 days' }).click();
+
+            // Wednesday has training, so it's offered now, or later from Today
+            await expect(page.getByRole('heading', { name: "You're all set, Sam" })).toBeFocused();
+            await expect(
+                page.getByText("today's workout is Kettlebell swing ladder")
+            ).toBeVisible();
+            await expect(page.getByRole('button', { name: 'Start now' })).toBeVisible();
+            await page.getByRole('button', { name: 'Later' }).click();
 
             await expect(page).toHaveURL('/home');
             await expect(app.heading('Good morning, Sam')).toBeVisible();
@@ -103,12 +148,13 @@ test.describe('a device new to the app', () => {
             );
             await expect(app.undo).toHaveCount(0);
             expect(await app.storageItem('setup')).toBeNull();
-            expect(JSON.parse((await app.storageItem('settings'))!).bodyWeight).toBe(72.5);
-            // Get started offers a ready-made plan for the goal and the kit (M3), and it's all
-            // Today asks: the tour waits till the app's next opened (NAV-8)
-            await expect(
-                page.getByRole('region', { name: 'Get started' }).getByRole('article').first()
-            ).toHaveAccessibleName('Fitness, 4 days');
+            const settings = JSON.parse((await app.storageItem('settings'))!);
+            expect(settings.bodyWeight).toBe(72.5);
+            expect(settings.kettlebellWeight).toBe(16);
+            // Today has the week planned, not Get started, and that's all it asks: the tour
+            // waits till the app's next opened (NAV-8)
+            await expect(page.getByRole('link', { name: 'Edit plan' })).toBeVisible();
+            await expect(page.getByRole('region', { name: 'Get started' })).toHaveCount(0);
             const tourOffer = page.getByRole('region', { name: 'New here? Take a 1-minute tour' });
             await expect(tourOffer).toHaveCount(0);
 

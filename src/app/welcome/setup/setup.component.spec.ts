@@ -3,7 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AUTH_STORAGE_KEY } from '../../shared/state/auth-storage-key';
 import { SettingsStore } from '../../shared/state/settings-store.service';
+import { ActiveRunService } from '../../shared/run/active-run.service';
+import { PlanStore } from '../../shared/state/plan-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
+import { EQUIPMENT_CHOICES } from '../../models/exercise';
 import { TourService } from '../../tour/tour.service';
 import { UndoService } from '../../shared/undo/undo.service';
 import {
@@ -19,7 +22,8 @@ describe('SetupComponent (NAV-4)', () => {
     let element: HTMLElement;
     let fixture: ReturnType<typeof TestBed.createComponent<SetupComponent>>;
 
-    async function create({ signedIn = false } = {}) {
+    /** `before` runs as the app's set up, before the setup opens. */
+    async function create({ signedIn = false, before = () => {} } = {}) {
         if (signedIn) {
             localStorage.setItem(AUTH_STORAGE_KEY, '{}');
         }
@@ -28,6 +32,9 @@ describe('SetupComponent (NAV-4)', () => {
             providers: [provideRouter([]), provideFakeSyncStarter(starter)],
         });
         navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+        // As the route waits for them, to offer and start
+        await TestBed.inject(WorkoutStore).loadReadyMade();
+        before();
         fixture = TestBed.createComponent(SetupComponent);
         element = fixture.nativeElement as HTMLElement;
         await fixture.whenStable();
@@ -93,9 +100,19 @@ describe('SetupComponent (NAV-4)', () => {
         expect(heading()).toBe('What do you train for?');
     });
 
-    it('asks one question at a time, saving each answer, then goes on to Today, all set', async () => {
+    /** Through the questions with Next as they are, from `from` to the plans. */
+    const nextTo = async (to: string) => {
+        for (let i = 0; i < 12 && heading() !== to; i++) {
+            await press('Next');
+        }
+        expect(heading()).toBe(to);
+    };
+
+    it('asks one question at a time, saving each answer, then plans the week', async () => {
+        // A Monday
+        vi.useFakeTimers({ now: new Date(2026, 10, 30, 9).getTime(), toFake: ['Date'] });
         await create();
-        expect(element.textContent).toContain('Question 1 of 6');
+        expect(element.textContent).toContain('Question 1 of 11');
         expect(heading()).toBe('What should we call you?');
         expect(document.activeElement).toBe(element.querySelector('h2'));
 
@@ -114,9 +131,19 @@ describe('SetupComponent (NAV-4)', () => {
         expect(settings().weeklySets()).toBe(6);
         expect(element.textContent).not.toContain('sets a week for each muscle');
 
+        // Each question starts on an answer: At home, here
+        expect(heading()).toBe('Where do you train?');
+        expect(element.querySelector<HTMLInputElement>('input:checked')!.value).toBe('home');
+        await choose('At a gym');
+        await choose('At home');
+        expect(settings().trainAt()).toBe('home');
+        await press('Next');
+
         expect(heading()).toBe('What equipment do you have?');
         await press('Kettlebell');
         expect(button('Kettlebell').getAttribute('aria-pressed')).toBe('true');
+        // With a kettlebell, its weight is asked too
+        expect(element.textContent).toContain('Question 4 of 12');
         await press('Next');
         expect(settings().myEquipment()).toEqual(['kettlebell']);
         expect(settings().onlyMyEquipment()).toBe(true);
@@ -133,6 +160,13 @@ describe('SetupComponent (NAV-4)', () => {
         expect(settings().weightUnit()).toBe('lb');
         await press('Next');
 
+        expect(heading()).toBe('What does your kettlebell weigh?');
+        const kettlebell = element.querySelector<HTMLInputElement>('#kettlebell-weight')!;
+        kettlebell.value = '35';
+        kettlebell.dispatchEvent(new Event('change'));
+        expect(settings().kettlebellWeight()).toBeCloseTo(16, 0);
+        await press('Next');
+
         // Optional, in the unit just picked, and kept on this device
         expect(heading()).toBe('What do you weigh?');
         expect(element.textContent).toContain(
@@ -143,19 +177,158 @@ describe('SetupComponent (NAV-4)', () => {
         weight.value = '160';
         weight.dispatchEvent(new Event('change'));
         expect(settings().bodyWeight()).toBeCloseTo(72.6, 1);
-        // The last question's Next is Done, which goes straight on to Today
-        await press('Done');
+        await press('Next');
 
+        expect(heading()).toBe('How many days a week would you like to train?');
+        await choose('4 days');
+        expect(settings().daysAWeek()).toBe(4);
+        await press('Next');
+
+        // Four days, with rest between, to start with
+        expect(heading()).toBe('Which days suit you?');
+        expect(settings().canTrainOn()).toEqual([0, 1, 3, 4]);
+        expect(element.querySelector('[aria-label="Tuesday"]')!.getAttribute('aria-pressed')).toBe(
+            'true'
+        );
+        await press('Next');
+
+        expect(heading()).toBe('Add stretch days?');
+        expect(element.querySelector<HTMLInputElement>('input:checked')!.value).toBe('yes');
+        await choose('No, just rest');
+        expect(settings().includeActiveRest()).toBe(false);
+        await press('Next');
+
+        // The plans for those answers, used in one tap; Use this plan is the only way on
+        expect(heading()).toBe("Here's your week");
+        expect(element.textContent).toContain('Fitness, 4 days');
+        // The 4-day one first, then the 3-day ones made 4 days, to swipe to
+        expect(
+            [...element.querySelectorAll('.plan-card__title')].map((t) => t.textContent!.trim())
+        ).toEqual(['Fitness, 4 days', 'Kettlebell, 4 days', 'No equipment, 4 days']);
+        expect(element.textContent).toContain('swipe to compare');
+        expect(
+            [...element.querySelectorAll('button')].some((b) => b.textContent!.trim() === 'Next')
+        ).toBe(false);
+        element.querySelector<HTMLButtonElement>('[aria-label="Use Fitness, 4 days"]')!.click();
+        await fixture.whenStable();
+
+        const planned = TestBed.inject(PlanStore).plan().days;
+        expect(planned.flat()).not.toContain('builtin:mobility-flow');
+        expect(planned.filter((day) => day.length).length).toBe(4);
         expect(settings().hasProfile()).toBe(true);
         expect(localStorage.getItem('setup')).toBeNull();
-        expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
-        expect(TestBed.inject(UndoService).offer()?.message).toBe(
-            "You're all set, Sam. Change any of it on You, under Profile."
-        );
-        // Nothing's added or started for you: Today offers a workout to add
-        expect(TestBed.inject(WorkoutStore).workouts()).toEqual([]);
         // and not the tour as well, this time (NAV-8)
         expect(TestBed.inject(TourService).offered()).toBe(false);
+
+        // With training today, it's offered to start now
+        expect(heading()).toBe("You're all set, Sam");
+        expect(element.textContent).toContain("today's workout is Tabata");
+        expect(document.activeElement).toBe(element.querySelector('h2'));
+        // Started, but not run here, so no run's left saved for the tests after
+        const start = vi
+            .spyOn(TestBed.inject(ActiveRunService), 'start')
+            .mockImplementation(() => {});
+        const open = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        await press('Start now');
+        expect(start.mock.calls[0][0].title).toBe('Tabata');
+        expect(open).toHaveBeenCalledWith(['/workout']);
+    });
+
+    it('with no training today, goes on to Today saying what comes first', async () => {
+        // A Tuesday
+        vi.useFakeTimers({ now: new Date(2026, 11, 1, 9).getTime(), toFake: ['Date'] });
+        localStorage.setItem('setup', 'days');
+        await create();
+        await nextTo("Here's your week");
+        // As they start: muscle, no equipment, 3 days, Monday, Wednesday and Friday
+        element
+            .querySelector<HTMLButtonElement>('[aria-label="Use No equipment, 3 days"]')!
+            .click();
+        await fixture.whenStable();
+
+        expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
+        expect(TestBed.inject(UndoService).offer()?.message).toBe(
+            "You're all set. First up: Cardio intervals, on Wednesday."
+        );
+    });
+
+    it('later, goes on to Today, all set', async () => {
+        vi.useFakeTimers({ now: new Date(2026, 10, 30, 9).getTime(), toFake: ['Date'] });
+        localStorage.setItem('setup', 'week');
+        await create();
+        element
+            .querySelector<HTMLButtonElement>('[aria-label="Use No equipment, 3 days"]')!
+            .click();
+        await fixture.whenStable();
+        await press('Later');
+
+        expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
+        expect(TestBed.inject(UndoService).offer()?.message).toBe(
+            "You're all set. Change any of it on You, under Profile."
+        );
+    });
+
+    it('at a gym, picks all its equipment to untick from', async () => {
+        localStorage.setItem('setup', 'where');
+        await create();
+        await choose('At a gym');
+        expect(settings().myEquipment()).toEqual(EQUIPMENT_CHOICES);
+        await press('Next');
+        expect(element.textContent).toContain("Most gyms have all of it, so it's all picked");
+
+        await press('Back');
+        await choose('At home');
+        expect(settings().myEquipment()).toEqual([]);
+    });
+
+    it('suggests days for the days a week, keeping those picked', async () => {
+        localStorage.setItem('setup', 'days');
+        await create();
+        await press('Next');
+        expect(settings().daysAWeek()).toBe(3);
+        expect(settings().canTrainOn()).toEqual([0, 2, 4]);
+
+        // Another number: its own suggestion
+        await press('Back');
+        await choose('4 days');
+        await press('Next');
+        expect(settings().canTrainOn()).toEqual([0, 1, 3, 4]);
+
+        // Days picked are kept
+        element.querySelector<HTMLButtonElement>('[aria-label="Saturday"]')!.click();
+        await press('Back');
+        await press('Next');
+        expect(settings().canTrainOn()).toEqual([0, 1, 3, 4, 5]);
+    });
+
+    it('asks for as many days as it trains, or none', async () => {
+        localStorage.setItem('setup', 'which-days');
+        await create();
+        element.querySelector<HTMLButtonElement>('[aria-label="Monday"]')!.click();
+        await press('Next');
+
+        expect(heading()).toBe('Which days suit you?');
+        expect(element.querySelector('[role="alert"]')!.textContent).toContain(
+            'Pick at least 3 days, or none.'
+        );
+        element.querySelector<HTMLButtonElement>('[aria-label="Monday"]')!.click();
+        await fixture.whenStable();
+        expect(element.querySelector('[role="alert"]')).toBeNull();
+        await press('Next');
+        expect(heading()).toBe('Add stretch days?');
+    });
+
+    it("doesn't plan a week over one there is already, and is done after the body weight", async () => {
+        await create({ before: () => TestBed.inject(PlanStore).add(0, 'builtin:tabata') });
+        expect(element.textContent).toContain('Question 1 of 7');
+        await nextTo('What do you weigh?');
+        await press('Done');
+
+        expect(TestBed.inject(PlanStore).plan().days[0]).toEqual(['builtin:tabata']);
+        expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
+        expect(TestBed.inject(UndoService).offer()?.message).toBe(
+            "You're all set. Change any of it on You, under Profile."
+        );
     });
 
     it('goes back to the question before, as it was answered', async () => {
@@ -180,16 +353,18 @@ describe('SetupComponent (NAV-4)', () => {
         expect(TestBed.inject(TourService).offered()).toBe(false);
     });
 
-    it('leaves the body weight unset when its question is left empty', async () => {
+    it('leaves the weights unset when their questions are left empty', async () => {
         await create();
-        for (let i = 0; i < 5; i++) {
-            await press('Next');
-        }
+        await nextTo('What equipment do you have?');
+        await press('Kettlebell');
+        await nextTo('What does your kettlebell weigh?');
+        await press('Next');
+        expect(settings().kettlebellWeight()).toBeNull();
         expect(heading()).toBe('What do you weigh?');
-        await press('Done');
+        await press('Next');
 
         expect(settings().bodyWeight()).toBeNull();
-        expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
+        expect(heading()).toBe('How many days a week would you like to train?');
     });
 
     it('signed in, takes the profile the account already has, asking nothing', async () => {
@@ -244,6 +419,8 @@ describe('SetupComponent (NAV-4)', () => {
         await press('Next');
         expect(localStorage.getItem('setup')).toBe('goal');
         await press('Next');
+        expect(localStorage.getItem('setup')).toBe('where');
+        await press('Next');
         expect(localStorage.getItem('setup')).toBe('equipment');
 
         // Closed and opened again (after a call, say)
@@ -251,7 +428,7 @@ describe('SetupComponent (NAV-4)', () => {
         fixture = TestBed.createComponent(SetupComponent);
         element = fixture.nativeElement as HTMLElement;
         await fixture.whenStable();
-        expect(element.textContent).toContain('Question 3 of 6');
+        expect(element.textContent).toContain('Question 4 of 11');
         expect(heading()).toBe('What equipment do you have?');
         expect(document.activeElement).toBe(element.querySelector('h2'));
     });

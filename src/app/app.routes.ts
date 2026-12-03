@@ -32,8 +32,10 @@ export const routes: Routes = [
         loadComponent: () => import('./welcome/welcome.component').then((m) => m.WelcomeComponent),
     },
     {
-        // Asked once, after the welcome screen: your name, goal, equipment, body and units
+        // Asked once, after the welcome screen: your name, goal, equipment, body and units, and
+        // the week to start with, whose ready-made workouts it waits for, to offer and start
         path: 'welcome/setup',
+        canActivate: [exercisesLoaded, readyMadeLoaded],
         loadComponent: () =>
             import('./welcome/setup/setup.component').then((m) => m.SetupComponent),
     },

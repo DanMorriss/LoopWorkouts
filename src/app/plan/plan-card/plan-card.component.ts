@@ -10,9 +10,14 @@ import {
     viewChild,
     ViewContainerRef,
 } from '@angular/core';
-import { BuiltInPlan, builtInPlanEquipment, withoutActiveRest } from '../../models/built-in-plans';
+import {
+    BuiltInPlan,
+    builtInPlanEquipment,
+    trainingDays,
+    withoutActiveRest,
+} from '../../models/built-in-plans';
 import { capitalise, equipmentPhrases } from '../../models/exercise';
-import { fitToDays, inDayOrder, inOrder, trainingDays } from '../../models/fit-plan';
+import { fitToDays, inDayOrder, inOrder } from '../../models/fit-plan';
 import { WEEKDAYS } from '../../models/plan';
 import { joinAnd } from '../../models/text';
 import { counted } from '../../shared/format-count';
@@ -220,16 +225,19 @@ export class PlanCardComponent {
         return (days.length && fitToDays(this.plan(), days)) || inOrder();
     });
 
-    /** Said over the week when the days you can train are picked: fitted, or why not. */
+    /**
+     * Said over the week: how it was changed for the days a week you asked for, if it was, and,
+     * when the days you can train are picked, fitted to them, or why not.
+     */
     protected readonly fitNote = computed(() => {
         const days = this.settings.canTrainOn();
-        if (!days.length) {
-            return '';
-        }
         const needs = trainingDays(this.plan()).length;
-        return days.length >= needs
-            ? `Fitted to your days: ${joinAnd(days.map((day) => WEEKDAYS[day].slice(0, 3)))}.`
-            : `Trains ${needs} days a week: pick ${needs - days.length} more of your days to fit it.`;
+        const fit = !days.length
+            ? ''
+            : days.length >= needs
+              ? `Fitted to your days: ${joinAnd(days.map((day) => WEEKDAYS[day].slice(0, 3)))}.`
+              : `Trains ${needs} days a week: pick ${needs - days.length} more of your days to fit it.`;
+        return [this.plan().note, fit].filter(Boolean).join(' ');
     });
 
     /**

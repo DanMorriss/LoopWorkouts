@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { Workout } from '../../models/workout';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { Favourites } from '../../shared/state/favourites.service';
+import { FavouriteChange } from './favourite-change';
 
 /**
  * A heart that marks a workout as a favourite, or not, to filter Workouts by: a toggle, so
@@ -32,11 +33,18 @@ export class FavouriteButtonComponent {
     readonly workout = input.required<Workout>();
 
     private readonly favourites = inject(Favourites);
+    private readonly page = inject(FavouriteChange, { optional: true });
 
     protected readonly on = computed(() => this.favourites.ids().has(this.workout().id));
     protected readonly name = computed(() => this.workout().title.trim() || 'workout');
 
     protected toggle() {
-        this.favourites.set(this.workout().id, !this.on());
+        const id = this.workout().id;
+        const change = () => this.favourites.set(id, !this.on());
+        if (this.page) {
+            this.page.around(id, change);
+        } else {
+            change();
+        }
     }
 }

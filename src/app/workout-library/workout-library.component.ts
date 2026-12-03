@@ -12,6 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Workout } from '../models/workout';
 import { WorkoutCardComponent } from './workout-card/workout-card.component';
+import { FavouriteChange } from './favourite-button/favourite-change';
 import { LibraryFilters } from './library-filters.service';
 import { LibraryFiltersComponent } from './library-filters/library-filters.component';
 import { AddToPlanDialogComponent } from '../shared/components/add-to-plan-dialog/add-to-plan-dialog.component';
@@ -21,6 +22,7 @@ import { injectStartWorkout } from '../shared/run/start-workout';
 import { injectPrefersReducedMotion } from '../shared/reduced-motion';
 import { editUrl, MakeCopy } from '../shared/state/make-copy.service';
 import { WorkoutStore } from '../shared/state/workout-store.service';
+import { Favourites } from '../shared/state/favourites.service';
 import { UndoService } from '../shared/undo/undo.service';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
 
@@ -40,14 +42,16 @@ import { TopBarComponent } from '../nav/top-bar/top-bar.component';
         MatIconModule,
         WorkoutCardComponent,
     ],
+    providers: [{ provide: FavouriteChange, useExisting: WorkoutLibraryComponent }],
 })
-export class WorkoutLibraryComponent {
+export class WorkoutLibraryComponent implements FavouriteChange {
     workoutStore = inject(WorkoutStore);
     router = inject(Router);
     private host = inject<ElementRef<HTMLElement>>(ElementRef);
     private injector = inject(Injector);
     private readonly undo = inject(UndoService);
     private readonly makeCopy = inject(MakeCopy);
+    private readonly favourites = inject(Favourites);
     protected readonly slide = inject(PageSlide);
     protected readonly filters = inject(LibraryFilters);
     protected openWorkoutMenuId = signal<string | null>(null);
@@ -106,6 +110,46 @@ export class WorkoutLibraryComponent {
             },
             dismissed: () => this.focusAfterRender('.library-add-button'),
         });
+    }
+
+    /**
+     * A heart pressed, which moves its workout to or from Yours: the card slides away from
+     * where it was to its new place, the cards after it closing up, while the card before it
+     * stays where it is on screen, so the list doesn't jump and the place isn't lost. A card
+     * drawn afresh in its new list takes focus from under its heart, so focus goes to the
+     * card that takes its place, and screen readers hear where it went.
+     */
+    around(id: string, change: () => void) {
+        const cards = [...this.host.nativeElement.querySelectorAll<HTMLElement>('.workout-card')];
+        const at = cards.findIndex((card) => card.dataset['workout'] === id);
+        const card = cards[at];
+        const hadFocus = card?.contains(document.activeElement) ?? false;
+        const favourite = !this.favourites.ids().has(id);
+        changeSmoothly(this.host.nativeElement, '.workout-card', this.injector, change, {
+            key: (element) => (element as HTMLElement).dataset['workout'],
+            anchor: cards[at - 1] ?? cards[at + 1],
+        });
+        afterNextRender(
+            () => {
+                if (!card || card.isConnected) {
+                    return; // Where it was, as a workout of only stretches stays (LIB-10)
+                }
+                const name = this.workoutStore.findAnyWorkout(id)?.title.trim() || 'Workout';
+                this.announcement.set(
+                    favourite
+                        ? `${name} is a favourite, under Yours`
+                        : `${name} is no longer a favourite`
+                );
+                const next = cards[at + 1] ?? cards[at - 1];
+                if (hadFocus) {
+                    (
+                        next?.querySelector<HTMLElement>('.favourite-button') ??
+                        this.host.nativeElement.querySelector<HTMLElement>('.library-add-button')
+                    )?.focus({ preventScroll: true });
+                }
+            },
+            { injector: this.injector }
+        );
     }
 
     /** A click anywhere else on the page closes an open card's options. */

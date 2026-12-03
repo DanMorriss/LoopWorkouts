@@ -15,6 +15,8 @@ import { isActiveRest } from '../models/active-rest';
 import { BUILT_IN_WORKOUTS } from '../models/built-in-workouts';
 import { copyOf } from '../models/workout';
 import { SettingsStore } from '../shared/state/settings-store.service';
+import { fakeReducedMotion } from '../shared/testing/fake-reduced-motion';
+import { LEAVING } from '../shared/layout-change';
 
 // A new workout to add: the shared test workout without its id
 function makeWorkout(overrides: Partial<SimpleWorkout> = {}): Omit<Workout, 'id'> {
@@ -571,7 +573,11 @@ describe('WorkoutLibraryComponent', () => {
 
     describe('ready-made workouts (LIB-6)', () => {
         const readyCard = (id: string) => el(`[data-workout="${id}"]`)!;
-        const titles = () => all('.workout-card__title').map((t) => t.textContent!.trim());
+        // Not a moved card's copy, still fading out where it was
+        const titles = () =>
+            all(`.workout-card:not([${LEAVING}]) .workout-card__title`).map((t) =>
+                t.textContent!.trim()
+            );
         function choose(source: string) {
             const input = all('.segmented__option')
                 .find((o) => o.textContent!.includes(source))!
@@ -633,6 +639,54 @@ describe('WorkoutLibraryComponent', () => {
 
             expect(titles()).toEqual(['Gym legs']);
             expect(store.workouts()).toEqual([]);
+        });
+
+        describe('a heart that moves a card to Yours', () => {
+            const cards = () => all('.workout-card').map((card) => card.dataset['workout']);
+
+            // Without the browser's own scroll anchoring, as Safari has none
+            beforeEach(() => {
+                fakeReducedMotion(true);
+                document.documentElement.style.overflowAnchor = 'none';
+            });
+            afterEach(() => {
+                document.documentElement.style.overflowAnchor = '';
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            });
+
+            /** Hearts the card halfway down, scrolled into view, and gives the cards round it. */
+            async function heartHalfwayDown() {
+                create();
+                const ids = cards();
+                const at = Math.floor(ids.length / 2);
+                const card = readyCard(ids[at]!);
+                card.scrollIntoView({ block: 'center', behavior: 'instant' });
+                const before = readyCard(ids[at - 1]!);
+                const top = before.getBoundingClientRect().top;
+                const heart = card.querySelector<HTMLElement>('.favourite-button')!;
+                heart.focus();
+                click(heart);
+                await settle();
+                return { id: ids[at]!, before, top, after: readyCard(ids[at + 1]!) };
+            }
+
+            it('keeps the card before it where it was on screen, so the place is not lost', async () => {
+                const { id, before, top } = await heartHalfwayDown();
+
+                expect(cards()[0]).toBe(id);
+                expect(before.getBoundingClientRect().top).toBeCloseTo(top, 0);
+            });
+
+            it('moves focus to the card that takes its place, and says where it went', async () => {
+                const { id, after } = await heartHalfwayDown();
+
+                expect(document.activeElement).toBe(after.querySelector('.favourite-button'));
+                // A copy fades out where it was, out of the way of screen readers
+                expect(el(`[${LEAVING}]`)?.getAttribute('aria-hidden')).toBe('true');
+                expect(el('[aria-live="polite"]')?.textContent).toBe(
+                    `${store.findAnyWorkout(id)!.title} is a favourite, under Yours`
+                );
+            });
         });
 
         it('hides those needing what you have not got, with Only what I have on', () => {

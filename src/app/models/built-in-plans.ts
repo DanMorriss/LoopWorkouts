@@ -16,6 +16,11 @@ export interface BuiltInPlan {
     title: string;
     /** One line: who it's for, and how the week goes. */
     description: string;
+    /**
+     * Its description once it's made to train one day more, as a 3-day plan, or one fewer, as a
+     * 4-day one (`withDaysAWeek`), for the days a week asked for in the setup.
+     */
+    changedDescription: string;
     /** The goals it suits (Training for), so it's offered for them first. */
     goals: readonly TrainingGoal[];
     /** For each day, Monday first, the ready-made workouts' ids, in order. */
@@ -42,6 +47,8 @@ export const BUILT_IN_PLANS: readonly BuiltInPlan[] = [
         id: 'builtin-plan:3-day-beginner-gym',
         title: '3-day beginner gym',
         description: 'Gym full body three times a week, with a rest day between each.',
+        changedDescription:
+            'Gym full body four times a week, in two pairs of days with a rest between.',
         goals: ['muscle'],
         days: week({
             0: ['builtin:gym-full-body'],
@@ -55,6 +62,7 @@ export const BUILT_IN_PLANS: readonly BuiltInPlan[] = [
         id: 'builtin-plan:push-pull-legs',
         title: 'Push, pull, legs',
         description: 'A day each for pushing, pulling and legs, then the smaller muscles.',
+        changedDescription: 'A day each for pushing, pulling and legs.',
         goals: ['muscle'],
         days: week({
             0: ['builtin:gym-push'],
@@ -69,6 +77,7 @@ export const BUILT_IN_PLANS: readonly BuiltInPlan[] = [
         id: 'builtin-plan:dumbbells-at-home',
         title: 'Dumbbells at home, 4 days',
         description: 'Upper and lower body twice each, with dumbbells and a bench.',
+        changedDescription: 'Upper body twice and lower body once, with dumbbells and a bench.',
         goals: ['muscle'],
         days: week({
             0: ['builtin:dumbbell-upper'],
@@ -83,6 +92,7 @@ export const BUILT_IN_PLANS: readonly BuiltInPlan[] = [
         id: 'builtin-plan:kettlebell-3-day',
         title: 'Kettlebell, 3 days',
         description: 'Full body twice, and a swing ladder with core between.',
+        changedDescription: 'Full body, then a swing ladder with core, twice each.',
         goals: ['muscle', 'fitness'],
         days: week({
             0: ['builtin:kettlebell-full-body'],
@@ -96,6 +106,8 @@ export const BUILT_IN_PLANS: readonly BuiltInPlan[] = [
         id: 'builtin-plan:no-equipment-3-day',
         title: 'No equipment, 3 days',
         description: 'Strength, intervals, then core and a Tabata. Nothing needed.',
+        changedDescription:
+            'Strength, intervals, core and a Tabata, then strength again. Nothing needed.',
         goals: ['muscle', 'fitness'],
         days: week({
             0: ['builtin:bodyweight-basics'],
@@ -109,6 +121,7 @@ export const BUILT_IN_PLANS: readonly BuiltInPlan[] = [
         id: 'builtin-plan:fitness-4-day',
         title: 'Fitness, 4 days',
         description: 'Four short, hard sessions a week, with a kettlebell for one of them.',
+        changedDescription: 'Three short, hard sessions a week, with a kettlebell for one of them.',
         goals: ['fitness'],
         days: week({
             0: ['builtin:tabata'],

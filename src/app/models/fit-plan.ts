@@ -97,10 +97,11 @@ function times(count: number): string {
 /**
  * `plan` made to train one day a week more or fewer (since 2026-12-03, for the days a week
  * asked for in the setup): one more repeats its training day whose workouts come up least
- * (the first, on a tie), after its last; one fewer leaves out its last. Its days are then spread round the
- * week as `fitToDays` spreads them, its title says how many days it is, and `note` what
- * changed, e.g. "For 4 days, Kettlebell swing ladder and Core in 15 twice, not once.". As it
- * is if it trains `count` days already, or isn't one off.
+ * (the first, on a tie), after its last; one fewer leaves out its last. Its days are then
+ * spread round the week as `fitToDays` spreads them, its title says how many days it is, its
+ * description is its `changedDescription`, and `note` says what changed, e.g. "For 4 days,
+ * Kettlebell swing ladder and Core in 15 twice, not once.". As it is if it trains `count`
+ * days already, or isn't one off.
  */
 export function withDaysAWeek(plan: BuiltInPlan, count: number): BuiltInPlan {
     const training = trainingDays(plan);
@@ -135,6 +136,7 @@ export function withDaysAWeek(plan: BuiltInPlan, count: number): BuiltInPlan {
     return {
         ...plan,
         title: plan.title.replace(/\d+(?=-day| days)/, String(count)),
+        description: plan.changedDescription,
         days: inDayOrder(days, order),
         note,
     };

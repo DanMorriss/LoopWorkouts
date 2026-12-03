@@ -92,6 +92,62 @@ describe('a ready-made plan made to train another number of days (NAV-4)', () =>
         );
     });
 
+    it('says what each plan trains once changed, in its description', () => {
+        const changes: [string, number, string[], string][] = [
+            [
+                '3-day beginner gym',
+                4,
+                Array(4).fill('gym-full-body'),
+                'Gym full body four times a week, in two pairs of days with a rest between.',
+            ],
+            [
+                'Push, pull, legs',
+                3,
+                ['gym-push', 'gym-pull', 'gym-legs'],
+                'A day each for pushing, pulling and legs.',
+            ],
+            [
+                'Dumbbells at home, 4 days',
+                3,
+                ['dumbbell-upper', 'dumbbell-lower', 'dumbbell-upper'],
+                'Upper body twice and lower body once, with dumbbells and a bench.',
+            ],
+            [
+                'Kettlebell, 3 days',
+                4,
+                [
+                    'kettlebell-full-body',
+                    'kettlebell-swing-ladder+core-in-15',
+                    'kettlebell-full-body',
+                    'kettlebell-swing-ladder+core-in-15',
+                ],
+                'Full body, then a swing ladder with core, twice each.',
+            ],
+            [
+                'No equipment, 3 days',
+                4,
+                ['bodyweight-basics', 'cardio-intervals', 'core-in-15+tabata', 'bodyweight-basics'],
+                'Strength, intervals, core and a Tabata, then strength again. Nothing needed.',
+            ],
+            [
+                'Fitness, 4 days',
+                3,
+                ['tabata', 'kettlebell-amrap', '20-minute-amrap'],
+                'Three short, hard sessions a week, with a kettlebell for one of them.',
+            ],
+        ];
+        expect(changes.length).toBe(BUILT_IN_PLANS.length);
+        for (const [title, count, training, description] of changes) {
+            const changed = withDaysAWeek(plan(title), count);
+            const week = days(changed);
+            expect(
+                trainingDays(changed).map((day) => week[day]),
+                title
+            ).toEqual(training);
+            expect(changed.description, title).toBe(description);
+        }
+    });
+
     it('is as it comes for the days it trains already', () => {
         expect(withDaysAWeek(beginner, 3)).toBe(beginner);
     });

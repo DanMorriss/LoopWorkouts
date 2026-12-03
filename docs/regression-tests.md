@@ -90,12 +90,12 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     6. Leave **Kilograms**, Next.
     7. Type **16** in Kettlebell and press Enter (Enter is Next).
     8. Type **72.5** in Body weight and press Enter.
-    9. Leave **3 days**, Next; pick no days, Next; leave **Yes, add stretch days**, Next.
+    9. Leave **3 days**, Next; leave the days picked (Mon, Wed and Fri), Next; leave **Yes, add stretch days**, Next.
     10. Press **Use this plan** on **Kettlebell, 3 days**, then **Later**.
     11. Reload. Open You.
 - **Expected:**
     1. Each question's heading takes focus as it shows, and "Question N of 11" counts up, "of 12" once the kettlebell's picked. Back, Next and Skip for now have the same bounding boxes on every question (they're fixed to the bottom). The week's question has no Next.
-    2. The plans for a fitness goal with a kettlebell, 3 days first, start with **Kettlebell, 3 days**. Used, "You're all set, Sam" takes focus, offering Kettlebell swing ladder (Wednesday's) with **Start now** and **Later**.
+    2. Every question starts with an answer picked (At home, 3 days, Mon, Wed and Fri, Yes). The plans for a fitness goal with a kettlebell, 3 days, are only the 3-day ones, starting with **Kettlebell, 3 days**. Used, "You're all set, Sam" takes focus, offering Kettlebell swing ladder (Wednesday's) with **Start now** and **Later**.
     3. After Later, `/home` opens with "Good morning, Sam", the week planned (Edit plan, no Get started) and the Undo bar showing "You're all set, Sam. Change any of it on You, under Profile." with no Undo; the `setup` key is gone, and the settings have `kettlebellWeight` 16 and `bodyWeight` 72.5.
     4. After reload, Today opens again (not the setup). You → Profile shows Name "Sam", Sex Female, Training for Fitness, Sets a week per muscle 6 (from Fitness), Weight units kg, Body weight 72.5. The Exercises page has **Only what I have** on with "My equipment: 1 piece".
 

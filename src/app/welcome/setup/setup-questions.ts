@@ -31,6 +31,39 @@ export const PLAN_QUESTIONS: readonly Step[] = ['days', 'which-days', 'stretch',
 /** The days a week the setup starts on, until another's picked. */
 export const DEFAULT_DAYS_A_WEEK = PLAN_DAYS_A_WEEK[0];
 
+/** Where the setup starts you training, until another's picked. */
+const DEFAULT_TRAIN_AT: TrainAt = 'home';
+
+/** The days suggested for a number of days a week, from 0 for Monday, with rest between. */
+function suggestedDays(daysAWeek: number): number[] {
+    return daysAWeek === 4 ? [0, 1, 3, 4] : [0, 2, 4];
+}
+
+/**
+ * Every question starts on an answer, suggested where nothing's been picked (since
+ * 2026-12-03), so the setup can be gone through with Next. Most are settings with a default;
+ * these are kept as Next is pressed on `step`: At home, if where you train isn't picked, and,
+ * on the days a week, those days, and the days suggested for them unless others are picked.
+ */
+export function keepSuggested(step: Step, settings: SettingsStore) {
+    if (step === 'where' && settings.trainAt() === null) {
+        const mine = settings.myEquipment();
+        settings.update({
+            trainAt: DEFAULT_TRAIN_AT,
+            myEquipment: equipmentAt(DEFAULT_TRAIN_AT, null, mine),
+        });
+    } else if (step === 'days') {
+        const days = settings.daysAWeek() ?? DEFAULT_DAYS_A_WEEK;
+        const picked = settings.canTrainOn().join();
+        const suggested =
+            !picked || PLAN_DAYS_A_WEEK.some((count) => suggestedDays(count).join() === picked);
+        settings.update({
+            daysAWeek: days,
+            ...(suggested ? { canTrainOn: suggestedDays(days) } : {}),
+        });
+    }
+}
+
 /** One answer to a question of choices: shown as a card, picked as it's pressed. */
 export interface SetupOption {
     id: string;
@@ -78,7 +111,7 @@ export function choiceQuestions(settings: SettingsStore): Partial<Record<Step, C
             options: TRAIN_AT_CHOICES.map((at) => ({
                 id: at,
                 ...where[at],
-                picked: () => settings.trainAt() === at,
+                picked: () => (settings.trainAt() ?? DEFAULT_TRAIN_AT) === at,
                 pick: () =>
                     settings.update({
                         trainAt: at,
@@ -128,7 +161,7 @@ export function choiceQuestions(settings: SettingsStore): Partial<Record<Step, C
             options: [
                 {
                     id: 'yes',
-                    label: 'Yes, add stretch days (recommended)',
+                    label: 'Yes, add stretch days',
                     hint: 'A short stretch on 2 of your rest days. Optional: a stretch you skip is never missed.',
                     picked: () => settings.includeActiveRest(),
                     pick: () => settings.update({ includeActiveRest: true }),

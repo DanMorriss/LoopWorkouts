@@ -108,8 +108,8 @@
                         Which days suit you?
                     </h2>
                     <p class="setup__hint" id="setup-days-hint">
-                        Pick at least {{ daysAWeek() }}, and your plan is spread across them. Pick
-                        none to keep the plan's own days.
+                        Days with rest between are picked to start with: change them to suit you.
+                        Pick at least {{ daysAWeek() }}, and your plan is spread across them.
                     </p>
                     <app-can-train-on labelledBy="setup-question" describedBy="setup-days-hint" />
                     @if (daysProblem()) {
@@ -125,8 +125,12 @@
                         @if (plansNote()) {
                             {{ plansNote() }}
                         }
-                        Picked for your answers, best first: swipe to compare. Change any of it
-                        later on Plan.
+                        @if (plans().length > 1) {
+                            Picked for your answers, best first: swipe to compare.
+                        } @else {
+                            Picked for your answers.
+                        }
+                        Change any of it later on Plan.
                     </p>
                     <app-plans-for-you
                         [plans]="plans()"

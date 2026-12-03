@@ -11,6 +11,7 @@ import {
 } from './built-in-plans';
 import { isActiveRest } from './active-rest';
 import { BUILT_IN_WORKOUTS } from './built-in-workouts';
+import { Equipment } from './exercise';
 import { MAX_WORKOUTS_A_DAY, WEEKDAYS } from './plan';
 
 const titles = (plans: readonly { title: string }[]) => plans.map((p) => p.title);
@@ -122,14 +123,18 @@ describe('plansForYou (PLN-7)', () => {
         expect(plansForYou('fitness', [])[0].title).toBe('No equipment, 3 days');
     });
 
-    it('offers those training on the days a week asked for first, then by your goal', () => {
-        const titles = (days: number | null) =>
-            plansForYou('muscle', ['dumbbells', 'bench'], days).map((plan) => plan.title);
-        expect(titles(null)).toEqual(['Dumbbells at home, 4 days', 'No equipment, 3 days']);
-        expect(titles(3)).toEqual(['No equipment, 3 days', 'Dumbbells at home, 4 days']);
-        expect(titles(4)).toEqual(['Dumbbells at home, 4 days', 'No equipment, 3 days']);
-        // None for that many days: the best for your goal, as ever
-        expect(plansForYou('muscle', [], 4)[0].title).toBe('No equipment, 3 days');
+    it('offers only those training on the days a week asked for, if there are any', () => {
+        const titles = (kit: Equipment[], days: number | null) =>
+            plansForYou('muscle', kit, days).map((plan) => plan.title);
+        expect(titles(['dumbbells', 'bench'], null)).toEqual([
+            'Dumbbells at home, 4 days',
+            'No equipment, 3 days',
+        ]);
+        expect(titles(['dumbbells', 'bench'], 3)).toEqual(['No equipment, 3 days']);
+        expect(titles(['dumbbells', 'bench'], 4)).toEqual(['Dumbbells at home, 4 days']);
+        expect(titles(['kettlebell'], 4)).toEqual(['Fitness, 4 days']);
+        // None for that many days: the rest, the best for your goal first, as ever
+        expect(titles([], 4)).toEqual(['No equipment, 3 days']);
     });
 
     it('offers the plans needing nothing beside those for your equipment', () => {

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AUTH_STORAGE_KEY } from '../../shared/state/auth-storage-key';
 import { SettingsStore } from '../../shared/state/settings-store.service';
+import { ActiveRunService } from '../../shared/run/active-run.service';
 import { PlanStore } from '../../shared/state/plan-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { EQUIPMENT_CHOICES } from '../../models/exercise';
@@ -130,7 +131,10 @@ describe('SetupComponent (NAV-4)', () => {
         expect(settings().weeklySets()).toBe(6);
         expect(element.textContent).not.toContain('sets a week for each muscle');
 
+        // Each question starts on an answer: At home, here
         expect(heading()).toBe('Where do you train?');
+        expect(element.querySelector<HTMLInputElement>('input:checked')!.value).toBe('home');
+        await choose('At a gym');
         await choose('At home');
         expect(settings().trainAt()).toBe('home');
         await press('Next');
@@ -180,12 +184,12 @@ describe('SetupComponent (NAV-4)', () => {
         expect(settings().daysAWeek()).toBe(4);
         await press('Next');
 
+        // Four days, with rest between, to start with
         expect(heading()).toBe('Which days suit you?');
-        for (const day of ['Monday', 'Tuesday', 'Thursday', 'Friday']) {
-            element.querySelector<HTMLButtonElement>(`[aria-label="${day}"]`)!.click();
-        }
-        await fixture.whenStable();
         expect(settings().canTrainOn()).toEqual([0, 1, 3, 4]);
+        expect(element.querySelector('[aria-label="Tuesday"]')!.getAttribute('aria-pressed')).toBe(
+            'true'
+        );
         await press('Next');
 
         expect(heading()).toBe('Add stretch days?');
@@ -197,6 +201,9 @@ describe('SetupComponent (NAV-4)', () => {
         // The plans for those answers, used in one tap; Use this plan is the only way on
         expect(heading()).toBe("Here's your week");
         expect(element.textContent).toContain('Fitness, 4 days');
+        // Only the 4-day one, as 4 were asked for: nothing to swipe to
+        expect(element.querySelectorAll('app-plan-card').length).toBe(1);
+        expect(element.textContent).not.toContain('swipe to compare');
         expect(
             [...element.querySelectorAll('button')].some((b) => b.textContent!.trim() === 'Next')
         ).toBe(false);
@@ -215,9 +222,14 @@ describe('SetupComponent (NAV-4)', () => {
         expect(heading()).toBe("You're all set, Sam");
         expect(element.textContent).toContain("today's workout is Tabata");
         expect(document.activeElement).toBe(element.querySelector('h2'));
-        const start = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        // Started, but not run here, so no run's left saved for the tests after
+        const start = vi
+            .spyOn(TestBed.inject(ActiveRunService), 'start')
+            .mockImplementation(() => {});
+        const open = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         await press('Start now');
-        expect(start).toHaveBeenCalledWith(['/workout']);
+        expect(start.mock.calls[0][0].title).toBe('Tabata');
+        expect(open).toHaveBeenCalledWith(['/workout']);
     });
 
     it('with no training today, goes on to Today saying what comes first', async () => {
@@ -226,7 +238,7 @@ describe('SetupComponent (NAV-4)', () => {
         localStorage.setItem('setup', 'days');
         await create();
         await nextTo("Here's your week");
-        // Nothing picked: muscle, no equipment, 3 days, Monday, Wednesday and Friday
+        // As they start: muscle, no equipment, 3 days, Monday, Wednesday and Friday
         element
             .querySelector<HTMLButtonElement>('[aria-label="Use No equipment, 3 days"]')!
             .click();
@@ -265,6 +277,26 @@ describe('SetupComponent (NAV-4)', () => {
         await press('Back');
         await choose('At home');
         expect(settings().myEquipment()).toEqual([]);
+    });
+
+    it('suggests days for the days a week, keeping those picked', async () => {
+        localStorage.setItem('setup', 'days');
+        await create();
+        await press('Next');
+        expect(settings().daysAWeek()).toBe(3);
+        expect(settings().canTrainOn()).toEqual([0, 2, 4]);
+
+        // Another number: its own suggestion
+        await press('Back');
+        await choose('4 days');
+        await press('Next');
+        expect(settings().canTrainOn()).toEqual([0, 1, 3, 4]);
+
+        // Days picked are kept
+        element.querySelector<HTMLButtonElement>('[aria-label="Saturday"]')!.click();
+        await press('Back');
+        await press('Next');
+        expect(settings().canTrainOn()).toEqual([0, 1, 3, 4, 5]);
     });
 
     it('asks for as many days as it trains, or none', async () => {

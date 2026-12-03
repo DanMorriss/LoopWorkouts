@@ -73,7 +73,8 @@ test.describe('a device new to the app', () => {
 
             await expect(page.getByText('Question 3 of 11')).toBeVisible();
             await expect(page.getByRole('heading', { name: 'Where do you train?' })).toBeFocused();
-            await page.getByRole('radio', { name: /^At home/ }).check();
+            // Each question starts on an answer
+            await expect(page.getByRole('radio', { name: /^At home/ })).toBeChecked();
             await next.click();
 
             await expect(
@@ -110,13 +111,17 @@ test.describe('a device new to the app', () => {
             await weight.fill('72.5');
             await weight.press('Enter');
 
-            // Then the week: 3 days to start with, on the plan's own days, with stretch days
+            // Then the week: 3 days to start with, on Mon, Wed and Fri, with stretch days
             await expect(
                 page.getByRole('heading', { name: 'How many days a week would you like to train?' })
             ).toBeFocused();
             await expect(page.getByRole('radio', { name: /^3 days/ })).toBeChecked();
             await next.click();
             await expect(page.getByRole('heading', { name: 'Which days suit you?' })).toBeFocused();
+            await expect(page.getByRole('button', { name: 'Wednesday' })).toHaveAttribute(
+                'aria-pressed',
+                'true'
+            );
             await next.click();
             await expect(page.getByRole('heading', { name: 'Add stretch days?' })).toBeFocused();
             await expect(page.getByRole('radio', { name: /^Yes, add stretch days/ })).toBeChecked();

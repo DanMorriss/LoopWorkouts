@@ -36,6 +36,7 @@ import { PlansForYouComponent } from '../../plan/plans-for-you/plans-for-you.com
 import {
     choiceQuestions,
     DEFAULT_DAYS_A_WEEK,
+    keepSuggested,
     PLAN_QUESTIONS,
     QUESTIONS,
     Step,
@@ -192,13 +193,12 @@ export class SetupComponent {
         } else if (step === 'equipment') {
             // Picked, the lists show what you can do with it; none, they show everything
             this.settings.update({ onlyMyEquipment: this.settings.myEquipment().length > 0 });
-        } else if (step === 'days') {
-            // As it's shown, so the plans go by it
-            this.settings.update({ daysAWeek: this.daysAWeek() });
         } else if (step === 'which-days' && this.tooFewDays()) {
             this.triedNext.set(true);
             return;
         }
+        // The answer it shows to start with, as it's shown
+        keepSuggested(step, this.settings);
         const questions = this.questions();
         const after = questions[questions.indexOf(step) + 1];
         if (after) {

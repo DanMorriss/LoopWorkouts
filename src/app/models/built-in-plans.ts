@@ -213,8 +213,8 @@ export function plansFor(
 
 /**
  * The plans Today offers with nothing planned (NAV-6, PLN-7): those your equipment allows,
- * those training on the days a week you asked for in the setup first (`daysAWeek`, null for
- * any), then the best for your goal. No-equipment plans need nothing and suit both goals, so
+ * only those training on the days a week you asked for in the setup (`daysAWeek`, null for
+ * any) if there are any, the best for your goal first. No-equipment plans need nothing and suit both goals, so
  * there's always one; the first of all, else.
  */
 export function plansForYou(
@@ -226,8 +226,6 @@ export function plansForYou(
     if (!mine.length) {
         return BUILT_IN_PLANS.slice(0, 1);
     }
-    const asked = (plan: BuiltInPlan) =>
-        daysAWeek === null || trainingDays(plan).length === daysAWeek ? 0 : 1;
-    // A stable sort, so each keeps its place for your goal within its part
-    return [...mine].sort((a, b) => asked(a) - asked(b));
+    const asked = mine.filter((plan) => trainingDays(plan).length === daysAWeek);
+    return asked.length ? asked : mine;
 }

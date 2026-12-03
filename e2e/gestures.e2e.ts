@@ -2,6 +2,7 @@ import { expect, group, reps, rest, seed, test, timed, workout } from './fixture
 import { CreatePage } from './create-page';
 import { LibraryPage } from './library-page';
 import { Finger } from './touch';
+import { HistoryPage } from './history-page';
 import { WorkoutPage } from './workout-page';
 
 // Touch gestures and dragging: REG-GES in docs/regression-tests.md. The swipes are touch, on the
@@ -16,6 +17,13 @@ test.describe('swiping', () => {
             legs,
             workout('Arms', { steps: [timed(30)] }),
             workout('Core', { steps: [timed(30)] }),
+            workout('Gym', {
+                steps: [
+                    reps(10, 'Push-up', { exercise: 'push-up' }),
+                    rest(20),
+                    reps(10, 'Squat', { exercise: 'bodyweight-squat' }),
+                ],
+            }),
         ]),
     });
     test.beforeEach(({ isMobile }) => {
@@ -96,6 +104,38 @@ test.describe('swiping', () => {
             await expect(
                 run.summary.getByRole('button', { name: 'Back to workout' })
             ).toBeVisible();
+        }
+    );
+
+    test(
+        'REG-GES-01 swiping the run bar to end while it asks about a skipped exercise',
+        { tag: '@p3' },
+        async ({ app, page }) => {
+            const finger = await Finger.on(page);
+            const run = new WorkoutPage(page);
+            await app.goto('/library');
+            await run.startFromLibrary('Gym');
+            // The push-ups skipped, then the rest run and the squats done from the bar
+            await run.skip.click();
+            await run.close.click();
+            await run.wait(21_000);
+            await app.runBar.getByRole('button', { name: 'Done' }).click();
+            await expect(app.runBar).toContainText('1 skipped exercise left');
+            await expect(app.runBar.getByRole('button')).toHaveCount(0);
+
+            // Ended there, it's logged as ended, as the summary says, not finished; the
+            // question waits under the summary rather than over it
+            await finger.drag(
+                await Finger.within(app.runBar, 0.1),
+                await Finger.within(app.runBar, 0.9),
+                { ms: 600 }
+            );
+            await expect(run.summary).toHaveAccessibleName('Workout ended');
+            await expect(page.getByRole('dialog', { name: /before you finish/ })).toHaveCount(0);
+            await expect(run.summary).toContainText('Squat: 10 reps');
+            await expect(run.summary).not.toContainText('Push-up');
+            await run.summaryDone.click();
+            await expect(new HistoryPage(page).entry('Gym')).toContainText('ended in round 1 of 1');
         }
     );
 

@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 
 import { Workout } from '../../models/workout';
 import { ActiveRunService } from '../../shared/run/active-run.service';
+import { LaterPicks } from '../../workout/later-picks';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { FakeAudioContext, provideFakeAudioContext } from '../../shared/testing/fake-audio-context';
 import { makeWorkout, reps, work } from '../../shared/testing/make-workout';
@@ -306,6 +307,25 @@ describe('RunBarComponent', () => {
         expect(shown()).toBe('See how it went | Finished · Intervals | ');
         expect(bar()!.dataset['phase']).toBe('finished');
         expect(button()).toBeNull();
+    });
+
+    it('says when it waits on an exercise skipped to do later, with nothing to press', async () => {
+        start(makeWorkout({ steps: [reps(10, 'Push-ups'), reps(5, 'Squats')], repeats: 1 }));
+        // Push-ups skipped and put aside, as Skip on the workout page does, then the
+        // squats done from the bar
+        TestBed.runInInjectionContext(() => new LaterPicks().skip());
+        fixture.detectChanges();
+        button()!.focus();
+        button()!.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(run().askingFinish()).toBe(true);
+        expect(shown()).toBe('1 skipped exercise left | Intervals | ');
+        expect(bar()!.dataset['phase']).toBe('paused');
+        expect(announced()).toBe('1 skipped exercise left');
+        expect(button()).toBeNull();
+        expect(document.activeElement).toBe(element.querySelector('.run-bar__open'));
     });
 
     it('moves focus from its button, as it goes, to the rest of the bar', async () => {

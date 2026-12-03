@@ -8,6 +8,7 @@ import { PlanStore } from '../shared/state/plan-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
 import { WorkoutStore } from '../shared/state/workout-store.service';
 import { greetingFor, HomeComponent } from './home.component';
+import { TourService } from '../tour/tour.service';
 import { asOneGroup } from '../models/workout';
 import { markFor } from '../shared/components/week-days/week-view';
 import { PlannedStatus } from '../models/plan';
@@ -119,6 +120,20 @@ describe('HomeComponent', () => {
     }
 
     describe('getting started, with no workouts (NAV-6, PLN-7)', () => {
+        it('offers the tour beside its label, until it is taken (NAV-8)', () => {
+            create();
+            const offer = () =>
+                element().querySelector<HTMLButtonElement>('app-get-started .start__tour');
+            expect(offer()!.textContent!.trim()).toBe('New here? Take the tourchevron_right');
+            // Not as a card of its own as well
+            expect(element().querySelector('app-tour-offer')).toBeNull();
+
+            offer()!.click();
+            fixture.detectChanges();
+            expect(TestBed.inject(TourService).stop()).toBe(0);
+            expect(offer()).toBeNull();
+        });
+
         it('shows no logo, and offers a ready-made week for your goal and equipment', () => {
             TestBed.inject(SettingsStore).update({
                 trainingGoal: 'fitness',

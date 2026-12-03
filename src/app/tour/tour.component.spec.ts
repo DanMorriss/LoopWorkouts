@@ -1,18 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { TourComponent } from './tour.component';
 import { TourName, TourService } from './tour.service';
 import { fakeReducedMotion } from '../shared/testing/fake-reduced-motion';
 
-// Stand-ins for the pages, each with the part the tour lights up
+// Stand-ins for the pages, each with the part the tour lights up, and on Today the bar kept
+// at the top of a page
 @Component({
-    template: `<h2 id="home-title" tabindex="-1">Good evening</h2>
+    template: `<app-top-bar style="display: block; position: sticky; top: 0; height: 48px" />
+        <h2 id="home-title" tabindex="-1">Good evening</h2>
         @if (planned) {
             <div data-tour="week">The week</div>
         } @else {
-            <div data-tour="get-started">Get started</div>
+            <div data-tour="plan-card">
+                A week <button type="button" data-tour="use-plan">Use this plan</button>
+            </div>
         }`,
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 class TodayPage {
     static planned = false;
@@ -143,7 +148,7 @@ describe('TourComponent (NAV-8)', () => {
         await settle();
     }
 
-    it("starts on Today, lighting up Getting started, with focus on the stop's title", async () => {
+    it("starts on Today, lighting up a plan to use, with focus on the stop's title", async () => {
         await start();
 
         expect(router.url).toBe('/home');
@@ -152,13 +157,16 @@ describe('TourComponent (NAV-8)', () => {
         expect(text('.tour__text')).toContain(
             'Start here: a ready-made week for your goal and kit'
         );
-        // Getting started, and Today's tab, the way back to it
+        // The plan, and Today's tab, the way back to it
         expect(lit()).toEqual([
             Math.round(
-                el().querySelector('[data-tour="get-started"]')!.getBoundingClientRect().top - 6
+                el().querySelector('[data-tour="plan-card"]')!.getBoundingClientRect().top - 6
             ),
             tabTop('/home'),
         ]);
+        // Clear of the bar at the top, rather than under it
+        const bar = el().querySelector('app-top-bar')!.getBoundingClientRect();
+        expect(lit()[0]).toBeGreaterThanOrEqual(Math.round(bar.bottom + 12));
         expect(document.activeElement?.id).toBe('tour-title');
         // No Back on the first stop
         expect(button('Back')).toBeUndefined();
@@ -221,7 +229,7 @@ describe('TourComponent (NAV-8)', () => {
         expect(text('.tour__title')).toBe('Today');
     });
 
-    it('ends back on Today, lighting up the whole tab bar, and Done puts focus on the greeting', async () => {
+    it('ends back on Today, lighting up the whole tab bar and Use this plan, which Done puts focus on', async () => {
         await start();
         for (let i = 0; i < 6; i++) {
             button('Next')!.click();
@@ -230,17 +238,44 @@ describe('TourComponent (NAV-8)', () => {
 
         expect(router.url).toBe('/home');
         expect(text('.tour__title')).toBe("That's it");
+        const use = el().querySelector<HTMLElement>('[data-tour="use-plan"]')!;
         expect(lit()).toEqual([
+            Math.round(use.getBoundingClientRect().top - 6),
             Math.round(el().querySelector('nav')!.getBoundingClientRect().top - 3),
         ]);
-        expect(text('.tour__text')).toContain('The tabs take you to each part');
+        expect(text('.tour__text')).toBe(
+            'The tabs take you to each part, wherever you are. Ready? Use this plan starts your week.'
+        );
         expect(button('Skip tour')).toBeUndefined();
 
         button('Done')!.click();
         await settle();
         expect(tour.stop()).toBeNull();
         expect(el().querySelector('app-tour')).toBeNull();
+        expect(document.activeElement).toBe(use);
+    });
+
+    it('ends with focus on the greeting once a week is planned', async () => {
+        TodayPage.planned = true;
+        await start();
+        for (let i = 0; i < 6; i++) {
+            button('Next')!.click();
+            await settle();
+        }
+
+        expect(text('.tour__text')).toBe(
+            'The tabs take you to each part, wherever you are. Start with a workout, or plan your week.'
+        );
+        button('Done')!.click();
+        await settle();
         expect(document.activeElement?.id).toBe('home-title');
+    });
+
+    it('keeps focus in the card when the dimmed page is pressed, so Escape still skips', async () => {
+        await start();
+        const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+        el().querySelector('.tour__dim')!.dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
     });
 
     it('skips with Escape, staying on the page with focus on its title', async () => {

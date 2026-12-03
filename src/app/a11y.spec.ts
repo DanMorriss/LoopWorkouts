@@ -383,8 +383,8 @@ for (const theme of ['dark', 'light'] as const) {
             it('with the tour on (NAV-8)', async () => {
                 localStorage.setItem('welcomed', 'guest');
                 await open('/home');
-                click('.offer__start');
-                // The tour loads, opens Today and lights up Getting started
+                click('.start__tour');
+                // Get started's link: the tour loads, opens Today and lights up its first plan
                 await settle(400);
                 expect(fixture.nativeElement.querySelector('.tour__light')).not.toBeNull();
                 await expectNoViolations();

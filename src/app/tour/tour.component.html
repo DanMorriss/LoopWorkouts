@@ -1,6 +1,7 @@
 <!-- Over the whole page, so nothing on it can be pressed while the tour's on, dimmed but for
-     a hole round each thing lit up: the stop's part, and its tab -->
-<svg class="tour__dim" aria-hidden="true">
+     a hole round each thing lit up: the stop's part, and its tab. A press on it leaves focus
+     in the card, where Escape still skips -->
+<svg class="tour__dim" aria-hidden="true" (mousedown)="$event.preventDefault()">
     <defs>
         <mask id="tour-holes">
             <rect width="100%" height="100%" fill="white" />

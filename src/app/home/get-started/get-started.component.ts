@@ -1,12 +1,14 @@
 import { Component, computed, inject } from '@angular/core';
 import { workoutToTry } from '../../models/built-in-plans';
 import { weekdayOf } from '../../models/plan';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { WorkoutWatchComponent } from '../../shared/components/workout-watch/workout-watch.component';
 import { injectStartWorkout } from '../../shared/run/start-workout';
 import { HistoryStore } from '../../shared/state/history-store.service';
 import { ReadyMadePlans } from '../../shared/state/ready-made-plans.service';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
+import { TourService } from '../../tour/tour.service';
 import { PlansForYouComponent } from '../../plan/plans-for-you/plans-for-you.component';
 import { injectUsePlanOnToday } from '../use-plan-on-today';
 
@@ -17,14 +19,25 @@ import { injectUsePlanOnToday } from '../use-plan-on-today';
  * used in one tap (your week planned with its ready-made workouts); All plans, on their page;
  * or making your own on the Plan page, whose Add offers the ready-made workouts as well as
  * your own. Under them, for those not ready to plan a week, one workout to try first: the best
- * plan's for today, else its first, started there and then.
+ * plan's for today, else its first, started there and then. Beside its label, until it's taken
+ * or turned down, the tour of the app (NAV-8), small, so Use this plan stays in the first
+ * screenful.
  */
 @Component({
     selector: 'app-get-started',
-    imports: [PlansForYouComponent, WorkoutWatchComponent],
+    imports: [IconComponent, PlansForYouComponent, WorkoutWatchComponent],
     template: `
         <section class="start" aria-labelledby="get-started-title">
-            <h3 class="start__label" id="get-started-title">{{ title() }}</h3>
+            <div class="start__head">
+                <h3 class="start__label" id="get-started-title">{{ title() }}</h3>
+                @if (tour.offered()) {
+                    <button type="button" class="start__tour" (click)="tour.start()">
+                        New here? Take the tour<app-icon class="start__tour-icon"
+                            >chevron_right</app-icon
+                        >
+                    </button>
+                }
+            </div>
             <p class="start__lead">{{ lead() }}</p>
             <app-plans-for-you [plans]="plans()" (used)="usePlan($event)" />
             @if (toTry(); as workout) {
@@ -58,6 +71,7 @@ export class GetStartedComponent {
     private readonly history = inject(HistoryStore);
     private readonly workouts = inject(WorkoutStore);
     protected readonly start = injectStartWorkout();
+    protected readonly tour = inject(TourService);
 
     protected readonly plans = inject(ReadyMadePlans).forYou;
 

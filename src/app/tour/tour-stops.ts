@@ -2,7 +2,7 @@ import { TourName } from './tour.service';
 
 /** A part of a page the tour can light up, found by its `data-tour` attribute. */
 export interface TourPart {
-    /** The `data-tour` value on it, e.g. "get-started": the first on the page is lit up. */
+    /** The `data-tour` value on it, e.g. "plan-card": the first on the page is lit up. */
     part: string;
     text: string;
 }
@@ -27,6 +27,8 @@ export interface Tour {
     stops: readonly TourStop[];
     /** The id of what takes focus after Done, on the last stop's page. */
     doneFocus: string;
+    /** Done puts focus on the last stop's part instead, when one's lit, e.g. a button to press next. */
+    doneOnPart?: true;
     /** The id of what takes focus after Skip tour; none for the page's title. */
     skipFocus?: string;
     /**
@@ -43,8 +45,8 @@ const APP_STOPS: readonly TourStop[] = [
         title: 'Today',
         parts: [
             {
-                part: 'get-started',
-                text: "Start here: a ready-made week for your goal and kit, planned in one tap, or a workout to try first. Then Today shows what's due and how your week's going.",
+                part: 'plan-card',
+                text: "Start here: a ready-made week for your goal and kit, swiped between. Use this plan puts it on your week, and Today then shows what's due.",
             },
             {
                 part: 'week',
@@ -115,7 +117,12 @@ const APP_STOPS: readonly TourStop[] = [
     {
         path: '/home',
         title: "That's it",
-        parts: [],
+        parts: [
+            {
+                part: 'use-plan',
+                text: 'The tabs take you to each part, wherever you are. Ready? Use this plan starts your week.',
+            },
+        ],
         text: 'The tabs take you to each part, wherever you are. Start with a workout, or plan your week.',
         tab: 'all',
     },
@@ -421,7 +428,7 @@ const EXERCISE_STOPS: readonly TourStop[] = [
 
 export const TOURS: Record<TourName, Tour> = {
     // Done goes back to Today, its last stop
-    app: { stops: APP_STOPS, doneFocus: 'home-title' },
+    app: { stops: APP_STOPS, doneFocus: 'home-title', doneOnPart: true },
     create: { stops: CREATE_STOPS, doneFocus: 'title', skipFocus: 'title' },
     // Back to what was being done as it showed, e.g. the new step's name
     join: { stops: JOIN_STOPS, doneFocus: 'title', skipFocus: 'title', returnFocus: true },

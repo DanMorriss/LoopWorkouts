@@ -121,7 +121,7 @@ describe('HistoryComponent', () => {
         expect(text('.history__sample')).toEqual([
             "Examples, to show what's here. Yours will replace them.",
         ]);
-        expect(text('.entry__title')[0]).toBe('Push day');
+        expect(text('.entry__title')[0]).toBe('Swings and presses');
         expect(fixture.nativeElement.querySelector('[data-tour="progress-sample"]')).not.toBeNull();
         expect(history.entries()).toEqual([]);
 

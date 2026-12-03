@@ -99,7 +99,9 @@ export class TourComponent {
 
     protected next() {
         if (this.last()) {
-            this.finish(TOURS[this.tour.tour()].doneFocus);
+            const tour = TOURS[this.tour.tour()];
+            const lit = this.part()?.element;
+            this.finish(tour.doneOnPart && lit instanceof HTMLElement ? lit : tour.doneFocus);
         } else {
             this.tour.next();
         }
@@ -130,7 +132,7 @@ export class TourComponent {
         if (part) {
             // Above the card, and on the screen
             const floor = this.card().nativeElement.getBoundingClientRect().top - MARGIN;
-            const top = Math.max(MARGIN, part.top - PADDING);
+            const top = Math.max(this.ceiling(), part.top - PADDING);
             const bottom = Math.min(floor, part.bottom + PADDING);
             if (bottom - top >= 24) {
                 lights.push({
@@ -235,7 +237,7 @@ export class TourComponent {
     private bringIntoView(element: Element) {
         const box = element.getBoundingClientRect();
         const room = this.card().nativeElement.getBoundingClientRect().top;
-        const at = Math.max(MARGIN * 2, (room - box.height) / 2);
+        const at = Math.max(this.ceiling() + MARGIN, (room - box.height) / 2);
         const top = Math.max(0, box.top + window.scrollY - at);
         this.makeRoom(top);
         window.scrollTo({
@@ -275,6 +277,15 @@ export class TourComponent {
         if (this.room && short > 0) {
             set(this.room + short);
         }
+    }
+
+    /**
+     * How high a light may go: under the bar kept at the top of the page, if it has one, as
+     * the part's own heading would be hidden behind it, or else near the screen's top.
+     */
+    private ceiling(): number {
+        const bar = this.document.querySelector('main app-top-bar')?.getBoundingClientRect();
+        return Math.max(0, bar?.bottom ?? 0) + MARGIN;
     }
 
     /** The new stop's title takes focus, so a screen reader reads it and its line. */

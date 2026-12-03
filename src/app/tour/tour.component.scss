@@ -38,11 +38,13 @@
     transition-property: top, left, width, height, border-radius;
 }
 
-// Just above the tab bar, which stays in view to show the way to each page
+// Just above the tab bar, which stays in view to show the way to each page. At large text,
+// no taller than the screen above it, its words scrolling between the title and the buttons
 .tour__card {
+    --tour-card-bottom: calc(var(--bars-bottom) + var(--tab-bar-height) + var(--bar-gap) + 0.25rem);
     position: fixed;
     right: 0;
-    bottom: calc(var(--bars-bottom) + var(--tab-bar-height) + var(--bar-gap) + 0.25rem);
+    bottom: var(--tour-card-bottom);
     left: 0;
     display: flex;
     flex-direction: column;
@@ -53,6 +55,7 @@
     border: 1px solid var(--border);
     border-radius: 1rem;
     background: var(--raised);
+    max-height: calc(100dvh - var(--tour-card-bottom) - env(safe-area-inset-top) - 0.75rem);
     box-shadow: 0 18px 40px var(--shadow);
 }
 
@@ -72,13 +75,17 @@
 .tour__text {
     margin: 0;
     color: var(--text);
-    font-size: 0.95rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: 1rem;
     line-height: 1.45;
 }
 
-// Skip at the left, Back and Next at the right
+// Skip at the left, Back and Next at the right; at large text, Back and Next on a row of
+// their own under Skip
 .tour__actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
@@ -87,6 +94,8 @@
 
 .tour__steps {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 0.5rem;
     margin-left: auto;
 }

@@ -162,6 +162,7 @@ export type PlanWorkoutFrom = 'today' | 'plans' | 'plan';
             <button
                 type="button"
                 [class]="main() ? 'btn-main plan-card__use' : 'btn-pill plan-card__use'"
+                data-tour="use-plan"
                 [attr.aria-label]="'Use ' + plan().title"
                 (click)="used.emit(shown())"
             >

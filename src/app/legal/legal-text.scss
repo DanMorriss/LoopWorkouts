@@ -27,6 +27,9 @@ li {
     font-size: 1rem;
     line-height: 1.55;
     text-wrap: pretty;
+    // An address with nowhere to break (dan@loopworkouts.com) breaks anywhere rather than
+    // running off the screen at large text
+    overflow-wrap: anywhere;
 }
 
 p {

@@ -6,6 +6,8 @@
     gap: 0.55rem;
     padding-top: 0.75rem;
     border-top: 1px solid var(--border-soft);
+    // How wide it is, in the text's own size, says whether Start fits beside a workout
+    container: day-panel / inline-size;
 }
 
 // A day picked comes in from its side (`animate.enter`, set by the week)
@@ -35,8 +37,9 @@
 
 .day-panel__title {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.45rem;
+    column-gap: 0.45rem;
     margin: 0;
     color: var(--text-strong);
     font-size: 1rem;
@@ -74,6 +77,19 @@
     border: 1px solid var(--border-soft);
     border-radius: 0.75rem;
     background: color-mix(in srgb, var(--c) 6%, transparent);
+
+    // Where it wouldn't fit beside the workout (large text, or a narrow screen), Start or Do it
+    // today goes under it, the row's width, rather than off the card's edge. 15rem grows with
+    // the text, so it's the text size that decides.
+    @container day-panel (max-width: 15rem) {
+        flex-wrap: wrap;
+        padding: 0 0.6rem 0.6rem 0;
+
+        > button {
+            flex: 1 1 100%;
+            margin-left: 0.6rem;
+        }
+    }
 }
 
 .day-panel__open {
@@ -187,6 +203,7 @@
 // On a rest day, the training missed this week, offered to do today instead
 .day-panel__missed {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;

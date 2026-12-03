@@ -2,11 +2,16 @@
 // across: a <fieldset class="segmented"> of real radio buttons, hidden but focusable. Set
 // --count to how many options there are (3 if not set) and --chosen to the chosen one's
 // index on .segmented__options. Shared by settings (the theme) and setup (how it repeats).
+// Where the options can't share a row (the largest text sizes), they're a list, one under
+// another, and the highlight slides down it instead.
 
 .segmented {
     margin: 0;
     padding: 0;
     border: 0;
+    // How wide it is, in the text's own size, says whether the options fit side by side. 16rem
+    // grows with the text, so it's the text size that decides.
+    container: segmented / inline-size;
 
     legend {
         margin-bottom: 0.6rem;
@@ -27,6 +32,14 @@
     background: var(--control);
     padding: var(--gap);
     gap: var(--gap);
+
+    // Stacked: round the rows' pills at the same distance as the row's pill is from its edge
+    @container segmented (max-width: 16rem) {
+        grid-template-columns: minmax(0, 1fr);
+        // Equal, so the thumb lines up, as the columns are
+        grid-auto-rows: 1fr;
+        border-radius: calc(22px + var(--gap));
+    }
 }
 
 // One option wide, moved along by --chosen (0, 1, …) option widths plus the gaps between
@@ -44,6 +57,14 @@
     // On the app's spring, as the tab bar's highlight, which looks the same, moves
     transition: transform var(--spring-duration) var(--ease-spring);
     pointer-events: none;
+
+    @container segmented (max-width: 16rem) {
+        right: var(--gap);
+        bottom: auto;
+        width: auto;
+        height: calc((100% - (var(--count) + 1) * var(--gap)) / var(--count));
+        transform: translateY(calc(var(--chosen) * (100% + var(--gap))));
+    }
 }
 
 .segmented__option {

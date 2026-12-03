@@ -1,4 +1,5 @@
-import { BuiltInPlan, trainingDays } from './built-in-plans';
+import { BuiltInPlan, planWorkouts, trainingDays } from './built-in-plans';
+import { joinAnd } from './text';
 import { WEEKDAYS } from './plan';
 
 /**
@@ -81,4 +82,78 @@ function smallestGap(days: readonly number[]): number {
         return 7;
     }
     return Math.min(...days.map((day, i) => (days[(i + 1) % days.length] - day + 7) % 7 || 7));
+}
+
+/** The days suggested for a number of days a week, from 0 for Monday, with rest between. */
+export function suggestedDays(daysAWeek: number): number[] {
+    return daysAWeek === 4 ? [0, 1, 3, 4] : [0, 2, 4];
+}
+
+/** "once", "twice" or "3 times". */
+function times(count: number): string {
+    return count === 1 ? 'once' : count === 2 ? 'twice' : `${count} times`;
+}
+
+/**
+ * `plan` made to train one day a week more or fewer (since 2026-12-03, for the days a week
+ * asked for in the setup): one more repeats its training day whose workouts come up least
+ * (the first, on a tie), after its last; one fewer leaves out its last. Its days are then spread round the
+ * week as `fitToDays` spreads them, its title says how many days it is, and `note` what
+ * changed, e.g. "For 4 days, Kettlebell swing ladder and Core in 15 twice, not once.". As it
+ * is if it trains `count` days already, or isn't one off.
+ */
+export function withDaysAWeek(plan: BuiltInPlan, count: number): BuiltInPlan {
+    const training = trainingDays(plan);
+    const all = plan.days.flat();
+    const uses = (id: string) => all.filter((planned) => planned === id).length;
+    const days = plan.days.map((ids) => [...ids]);
+    let changed: number;
+    if (count === training.length + 1) {
+        const fewest = (day: number) => Math.min(...plan.days[day].map(uses));
+        changed = training.reduce((best, day) => (fewest(day) < fewest(best) ? day : best));
+        // After its last, so it comes round in turn, e.g. full body, swings, full body, swings
+        const empty = days.flatMap((ids, day) => (ids.length ? [] : [day]));
+        const free = empty.find((day) => day > training[training.length - 1]) ?? empty[0];
+        if (free === undefined) {
+            return plan;
+        }
+        days[free] = [...plan.days[changed]];
+    } else if (count === training.length - 1) {
+        changed = training[training.length - 1];
+        days[changed] = [];
+    } else {
+        return plan;
+    }
+    const ids = plan.days[changed];
+    const titles = planWorkouts({ days: [ids] }).map((workout) => workout.title);
+    const before = uses(ids[0]);
+    const after = days.flat().filter((id) => id === ids[0]).length;
+    const note = after
+        ? `For ${count} days, ${joinAnd(titles)} ${times(after)}, not ${times(before)}.`
+        : `For ${count} days, without ${joinAnd(titles)}.`;
+    const order = fitToDays({ days }, suggestedDays(count)) ?? inOrder();
+    return {
+        ...plan,
+        title: plan.title.replace(/\d+(?=-day| days)/, String(count)),
+        days: inDayOrder(days, order),
+        note,
+    };
+}
+
+/**
+ * The plans to offer for the days a week asked for (null for any): those training that many
+ * first, then the others, each made to train that many (`withDaysAWeek`), in their order.
+ */
+export function plansForDays(
+    plans: readonly BuiltInPlan[],
+    daysAWeek: number | null
+): BuiltInPlan[] {
+    if (daysAWeek === null) {
+        return [...plans];
+    }
+    const asked = (plan: BuiltInPlan) => trainingDays(plan).length === daysAWeek;
+    return [
+        ...plans.filter(asked),
+        ...plans.filter((plan) => !asked(plan)).map((plan) => withDaysAWeek(plan, daysAWeek)),
+    ];
 }

@@ -15,7 +15,7 @@ import {
 import { Router } from '@angular/router';
 import { AUTH_STORAGE_KEY } from '../../shared/state/auth-storage-key';
 import { ConsentService } from '../../account/consent.service';
-import { BuiltInPlan, trainingDays } from '../../models/built-in-plans';
+import { BuiltInPlan } from '../../models/built-in-plans';
 import { bodyWeightHint } from '../../models/calories';
 import { likelyWeightUnit, MAX_NAME_LENGTH } from '../../models/profile';
 import { Workout } from '../../models/workout';
@@ -143,14 +143,6 @@ export class SetupComponent {
 
     /** The plans for your answers, best first. */
     protected readonly plans = this.readyMade.forYou;
-    /** When the best plan trains other than the days a week asked for: there's none that does. */
-    protected readonly plansNote = computed(() => {
-        const best = this.plans()[0];
-        const days = best ? trainingDays(best).length : this.daysAWeek();
-        return days === this.daysAWeek()
-            ? ''
-            : `There's no ${this.daysAWeek()}-day plan for your equipment yet, so here are ${days}-day ones.`;
-    });
 
     /** Today's workout, once the week's planned with training today: offered to start now. */
     protected readonly today = signal<Workout | null>(null);

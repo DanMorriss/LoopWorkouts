@@ -1,5 +1,6 @@
 import { computed, inject, Service } from '@angular/core';
 import { BuiltInPlan, plansForYou } from '../../models/built-in-plans';
+import { plansForDays } from '../../models/fit-plan';
 import { copyPlan } from '../../models/plan';
 import { PlanStore } from './plan-store.service';
 import { SettingsStore } from './settings-store.service';
@@ -20,13 +21,13 @@ export class ReadyMadePlans {
     private readonly settings = inject(SettingsStore);
 
     /**
-     * The plans to offer with nothing planned (PLN-7): for your equipment, those training the
-     * days a week you asked for first, then the best for your goal (`plansForYou`).
+     * The plans to offer with nothing planned (PLN-7): for your goal and equipment
+     * (`plansForYou`), and for the days a week you asked for, those training that many first,
+     * then the others made to (`plansForDays`).
      */
     readonly forYou = computed(() =>
-        plansForYou(
-            this.settings.trainingGoal(),
-            this.settings.myEquipment(),
+        plansForDays(
+            plansForYou(this.settings.trainingGoal(), this.settings.myEquipment()),
             this.settings.daysAWeek()
         )
     );

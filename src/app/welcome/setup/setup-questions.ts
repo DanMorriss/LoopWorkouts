@@ -1,5 +1,6 @@
 import { equipmentAt, TRAIN_AT_CHOICES, TrainAt } from '../../models/exercise';
 import { DEFAULT_WEEKLY_SETS, TrainingGoal } from '../../models/muscle-balance';
+import { suggestedDays } from '../../models/fit-plan';
 import { PLAN_DAYS_A_WEEK } from '../../models/plan';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 
@@ -33,11 +34,6 @@ export const DEFAULT_DAYS_A_WEEK = PLAN_DAYS_A_WEEK[0];
 
 /** Where the setup starts you training, until another's picked. */
 const DEFAULT_TRAIN_AT: TrainAt = 'home';
-
-/** The days suggested for a number of days a week, from 0 for Monday, with rest between. */
-function suggestedDays(daysAWeek: number): number[] {
-    return daysAWeek === 4 ? [0, 1, 3, 4] : [0, 2, 4];
-}
 
 /**
  * Every question starts on an answer, suggested where nothing's been picked (since

@@ -20,6 +20,11 @@ export interface BuiltInPlan {
     goals: readonly TrainingGoal[];
     /** For each day, Monday first, the ready-made workouts' ids, in order. */
     days: readonly (readonly BuiltInWorkout['id'][])[];
+    /**
+     * How it was changed to train another number of days a week (`withDaysAWeek`), said on its
+     * card; none as it comes.
+     */
+    note?: string;
 }
 
 /** A week from the days that have something on them, e.g. `{ 0: [...], 2: [...] }`. */
@@ -213,19 +218,10 @@ export function plansFor(
 
 /**
  * The plans Today offers with nothing planned (NAV-6, PLN-7): those your equipment allows,
- * only those training on the days a week you asked for in the setup (`daysAWeek`, null for
- * any) if there are any, the best for your goal first. No-equipment plans need nothing and suit both goals, so
+ * the best for your goal first. No-equipment plans need nothing and suit both goals, so
  * there's always one; the first of all, else.
  */
-export function plansForYou(
-    goal: TrainingGoal,
-    kit: readonly Equipment[],
-    daysAWeek: number | null = null
-): BuiltInPlan[] {
+export function plansForYou(goal: TrainingGoal, kit: readonly Equipment[]): BuiltInPlan[] {
     const mine = plansFor(goal, kit, true);
-    if (!mine.length) {
-        return BUILT_IN_PLANS.slice(0, 1);
-    }
-    const asked = mine.filter((plan) => trainingDays(plan).length === daysAWeek);
-    return asked.length ? asked : mine;
+    return mine.length ? mine : BUILT_IN_PLANS.slice(0, 1);
 }

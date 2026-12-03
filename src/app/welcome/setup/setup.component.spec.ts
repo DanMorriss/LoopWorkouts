@@ -201,9 +201,11 @@ describe('SetupComponent (NAV-4)', () => {
         // The plans for those answers, used in one tap; Use this plan is the only way on
         expect(heading()).toBe("Here's your week");
         expect(element.textContent).toContain('Fitness, 4 days');
-        // Only the 4-day one, as 4 were asked for: nothing to swipe to
-        expect(element.querySelectorAll('app-plan-card').length).toBe(1);
-        expect(element.textContent).not.toContain('swipe to compare');
+        // The 4-day one first, then the 3-day ones made 4 days, to swipe to
+        expect(
+            [...element.querySelectorAll('.plan-card__title')].map((t) => t.textContent!.trim())
+        ).toEqual(['Fitness, 4 days', 'Kettlebell, 4 days', 'No equipment, 4 days']);
+        expect(element.textContent).toContain('swipe to compare');
         expect(
             [...element.querySelectorAll('button')].some((b) => b.textContent!.trim() === 'Next')
         ).toBe(false);

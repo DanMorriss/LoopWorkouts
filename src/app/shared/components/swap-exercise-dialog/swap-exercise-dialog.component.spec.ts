@@ -32,16 +32,26 @@ describe('SwapExerciseDialogComponent', () => {
     afterEach(() => localStorage.clear());
 
     it('offers the closest with my equipment, once picked', () => {
-        TestBed.inject(SettingsStore).update({ myEquipment: ['pull-up bar', 'kettlebell'] });
+        TestBed.inject(SettingsStore).update({ myEquipment: ['pull-up bar'] });
         const { text, names } = open();
 
         expect(text('.swap__heading')).toBe('Same muscles, with your equipment');
         expect(names()).toEqual(['Pull-up', 'Chin-up']);
+
+        // With a kettlebell, the kettlebell rows
+        TestBed.inject(SettingsStore).update({ myEquipment: ['kettlebell'] });
+        expect(open().names()).toEqual(
+            expect.arrayContaining([
+                'Kettlebell bent-over row',
+                'Half-kneeling kettlebell row',
+                'Kettlebell ballistic row',
+            ])
+        );
     });
 
     it('offers the closest needing other equipment, when none can be done with mine', () => {
-        // No other exercise for the upper back can be done with only kettlebells
-        TestBed.inject(SettingsStore).update({ myEquipment: ['kettlebell'] });
+        // No other exercise for the upper back can be done with only an ab wheel
+        TestBed.inject(SettingsStore).update({ myEquipment: ['ab wheel'] });
         const { text, names } = open();
 
         expect(text('.swap__heading')).toBe('Same muscles, needing other equipment');
@@ -51,7 +61,7 @@ describe('SwapExerciseDialogComponent', () => {
     });
 
     it('says which are in the workout already, as doing one twice is often meant', () => {
-        TestBed.inject(SettingsStore).update({ myEquipment: ['pull-up bar', 'kettlebell'] });
+        TestBed.inject(SettingsStore).update({ myEquipment: ['pull-up bar'] });
         const { details } = open(['builtin:chin-up']);
 
         expect(details('Chin-up')[0].textContent!.replace(/\s+/g, ' ').trim()).toBe(

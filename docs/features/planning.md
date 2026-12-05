@@ -76,14 +76,15 @@ Built (PLN-1–8): a weekly plan of which workouts you do on which days, the sam
 - A **ready-made plan** is a week of ready-made workouts (LIB-6, see [library](library.md)), the same every week. Each has two days of active rest (since 2026-11-12, the mobility days) between its training days: **Mobility flow** early in the week and **Full-body stretch** near the end. They're optional (see PLN-2 and PLN-3). Days with nothing on are rest days, at least one a week.
 - The first six, each made for building muscle, fitness, or both:
 
-    | Plan                      | Goal    | Training days                                                                | Active rest                              |
-    | ------------------------- | ------- | ---------------------------------------------------------------------------- | ---------------------------------------- |
-    | 3-day beginner gym        | Muscle  | Gym full body Mon, Wed and Fri                                               | Mobility flow Tue, Full-body stretch Sat |
-    | Push, pull, legs          | Muscle  | Gym push Mon, Gym pull Wed, Gym legs Fri, Gym extras Sat                     | Mobility flow Tue, Full-body stretch Sun |
-    | Dumbbells at home, 4 days | Muscle  | Dumbbell upper Mon and Thu, Dumbbell lower Tue and Fri                       | Mobility flow Wed, Full-body stretch Sat |
-    | Kettlebell, 3 days        | Both    | Kettlebell full body Mon and Fri; Kettlebell swing ladder and Core in 15 Wed | Mobility flow Tue, Full-body stretch Sat |
-    | No equipment, 3 days      | Both    | Bodyweight basics Mon, Cardio intervals Wed, Core in 15 and Tabata Fri       | Mobility flow Tue, Full-body stretch Sat |
-    | Fitness, 4 days           | Fitness | Tabata Mon, Kettlebell AMRAP Tue, 20-minute AMRAP Thu, Cardio intervals Sat  | Mobility flow Wed, Full-body stretch Sun |
+    | Plan                      | Goal    | Training days                                                                                          | Active rest                              |
+    | ------------------------- | ------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+    | 3-day beginner gym        | Muscle  | Gym full body Mon, Wed and Fri                                                                         | Mobility flow Tue, Full-body stretch Sat |
+    | Push, pull, legs          | Muscle  | Gym push Mon, Gym pull Wed, Gym legs Fri, Gym extras Sat                                               | Mobility flow Tue, Full-body stretch Sun |
+    | Dumbbells at home, 4 days | Muscle  | Dumbbell upper Mon and Thu, Dumbbell lower Tue and Fri                                                 | Mobility flow Wed, Full-body stretch Sat |
+    | Kettlebell, 3 days        | Both    | Kettlebell full body Mon and Fri; Kettlebell swing ladder and Core in 15 Wed                           | Mobility flow Tue, Full-body stretch Sat |
+    | Kettlebell AMRAPs, 4 days | Both    | Kettlebell upper and core Mon, Kettlebell seven Tue, Kettlebell power AMRAP Thu, Kettlebell burner Sat | Mobility flow Wed, Full-body stretch Sun |
+    | No equipment, 3 days      | Both    | Bodyweight basics Mon, Cardio intervals Wed, Core in 15 and Tabata Fri                                 | Mobility flow Tue, Full-body stretch Sat |
+    | Fitness, 4 days           | Fitness | Tabata Mon, Kettlebell AMRAP Tue, 20-minute AMRAP Thu, Cardio intervals Sat                            | Mobility flow Wed, Full-body stretch Sun |
 
 - **The Ready-made plans page** (`/ready-made-plans`), from Today's **All plans** (with nothing planned), Get started's **All plans**, or the Plan page's **Start with a ready-made week** (with nothing planned) or **Ready-made plans**, under its hint. It slides in over the page it came from, with ‹ Today or ‹ Plan to go back (or a swipe right); the Today tab stays chosen.
     - "A week of ready-made workouts, the same every week. Using one replaces your plan with it, with Undo; its workouts are ready to start as they are." (until 2026-11-06 it said using one added the workouts you hadn't got), then **Only what I have** and **My equipment**, as on the Exercises list and ready-made workouts (one setting), and how many it hides ("5 more need equipment you haven't picked.").
@@ -155,7 +156,7 @@ At the bottom of the Plan page (since 2026-11-06; under the cards on Workouts un
 - Given Legs done on Monday and Push missed on Tuesday, when I tap Tuesday in Today's week (or press ← from today), then it's picked, and under it Push says Missed, with no Start; when I press Push, then its Details slide in with ‹ Today, which goes back.
 - Given Legs and Push both planned on one day, then its ring is split into two segments, Legs's colour and Push's, and Legs has the same colour on every day it's on.
 - Given a workout and nothing planned, when I open Today, then This week says "Nothing planned yet." with the ready-made weeks my equipment allows, the best for my goal first, swiped between, each with Use this plan as the main button, and All plans and Make your own plan under it.
-- Given Training for Fitness, when I open the Ready-made plans page, then Fitness 4 days is first, then Kettlebell 3 days and No equipment 3 days, then the rest; with Only what I have on and no equipment picked, then only No equipment 3 days, saying 5 more need equipment I haven't picked.
+- Given Training for Fitness, when I open the Ready-made plans page, then Fitness 4 days is first, then Kettlebell 3 days, Kettlebell AMRAPs 4 days and No equipment 3 days, then the rest; with Only what I have on and no equipment picked, then only No equipment 3 days, saying 6 more need equipment I haven't picked.
 - Given Legs planned on Saturday, when I use Dumbbells at home, 4 days, then the ready-made Dumbbell upper and Dumbbell lower are planned as they are (Mon and Thu upper, Tue and Fri lower), none is added to my workouts, Saturday's Legs is off it, and Today opens with Undo; when I press Undo, then Legs is back on Saturday.
 - Given a day's Add, then my workouts are listed A to Z, then the ready-made ones, each with the Ready-made badge; picking Gym legs plans it as it is.
 - Given a week planned with something today, when I open Today, then there's no suggested next workout.

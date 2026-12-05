@@ -239,8 +239,8 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     2. Turn **Only what I have** on (no equipment picked).
     3. On No equipment, 3 days' card, press the link for Tabata. Then an exercise in its What's in it. Then ‹ back twice.
 - **Expected:**
-    1. `/ready-made-plans`, with ‹ Today; Today stays current. The cards are in the order Fitness, 4 days, then Kettlebell, 3 days and No equipment, 3 days, then the three muscle-only plans.
-    2. Only No equipment, 3 days shows, with "5 more need equipment you haven't picked."
+    1. `/ready-made-plans`, with ‹ Today; Today stays current. The cards are in the order Fitness, 4 days, then Kettlebell, 3 days, Kettlebell AMRAPs, 4 days and No equipment, 3 days, then the three muscle-only plans.
+    2. Only No equipment, 3 days shows, with "6 more need equipment you haven't picked."
     3. `/ready-made-plans/tabata` shows the workout's page without **Add and start** or **Add to my workouts**; the exercise opens at `/ready-made-plans/tabata/<exercise>` with ‹ and Tabata at its top; the ‹ links go back to the workout, then to the plans page where the card was.
     4. **[Known issue]** "Focus isn't put back after a page slides back": focus should land back on the Tabata link on the card. Mark that one assertion `test.fixme`.
 - **In the pack:** focus is put back on the Tabata link (fixed in `aef2211`), so it's asserted rather than a fixme.
@@ -519,7 +519,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 - **Stories:** LIB-1, LIB-6 · **Priority:** P1
 - **Preconditions:** `guest()`, no workouts.
 - **Steps:** Open Workouts; press **New**.
-- **Expected:** "Workouts" with **New**; "Start any of these, or make your own with New."; the 23 ready-made workouts, A to Z, with no Ready-made badge while none are yours (since 2026-12-02). New opens `/setup`.
+- **Expected:** "Workouts" with **New**; "Start any of these, or make your own with New."; the 27 ready-made workouts, A to Z, with no Ready-made badge while none are yours (since 2026-12-02). New opens `/setup`.
 - **In the pack:** the empty list of the first version is gone: since 2026-11-06 the ready-made workouts are on the same list (LIB-6).
 
 ### REG-LIB-02 · What a card says, opening it and starting it
@@ -597,7 +597,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     3. Back on Workouts, press **Start Tabata**.
     4. Open `/ready-made/gym-legs`, `/ready-made` and `/library/builtin:nope`.
 - **Expected:**
-    1. The 23 ready-made and your own; then only those needing nothing or a kettlebell (Kettlebell AMRAP, Tabata, not Gym legs).
+    1. The 27 ready-made and your own; then only those needing nothing or a kettlebell (Kettlebell AMRAP, Tabata, not Gym legs).
     2. `/library/builtin:gym-legs` with its badge, "Back squat 3 sets: 12, 10, 8, rest 2:30", Muscles it works, and Make a copy where Edit would be; the copy is "Gym legs (copy)", saved and open in Create.
     3. Tabata starts as it is: no copy in your workouts.
     4. The old addresses go to `/library/builtin:gym-legs` and `/library`; the last says "Workout not found".
@@ -655,7 +655,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     3. Reload; press **Clear search and filters**.
 - **Expected:**
     1. The last four cards, under a **Stretches** heading, are Full-body stretch, Lower-body stretch, Mobility flow and Upper-body stretch.
-    2. Only those four, with no heading; then the other 20 and "20 of 24 workouts", no Mobility flow.
+    2. Only those four, with no heading; then the other 24 and "24 of 28 workouts", no Mobility flow.
     3. Training is still picked, with 20 cards; Clear goes back to All, with all 24.
 - **In the pack:** since 2026-11-19. Which workouts count as stretches (`isActiveRest()`) is Vitest's (`workout-filter.spec.ts`).
 

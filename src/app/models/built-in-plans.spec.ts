@@ -86,6 +86,7 @@ describe('plansFor', () => {
         expect(titles(plansFor('fitness', [], false))).toEqual([
             'Fitness, 4 days',
             'Kettlebell, 3 days',
+            'Kettlebell AMRAPs, 4 days',
             'No equipment, 3 days',
             '3-day beginner gym',
             'Push, pull, legs',
@@ -96,6 +97,7 @@ describe('plansFor', () => {
     it('with Only what I have, leaves out those needing what you have not got', () => {
         expect(titles(plansFor('muscle', ['kettlebell'], true))).toEqual([
             'Kettlebell, 3 days',
+            'Kettlebell AMRAPs, 4 days',
             'No equipment, 3 days',
             'Fitness, 4 days',
         ]);
@@ -103,6 +105,7 @@ describe('plansFor', () => {
         expect(titles(plansFor('fitness', ['kettlebell'], true))).toEqual([
             'Fitness, 4 days',
             'Kettlebell, 3 days',
+            'Kettlebell AMRAPs, 4 days',
             'No equipment, 3 days',
         ]);
     });

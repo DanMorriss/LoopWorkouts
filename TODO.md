@@ -57,7 +57,7 @@ Every built-in exercise has an animated figure, first under its name (see The an
 
 ### Ready-made workouts (LIB-6)
 
-Twenty-three ready-made workouts are listed on Workouts, under your own (see `docs/features/library.md`), written in `src/app/models/built-in-workouts.ts`.
+Twenty-seven ready-made workouts are listed on Workouts, under your own (see `docs/features/library.md`), written in `src/app/models/built-in-workouts.ts`.
 
 - [ ] **More batches, once there are exercises for them:** rings, which need new built-in exercises first (see `docs/writing-exercises.md`). Each must pass `built-in-workouts.spec.ts`.
 
@@ -88,6 +88,8 @@ How to keep the codebase from degrading is in `CLAUDE.md`.
 
 ## 2. Known issues
 
+- [ ] **Exercises done side to side can still be set to an odd number:** the Kettlebell ballistic row, Devil's halo and Kettlebell around the world dead stop (`models/alternating.ts`) step up by 2 in Next time, as do exercises done each side, but their reps wheel offers every number. It could offer only even ones for them.
+- [ ] **The devil's halo and wood chop demos don't reach the floor:** from the front, the figure can only lean to the side, not hinge forwards, so the devil's halo's bell stops by the shin and the wood chop's by the knee. A side-on hinge in a front-view motion would need the 3D figure to bend at the hips towards you.
 - [ ] **Left from the tour's critique (2026-12-03, 28/40):** at 200% text the tour's card fills the screen above the tab bar, so nothing lit up shows; the Exercises stop promises a 3D demo it doesn't show; the stops' titles mix page names with "Your own workouts" and "That's it"; "2 of 7" is small and grey, with no dots; Skip tour sits where a thumb lands, and a tour skipped by mistake only comes back from Help; and Get started's link to the tour has no Not now, going only with Get started.
 - [ ] **Workouts' muscle chips give no sign there are more:** under Filters, the row scrolls sideways and stops at Biceps on a phone, with no fade or arrow to say so (left from Workouts' critique, 2026-11-24).
 - [ ] **A ready-made workout's Details has three targets on each of its rows:** the exercise's name (a link, with › at the far right, which reads as belonging to the rest), and its sets' pill on top of the link, so a tap just beside the pill opens the exercise (left from Workouts' critique, 2026-11-24).

@@ -274,6 +274,27 @@ describe('next time on the workout summary', () => {
         );
     });
 
+    it('adds 2 reps to a step done each side or side to side, so both sides keep the same', () => {
+        const lunges: Step = { ...pushUpStep, name: 'Lunges', exerciseId: 'lunge', eachSide: true };
+        const halos: Step = {
+            ...pushUpStep,
+            reps: 10,
+            name: "Devil's halo",
+            exerciseId: 'builtin:devils-halo',
+        };
+        expect(progressionSuggestions([pushUps(12)], [squats, plankStep, lunges], 'kg')).toEqual([
+            { step: 2, kind: 'reps', from: 12, to: 14 },
+        ]);
+        expect(progressionSuggestions([pushUps(10)], [squats, plankStep, halos], 'kg')).toEqual([
+            { step: 2, kind: 'reps', from: 10, to: 12 },
+        ]);
+        // Never past the top of the wheel
+        const top: Step = { ...lunges, reps: 99 };
+        expect(progressionSuggestions([pushUps(99)], [squats, plankStep, top], 'kg')).toEqual([
+            { step: 2, kind: 'reps', from: 99, to: 100 },
+        ]);
+    });
+
     it('never adds reps to a weighted step, even where its last set had none', () => {
         expect(progressionSuggestions([squat(10, 60), squat(10)], steps, 'lb')).toEqual([
             { step: 0, kind: 'weight', from: 132.5, to: 137.5 },
@@ -362,6 +383,14 @@ describe('a step whose sets vary (BLD-11)', () => {
             expect(progressionSuggestions(done, [bodyweight], 'kg')).toEqual([
                 { step: 0, kind: 'reps', from: 12, to: 13, eachSet: true },
             ]);
+        });
+
+        it('adds 2 reps to each set of one done each side', () => {
+            const bodyweight = withEachRepSet(pyramid, ({ reps }) => ({ reps }));
+            const done = [pressed(0, 12), pressed(1, 10), pressed(2, 8)];
+            expect(progressionSuggestions(done, [{ ...bodyweight, eachSide: true }], 'kg')).toEqual(
+                [{ step: 0, kind: 'reps', from: 12, to: 14, eachSet: true }]
+            );
         });
     });
 });

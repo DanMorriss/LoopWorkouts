@@ -110,6 +110,17 @@ describe('kettlebell workouts (PRG-14)', () => {
             ]);
         });
 
+        it('goes up 2 reps on one done each side, but not past 20', () => {
+            const steps: Step[] = [{ ...rep('swing', 16, 16), eachSide: true }];
+            expect(progressionSuggestions([done(0, 16, 16)], steps, 'kg', kettlebell)).toEqual([
+                { step: 0, kind: 'reps', from: 16, to: 18 },
+            ]);
+            const nineteen: Step[] = [{ ...rep('swing', 19, 16), eachSide: true }];
+            expect(progressionSuggestions([done(0, 19, 16)], nineteen, 'kg', kettlebell)).toEqual([
+                { step: 0, kind: 'reps', from: 19, to: 20 },
+            ]);
+        });
+
         it('stops at 20 reps, where a heavier kettlebell is ready', () => {
             const steps = [rep('swing', 20, 16)];
             const sets = [done(0, 20, 16), done(0, 20, 16, 1)];

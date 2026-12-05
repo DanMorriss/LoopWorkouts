@@ -178,6 +178,85 @@ const lateralWalk = (x: number, near: number, far: number, lifted?: 'near' | 'fa
     ],
 });
 
+/** Kneeling on the near knee, the far foot forward: `HALF_KNEELING` the other way round. */
+const HALF_KNEELING_NEAR = {
+    hips: [0, -50],
+    torso: 132,
+    head: 145,
+    legs: [angles(0, -90), reach(34, -4, 'ccw')],
+    feet: [-90, 90],
+} as const;
+
+/** A ballistic row's hinge, wide-footed, the bell under the chest. */
+const BALLISTIC_ROW = { hips: [-24, -84], torso: 110, head: 135, stance: 48, legs: FEET } as const;
+
+/** A kettlebell held by its horns at the chest, as in a goblet squat. */
+const GOBLET_HOLD = { arms: both(touch(18, -10, 'cw')), handsApart: 10, heldBy: 0.5 } as const;
+
+/** A kettlebell halo's bell by an ear, from the front: -1 on your left, 1 on your right. */
+const haloByEar = (side: -1 | 1): Pose => ({
+    ...FRONT_STANDING,
+    heldBy: 0.5,
+    handsForward: side < 0 ? [-6, 14] : [14, -6],
+    elbowsForward: 1,
+    arms:
+        side < 0
+            ? [reach(-30, -195, 'ccw'), reach(-14, -195, 'cw')]
+            : [reach(14, -195, 'ccw'), reach(30, -195, 'cw')],
+});
+const HALO_IN_FRONT: Pose = {
+    ...FRONT_STANDING,
+    heldBy: 0.5,
+    handsForward: 24,
+    elbowsDown: 1,
+    arms: [reach(-5, -166, 'ccw'), reach(5, -166, 'cw')],
+};
+const HALO_BEHIND: Pose = {
+    ...FRONT_STANDING,
+    heldBy: 0.5,
+    handsForward: -18,
+    elbowsForward: 1,
+    arms: [reach(-6, -195, 'ccw'), reach(6, -195, 'cw')],
+};
+/** A devil's halo's stance, from the front: feet wide, standing tall between the low points. */
+const DEVILS_HALO_LEGS = {
+    hips: [0, -97],
+    kneesForward: 1,
+    legs: [reach(-18, -11.5, 'cw'), reach(18, -11.5, 'ccw')],
+} as const;
+
+/**
+ * A devil's halo's low point, from the front: a half squat leaning down to one side (-1 your
+ * left, 1 your right), the bell low in front of that foot.
+ */
+const devilsHaloLow = (side: -1 | 1): Pose => ({
+    ...DEVILS_HALO_LEGS,
+    hips: [0, -86],
+    torso: 180 + side * -24,
+    heldBy: 0.5,
+    handsForward: 24,
+    arms: [reach(side * 30 - 6, -74, 'ccw'), reach(side * 30 + 6, -74, 'cw')],
+});
+
+/** Kettlebell around the world, from the front: in front in both hands, to a side, behind. */
+const AROUND_IN_FRONT: Pose = {
+    ...FRONT_STANDING,
+    handsForward: 22,
+    heldBy: 0.5,
+    arms: [reach(-4, -92, 'cw'), reach(4, -92, 'ccw')],
+};
+const aroundToSide = (heldBy: 0 | 1): Pose => ({
+    ...FRONT_STANDING,
+    heldBy,
+    arms: [reach(-36, -96, 'cw'), reach(36, -96, 'ccw')],
+});
+const AROUND_BEHIND: Pose = {
+    ...FRONT_STANDING,
+    handsForward: -26,
+    heldBy: 0.5,
+    arms: [reach(-4, -96, 'cw'), reach(4, -96, 'ccw')],
+};
+
 export const BUILT_IN_EXERCISE_MOTION: Readonly<
     Partial<Record<BuiltInExercise['id'], ExerciseMotion>>
 > = {
@@ -3093,102 +3172,19 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
         view: 'front',
         props: ['kettlebell'],
         frames: [
-            {
-                label: 'In front of the chest',
-                hold: 200,
-                ms: 600,
-                pose: {
-                    ...FRONT_STANDING,
-                    heldBy: 0.5,
-                    handsForward: 24,
-                    elbowsDown: 1,
-                    arms: [reach(-5, -166, 'ccw'), reach(5, -166, 'cw')],
-                },
-            },
-            {
-                label: 'By one ear',
-                through: true,
-                ms: 600,
-                pose: {
-                    ...FRONT_STANDING,
-                    heldBy: 0.5,
-                    handsForward: [-6, 14],
-                    elbowsForward: 1,
-                    arms: [reach(-30, -195, 'ccw'), reach(-14, -195, 'cw')],
-                },
-            },
-            {
-                label: 'Behind the head',
-                through: true,
-                ms: 600,
-                pose: {
-                    ...FRONT_STANDING,
-                    heldBy: 0.5,
-                    handsForward: -18,
-                    elbowsForward: 1,
-                    arms: [reach(-6, -195, 'ccw'), reach(6, -195, 'cw')],
-                },
-            },
-            {
-                label: 'By the other ear',
-                through: true,
-                ms: 600,
-                pose: {
-                    ...FRONT_STANDING,
-                    heldBy: 0.5,
-                    handsForward: [14, -6],
-                    elbowsForward: 1,
-                    arms: [reach(14, -195, 'ccw'), reach(30, -195, 'cw')],
-                },
-            },
-            {
-                label: 'Back in front of the chest',
-                hold: 200,
-                ms: 600,
-                pose: {
-                    ...FRONT_STANDING,
-                    heldBy: 0.5,
-                    handsForward: 24,
-                    elbowsDown: 1,
-                    arms: [reach(-5, -166, 'ccw'), reach(5, -166, 'cw')],
-                },
-            },
+            { label: 'In front of the chest', hold: 200, ms: 600, pose: HALO_IN_FRONT },
+            { label: 'By one ear', through: true, ms: 600, pose: haloByEar(-1) },
+            { label: 'Behind the head', through: true, ms: 600, pose: HALO_BEHIND },
+            { label: 'By the other ear', through: true, ms: 600, pose: haloByEar(1) },
+            { label: 'Back in front of the chest', hold: 200, ms: 600, pose: HALO_IN_FRONT },
             {
                 label: 'The other way, by the other ear',
                 through: true,
                 ms: 600,
-                pose: {
-                    ...FRONT_STANDING,
-                    heldBy: 0.5,
-                    handsForward: [14, -6],
-                    elbowsForward: 1,
-                    arms: [reach(14, -195, 'ccw'), reach(30, -195, 'cw')],
-                },
+                pose: haloByEar(1),
             },
-            {
-                label: 'Behind the head again',
-                through: true,
-                ms: 600,
-                pose: {
-                    ...FRONT_STANDING,
-                    heldBy: 0.5,
-                    handsForward: -18,
-                    elbowsForward: 1,
-                    arms: [reach(-6, -195, 'ccw'), reach(6, -195, 'cw')],
-                },
-            },
-            {
-                label: 'By the first ear',
-                through: true,
-                ms: 600,
-                pose: {
-                    ...FRONT_STANDING,
-                    heldBy: 0.5,
-                    handsForward: [-6, 14],
-                    elbowsForward: 1,
-                    arms: [reach(-30, -195, 'ccw'), reach(-14, -195, 'cw')],
-                },
-            },
+            { label: 'Behind the head again', through: true, ms: 600, pose: HALO_BEHIND },
+            { label: 'By the first ear', through: true, ms: 600, pose: haloByEar(-1) },
         ],
     },
 
@@ -3197,46 +3193,10 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
         view: 'front',
         props: ['kettlebell'],
         frames: [
-            {
-                label: 'In front',
-                ms: 500,
-                pose: {
-                    ...FRONT_STANDING,
-                    handsForward: 22,
-                    heldBy: 0.5,
-                    arms: [reach(-4, -92, 'cw'), reach(4, -92, 'ccw')],
-                },
-            },
-            {
-                label: 'To one side',
-                ms: 500,
-                through: true,
-                pose: {
-                    ...FRONT_STANDING,
-                    heldBy: 0,
-                    arms: [reach(-36, -96, 'cw'), reach(36, -96, 'ccw')],
-                },
-            },
-            {
-                label: 'Behind',
-                ms: 500,
-                pose: {
-                    ...FRONT_STANDING,
-                    handsForward: -26,
-                    heldBy: 0.5,
-                    arms: [reach(-4, -96, 'cw'), reach(4, -96, 'ccw')],
-                },
-            },
-            {
-                label: 'To the other side',
-                ms: 500,
-                through: true,
-                pose: {
-                    ...FRONT_STANDING,
-                    heldBy: 1,
-                    arms: [reach(-36, -96, 'cw'), reach(36, -96, 'ccw')],
-                },
-            },
+            { label: 'In front', ms: 500, pose: AROUND_IN_FRONT },
+            { label: 'To one side', ms: 500, through: true, pose: aroundToSide(0) },
+            { label: 'Behind', ms: 500, pose: AROUND_BEHIND },
+            { label: 'To the other side', ms: 500, through: true, pose: aroundToSide(1) },
         ],
     },
     'builtin:kettlebell-push-up': {
@@ -4071,6 +4031,368 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     handsForward: 30,
                 },
             },
+        ],
+    },
+    // Thirteenth batch: kettlebell moves for the kettlebell AMRAPs
+    'builtin:kettlebell-pullover': {
+        view: 'side',
+        props: ['kettlebell'],
+        frames: [
+            {
+                label: 'Over the chest',
+                hold: 200,
+                ms: 1400,
+                pose: {
+                    ...ON_FLOOR,
+                    arms: both(angles(180, 180)),
+                    handsApart: 8,
+                    heldBy: 0.5,
+                    legs: both(reach(40, -4, 'ccw')),
+                },
+            },
+            {
+                label: 'Behind the head',
+                hold: 150,
+                ms: 1300,
+                pose: {
+                    ...ON_FLOOR,
+                    arms: both(angles(240, 240)),
+                    handsApart: 8,
+                    heldBy: 0.5,
+                    legs: both(reach(40, -4, 'ccw')),
+                },
+            },
+        ],
+    },
+    // Kneeling on the near knee, so the bell's in the near hand, the far forearm on the front thigh
+    'builtin:half-kneeling-kettlebell-row': {
+        view: 'side',
+        props: ['kettlebell'],
+        frames: [
+            {
+                label: 'Arm long',
+                hold: 200,
+                ms: 900,
+                pose: {
+                    ...HALF_KNEELING_NEAR,
+                    arms: [reach(37, -38, 'cw'), reach(38, -56, 'cw')],
+                },
+            },
+            {
+                label: 'Bell to the hip',
+                hold: 300,
+                ms: 1200,
+                pose: {
+                    ...HALF_KNEELING_NEAR,
+                    arms: [reach(8, -62, 'cw'), reach(38, -56, 'cw')],
+                },
+            },
+        ],
+    },
+    // Both hands on the horns, from high on one side down across the body to the other knee
+    'builtin:kettlebell-wood-chop': {
+        view: 'front',
+        props: ['kettlebell'],
+        frames: [
+            {
+                label: 'Over the shoulder',
+                hold: 200,
+                ms: 900,
+                pose: {
+                    hips: [0, -97],
+                    torso: 180,
+                    twist: -30,
+                    heldBy: 0.5,
+                    handsForward: 6,
+                    arms: [reach(-32, -190, 'ccw'), reach(-20, -190, 'cw')],
+                    kneesForward: 1,
+                    legs: [reach(-16, -11.5, 'cw'), reach(16, -11.5, 'ccw')],
+                },
+            },
+            {
+                label: 'By the other knee',
+                hold: 200,
+                ms: 1100,
+                pose: {
+                    hips: [0, -84],
+                    torso: 168,
+                    twist: 25,
+                    heldBy: 0.5,
+                    handsForward: 26,
+                    arms: [reach(20, -60, 'ccw'), reach(32, -60, 'cw')],
+                    kneesForward: 1,
+                    legs: [reach(-16, -11.5, 'cw'), reach(16, -11.5, 'ccw')],
+                },
+            },
+        ],
+    },
+    'builtin:kettlebell-romanian-deadlift': {
+        view: 'side',
+        props: ['kettlebell'],
+        frames: [
+            {
+                label: 'Standing',
+                hold: 300,
+                ms: 1600,
+                pose: {
+                    hips: [0, -91],
+                    torso: 180,
+                    arms: both(reach(8, -84, 'cw')),
+                    handsApart: 8,
+                    heldBy: 0.5,
+                    legs: FEET,
+                },
+            },
+            {
+                label: 'Hips back',
+                hold: 200,
+                ms: 1300,
+                pose: {
+                    hips: [-28, -84],
+                    torso: 100,
+                    head: 125,
+                    arms: both(reach(8, -40, 'cw')),
+                    handsApart: 8,
+                    heldBy: 0.5,
+                    legs: FEET,
+                },
+            },
+        ],
+    },
+    'builtin:kettlebell-bent-over-row': {
+        view: 'side',
+        props: ['kettlebell'],
+        frames: [
+            {
+                label: 'Arms long',
+                hold: 200,
+                ms: 900,
+                pose: {
+                    hips: [-24, -86],
+                    torso: 115,
+                    head: 130,
+                    arms: both(reach(24, -50, 'cw')),
+                    handsApart: 8,
+                    heldBy: 0.5,
+                    legs: FEET,
+                },
+            },
+            {
+                label: 'Bell to the belly',
+                hold: 300,
+                ms: 1200,
+                pose: {
+                    hips: [-24, -86],
+                    torso: 115,
+                    head: 130,
+                    arms: both(reach(6, -82, 'cw')),
+                    handsApart: 8,
+                    heldBy: 0.5,
+                    legs: FEET,
+                },
+            },
+        ],
+    },
+    'builtin:kettlebell-clean-and-thruster': {
+        view: 'side',
+        props: ['kettlebell'],
+        frames: [
+            {
+                label: 'Bell between the legs',
+                ms: 600,
+                pose: {
+                    hips: [-24, -84],
+                    torso: 110,
+                    head: 135,
+                    arms: [reach(-6, -52, 'cw'), angles(-10, 0)],
+                    legs: FEET,
+                },
+            },
+            {
+                label: 'At the shoulder',
+                hold: 200,
+                ms: 1000,
+                pose: { ...STANDING, arms: [reach(14, -136, 'cw'), angles(-4, 0)] },
+            },
+            {
+                label: 'Bottom of the squat',
+                hold: 150,
+                ms: 1000,
+                pose: {
+                    hips: [-14, -46],
+                    torso: 160,
+                    head: 165,
+                    arms: [reach(18, -90, 'cw'), angles(80, 0)],
+                    legs: FEET,
+                },
+            },
+            {
+                label: 'Overhead',
+                hold: 300,
+                ms: 900,
+                pose: { ...STANDING, arms: [reach(2, -199, 'cw'), angles(-4, 0)] },
+            },
+            {
+                label: 'Back to the shoulder',
+                hold: 150,
+                ms: 700,
+                pose: { ...STANDING, arms: [reach(14, -136, 'cw'), angles(-4, 0)] },
+            },
+        ],
+    },
+    // Rowed by one hand, passed to the other at the bottom, and rowed by that one
+    'builtin:kettlebell-ballistic-row': {
+        view: 'side',
+        props: ['kettlebell'],
+        frames: [
+            {
+                label: 'Passing at the bottom',
+                ms: 400,
+                pose: { ...BALLISTIC_ROW, arms: both(reach(26, -46, 'cw')), heldBy: 0.5 },
+            },
+            {
+                label: 'Near hand rowed',
+                hold: 100,
+                ms: 400,
+                pose: {
+                    ...BALLISTIC_ROW,
+                    arms: [reach(6, -84, 'cw'), reach(26, -46, 'cw')],
+                    heldBy: 0,
+                },
+            },
+            {
+                label: 'Passing again',
+                ms: 400,
+                pose: { ...BALLISTIC_ROW, arms: both(reach(26, -46, 'cw')), heldBy: 0.5 },
+            },
+            {
+                label: 'Far hand rowed',
+                hold: 100,
+                ms: 400,
+                pose: {
+                    ...BALLISTIC_ROW,
+                    arms: [reach(26, -46, 'cw'), reach(6, -84, 'cw')],
+                    heldBy: 1,
+                },
+            },
+        ],
+    },
+    'builtin:kettlebell-reverse-lunge': {
+        view: 'side',
+        props: ['kettlebell'],
+        frames: [
+            {
+                label: 'Standing',
+                hold: 300,
+                ms: 500,
+                pose: { ...STANDING, ...GOBLET_HOLD, feet: [90, 90] },
+            },
+            {
+                label: 'Stepping back',
+                ms: 600,
+                through: true,
+                pose: {
+                    hips: [-12, -86],
+                    torso: 176,
+                    ...GOBLET_HOLD,
+                    legs: [reach(0, -4, 'ccw'), reach(-40, -26, 'ccw')],
+                    feet: [90, 60],
+                },
+            },
+            {
+                label: 'Down',
+                hold: 150,
+                ms: 600,
+                pose: {
+                    hips: [-30, -52],
+                    torso: 172,
+                    ...GOBLET_HOLD,
+                    legs: [reach(0, -4, 'ccw'), reach(-72, -14, 'ccw')],
+                    feet: [90, 40],
+                },
+            },
+            {
+                label: 'Stepping in',
+                ms: 500,
+                through: true,
+                pose: {
+                    hips: [-12, -86],
+                    torso: 176,
+                    ...GOBLET_HOLD,
+                    legs: [reach(0, -4, 'ccw'), reach(-40, -26, 'ccw')],
+                    feet: [90, 60],
+                },
+            },
+        ],
+    },
+    // Down by one foot, up and round the head as a halo, and down by the other foot, then back
+    'builtin:devils-halo': {
+        view: 'front',
+        props: ['kettlebell'],
+        frames: [
+            {
+                label: 'By one foot',
+                hold: 150,
+                ms: 700,
+                pose: devilsHaloLow(-1),
+            },
+            {
+                label: 'By one ear',
+                through: true,
+                ms: 500,
+                pose: { ...haloByEar(-1), ...DEVILS_HALO_LEGS },
+            },
+            {
+                label: 'Behind the head',
+                through: true,
+                ms: 500,
+                pose: { ...HALO_BEHIND, ...DEVILS_HALO_LEGS },
+            },
+            {
+                label: 'By the other ear',
+                through: true,
+                ms: 700,
+                pose: { ...haloByEar(1), ...DEVILS_HALO_LEGS },
+            },
+            {
+                label: 'By the other foot',
+                hold: 150,
+                ms: 700,
+                pose: devilsHaloLow(1),
+            },
+            {
+                label: 'Back by the other ear',
+                through: true,
+                ms: 500,
+                pose: { ...haloByEar(1), ...DEVILS_HALO_LEGS },
+            },
+            {
+                label: 'Behind the head again',
+                through: true,
+                ms: 500,
+                pose: { ...HALO_BEHIND, ...DEVILS_HALO_LEGS },
+            },
+            {
+                label: 'By the first ear',
+                through: true,
+                ms: 700,
+                pose: { ...haloByEar(-1), ...DEVILS_HALO_LEGS },
+            },
+        ],
+    },
+    // Round one way, stopped dead in front with both hands, then round the other way
+    'builtin:kettlebell-around-the-world-dead-stop': {
+        view: 'front',
+        props: ['kettlebell'],
+        frames: [
+            { label: 'Stopped in front', hold: 400, ms: 500, pose: AROUND_IN_FRONT },
+            { label: 'To one side', ms: 500, through: true, pose: aroundToSide(0) },
+            { label: 'Behind', ms: 500, pose: AROUND_BEHIND },
+            { label: 'To the other side', ms: 500, through: true, pose: aroundToSide(1) },
+            { label: 'Stopped in front again', hold: 400, ms: 500, pose: AROUND_IN_FRONT },
+            { label: 'Back to the other side', ms: 500, through: true, pose: aroundToSide(1) },
+            { label: 'Behind again', ms: 500, pose: AROUND_BEHIND },
+            { label: 'Back to the first side', ms: 500, through: true, pose: aroundToSide(0) },
         ],
     },
 };

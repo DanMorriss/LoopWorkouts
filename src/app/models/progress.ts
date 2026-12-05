@@ -1,3 +1,4 @@
+import { repIncrease } from './alternating';
 import { HistoryEntry, isTimedSet, LoggedSet, RepSet, TimedSet } from './history';
 import { KETTLEBELL_TOP_REPS } from './kettlebell';
 import { MAX_WEIGHT, WEIGHT_INCREASE, WeightUnit, weightIn, weightToKg } from './weight';
@@ -413,7 +414,8 @@ export interface ProgressionSuggestion {
     /** Which step of the round it's for, from 0. */
     step: number;
     /**
-     * A heavier weight, one more rep (with no weight), longer (a timed exercise), or a shorter
+     * A heavier weight, more reps (with no weight: one, or two done each side or side to
+     * side, `repIncrease()`), longer (a timed exercise), or a shorter
      * rest after each set (a kettlebell step whose sets vary, PRG-15).
      */
     kind: 'weight' | 'reps' | 'time' | 'rest';
@@ -429,11 +431,11 @@ export interface ProgressionSuggestion {
 
 /**
  * What to step up next time, a step at a time, from this run's `sets` of `steps`: where every
- * set got the step's reps, one weight step up (as `suggestedWeight()` does), or one more rep
- * for a step with no weight; where every set of a timed exercise ran its whole time,
+ * set got the step's reps, one weight step up (as `suggestedWeight()` does), or `repIncrease()`
+ * more reps for a step with no weight; where every set of a timed exercise ran its whole time,
  * TIME_INCREASE seconds more. Nothing for a step that missed its reps, had a set skipped
  * part-way, or is at the top. A step of `kettlebell` (PRG-14, by `kettlebellSteps()`) goes up
- * a rep, with a weight or not, up to KETTLEBELL_TOP_REPS, where `readyForHeavierKettlebell()`
+ * the same way, with a weight or not, up to KETTLEBELL_TOP_REPS, where `readyForHeavierKettlebell()`
  * takes over; one whose sets vary, e.g. a ladder, has none.
  */
 export function progressionSuggestions(
@@ -481,7 +483,12 @@ export function progressionSuggestions(
                 });
             }
         } else if (step.reps < MAX_REPS && gotEveryRep(step, stepSets)) {
-            suggestions.push({ step: index, kind: 'reps', from: step.reps, to: step.reps + 1 });
+            suggestions.push({
+                step: index,
+                kind: 'reps',
+                from: step.reps,
+                to: Math.min(step.reps + repIncrease(step), MAX_REPS),
+            });
         }
     }
     return suggestions.sort((a, b) => a.step - b.step);
@@ -561,9 +568,9 @@ function gotEveryRep(step: RepStep, stepSets: readonly RepSet[]): boolean {
 }
 
 /**
- * Next time's step up for a kettlebell step (PRG-14), where every set got its reps: one more
- * rep, whatever the weight, while it stays within KETTLEBELL_TOP_REPS. Null where any fell
- * short, or it's there, and for a step whose sets vary, as a rep more on each would change
+ * Next time's step up for a kettlebell step (PRG-14), where every set got its reps:
+ * `repIncrease()` more reps, whatever the weight, up to KETTLEBELL_TOP_REPS. Null where any
+ * fell short, or it's there, and for a step whose sets vary, as a rep more on each would change
  * the shape the workout's built on (a ladder, a pyramid).
  */
 function kettlebellSuggestion(
@@ -574,7 +581,12 @@ function kettlebellSuggestion(
     if (step.sets || step.reps >= KETTLEBELL_TOP_REPS || !gotEveryRep(step, stepSets)) {
         return null;
     }
-    return { step: index, kind: 'reps', from: step.reps, to: step.reps + 1 };
+    return {
+        step: index,
+        kind: 'reps',
+        from: step.reps,
+        to: Math.min(step.reps + repIncrease(step), KETTLEBELL_TOP_REPS),
+    };
 }
 
 /**
@@ -605,8 +617,8 @@ function timeSuggestion(
 
 /**
  * Next time's step up for a step whose sets vary (BLD-11), where every set (both sides) got
- * its own reps: a weight step on each set with a weight, or, with none, a rep on each. Null
- * where any fell short, or it's at the top.
+ * its own reps: a weight step on each set with a weight, or, with none, `repIncrease()` reps
+ * on each. Null where any fell short, or it's at the top.
  */
 function eachSetSuggestion(
     index: number,
@@ -633,7 +645,8 @@ function eachSetSuggestion(
             eachSet: true,
         };
     }
-    return sets.every((set) => set.reps < MAX_REPS)
-        ? { step: index, kind: 'reps', from: first.reps, to: first.reps + 1, eachSet: true }
+    const increase = repIncrease(step);
+    return sets.every((set) => set.reps + increase <= MAX_REPS)
+        ? { step: index, kind: 'reps', from: first.reps, to: first.reps + increase, eachSet: true }
         : null;
 }

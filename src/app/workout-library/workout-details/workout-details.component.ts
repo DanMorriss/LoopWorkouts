@@ -181,10 +181,16 @@ export class WorkoutDetailsComponent {
         return top ? `${top.name} ${markText(top.mark, this.settings.weightUnit())}` : '';
     }
 
-    /** An exercise's page, under this workout so it comes back here; none for one that's gone. */
+    /**
+     * An exercise's page, under this workout so it comes back here; none for one that's gone.
+     * Opened from the Plan page or Today (`?from=`), it says so, so coming back here still goes
+     * back there.
+     */
     protected readonly exerciseUrl = (exerciseId: string) => {
         const exercise = this.exercises.byId(exerciseId);
-        return exercise ? `/library/${this.id()}/${exerciseSlug(exercise)}` : null;
+        const from = this.route.snapshot.queryParamMap.get('from');
+        const query = from === 'plan' || from === 'home' ? `?from=${from}` : '';
+        return exercise ? `/library/${this.id()}/${exerciseSlug(exercise)}${query}` : null;
     };
 
     /** Where it's planned, "On your plan: Mon, Thu", or nothing when it isn't (PLN-1). */

@@ -190,6 +190,18 @@ const HALF_KNEELING_NEAR = {
 /** A ballistic row's hinge, wide-footed, the bell under the chest. */
 const BALLISTIC_ROW = { hips: [-24, -84], torso: 110, head: 135, stance: 48, legs: FEET } as const;
 
+/** A wood chop's stance, from the front: feet wide, the knees bending forwards. */
+const WOOD_CHOP_LEGS = {
+    kneesForward: 1,
+    legs: [reach(-16, -11.5, 'cw'), reach(16, -11.5, 'ccw')],
+} as const;
+
+/** A kettlebell held in both hands, by its horns. */
+const BOTH_HANDS = { handsApart: 10, heldBy: 0.5 } as const;
+
+/** The bottom of a squat, from the side, as a thruster sits down into. */
+const THRUSTER_LOW = { hips: [-14, -46], torso: 160, head: 165, legs: FEET } as const;
+
 /** A kettlebell held by its horns at the chest, as in a goblet squat. */
 const GOBLET_HOLD = { arms: both(touch(18, -10, 'cw')), handsApart: 10, heldBy: 0.5 } as const;
 
@@ -3273,13 +3285,13 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 label: 'Arm long',
                 hold: 200,
                 ms: 1100,
-                pose: { ...STANDING, arms: [angles(4, 6), angles(-4, 0)] },
+                pose: { ...STANDING, ...BOTH_HANDS, arms: both(angles(4, 6)) },
             },
             {
                 label: 'Curled',
                 hold: 300,
                 ms: 1400,
-                pose: { ...STANDING, arms: [angles(8, 150), angles(-4, 0)] },
+                pose: { ...STANDING, ...BOTH_HANDS, arms: both(angles(8, 150)) },
             },
         ],
     },
@@ -4089,7 +4101,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
             },
         ],
     },
-    // Both hands on the horns, from high on one side down across the body to the other knee
+    // Both hands on the horns, arms long and well in front, from high on one side down across
+    // the body to the other knee, passing in front of the chest so the elbows don't flip
     'builtin:kettlebell-wood-chop': {
         view: 'front',
         props: ['kettlebell'],
@@ -4097,16 +4110,29 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
             {
                 label: 'Over the shoulder',
                 hold: 200,
-                ms: 900,
+                ms: 500,
                 pose: {
+                    ...WOOD_CHOP_LEGS,
                     hips: [0, -97],
                     torso: 180,
                     twist: -30,
                     heldBy: 0.5,
-                    handsForward: 6,
-                    arms: [reach(-32, -190, 'ccw'), reach(-20, -190, 'cw')],
-                    kneesForward: 1,
-                    legs: [reach(-16, -11.5, 'cw'), reach(16, -11.5, 'ccw')],
+                    handsForward: 16,
+                    arms: [reach(-30, -196, 'ccw'), reach(-18, -196, 'cw')],
+                },
+            },
+            {
+                label: 'In front of the chest',
+                through: true,
+                ms: 500,
+                pose: {
+                    ...WOOD_CHOP_LEGS,
+                    hips: [0, -92],
+                    torso: 178,
+                    twist: 0,
+                    heldBy: 0.5,
+                    handsForward: 44,
+                    arms: [reach(-6, -112, 'ccw'), reach(6, -112, 'cw')],
                 },
             },
             {
@@ -4114,14 +4140,13 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 hold: 200,
                 ms: 1100,
                 pose: {
+                    ...WOOD_CHOP_LEGS,
                     hips: [0, -84],
-                    torso: 168,
-                    twist: 25,
+                    torso: 172,
+                    twist: 30,
                     heldBy: 0.5,
-                    handsForward: 26,
-                    arms: [reach(20, -60, 'ccw'), reach(32, -60, 'cw')],
-                    kneesForward: 1,
-                    legs: [reach(-16, -11.5, 'cw'), reach(16, -11.5, 'ccw')],
+                    handsForward: 34,
+                    arms: [reach(18, -80, 'ccw'), reach(30, -80, 'cw')],
                 },
             },
         ],
@@ -4137,7 +4162,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: {
                     hips: [0, -91],
                     torso: 180,
-                    arms: both(reach(8, -84, 'cw')),
+                    arms: both(reach(16, -86, 'cw')),
                     handsApart: 8,
                     heldBy: 0.5,
                     legs: FEET,
@@ -4151,7 +4176,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     hips: [-28, -84],
                     torso: 100,
                     head: 125,
-                    arms: both(reach(8, -40, 'cw')),
+                    arms: both(reach(22, -42, 'cw')),
                     handsApart: 8,
                     heldBy: 0.5,
                     legs: FEET,
@@ -4193,50 +4218,35 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
             },
         ],
     },
+    // From the floor, knees bent, the bell cleaned to the shoulder at the bottom of a squat, then
+    // driven up and overhead; then back down the same way to the floor
     'builtin:kettlebell-clean-and-thruster': {
         view: 'side',
         props: ['kettlebell'],
         frames: [
             {
-                label: 'Bell between the legs',
-                ms: 600,
-                pose: {
-                    hips: [-24, -84],
-                    torso: 110,
-                    head: 135,
-                    arms: [reach(-6, -52, 'cw'), angles(-10, 0)],
-                    legs: FEET,
-                },
-            },
-            {
-                label: 'At the shoulder',
+                label: 'Bell on the floor',
                 hold: 200,
-                ms: 1000,
-                pose: { ...STANDING, arms: [reach(14, -136, 'cw'), angles(-4, 0)] },
+                ms: 700,
+                pose: { ...THRUSTER_LOW, arms: [reach(18, -42, 'cw'), angles(60, 0)] },
             },
             {
-                label: 'Bottom of the squat',
+                label: 'At the shoulder, low',
                 hold: 150,
-                ms: 1000,
-                pose: {
-                    hips: [-14, -46],
-                    torso: 160,
-                    head: 165,
-                    arms: [reach(18, -90, 'cw'), angles(80, 0)],
-                    legs: FEET,
-                },
+                ms: 900,
+                pose: { ...THRUSTER_LOW, arms: [reach(18, -90, 'cw'), angles(80, 0)] },
             },
             {
-                label: 'Overhead',
-                hold: 300,
+                label: 'Stood up, arm overhead',
+                hold: 400,
                 ms: 900,
                 pose: { ...STANDING, arms: [reach(2, -199, 'cw'), angles(-4, 0)] },
             },
             {
-                label: 'Back to the shoulder',
+                label: 'Back to the shoulder, low',
                 hold: 150,
                 ms: 700,
-                pose: { ...STANDING, arms: [reach(14, -136, 'cw'), angles(-4, 0)] },
+                pose: { ...THRUSTER_LOW, arms: [reach(18, -90, 'cw'), angles(80, 0)] },
             },
         ],
     },

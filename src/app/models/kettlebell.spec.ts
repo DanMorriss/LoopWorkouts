@@ -110,15 +110,24 @@ describe('kettlebell workouts (PRG-14)', () => {
             ]);
         });
 
-        it('goes up 2 reps on one done each side, but not past 20', () => {
-            const steps: Step[] = [{ ...rep('swing', 16, 16), eachSide: true }];
-            expect(progressionSuggestions([done(0, 16, 16)], steps, 'kg', kettlebell)).toEqual([
+        it('goes up 2 reps on a one-arm move done side to side, but not past 20', () => {
+            const press = rep('builtin:kettlebell-press', 16, 16);
+            expect(progressionSuggestions([done(0, 16, 16)], [press], 'kg', kettlebell)).toEqual([
                 { step: 0, kind: 'reps', from: 16, to: 18 },
             ]);
-            const nineteen: Step[] = [{ ...rep('swing', 19, 16), eachSide: true }];
-            expect(progressionSuggestions([done(0, 19, 16)], nineteen, 'kg', kettlebell)).toEqual([
-                { step: 0, kind: 'reps', from: 19, to: 20 },
-            ]);
+            // Each side, one more a side
+            expect(
+                progressionSuggestions(
+                    [done(0, 16, 16)],
+                    [{ ...press, eachSide: true }],
+                    'kg',
+                    kettlebell
+                )
+            ).toEqual([{ step: 0, kind: 'reps', from: 16, to: 17 }]);
+            const nineteen = rep('builtin:kettlebell-press', 19, 16);
+            expect(progressionSuggestions([done(0, 19, 16)], [nineteen], 'kg', kettlebell)).toEqual(
+                [{ step: 0, kind: 'reps', from: 19, to: 20 }]
+            );
         });
 
         it('stops at 20 reps, where a heavier kettlebell is ready', () => {

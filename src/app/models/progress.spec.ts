@@ -274,23 +274,23 @@ describe('next time on the workout summary', () => {
         );
     });
 
-    it('adds 2 reps to a step done each side or side to side, so both sides keep the same', () => {
-        const lunges: Step = { ...pushUpStep, name: 'Lunges', exerciseId: 'lunge', eachSide: true };
-        const halos: Step = {
+    it('adds 2 reps to a one-sided exercise counted both sides together, 1 a side with Each side on', () => {
+        const lunges: Step = {
             ...pushUpStep,
             reps: 10,
-            name: "Devil's halo",
-            exerciseId: 'builtin:devils-halo',
+            name: 'Reverse lunge',
+            exerciseId: 'builtin:reverse-lunge',
         };
-        expect(progressionSuggestions([pushUps(12)], [squats, plankStep, lunges], 'kg')).toEqual([
-            { step: 2, kind: 'reps', from: 12, to: 14 },
-        ]);
-        expect(progressionSuggestions([pushUps(10)], [squats, plankStep, halos], 'kg')).toEqual([
+        const done = [squats, plankStep];
+        expect(progressionSuggestions([pushUps(10)], [...done, lunges], 'kg')).toEqual([
             { step: 2, kind: 'reps', from: 10, to: 12 },
         ]);
+        expect(
+            progressionSuggestions([pushUps(10)], [...done, { ...lunges, eachSide: true }], 'kg')
+        ).toEqual([{ step: 2, kind: 'reps', from: 10, to: 11 }]);
         // Never past the top of the wheel
         const top: Step = { ...lunges, reps: 99 };
-        expect(progressionSuggestions([pushUps(99)], [squats, plankStep, top], 'kg')).toEqual([
+        expect(progressionSuggestions([pushUps(99)], [...done, top], 'kg')).toEqual([
             { step: 2, kind: 'reps', from: 99, to: 100 },
         ]);
     });
@@ -385,12 +385,13 @@ describe('a step whose sets vary (BLD-11)', () => {
             ]);
         });
 
-        it('adds 2 reps to each set of one done each side', () => {
+        it('adds 2 reps to each set of a one-sided exercise counted both sides together', () => {
             const bodyweight = withEachRepSet(pyramid, ({ reps }) => ({ reps }));
             const done = [pressed(0, 12), pressed(1, 10), pressed(2, 8)];
-            expect(progressionSuggestions(done, [{ ...bodyweight, eachSide: true }], 'kg')).toEqual(
-                [{ step: 0, kind: 'reps', from: 12, to: 14, eachSet: true }]
-            );
+            const lunges = { ...bodyweight, exerciseId: 'builtin:reverse-lunge' };
+            expect(progressionSuggestions(done, [lunges], 'kg')).toEqual([
+                { step: 0, kind: 'reps', from: 12, to: 14, eachSet: true },
+            ]);
         });
     });
 });

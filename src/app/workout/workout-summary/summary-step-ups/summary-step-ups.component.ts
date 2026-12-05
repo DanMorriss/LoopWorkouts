@@ -23,7 +23,7 @@ import { counted } from '../../../shared/format-count';
 /**
  * What to step up next time on the workout summary (PRG-10), e.g. "Squats: try 62.5 kg, up
  * from 60 kg", for each rep step where every set got its reps: a weight step up (as PRG-5
- * offers mid-workout), or one more rep with no weight (two done each side or side to side); and for each timed exercise where every
+ * offers mid-workout), or one more rep with no weight (two for a one-sided exercise counted both sides together); and for each timed exercise where every
  * set ran its whole time, a few seconds longer; and for a kettlebell ladder done in full, a
  * shorter rest (PRG-15). Follows the sets as they're corrected.
  * Apply puts a step-up on the saved workout's step, and it stays said as applied; "Yes, use

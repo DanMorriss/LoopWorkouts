@@ -1,4 +1,4 @@
-import { repIncrease } from './alternating';
+import { repIncrease } from './one-sided';
 import { HistoryEntry, isTimedSet, LoggedSet, RepSet, TimedSet } from './history';
 import { KETTLEBELL_TOP_REPS } from './kettlebell';
 import { MAX_WEIGHT, WEIGHT_INCREASE, WeightUnit, weightIn, weightToKg } from './weight';
@@ -414,8 +414,8 @@ export interface ProgressionSuggestion {
     /** Which step of the round it's for, from 0. */
     step: number;
     /**
-     * A heavier weight, more reps (with no weight: one, or two done each side or side to
-     * side, `repIncrease()`), longer (a timed exercise), or a shorter
+     * A heavier weight, more reps (with no weight: `repIncrease()`, one, or two for a
+     * one-sided exercise counted both sides together), longer (a timed exercise), or a shorter
      * rest after each set (a kettlebell step whose sets vary, PRG-15).
      */
     kind: 'weight' | 'reps' | 'time' | 'rest';

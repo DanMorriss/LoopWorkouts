@@ -218,6 +218,76 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
             once(reps('plank-pull-through', 10)),
         ],
     },
+    // Dan's own kettlebell AMRAPs (2026-12-05)
+    {
+        id: 'builtin:kettlebell-upper-and-core',
+        title: 'Kettlebell upper and core',
+        description:
+            'As many rounds as you can in 15 minutes: rows, presses and curls, then your middle.',
+        group: 'kettlebell',
+        repeats: UNTIL_STOPPED,
+        timeLimitSeconds: 15 * 60,
+        blocks: [
+            once(reps('half-kneeling-kettlebell-row', 10, { eachSide: true })),
+            once(reps('half-kneeling-kettlebell-press', 6, { eachSide: true })),
+            once(reps('kettlebell-pullover', 10)),
+            once(reps('kettlebell-curl', 10)),
+            once(reps('kettlebell-wood-chop', 10, { eachSide: true })),
+            once(reps('kettlebell-around-the-world-dead-stop', 10)),
+        ],
+    },
+    {
+        id: 'builtin:kettlebell-seven',
+        title: 'Kettlebell seven',
+        description:
+            'As many rounds as you can in 20 minutes of seven moves, from swings to push-ups.',
+        group: 'kettlebell',
+        repeats: UNTIL_STOPPED,
+        timeLimitSeconds: 20 * 60,
+        blocks: [
+            once(reps('kettlebell-swing', 10)),
+            once(reps('kettlebell-romanian-deadlift', 10)),
+            once(reps('kettlebell-press', 10, { eachSide: true })),
+            once(reps('goblet-squat', 10)),
+            once(reps('kettlebell-bent-over-row', 10)),
+            once(reps('kettlebell-halo', 10)),
+            once(reps('push-up', 10)),
+        ],
+    },
+    {
+        id: 'builtin:kettlebell-power-amrap',
+        title: 'Kettlebell power AMRAP',
+        description:
+            'As many rounds as you can in 15 minutes of fast, whole-body moves: cleans, rows, lunges.',
+        group: 'kettlebell',
+        repeats: UNTIL_STOPPED,
+        timeLimitSeconds: 15 * 60,
+        blocks: [
+            once(reps('kettlebell-clean-and-thruster', 10, { eachSide: true })),
+            once(reps('kettlebell-ballistic-row', 20)),
+            once(reps('kettlebell-push-up', 10)),
+            once(reps('devils-halo', 10)),
+            once(reps('kettlebell-reverse-lunge', 10, { eachSide: true })),
+        ],
+    },
+    {
+        id: 'builtin:kettlebell-burner',
+        title: 'Kettlebell burner',
+        description:
+            'As many rounds as you can in 15 minutes: rows, swings, squats, thrusters and a plank.',
+        group: 'kettlebell',
+        repeats: UNTIL_STOPPED,
+        timeLimitSeconds: 15 * 60,
+        blocks: [
+            once(reps('kettlebell-bent-over-row', 10)),
+            once(reps('kettlebell-swing', 10)),
+            once(reps('devils-halo', 10)),
+            once(reps('goblet-squat', 10)),
+            once(reps('kettlebell-thruster', 10, { eachSide: true })),
+            once(reps('plank-pull-through', 10)),
+            once(reps('push-up', 10)),
+        ],
+    },
     {
         id: 'builtin:dumbbell-full-body',
         title: 'Dumbbell full body',

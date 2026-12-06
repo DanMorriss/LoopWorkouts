@@ -18,11 +18,12 @@ import { SettingsStore } from '../../../shared/state/settings-store.service';
 import { WorkoutStore } from '../../../shared/state/workout-store.service';
 import { ownExerciseName } from '../../own-exercise-name';
 import { injectFocusAfterRender } from '../../../shared/focus-after-render';
+import { counted } from '../../../shared/format-count';
 
 /**
  * What to step up next time on the workout summary (PRG-10), e.g. "Squats: try 62.5 kg, up
  * from 60 kg", for each rep step where every set got its reps: a weight step up (as PRG-5
- * offers mid-workout), or one more rep with no weight; and for each timed exercise where every
+ * offers mid-workout), or one more rep with no weight (two for a one-sided exercise counted both sides together); and for each timed exercise where every
  * set ran its whole time, a few seconds longer; and for a kettlebell ladder done in full, a
  * shorter rest (PRG-15). Follows the sets as they're corrected.
  * Apply puts a step-up on the saved workout's step, and it stays said as applied; "Yes, use
@@ -220,7 +221,7 @@ export class SummaryStepUpsComponent {
             return withEachRepSet(step, (amount) =>
                 suggestion.kind === 'weight'
                     ? steppedUp(amount, unit)
-                    : { ...amount, reps: amount.reps + 1 }
+                    : { ...amount, reps: amount.reps + suggestion.to - suggestion.from }
             );
         }
         return suggestion.kind === 'weight'
@@ -238,7 +239,7 @@ function stepUpText({ kind, from, to, eachSet }: ProgressionSuggestion, unit: st
         return kind === 'weight'
             ? `try ${to - from} ${unit} more on each set`
             : kind === 'reps'
-              ? 'try 1 more rep on each set'
+              ? `try ${counted(to - from, 'more rep', 'more reps')} on each set`
               : `try ${spokenDuration(TIME_INCREASE)} more on each set`;
     }
     return kind === 'weight'

@@ -124,6 +124,12 @@ describe('a ready-made plan made to train another number of days (NAV-4)', () =>
                 'Full body, then a swing ladder with core, twice each.',
             ],
             [
+                'Kettlebell AMRAPs, 4 days',
+                3,
+                ['kettlebell-upper-and-core', 'kettlebell-seven', 'kettlebell-power-amrap'],
+                'Three kettlebell AMRAPs a week: upper body and core, then full body.',
+            ],
+            [
                 'No equipment, 3 days',
                 4,
                 ['bodyweight-basics', 'cardio-intervals', 'core-in-15+tabata', 'bodyweight-basics'],
@@ -157,10 +163,12 @@ describe('a ready-made plan made to train another number of days (NAV-4)', () =>
             plansForDays(plansForYou('muscle', ['kettlebell']), count).map((p) => p.title);
         expect(titles(null)).toEqual([
             'Kettlebell, 3 days',
+            'Kettlebell AMRAPs, 4 days',
             'No equipment, 3 days',
             'Fitness, 4 days',
         ]);
         expect(titles(4)).toEqual([
+            'Kettlebell AMRAPs, 4 days',
             'Fitness, 4 days',
             'Kettlebell, 4 days',
             'No equipment, 4 days',
@@ -168,6 +176,7 @@ describe('a ready-made plan made to train another number of days (NAV-4)', () =>
         expect(titles(3)).toEqual([
             'Kettlebell, 3 days',
             'No equipment, 3 days',
+            'Kettlebell AMRAPs, 3 days',
             'Fitness, 3 days',
         ]);
     });

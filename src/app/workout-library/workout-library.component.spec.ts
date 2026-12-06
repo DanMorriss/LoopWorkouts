@@ -117,8 +117,8 @@ describe('WorkoutLibraryComponent', () => {
             expect(headings()).toEqual(['For your equipment', 'More ready-made', 'Stretches']);
             expect(forYou()).toEqual([
                 'Kettlebell AMRAP',
+                'Kettlebell burner',
                 'Kettlebell full body',
-                'Kettlebell swing ladder',
             ]);
 
             // Searched, it's one list again

@@ -391,12 +391,13 @@ test.describe('the ready-made plans', () => {
             const plans = page.getByRole('main').getByRole('article');
             await expect(plans.first()).toHaveAccessibleName('Fitness, 4 days');
             await expect(plans.nth(1)).toHaveAccessibleName('Kettlebell, 3 days');
-            await expect(plans.nth(2)).toHaveAccessibleName('No equipment, 3 days');
+            await expect(plans.nth(2)).toHaveAccessibleName('Kettlebell AMRAPs, 4 days');
+            await expect(plans.nth(3)).toHaveAccessibleName('No equipment, 3 days');
 
             await page.getByRole('switch', { name: 'Only what I have' }).click();
             await expect(plans).toHaveCount(1);
             await expect(plans).toHaveAccessibleName('No equipment, 3 days');
-            await expect(page.getByText("5 more need equipment you haven't picked.")).toBeVisible();
+            await expect(page.getByText("6 more need equipment you haven't picked.")).toBeVisible();
 
             const tabata = plans.getByRole('link', { name: /^Tabata/ });
             await tabata.click();

@@ -103,6 +103,21 @@ export const BUILT_IN_PLANS: readonly BuiltInPlan[] = [
         }),
     },
     {
+        id: 'builtin-plan:kettlebell-amraps-4-day',
+        title: 'Kettlebell AMRAPs, 4 days',
+        description: 'Four kettlebell AMRAPs a week: upper body and core, then three full body.',
+        changedDescription: 'Three kettlebell AMRAPs a week: upper body and core, then full body.',
+        goals: ['fitness', 'muscle'],
+        days: week({
+            0: ['builtin:kettlebell-upper-and-core'],
+            1: ['builtin:kettlebell-seven'],
+            2: [MOBILITY],
+            3: ['builtin:kettlebell-power-amrap'],
+            5: ['builtin:kettlebell-burner'],
+            6: [STRETCH],
+        }),
+    },
+    {
         id: 'builtin-plan:no-equipment-3-day',
         title: 'No equipment, 3 days',
         description: 'Strength, intervals, then core and a Tabata. Nothing needed.',

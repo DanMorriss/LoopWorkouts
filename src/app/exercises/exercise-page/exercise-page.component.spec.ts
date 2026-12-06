@@ -109,6 +109,13 @@ describe('ExercisePageComponent', () => {
             expect(back.textContent).toContain('Legs');
         });
 
+        it('goes back to them as they were opened, from the Plan page', async () => {
+            await open('/library/legs/back-squat?from=plan');
+            expect(el().querySelector('.back-link')!.getAttribute('href')).toBe(
+                '/library/legs?from=plan'
+            );
+        });
+
         it('still goes back, for a workout that has gone', async () => {
             await open('/library/gone/back-squat');
             const back = el().querySelector('.back-link')!;

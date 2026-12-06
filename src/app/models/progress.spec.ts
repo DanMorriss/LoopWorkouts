@@ -274,6 +274,27 @@ describe('next time on the workout summary', () => {
         );
     });
 
+    it('adds 2 reps to a one-sided exercise counted both sides together, 1 a side with Each side on', () => {
+        const lunges: Step = {
+            ...pushUpStep,
+            reps: 10,
+            name: 'Reverse lunge',
+            exerciseId: 'builtin:reverse-lunge',
+        };
+        const done = [squats, plankStep];
+        expect(progressionSuggestions([pushUps(10)], [...done, lunges], 'kg')).toEqual([
+            { step: 2, kind: 'reps', from: 10, to: 12 },
+        ]);
+        expect(
+            progressionSuggestions([pushUps(10)], [...done, { ...lunges, eachSide: true }], 'kg')
+        ).toEqual([{ step: 2, kind: 'reps', from: 10, to: 11 }]);
+        // Never past the top of the wheel
+        const top: Step = { ...lunges, reps: 99 };
+        expect(progressionSuggestions([pushUps(99)], [...done, top], 'kg')).toEqual([
+            { step: 2, kind: 'reps', from: 99, to: 100 },
+        ]);
+    });
+
     it('never adds reps to a weighted step, even where its last set had none', () => {
         expect(progressionSuggestions([squat(10, 60), squat(10)], steps, 'lb')).toEqual([
             { step: 0, kind: 'weight', from: 132.5, to: 137.5 },
@@ -361,6 +382,15 @@ describe('a step whose sets vary (BLD-11)', () => {
             const done = [pressed(0, 12), pressed(1, 10), pressed(2, 8)];
             expect(progressionSuggestions(done, [bodyweight], 'kg')).toEqual([
                 { step: 0, kind: 'reps', from: 12, to: 13, eachSet: true },
+            ]);
+        });
+
+        it('adds 2 reps to each set of a one-sided exercise counted both sides together', () => {
+            const bodyweight = withEachRepSet(pyramid, ({ reps }) => ({ reps }));
+            const done = [pressed(0, 12), pressed(1, 10), pressed(2, 8)];
+            const lunges = { ...bodyweight, exerciseId: 'builtin:reverse-lunge' };
+            expect(progressionSuggestions(done, [lunges], 'kg')).toEqual([
+                { step: 0, kind: 'reps', from: 12, to: 14, eachSet: true },
             ]);
         });
     });

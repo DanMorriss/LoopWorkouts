@@ -152,7 +152,7 @@ Since 2026-11-06, from an interview with Dan.
 - Given the setup's Where do you train?, when I pick At a gym, then every piece of equipment is picked on the next question; when I go back and pick At home, then none is.
 - Given 3 days a week in the setup, then Monday, Wednesday and Friday are picked on Which days suit you?, and given 4, Monday, Tuesday, Thursday and Friday; when I leave only Monday picked and press Next, then it says "Pick at least 3 days, or none." and stays; with none picked, Next goes on.
 - Given the setup's questions, when I press Next on each without picking anything, then each has an answer picked to start with, and Here's your week offers plans.
-- Given 4 days a week and a kettlebell in the setup, then Here's your week offers Fitness, 4 days, then Kettlebell, 4 days and No equipment, 4 days, each training 4 days, Kettlebell, 4 days saying "For 4 days, Kettlebell swing ladder and Core in 15 twice, not once."
+- Given 4 days a week and a kettlebell in the setup, then Here's your week offers Fitness, 4 days and Kettlebell AMRAPs, 4 days, then Kettlebell, 4 days and No equipment, 4 days, each training 4 days, Kettlebell, 4 days saying "For 4 days, Kettlebell swing ladder and Core in 15 twice, not once."
 - Given the setup with no kettlebell picked, then it doesn't ask what a kettlebell weighs.
 - Given an account with a week planned already, when the setup asks, then it has 7 questions, and Done on the body weight goes to Today with the plan as it was.
 - Given the setup is open, when I press Skip for now, then Today opens, and the setup isn't asked again.

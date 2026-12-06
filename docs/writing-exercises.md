@@ -7,6 +7,7 @@ How the exercises that come with Loop Workouts are written, and which are still 
 - The exercises: `src/app/models/built-in-exercises.ts`, one batch of 10 at a time, added to the end of the list under a comment saying what the batch is, e.g. `// Fourth batch: core, carries and variations`.
 - Their words (`description`, `steps` and `tips`): `src/app/models/built-in-exercise-text.ts`, under each one's id, in the same order and under the same batch comment. They're kept apart so they aren't in the app's first download.
 - Their movement (squat, hinge, horizontal push, vertical pull, …), which Swap ranks by (RUN-11): `src/app/models/built-in-exercise-movements.ts`, under each one's id, in the same order. Pick one of its `Movement`s, adding a new one only for a way of moving none of them is. Every built-in exercise has one; a test checks.
+- If it's worked one side at a time (a lunge, a one-arm row or press, a move from side to side), its id in `ONE_SIDED_EXERCISES` in `src/app/models/one-sided.ts`, so Next time steps it up by 2 when both sides are counted together (PRG-10), and a ready-made workout gives it an even number of reps (a test checks).
 - Their shape: `BuiltInExercise` and `ExerciseText` in `src/app/models/exercise.ts`.
 - How they move, for their animated demos (EXR-13): `src/app/models/built-in-exercise-motion.ts`, under each one's id, written as `exercise-motion.ts` explains. Every built-in exercise has one, so a new one needs one too; a test checks. Look at it drawn before raising it, in 3D and turned round (see [exercises](features/exercises.md)): a flat pose can look right from the side and wrong from the front. `tools/shoot-demos.mjs` screenshots demos from `ng serve --port 4400`, turned round if asked. To pose one, open the posing tool at `/dev/pose?exercise=<id without builtin:>` on `ng serve`: a slider for each number of each position, the figure drawn as it moves, and Copy pose to paste the result in (then `npm run format`).
 - The rules below that can be checked are checked by `src/app/models/built-in-exercises.spec.ts`. Run it after every batch.
@@ -84,7 +85,7 @@ and in `built-in-exercise-text.ts`:
 
 ## Backlog
 
-126 written (batches 1–12). The list is complete for now; more can be added at the end of the backlog.
+136 written (batches 1–13). The list is complete for now; more can be added at the end of the backlog.
 
 - [x] **Batch 4, core, carries and variations:** side plank, dead bug, Russian twist, farmer's carry, sumo deadlift, Bulgarian split squat, step-up, hammer curl, skull crusher, glute bridge
 - [x] **Batch 5, chest, shoulders and arms:** dumbbell bench press, incline bench press, close-grip bench press, dumbbell fly, cable crossover, Arnold press, rear delt fly, shrug, preacher curl, overhead triceps extension
@@ -95,3 +96,4 @@ and in `built-in-exercise-text.ts`:
 - [x] **Batch 10, stretches and mobility (asked for by Dan):** downward dog, child's pose, cat-cow, cobra stretch, kneeling hip flexor stretch, standing quad stretch, seated hamstring stretch, pigeon stretch, world's greatest stretch, thread the needle
 - [x] **Batch 11, resistance bands (for a band workout):** band row, band chest press, band overhead press, band face pull, band curl, band triceps pushdown, band squat, band pull-through, band lateral walk, Pallof press (a band or a cable)
 - [x] **Batch 12, a stretch for every muscle group (for the stretches after a workout, PRG-16; 9, as the others had one):** doorway chest stretch, cross-body shoulder stretch, standing biceps stretch, overhead triceps stretch, wrist flexor stretch, standing side stretch, upper trap stretch, standing IT band stretch, butterfly stretch
+- [x] **Batch 13, kettlebells for Dan's kettlebell AMRAPs:** kettlebell pullover, half-kneeling kettlebell row, kettlebell wood chop, kettlebell Romanian deadlift, kettlebell bent-over row, kettlebell clean and thruster, kettlebell ballistic row (alternating hands), kettlebell reverse lunge, devil's halo, kettlebell around the world dead stop

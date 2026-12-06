@@ -17,7 +17,12 @@ import { STRETCH_ROUTINE_ID } from '../models/built-in-stretches';
 const NOW = new Date(2026, 9, 18, 12, 0).getTime();
 const HOUR = 60 * 60 * 1000;
 /** The ready-made plans for Fitness with a kettlebell, best first. */
-const PLANS_FOR_KETTLEBELL = ['Fitness, 4 days', 'Kettlebell, 3 days', 'No equipment, 3 days'];
+const PLANS_FOR_KETTLEBELL = [
+    'Fitness, 4 days',
+    'Kettlebell, 3 days',
+    'Kettlebell AMRAPs, 4 days',
+    'No equipment, 3 days',
+];
 
 const squat: LoggedSet = {
     round: 0,

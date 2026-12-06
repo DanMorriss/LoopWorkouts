@@ -1619,4 +1619,135 @@ export const BUILT_IN_EXERCISE_TEXT: Readonly<Record<BuiltInExercise['id'], Exer
             'Sit on a folded towel if your back rounds.',
         ],
     },
+    // Thirteenth batch: kettlebell moves for the kettlebell AMRAPs
+    'builtin:kettlebell-pullover': {
+        description:
+            'Lying on your back, you lower a kettlebell behind your head with straight arms, then pull it back over your chest.',
+        steps: [
+            'Lie on your back, knees bent and feet flat, holding the kettlebell by its horns over your chest.',
+            'Keeping your arms nearly straight, lower the bell back over your head towards the floor.',
+            'Go as far as you can without your lower back lifting off the floor.',
+            'Pull the bell back up over your chest, keeping your arms long.',
+        ],
+        tips: [
+            'Brace your middle so your ribs stay down as the bell goes back.',
+            'Start light: the bell is far from your shoulders at the bottom.',
+        ],
+    },
+    'builtin:half-kneeling-kettlebell-row': {
+        description:
+            'Kneeling on one knee, you lean forward and row a kettlebell to your hip. Works your upper back, and your middle holds you steady.',
+        steps: [
+            'Kneel on one knee, the other foot flat in front, and hold the bell in the hand on the side of the knee down.',
+            'Lean forward from your hips with a flat back, resting your other forearm on your front thigh.',
+            'Let the bell hang under your shoulder, then pull it up to your hip, elbow close to your side.',
+            'Lower it slowly until your arm is straight. Do all your reps, then swap sides.',
+        ],
+        tips: ["Don't twist to lift it: keep your shoulders square to the floor."],
+    },
+    'builtin:kettlebell-wood-chop': {
+        description:
+            'You swing a kettlebell from above one shoulder down across your body to the opposite knee, as if chopping wood. Works your middle.',
+        steps: [
+            'Stand with your feet wider than your hips, holding the kettlebell by its horns with both hands.',
+            'Lift it up and over one shoulder, turning your chest that way.',
+            'Chop it down across your body to the outside of the opposite knee, bending your knees as you go.',
+            'Lift it back up the same way. Do all your reps, then swap sides.',
+        ],
+        tips: [
+            'Pivot on your back foot so the turn comes from your hips, not just your lower back.',
+            'Move with control: it should never swing you.',
+        ],
+    },
+    'builtin:kettlebell-romanian-deadlift': {
+        description:
+            'Holding a kettlebell in front of your thighs, you push your hips back to lower it down your legs, then stand back up.',
+        steps: [
+            'Stand with your feet hip-width apart, holding the kettlebell by its handle in both hands in front of your thighs.',
+            'With your knees slightly bent, push your hips back and let the bell slide down close to your legs.',
+            'Go down until you feel a strong stretch in your hamstrings, usually just below your knees.',
+            'Push your hips forward to stand back up, squeezing your glutes at the top.',
+        ],
+        tips: ["It's a hip movement, not a squat: your knees barely bend more as you go down."],
+    },
+    'builtin:kettlebell-bent-over-row': {
+        description:
+            'Bent over with a flat back, you pull a kettlebell held in both hands up to your belly. Works your upper back.',
+        steps: [
+            'Stand with your feet hip-width apart, holding the kettlebell by its handle in both hands.',
+            'Bend your knees a little and push your hips back until your chest is well over, back flat.',
+            'Let the bell hang under your shoulders, then pull it up to your belly, elbows going back past your sides.',
+            'Lower it slowly until your arms are straight.',
+        ],
+        tips: ["Keep your back flat and still: if you have to rock to lift it, it's too heavy."],
+    },
+    'builtin:kettlebell-clean-and-thruster': {
+        description:
+            'You swing a kettlebell up to your shoulder, then squat and drive up to press it overhead. Works your whole body in one move.',
+        steps: [
+            'Stand with the bell on the floor between your feet, hinge down and grip it in one hand.',
+            'Hike it back between your legs, then drive your hips forward to bring it up to rest on your shoulder.',
+            'Sit down into a squat, elbow tucked in, then drive up and use that push to press the bell overhead.',
+            'Bring it back to your shoulder, then let it swing down between your legs. Do all your reps, then swap sides.',
+        ],
+        tips: [
+            'Keep the bell close as it comes up, so it rolls onto your forearm rather than flipping over and banging it.',
+        ],
+    },
+    'builtin:kettlebell-ballistic-row': {
+        description:
+            'Bent over, you row a kettlebell hard to your hip, swapping hands at the bottom on every rep. Works your upper back and grip.',
+        steps: [
+            'Stand with your feet wider than your hips, hinge forward with a flat back and hold the bell in one hand under your chest.',
+            'Pull it up fast to your hip, elbow close to your side.',
+            'Let it drop back under your chest and pass it to your other hand at the bottom.',
+            'Row it up on that side, and keep going, swapping hands on every rep.',
+        ],
+        tips: [
+            'Count each row: 20 is 10 on each side.',
+            'Keep your hips and back still, so the pull comes from your arm and back, not a bounce.',
+        ],
+    },
+    'builtin:kettlebell-reverse-lunge': {
+        description:
+            'Holding a kettlebell, you step back and drop your back knee towards the floor. Kinder on the knees than a forward lunge.',
+        steps: [
+            'Stand tall with the kettlebell held by its horns against your chest, or in one hand by your side.',
+            'Take a long step back and bend both knees until your back knee nearly touches the floor.',
+            'Push through your front foot to step back up to standing.',
+            'Do all your reps, then swap legs.',
+        ],
+        tips: [
+            'Keep most of your weight on your front foot, and your chest tall.',
+            'Held in one hand, hold it on the side of the leg that steps back to work your middle more.',
+        ],
+    },
+    'builtin:devils-halo': {
+        description:
+            'A halo that starts and ends at the floor: down by one foot, round your head, and down by the other, without setting it down.',
+        steps: [
+            'Stand with your feet wider than your hips, holding the kettlebell upside down by its horns.',
+            'Hinge down and bring the bell to the floor in front of one foot, without putting it down.',
+            'Stand and lift it up and round your head in a halo, close to it, elbows pointing forwards.',
+            'Bring it down to the floor in front of your other foot. Then back the other way: each is one rep.',
+        ],
+        tips: [
+            'Do them in pairs, one each way, so both sides get the same.',
+            'Bend your knees to reach the floor rather than rounding your back.',
+        ],
+    },
+    'builtin:kettlebell-around-the-world-dead-stop': {
+        description:
+            'You pass a kettlebell round your waist, stop it dead in front of you, then go round the other way. Works your grip and middle.',
+        steps: [
+            'Stand tall, feet hip-width apart, holding a kettlebell by its handle in your right hand.',
+            'Pass it round your body, swapping hands behind your back, until it comes back in front.',
+            'Stop it dead in front of you, both hands on the handle, so it stops swinging.',
+            'Then pass it round the other way and stop it again. Each lap is one rep.',
+        ],
+        tips: [
+            'Do them in pairs, one each way, so both sides get the same.',
+            "Keep your hips still and facing forwards: the bell moves, you don't.",
+        ],
+    },
 };

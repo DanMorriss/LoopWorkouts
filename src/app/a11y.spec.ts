@@ -1,3 +1,4 @@
+import { BUILT_IN_PLANS } from './models/built-in-plans';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import axe from 'axe-core';
@@ -472,7 +473,9 @@ for (const theme of ['dark', 'light'] as const) {
         describe('ready-made plans', () => {
             it('the list, each with its week and Use this plan', async () => {
                 await open('/ready-made-plans');
-                expect(fixture.nativeElement.querySelectorAll('app-plan-card').length).toBe(6);
+                expect(fixture.nativeElement.querySelectorAll('app-plan-card').length).toBe(
+                    BUILT_IN_PLANS.length
+                );
                 await expectNoViolations();
             });
 

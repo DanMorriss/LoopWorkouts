@@ -220,6 +220,27 @@ describe('WorkoutDetailsComponent (LIB-4)', () => {
         expect(slide).toHaveBeenCalledWith(`/library/${legs.id}/plank`, 'in');
     });
 
+    it('keeps where it was opened from on its exercises, so they come back to it as it was', async () => {
+        const legs = TestBed.inject(WorkoutStore).addWorkout({
+            title: 'Legs',
+            repeats: 1,
+            blocks: [
+                {
+                    kind: 'group',
+                    rounds: 1,
+                    restSeconds: 0,
+                    steps: [
+                        { kind: 'work', seconds: 30, name: 'Plank', exerciseId: 'builtin:plank' },
+                    ],
+                },
+            ],
+        });
+        await open(`${legs.id}?from=plan`);
+        expect(el().querySelector('.outline__link')!.getAttribute('href')).toBe(
+            `/library/${legs.id}/plank?from=plan`
+        );
+    });
+
     it("says when it hasn't been done yet, or has no exercises", async () => {
         await open(addSprints().id);
 

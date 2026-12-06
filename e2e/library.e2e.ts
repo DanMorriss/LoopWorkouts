@@ -18,8 +18,8 @@ test.describe('no workouts of my own', () => {
             await expect(
                 page.getByText('Start any of these, or make your own with New.')
             ).toBeVisible();
-            // The 23 ready-made ones, A to Z, the 4 of stretches last, with no badges, as all are
-            await expect(library.cards).toHaveCount(23);
+            // The 27 ready-made ones, A to Z, the 4 of stretches last, with no badges, as all are
+            await expect(library.cards).toHaveCount(27);
             const titles = await library.titles();
             for (const part of [titles.slice(0, -4), titles.slice(-4)]) {
                 expect(part).toEqual([...part].sort((a, b) => a.localeCompare(b)));
@@ -329,7 +329,7 @@ test.describe('ready-made workouts', () => {
             const library = new LibraryPage(page);
             await app.goto('/library');
             await expect(library.card('Legs')).toHaveCount(1);
-            await expect(library.cards).toHaveCount(1 + 23);
+            await expect(library.cards).toHaveCount(1 + 27);
 
             // Only what I have, with a kettlebell: those needing nothing or a kettlebell
             await page.getByRole('button', { name: /^Filters/ }).click();
@@ -528,17 +528,17 @@ test.describe('stretches', () => {
             await expect(section).toHaveCount(0);
 
             await page.getByRole('radio', { name: 'Training' }).check();
-            await expect(library.cards).toHaveCount(1 + 23 - 4);
+            await expect(library.cards).toHaveCount(1 + 27 - 4);
             await expect(library.card('Mobility flow')).toHaveCount(0);
-            await expect(page.getByText('20 of 24 workouts')).toBeVisible();
+            await expect(page.getByText('24 of 28 workouts')).toBeVisible();
 
             await app.reload();
             await expect(page.getByRole('radio', { name: 'Training' })).toBeChecked();
-            await expect(library.cards).toHaveCount(20);
+            await expect(library.cards).toHaveCount(24);
 
             await page.getByRole('button', { name: 'Clear search and filters' }).click();
             await expect(page.getByRole('radio', { name: 'All', exact: true })).toBeChecked();
-            await expect(library.cards).toHaveCount(24);
+            await expect(library.cards).toHaveCount(28);
         }
     );
 });

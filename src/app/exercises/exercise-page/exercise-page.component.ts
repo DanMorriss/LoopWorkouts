@@ -116,8 +116,10 @@ export class ExercisePageComponent {
             };
         }
         if (workoutId) {
+            // Its details as they were opened, from the Plan page or Today
+            const from = queryParamMap.get('from');
             return {
-                url: `/library/${workoutId}`,
+                url: `/library/${workoutId}${from === 'plan' || from === 'home' ? `?from=${from}` : ''}`,
                 label: this.workouts.findAnyWorkout(workoutId)?.title.trim() || 'Workout',
             };
         }

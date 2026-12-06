@@ -46,6 +46,7 @@ describe('ReadyMadePlansComponent (PLN-6)', () => {
         expect(titles()).toEqual([
             'Fitness, 4 days',
             'Kettlebell, 3 days',
+            'Kettlebell AMRAPs, 4 days',
             'No equipment, 3 days',
             '3-day beginner gym',
             'Push, pull, legs',
@@ -65,7 +66,7 @@ describe('ReadyMadePlansComponent (PLN-6)', () => {
         await open();
 
         expect(titles()).toEqual(['No equipment, 3 days']);
-        expect(el().textContent).toContain("5 more need equipment you haven't picked.");
+        expect(el().textContent).toContain("6 more need equipment you haven't picked.");
     });
 
     it('goes back to Today, or to the Plan page it was opened from', async () => {

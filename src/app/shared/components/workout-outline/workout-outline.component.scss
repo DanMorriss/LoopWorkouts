@@ -35,20 +35,6 @@
         transform: translateY(-50%);
     }
 
-    // A pair's two names (BLD-19), each its own link, pressed on its own rather than the line
-    .outline__pair {
-        color: var(--text-strong);
-        overflow-wrap: anywhere;
-    }
-
-    .outline__link--own {
-        position: relative;
-
-        &::after {
-            inset: -0.4rem -0.25rem;
-        }
-    }
-
     .outline__amount {
         padding-right: 1.25rem;
     }
@@ -150,4 +136,19 @@
 .outline__rest {
     color: var(--text-muted);
     font-size: 0.85rem;
+}
+
+// A pair's two names (BLD-19): each its own link, pressed on its own rather than the whole line,
+// and with no ›, which is for a line that's one link
+.outline__pair {
+    color: var(--text-strong);
+    overflow-wrap: anywhere;
+}
+
+.outline__link--own {
+    position: relative;
+
+    &::after {
+        inset: -0.4rem -0.25rem;
+    }
 }

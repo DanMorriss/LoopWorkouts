@@ -54,8 +54,13 @@ export interface OutlineAmount {
                     [class.outline__link--own]="pair"
                     [href]="url"
                     (click)="slide.follow($event, url, 'in')"
-                    >{{ named.name }} <app-icon class="outline__chevron">chevron_right</app-icon></a
                 >
+                    <!-- In an element of its own, so no space follows it in a pair -->
+                    <span>{{ named.name }}</span>
+                    @if (!pair) {
+                        {{ ' ' }}<app-icon class="outline__chevron">chevron_right</app-icon>
+                    }
+                </a>
             } @else {
                 <span class="outline__name">{{ named.name }}</span>
             }

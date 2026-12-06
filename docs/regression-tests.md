@@ -1609,7 +1609,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - **Steps:**
     1. On Today, swipe Get started's first plan left by its title.
     2. Press the third dot.
-- **Expected:** Three dots, "Plan 1 of 3" to "Plan 3 of 3", the first marked current. 1. The second is current and Kettlebell, 3 days is in view. 2. The third is current, the track scrolled to No equipment, 3 days; All plans is under the dots.
+- **Expected:** Four dots, "Plan 1 of 4" to "Plan 4 of 4", the first marked current. 1. The second is current and Kettlebell, 3 days is in view. 2. The third is current, the track scrolled to Kettlebell AMRAPs, 4 days; All plans is under the dots.
 
 ### REG-GES-06 · Drag a dialog sheet back down to close it
 

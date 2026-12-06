@@ -399,7 +399,7 @@ export function toStep(model: StepModel & { kind: StepKind }, unit: WeightUnit):
               ...(step.weight > 0 ? { weight: savedWeight(step, unit) } : {}),
               ...(step.exerciseId ? { exerciseId: step.exerciseId } : {}),
               ...eachSide,
-              ...(step.paired && step.thenName.trim()
+              ...(step.paired && step.name.trim() && step.thenName.trim()
                   ? {
                         then: {
                             name: step.thenName.trim(),

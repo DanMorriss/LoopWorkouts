@@ -37,6 +37,7 @@ import {
     RepStep,
     RunningWorkout,
     Step,
+    stepExerciseIds,
     runPlan,
     stepForSet,
     stepRounds,
@@ -552,7 +553,7 @@ export class ActiveRunService {
         if (state?.phase !== 'reps' || state.step?.kind !== 'reps' || !place) {
             return;
         }
-        const { name, reps, weight, exerciseId } = state.step;
+        const { name, reps, weight, exerciseId, then } = state.step;
         const set: RepSet = {
             round: state.round,
             step: place.step,
@@ -561,6 +562,8 @@ export class ActiveRunService {
             reps,
             ...(weight === undefined ? {} : { weight }),
             ...(exerciseId === undefined ? {} : { exerciseId }),
+            // A pair's second exercise (BLD-19), done the same reps with it
+            ...(then ? { then: { ...then } } : {}),
         };
         if (state.later) {
             // Logged where it was skipped, as if done then
@@ -741,9 +744,14 @@ export class ActiveRunService {
             latest.set(swap.step, { step: swap.step, was, now: swap.swapped });
         }
         // Swapped back to what it was is no swap at all
-        return [...latest.values()]
-            .filter((swap) => swap.now.exerciseId !== swap.was.exerciseId)
-            .sort((a, b) => a.step - b.step);
+        return (
+            [...latest.values()]
+                // Either of a pair (BLD-19)
+                .filter(
+                    (swap) => stepExerciseIds(swap.now).join() !== stepExerciseIds(swap.was).join()
+                )
+                .sort((a, b) => a.step - b.step)
+        );
     });
     /**
      * The steps swapped in this run (RUN-11), by their place in the workout, and not edited
@@ -761,9 +769,15 @@ export class ActiveRunService {
      * Swaps the step in progress for `exercise` (RUN-11), for the rest of this run: the same
      * reps or time, sets and sides, at the weight in `lastSets`, its sets last time. Sets
      * already done stay as they were. With `next`, it's the step after this one instead, e.g.
-     * during the rest before it. Returns the swap, or null if the step isn't an exercise.
+     * during the rest before it; with `then`, a pair's second exercise (BLD-19). Returns the
+     * swap, or null if the step isn't an exercise.
      */
-    swapExercise(exercise: Exercise, lastSets: readonly RepSet[], next = false): StepSwap | null {
+    swapExercise(
+        exercise: Exercise,
+        lastSets: readonly RepSet[],
+        next = false,
+        then = false
+    ): StepSwap | null {
         const workout = this.running();
         const state = next ? this.nextState() : this.state();
         // Not a step done later (RUN-16), whose swap would be from where it was skipped
@@ -782,7 +796,7 @@ export class ActiveRunService {
             step: place.step,
             from: runPosition(state.round, state.stepIndex, runPlan(workout).steps.length),
             original: current,
-            swapped: swappedStep(current, exercise, lastSets),
+            swapped: swappedStep(current, exercise, lastSets, then),
         };
         this.store.swapActiveStep(swap);
         return swap;

@@ -88,6 +88,7 @@ How to keep the codebase from degrading is in `CLAUDE.md`.
 
 ## 2. Known issues
 
+- **A pair's second exercise (BLD-19):** Swap from the Up next card swaps only the first of a pair (the second is swapped from its own name, once the step starts); Create's Swap in the ⋮ is the first's too, the second being changed with its own Browse. An app from before pairs runs a pair as its first exercise, and drops the second if the workout's edited there.
 - [ ] **A one-sided exercise counted both sides together can still be set to an odd number:** with Each side off, the exercises in `models/one-sided.ts` step up by 2 in Next time, but their reps wheel offers every number. It could offer only even ones for them. Exercises of your own can't be marked one-sided yet.
 - [ ] **The devil's halo and wood chop demos don't reach the floor:** from the front, the figure can only lean to the side, not hinge forwards, so the devil's halo's bell stops by the shin and the wood chop's by the knee. A side-on hinge in a front-view motion would need the 3D figure to bend at the hips towards you.
 - [ ] **Left from the tour's critique (2026-12-03, 28/40):** at 200% text the tour's card fills the screen above the tab bar, so nothing lit up shows; the Exercises stop promises a 3D demo it doesn't show; the stops' titles mix page names with "Your own workouts" and "That's it"; "2 of 7" is small and grey, with no dots; Skip tour sits where a thumb lands, and a tour skipped by mistake only comes back from Help; and Get started's link to the tour has no Not now, going only with Get started.

@@ -52,6 +52,8 @@ export function isOneSided(exerciseId: string | undefined): boolean {
  * side at a time whose step counts both sides together (Each side off), so each side gets one
  * more and it stays even; otherwise 1, which for a step done each side is 1 more on each.
  */
-export function repIncrease(step: Pick<RepStep, 'eachSide' | 'exerciseId'>): number {
-    return !step.eachSide && isOneSided(step.exerciseId) ? 2 : 1;
+export function repIncrease(step: Pick<RepStep, 'eachSide' | 'exerciseId' | 'then'>): number {
+    // A pair (BLD-19) counts as one-sided if either of its two is
+    const ids = [step.exerciseId, step.then?.exerciseId];
+    return !step.eachSide && ids.some((id) => isOneSided(id)) ? 2 : 1;
 }

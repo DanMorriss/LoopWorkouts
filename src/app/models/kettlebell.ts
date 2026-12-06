@@ -1,5 +1,5 @@
 import { canDoWith, EquipmentNeed } from './exercise';
-import { RepStep, Step, withEachRepSet } from './workout';
+import { RepStep, Step, stepExerciseIds, withEachRepSet } from './workout';
 
 /**
  * The reps a kettlebell step goes up to, a rep at a time, before it's time for a heavier
@@ -25,12 +25,7 @@ export function kettlebellSteps(
 ): ReadonlySet<number> {
     // Each step's exercises that are known: a pair's two (BLD-19), or its one
     const exercises = steps.map((step) =>
-        [step.exerciseId, step.kind === 'reps' ? step.then?.exerciseId : undefined].flatMap(
-            (id) => {
-                const exercise = id === undefined ? undefined : equipmentOf(id);
-                return exercise ? [exercise] : [];
-            }
-        )
+        stepExerciseIds(step).flatMap((id) => equipmentOf(id) ?? [])
     );
     const known = exercises.flat();
     const isKettlebellWorkout =

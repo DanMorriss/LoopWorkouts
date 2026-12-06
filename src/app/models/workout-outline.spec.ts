@@ -2,6 +2,38 @@ import { outline, repeatsText } from './workout-outline';
 import { UNTIL_STOPPED } from './workout';
 
 describe('outline', () => {
+    it("names a pair's second after its first, with each one's exercise (BLD-19)", () => {
+        expect(
+            outline({
+                blocks: [
+                    {
+                        kind: 'group',
+                        rounds: 3,
+                        restSeconds: 0,
+                        steps: [
+                            {
+                                kind: 'reps',
+                                reps: 10,
+                                name: 'Plank pull-through',
+                                exerciseId: 'builtin:plank-pull-through',
+                                then: { name: 'Push-up', exerciseId: 'builtin:push-up' },
+                            },
+                        ],
+                    },
+                ],
+            })
+        ).toEqual([
+            {
+                kind: 'step',
+                index: 0,
+                name: 'Plank pull-through',
+                amount: '3 × 10',
+                exerciseId: 'builtin:plank-pull-through',
+                then: { name: 'push-up', exerciseId: 'builtin:push-up' },
+            },
+        ]);
+    });
+
     it('names an unnamed step by its kind, as the history does', () => {
         expect(
             outline({

@@ -462,13 +462,18 @@ export class WorkoutStore {
     renameExerciseSteps(exerciseId: string, name: string) {
         const renamed = (workout: Workout): Workout => {
             const steps = allSteps(workout);
-            if (!steps.some((step) => step.exerciseId === exerciseId && step.name !== name)) {
+            // Each step that's it, or whose pair's second is (BLD-19)
+            const withName = (step: Step): Step => {
+                const own = step.exerciseId === exerciseId ? { ...step, name } : step;
+                return own.kind === 'reps' && own.then?.exerciseId === exerciseId
+                    ? { ...own, then: { ...own.then, name } }
+                    : own;
+            };
+            const changed = steps.map(withName);
+            if (changed.every((step, i) => JSON.stringify(step) === JSON.stringify(steps[i]))) {
                 return workout;
             }
-            const blocks = withSteps(
-                workout.blocks,
-                steps.map((step) => (step.exerciseId === exerciseId ? { ...step, name } : step))
-            );
+            const blocks = withSteps(workout.blocks, changed);
             return { ...workout, blocks, updatedAt: this.clock.now(workout.updatedAt) };
         };
         const workouts = this._workouts().map(renamed);

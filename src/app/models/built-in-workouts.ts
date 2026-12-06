@@ -10,6 +10,7 @@ import {
     UNTIL_STOPPED,
     WorkoutFields,
     allSteps,
+    stepExerciseIds,
 } from './workout';
 
 /**
@@ -560,9 +561,9 @@ export function workoutEquipment(
 ): EquipmentNeed[] {
     const needs: EquipmentNeed[] = [];
     const seen = new Set<string>();
-    for (const step of allSteps(workout)) {
-        const found = step.exerciseId ? byId(step.exerciseId) : undefined;
-        for (const need of found?.equipment ?? []) {
+    // A pair's (BLD-19) second too
+    for (const id of allSteps(workout).flatMap(stepExerciseIds)) {
+        for (const need of byId(id)?.equipment ?? []) {
             const key = JSON.stringify(need);
             if (need !== 'none' && !seen.has(key)) {
                 seen.add(key);

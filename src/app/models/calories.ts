@@ -1,7 +1,7 @@
 import { BUILT_IN_EXERCISES } from './built-in-exercises';
 import { Effort } from './exercise';
 import { BUILT_IN_MOVEMENTS, Movement } from './built-in-exercise-movements';
-import { HistoryEntry, isTimedSet, RepSet } from './history';
+import { HistoryEntry, isTimedSet, perExercise, RepSet } from './history';
 import { repSetSeconds } from './workout-estimate';
 
 /**
@@ -117,7 +117,8 @@ export type BurningRun = Pick<HistoryEntry, 'activeSeconds' | 'repSeconds' | 'se
  * of its active time at REST_MET. Not rounded.
  */
 export function caloriesBurnt(run: BurningRun, bodyWeightKg: number, efforts = NO_EFFORTS): number {
-    const sets = run.sets ?? [];
+    // A pair's two exercises (BLD-19) share its time
+    const sets = perExercise(run.sets ?? []);
     const active = Math.max(0, run.activeSeconds);
     let metSeconds = 0;
     let timedSeconds = 0;

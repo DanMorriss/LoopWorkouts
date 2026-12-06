@@ -1,6 +1,6 @@
 import { Exercise, MUSCLE_LABELS, MuscleGroup } from './exercise';
-import { LoggedSet } from './history';
-import { allSteps, Workout } from './workout';
+import { LoggedSet, perExercise } from './history';
+import { allSteps, stepExerciseIds, Workout } from './workout';
 
 /** Every muscle group, in the order the app lists them. */
 export const ALL_MUSCLES = Object.keys(MUSCLE_LABELS) as MuscleGroup[];
@@ -40,9 +40,8 @@ export function musclesWorked(
 ): MusclesWorked {
     return musclesOf(
         workouts.flatMap((workout) =>
-            allSteps(workout).map((step) =>
-                step.kind === 'rest' || !step.exerciseId ? undefined : byId(step.exerciseId)
-            )
+            // A pair's two (BLD-19), each its own
+            allSteps(workout).flatMap((step) => stepExerciseIds(step).map((id) => byId(id)))
         )
     );
 }
@@ -55,7 +54,9 @@ export function musclesInSets(
     sets: readonly LoggedSet[],
     byId: (id: string) => Exercise | undefined
 ): MusclesWorked {
-    return musclesOf(sets.map((set) => (set.exerciseId ? byId(set.exerciseId) : undefined)));
+    return musclesOf(
+        perExercise(sets).map((set) => (set.exerciseId ? byId(set.exerciseId) : undefined))
+    );
 }
 
 function musclesOf(exercises: readonly (Exercise | undefined)[]): MusclesWorked {

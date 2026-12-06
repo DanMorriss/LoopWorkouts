@@ -26,15 +26,38 @@ export interface OutlineAmount {
     imports: [IconComponent, NgTemplateOutlet],
     template: `
         <ng-template #name let-step>
-            @if (urlOf(step.exerciseId); as url) {
+            @if (step.then; as then) {
+                <!-- A pair (BLD-19): "Plank pull-through + push-up", each its own link -->
+                <span class="outline__pair">
+                    <ng-container
+                        [ngTemplateOutlet]="exercise"
+                        [ngTemplateOutletContext]="{ $implicit: step, pair: true }"
+                    />
+                    +
+                    <ng-container
+                        [ngTemplateOutlet]="exercise"
+                        [ngTemplateOutletContext]="{ $implicit: then, pair: true }"
+                    />
+                </span>
+            } @else {
+                <ng-container
+                    [ngTemplateOutlet]="exercise"
+                    [ngTemplateOutletContext]="{ $implicit: step, pair: false }"
+                />
+            }
+        </ng-template>
+
+        <ng-template #exercise let-named let-pair="pair">
+            @if (urlOf(named.exerciseId); as url) {
                 <a
                     class="outline__name outline__link"
+                    [class.outline__link--own]="pair"
                     [href]="url"
                     (click)="slide.follow($event, url, 'in')"
-                    >{{ step.name }} <app-icon class="outline__chevron">chevron_right</app-icon></a
+                    >{{ named.name }} <app-icon class="outline__chevron">chevron_right</app-icon></a
                 >
             } @else {
-                <span class="outline__name">{{ step.name }}</span>
+                <span class="outline__name">{{ named.name }}</span>
             }
         </ng-template>
 

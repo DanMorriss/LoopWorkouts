@@ -1,4 +1,4 @@
-import { HistoryEntry, isTimedSet, RepSet } from '../models/history';
+import { HistoryEntry, isTimedSet, perExercise, RepSet } from '../models/history';
 
 /**
  * The rep sets of an exercise from the most recent workout in `entries` (newest first) with
@@ -10,7 +10,7 @@ export function lastRepSets(
     runId: string | null
 ): RepSet[] {
     for (const entry of entries) {
-        const sets = (entry.sets ?? []).filter(
+        const sets = perExercise(entry.sets ?? []).filter(
             (set): set is RepSet => !isTimedSet(set) && set.exerciseId === exerciseId
         );
         if (entry.id !== runId && sets.length > 0) {

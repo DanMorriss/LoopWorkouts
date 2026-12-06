@@ -92,13 +92,32 @@ export function stepExercises(step: Step): PairedExercise[] {
     return step.kind === 'reps' && step.then ? [own, step.then] : [own];
 }
 
-/** A step's name as shown, with its pair's (BLD-19): "Plank pull-through + push-up". */
-export function pairedName(step: Pick<RepStep, 'name' | 'then'>): string {
-    return step.then ? `${step.name.trim()} + ${lowerFirst(step.then.name.trim())}` : step.name;
+/** The exercises a step is linked to, its own then its pair's (BLD-19): none to two ids. */
+export function stepExerciseIds(
+    step: Pick<Step, 'kind' | 'exerciseId'> & Pick<RepStep, 'then'>
+): string[] {
+    if (step.kind === 'rest') {
+        return [];
+    }
+    const then = step.kind === 'reps' ? step.then?.exerciseId : undefined;
+    return [step.exerciseId, then].filter((id) => id !== undefined);
 }
 
-/** "Push-up" as it reads after another name, "push-up"; a name in capitals stays as it is. */
-function lowerFirst(name: string): string {
+/** A step's name as shown, with its pair's (BLD-19): "Plank pull-through + push-up". */
+export function pairedName(step: Pick<RepStep, 'name' | 'then'>): string {
+    return step.then && step.name.trim()
+        ? `${step.name.trim()} + ${secondName(step.then)}`
+        : step.name;
+}
+
+/** Any step's name as shown: a pair's both (BLD-19), or its own. Empty for an unnamed one. */
+export function shownName(step: Step): string {
+    return step.kind === 'reps' ? pairedName(step) : step.name;
+}
+
+/** A pair's second name as it reads after the first, "push-up"; "TRX row" stays as it is. */
+export function secondName(then: PairedExercise): string {
+    const name = then.name.trim();
     const second = name.charAt(1);
     return second && second === second.toUpperCase() && second !== second.toLowerCase()
         ? name

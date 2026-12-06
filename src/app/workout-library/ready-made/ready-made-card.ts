@@ -1,6 +1,6 @@
 import { BuiltInWorkout, builtInWorkoutEquipment } from '../../models/built-in-workouts';
 import { capitalise, EquipmentNeed, equipmentPhrases } from '../../models/exercise';
-import { allSteps } from '../../models/workout';
+import { allSteps, stepExerciseIds } from '../../models/workout';
 
 /** A ready-made workout as its card and its page show it. */
 export interface ReadyMadeCard {
@@ -19,11 +19,8 @@ export interface ReadyMadeCard {
 export function readyMadeCard(workout: BuiltInWorkout): ReadyMadeCard {
     const needs = builtInWorkoutEquipment(workout);
     const equipment = equipmentPhrases(needs).map(capitalise);
-    const exercises = new Set(
-        allSteps(workout)
-            .map((step) => step.exerciseId)
-            .filter(Boolean)
-    ).size;
+    // A pair's (BLD-19) two, each counted
+    const exercises = new Set(allSteps(workout).flatMap(stepExerciseIds)).size;
     return {
         workout,
         needs,

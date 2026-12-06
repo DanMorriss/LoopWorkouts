@@ -971,6 +971,23 @@ describe('HistoryComponent', () => {
             ...(weight === undefined ? {} : { weight }),
         });
 
+        it("names a pair's line by both, each as it's called now (BLD-19)", () => {
+            const pair = (round: number): LoggedSet => ({
+                ...set(round, 10, 16, 1, 'Plank pull-through'),
+                then: { name: 'Push-ups', exerciseId: 'own-press' },
+            });
+            const renamed = (id: string) => (id === 'own-press' ? 'Press-ups' : undefined);
+
+            expect(describeSets([pair(0), pair(1)], 'kg', renamed)).toEqual([
+                {
+                    name: 'Plank pull-through + press-ups',
+                    step: 1,
+                    text: '2 × 10 @ 16 kg',
+                    spoken: '2 sets of 10 reps at 16 kg',
+                },
+            ]);
+        });
+
         it('sums up sets that were all the same', () => {
             expect(describeSets([set(0, 10, 60), set(1, 10, 60), set(2, 10, 60)], 'kg')).toEqual([
                 {

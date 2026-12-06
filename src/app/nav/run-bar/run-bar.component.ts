@@ -19,7 +19,7 @@ import { criticallyDampedSpring } from '../../shared/spring';
 import { injectCurrentUrl, isOnPage } from '../../shared/navigation/current-url';
 import { WorkoutMorph } from '../workout-morph';
 import { IconComponent } from '../../shared/components/icon/icon.component';
-import { stepKindName } from '../../models/workout';
+import { shownName, stepKindName } from '../../models/workout';
 
 /** The bar's one button: the one to press now, as the workout page's big button is. */
 type ButtonMode = 'pause' | 'resume' | 'start' | 'done';
@@ -89,7 +89,7 @@ export class RunBarComponent {
             return `${counted(this.run.aside().length, 'skipped exercise')} left`;
         }
         const step = this.run.state()?.step;
-        return step ? step.name || stepKindName(step.kind) : '';
+        return step ? shownName(step) || stepKindName(step.kind) : '';
     });
 
     /** The second line: the workout's name, after what it's doing if it isn't running. */

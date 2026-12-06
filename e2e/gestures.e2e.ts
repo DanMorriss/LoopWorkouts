@@ -464,8 +464,8 @@ test.describe('swiping between ready-made plans on Today (NAV-6)', () => {
         const finger = await Finger.on(page);
         await app.goto('/home');
         const getStarted = page.getByRole('region', { name: 'Get started' });
-        const dots = getStarted.getByRole('button', { name: /^Plan \d of 3$/ });
-        await expect(dots).toHaveCount(3);
+        const dots = getStarted.getByRole('button', { name: /^Plan \d of 4$/ });
+        await expect(dots).toHaveCount(4);
         await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
 
         // A swipe left on its title, not its week (whose days are dragged)

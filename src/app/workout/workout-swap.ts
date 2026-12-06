@@ -1,7 +1,7 @@
 import { computed, effect, inject, signal, untracked } from '@angular/core';
 import { lastRepSets } from '../history/last-sets';
 import { Exercise, MeasuredBy } from '../models/exercise';
-import { allSteps } from '../models/workout';
+import { allSteps, Step, stepExerciseIds } from '../models/workout';
 import { ActiveRunService } from '../shared/run/active-run.service';
 import { HistoryStore } from '../shared/state/history-store.service';
 import { UndoService } from '../shared/undo/undo.service';
@@ -36,7 +36,7 @@ export class WorkoutSwap {
     /** The exercises in the workout as it runs, swaps and all, for Swap to say so (RUN-11). */
     readonly inWorkout = computed(() => {
         const running = this.run.running();
-        return running ? allSteps(running).flatMap((step) => step.exerciseId ?? []) : [];
+        return running ? allSteps(running).flatMap(stepExerciseIds) : [];
     });
     /** Whether those details are of the next step's exercise, opened during the rest before it. */
     private readonly detailsOfNext = signal(false);
@@ -96,15 +96,17 @@ export class WorkoutSwap {
 
     /**
      * The step to swap `exercise` on, if it's still to be done: with `next`, the one after
-     * the rest, or this one if the rest has ended meanwhile; otherwise this one.
+     * the rest, or this one if the rest has ended meanwhile; otherwise this one. `then` where
+     * it's a pair's second exercise (BLD-19).
      */
     private swapTarget(exercise: Exercise, next: boolean) {
         const nextStep = this.view.nextState()?.step;
         if (next && nextStep && this.view.nextExercise()?.id === exercise.id) {
-            return { step: nextStep, next: true };
+            return { step: nextStep, next: true, then: false };
         }
         const step = this.view.state()?.step;
-        return step && this.view.stepExercise()?.id === exercise.id ? { step, next: false } : null;
+        const then = step ? slotOf(step, exercise) : null;
+        return step && then !== null ? { step, next: false, then } : null;
     }
 
     /**
@@ -124,7 +126,8 @@ export class WorkoutSwap {
             ? this.run.swapExercise(
                   replacement,
                   lastRepSets(this.history.entries(), replacement.id, this.run.runId()),
-                  target.next
+                  target.next,
+                  target.then
               )
             : null;
         if (swap && was) {
@@ -148,4 +151,15 @@ export class WorkoutSwap {
         this.swapping.set(null);
         this.focusInfo();
     }
+}
+
+/**
+ * Which of a step's exercises `exercise` is: false for its own, true for a pair's second
+ * (BLD-19), or null for neither.
+ */
+function slotOf(step: Step, exercise: Exercise): boolean | null {
+    if (step.kind !== 'rest' && step.exerciseId === exercise.id) {
+        return false;
+    }
+    return step.kind === 'reps' && step.then?.exerciseId === exercise.id ? true : null;
 }

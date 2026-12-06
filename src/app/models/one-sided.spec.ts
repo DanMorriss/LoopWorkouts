@@ -22,6 +22,12 @@ describe('exercises worked one side at a time', () => {
         expect(repIncrease({})).toBe(1);
     });
 
+    it('go up 2 in a pair where either of its two is one-sided (BLD-19)', () => {
+        const then = { name: 'Reverse lunge', exerciseId: 'builtin:reverse-lunge' };
+        expect(repIncrease({ exerciseId: 'builtin:push-up', then })).toBe(2);
+        expect(repIncrease({ exerciseId: 'builtin:push-up', then, eachSide: true })).toBe(1);
+    });
+
     it('are given an even number of reps in the ready-made workouts, unless done each side', () => {
         for (const workout of BUILT_IN_WORKOUTS) {
             for (const step of allSteps(workout)) {

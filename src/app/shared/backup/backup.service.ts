@@ -1,7 +1,7 @@
 import { DOCUMENT, inject, Service } from '@angular/core';
 import { linkSets, linkSteps, sameExercisesHere } from '../../models/exercise-links';
 import { HistoryEntry } from '../../models/history';
-import { allSteps, withSteps, Workout } from '../../models/workout';
+import { allSteps, PairedExercise, withSteps, Workout } from '../../models/workout';
 import { DeletionStore } from '../state/deletion-store.service';
 import { ExerciseStore } from '../state/exercise-store.service';
 import { HistoryStore } from '../state/history-store.service';
@@ -263,10 +263,17 @@ export class BackupService {
     }
 }
 
-/** A step or set linked to `idHere()` of its exercise's id, if it's linked. */
+/**
+ * A step or set linked to `idHere()` of its exercise's id, if it's linked, and its pair's
+ * (BLD-19) the same way.
+ */
 function withIdHere(idHere: (id: string) => string) {
-    return <T extends { exerciseId?: string }>(linked: T): T =>
+    const one = <T extends { exerciseId?: string }>(linked: T): T =>
         linked.exerciseId === undefined
             ? linked
             : { ...linked, exerciseId: idHere(linked.exerciseId) };
+    return <T extends { exerciseId?: string; then?: PairedExercise }>(linked: T): T => {
+        const here = one(linked);
+        return here.then ? { ...here, then: one(here.then) } : here;
+    };
 }

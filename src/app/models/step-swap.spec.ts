@@ -24,6 +24,28 @@ const lastTime = (weight: number | undefined, set?: number): RepSet => ({
 });
 
 describe('swappedStep', () => {
+    describe('a pair (BLD-19)', () => {
+        const pair: RepStep = {
+            ...squat,
+            then: { name: 'Push-up', exerciseId: 'builtin:push-up' },
+        };
+
+        it('swaps just its own exercise, keeping the weight it shares', () => {
+            expect(swappedStep(pair, byId('goblet-squat'), [lastTime(24)])).toEqual({
+                ...pair,
+                name: 'Goblet squat',
+                exerciseId: 'builtin:goblet-squat',
+            });
+        });
+
+        it('swaps just its second exercise, with then', () => {
+            expect(swappedStep(pair, byId('burpee'), [], true)).toEqual({
+                ...pair,
+                then: { name: 'Burpee', exerciseId: 'builtin:burpee' },
+            });
+        });
+    });
+
     it("is the other exercise, at its weight last time, keeping the step's reps", () => {
         expect(swappedStep(squat, byId('goblet-squat'), [lastTime(24)])).toEqual({
             kind: 'reps',

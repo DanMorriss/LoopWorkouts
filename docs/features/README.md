@@ -33,6 +33,7 @@ Status: ✅ done, ◐ partly, — not started. The iOS column fills in as a port
 | BLD-16 | Browse the exercises for a step, by muscle and equipment                     | ✅  | —   | [exercises](exercises.md)                     |
 | BLD-17 | A tour of Create, the first time I make a workout                            | ✅  | —   | [build-a-workout](build-a-workout.md)         |
 | BLD-18 | A circuit timed to the second carries straight on after its rests            | ✅  | —   | [build-a-workout](build-a-workout.md)         |
+| BLD-19 | Pair two exercises in one rep, with one Done                                 | ✅  | —   | [build-a-workout](build-a-workout.md)         |
 | RUN-1  | See where I am in the workout at a glance                                    | ✅  | —   | [run-a-workout](run-a-workout.md)             |
 | RUN-2  | See what's next                                                              | ✅  | —   | [run-a-workout](run-a-workout.md)             |
 | RUN-3  | Tap Done when a set of reps is finished                                      | ✅  | —   | [run-a-workout](run-a-workout.md)             |

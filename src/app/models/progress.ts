@@ -1,5 +1,5 @@
 import { repIncrease } from './one-sided';
-import { HistoryEntry, isTimedSet, LoggedSet, RepSet, TimedSet } from './history';
+import { HistoryEntry, isTimedSet, LoggedSet, perExercise, RepSet, TimedSet } from './history';
 import { KETTLEBELL_TOP_REPS } from './kettlebell';
 import { MAX_WEIGHT, WEIGHT_INCREASE, WeightUnit, weightIn, weightToKg } from './weight';
 import {
@@ -84,7 +84,7 @@ export function sessionsByExercise(
     const sessions = new Map<string, ExerciseSession[]>();
     for (const entry of history) {
         const byExercise = new Map<string, LoggedSet[]>();
-        for (const set of entry.sets ?? []) {
+        for (const set of perExercise(entry.sets ?? [])) {
             if (set.exerciseId !== undefined) {
                 byExercise.set(set.exerciseId, [...(byExercise.get(set.exerciseId) ?? []), set]);
             }

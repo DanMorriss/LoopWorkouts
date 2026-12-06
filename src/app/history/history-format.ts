@@ -2,7 +2,7 @@ import { HistoryEntry, isTimedSet, LoggedSet, RepSet, TimedSet } from '../models
 import { roundsScore, RoundsScore } from '../models/progress';
 import { Mark } from '../models/since-last-time';
 import { WeightUnit, weightIn } from '../models/weight';
-import { PlacedHeading, PlacedSuperset } from '../models/workout';
+import { pairedName, PlacedHeading, PlacedSuperset } from '../models/workout';
 import { counted } from '../shared/format-count';
 
 /** e.g. 75 → "1:15", 3725 → "1:02:05" */
@@ -91,7 +91,13 @@ export function describeSets(
     }
     return Array.from(byStep.values(), (stepSets) => {
         const last = stepSets.at(-1)!;
-        const name = (last.exerciseId && currentName(last.exerciseId)) || last.name;
+        const own = (last.exerciseId && currentName(last.exerciseId)) || last.name;
+        // A pair's (BLD-19) both: "Plank pull-through + push-up"
+        const then =
+            !isTimedSet(last) &&
+            last.then &&
+            ((last.then.exerciseId && currentName(last.then.exerciseId)) || last.then.name);
+        const name = then ? pairedName({ name: own, then: { name: then } }) : own;
         const link = last.exerciseId === undefined ? {} : { exerciseId: last.exerciseId };
         const timed = stepSets.some((set) => isTimedSet(set));
         return {

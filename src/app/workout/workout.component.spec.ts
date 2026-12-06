@@ -5411,6 +5411,85 @@ describe('WorkoutComponent', () => {
         });
     });
 
+    describe('a pair of exercises (BLD-19)', () => {
+        const el = (selector: string) =>
+            fixture.nativeElement.querySelector(selector) as HTMLElement | null;
+        const links = () =>
+            Array.from(fixture.nativeElement.querySelectorAll('.workout-face__link')).map(
+                (link) => link as HTMLElement
+            );
+        const label = () => el('.workout-face__label')!.textContent!.replace(/\s+/g, ' ').trim();
+        const pair: RepStep = {
+            kind: 'reps',
+            reps: 10,
+            name: 'Plank pull-through',
+            weight: 16,
+            exerciseId: 'builtin:plank-pull-through',
+            then: { name: 'Push-up', exerciseId: 'builtin:push-up' },
+        };
+
+        beforeEach(() => {
+            localStorage.clear();
+            start(store.addWorkout(makeWorkout({ steps: [pair, rest(2)], repeats: 2 })));
+        });
+        afterEach(() => {
+            fixture.destroy();
+            localStorage.clear();
+        });
+
+        it("shows both, each a button for its own exercise's details", () => {
+            expect(label()).toBe('Plank pull-through + push-up');
+            expect(links().map((link) => link.textContent!.trim())).toEqual([
+                'Plank pull-through',
+                'push-up',
+            ]);
+
+            links()[1].click();
+            fixture.detectChanges();
+            expect(el('app-exercise-details-dialog .details__title')!.textContent!.trim()).toBe(
+                'Push-up'
+            );
+        });
+
+        it('logs both with one Done, at the reps and weight they share', () => {
+            component.finishReps();
+            fixture.detectChanges();
+
+            expect(TestBed.inject(ActiveRunService).sets()[0]).toMatchObject({
+                name: 'Plank pull-through',
+                reps: 10,
+                weight: 16,
+                exerciseId: 'builtin:plank-pull-through',
+                then: { name: 'Push-up', exerciseId: 'builtin:push-up' },
+            });
+        });
+
+        it('swaps just the one whose details it was swapped from, keeping the weight', () => {
+            links()[1].click();
+            fixture.detectChanges();
+            el('.details__pick-another')!.click();
+            fixture.detectChanges();
+            const search = el('#swap-search') as HTMLInputElement;
+            search.value = 'Burpee';
+            search.dispatchEvent(new Event('input'));
+            fixture.detectChanges();
+            (
+                Array.from(fixture.nativeElement.querySelectorAll('.swap__option')).find(
+                    (option) =>
+                        (option as HTMLElement)
+                            .querySelector('.swap__name')!
+                            .textContent!.trim() === 'Burpee'
+                ) as HTMLElement
+            ).click();
+            fixture.detectChanges();
+
+            expect(label()).toBe('Plank pull-through + burpee');
+            expect((TestBed.inject(ActiveRunService).state()?.step as RepStep).weight).toBe(16);
+            // The saved workout keeps its own
+            expect((allSteps(store.workouts()[0])[0] as RepStep).then?.name).toBe('Push-up');
+        });
+    });
+
     describe('waiting for Start after a long rest', () => {
         afterEach(() => localStorage.clear());
 

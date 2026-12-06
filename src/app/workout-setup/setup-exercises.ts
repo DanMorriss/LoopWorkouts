@@ -38,8 +38,11 @@ export class SetupExercises {
 
     /** The exercise open in the editor, and the step it was opened from. */
     /** The exercise whose details are showing, and the step they were opened from. */
-    /** The step whose exercise is being browsed for (BLD-16), while its dialog is open. */
-    readonly browsing = signal<{ stepKey: number; stepNumber: number } | null>(null);
+    /**
+     * The step whose exercise is being browsed for (BLD-16), while its dialog is open: its own,
+     * or with `then`, its pair's second (BLD-19).
+     */
+    readonly browsing = signal<{ stepKey: number; stepNumber: number; then?: true } | null>(null);
     /** The step whose exercise is being swapped (BLD-14), while its dialog is open. */
     readonly swapping = signal<{
         exercise: Exercise;
@@ -72,7 +75,16 @@ export class SetupExercises {
         return this.form
             .model()
             .steps.filter((step) => step.key !== stepKey)
-            .flatMap((step) => this.exerciseFor(step)?.id ?? []);
+            .flatMap((step) => {
+                const own = this.exerciseFor(step)?.id;
+                // A pair's second too (BLD-19), picked or by its name, as the step's own is
+                const then =
+                    step.kind === 'reps' && step.paired
+                        ? step.thenExerciseId ||
+                          findByName(step.thenName, this.exercises.exercises())?.id
+                        : undefined;
+                return [own, then].filter((id) => !!id) as string[];
+            });
     }
 
     noteFor(exercise: Exercise): string | undefined {
@@ -164,8 +176,8 @@ export class SetupExercises {
     }
 
     /** Browse: the exercises as the Exercises page lists them, to pick the step's from (BLD-16). */
-    startBrowse(stepKey: number, stepNumber: number) {
-        this.browsing.set({ stepKey, stepNumber });
+    startBrowse(stepKey: number, stepNumber: number, then = false) {
+        this.browsing.set({ stepKey, stepNumber, ...(then ? { then: true as const } : {}) });
     }
 
     /**
@@ -177,6 +189,15 @@ export class SetupExercises {
         this.browsing.set(null);
         const step = opened && this.form.model().steps.find((each) => each.key === opened.stepKey);
         if (!opened || !step) {
+            return;
+        }
+        if (opened.then) {
+            // The pair's second, counted in reps as the step is, whatever it's measured by
+            this.form.replaceStep({ ...step, thenName: picked.name, thenExerciseId: picked.id });
+            this.form.stepAnnouncement.set(
+                `Step ${opened.stepNumber} is now ${step.name.trim() || 'its exercise'}, then ${picked.name}`
+            );
+            this.focusAfterRender(`step-${opened.stepKey}-then-browse`);
             return;
         }
         this.form.replaceStep({ ...step, name: picked.name, exerciseId: picked.id });
@@ -191,7 +212,29 @@ export class SetupExercises {
         const opened = this.browsing();
         this.browsing.set(null);
         if (opened) {
-            this.focusAfterRender(`step-${opened.stepKey}-browse`);
+            this.focusAfterRender(`step-${opened.stepKey}${opened.then ? '-then' : ''}-browse`);
+        }
+    }
+
+    /**
+     * A second exercise for a rep step, done with it as a pair (BLD-19): its box shows, with
+     * focus in it, and any it had before is back.
+     */
+    pair(stepKey: number) {
+        const step = this.form.model().steps.find((each) => each.key === stepKey);
+        if (step?.kind === 'reps') {
+            this.form.replaceStep({ ...step, paired: true });
+            this.focusAfterRender(`step-${stepKey}-then-name`);
+        }
+    }
+
+    /** The step goes back to one exercise; focus goes to its ⋮, where Pair is. */
+    unpair(stepKey: number, stepNumber: number) {
+        const step = this.form.model().steps.find((each) => each.key === stepKey);
+        if (step) {
+            this.form.replaceStep({ ...step, paired: false });
+            this.form.stepAnnouncement.set(`Step ${stepNumber} is one exercise again`);
+            this.focusAfterRender(`step-${stepKey}-menu`);
         }
     }
 
@@ -209,7 +252,8 @@ export class SetupExercises {
     /**
      * The step becomes `replacement`: its name and link, keeping its reps or time, sets and
      * sides, at the weight it was done at last time (each set's own where they vary), or
-     * none. Undo puts the step back as it was. Focus goes back to Swap.
+     * none; a pair (BLD-19) keeps its weight. Undo puts the step back as it was. Focus goes
+     * back to Swap.
      */
     swapFor(replacement: Exercise) {
         const opened = this.swapping();
@@ -229,14 +273,13 @@ export class SetupExercises {
                 ? { ...amount, weight: 0, savedWeight: null }
                 : { ...amount, weight: weightIn(kg, this.form.weightUnit), savedWeight: kg };
         };
+        // A pair's (BLD-19) weight is its second exercise's too, so it stays
+        const reweigh = before.kind === 'reps' && !(before.paired && before.thenName.trim());
         const swapped: StepModel = {
-            ...(before.kind === 'reps' ? weighed(before, 0) : before),
+            ...(reweigh ? weighed(before, 0) : before),
             name: replacement.name,
             exerciseId: replacement.id,
-            setRows:
-                before.kind === 'reps'
-                    ? before.setRows.map((row, set) => weighed(row, set))
-                    : before.setRows,
+            setRows: reweigh ? before.setRows.map((row, set) => weighed(row, set)) : before.setRows,
         };
         this.form.replaceStep(swapped);
         this.undo.offerUndo({

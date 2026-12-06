@@ -1,7 +1,7 @@
 import { isActiveRest } from './active-rest';
 import { workoutEquipment } from './built-in-workouts';
 import { canDoWith, Equipment, Exercise, MuscleGroup } from './exercise';
-import { allSteps, Workout } from './workout';
+import { allSteps, stepExercises, Workout } from './workout';
 import { WorkoutKind } from './workout-kind';
 import { musclesWorked } from './workout-muscles';
 
@@ -64,10 +64,13 @@ function matches(
     words: readonly string[],
     byId: (id: string) => Exercise | undefined
 ): boolean {
-    const names = allSteps(workout).flatMap((step) => [
-        step.name,
-        (step.exerciseId && byId(step.exerciseId)?.name) || '',
-    ]);
+    // A pair's (BLD-19) second too
+    const names = allSteps(workout).flatMap((step) =>
+        stepExercises(step).flatMap((exercise) => [
+            exercise.name,
+            (exercise.exerciseId && byId(exercise.exerciseId)?.name) || '',
+        ])
+    );
     const text = [workout.title, workout.description ?? '', ...names].join('\n').toLowerCase();
     return words.every((word) => text.includes(word));
 }

@@ -19,6 +19,9 @@ export function sharedKettlebell(
         after.map((step) => ({
             kind: step.kind === 'reps' ? 'reps' : 'rest',
             exerciseId: step.exerciseId || undefined,
+            ...(step.paired && step.thenExerciseId
+                ? { then: { name: step.thenName, exerciseId: step.thenExerciseId } }
+                : {}),
         })),
         equipmentOf
     );

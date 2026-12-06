@@ -1,5 +1,5 @@
 import { WeightUnit } from '../models/weight';
-import { StepKind, stepKindName, supersetName } from '../models/workout';
+import { pairedName, StepKind, stepKindName, supersetName } from '../models/workout';
 import { counted } from '../shared/format-count';
 import { isSkipped, isStep, padded, rowTime, StepModel, varies } from './step-model';
 
@@ -42,7 +42,15 @@ export function stepTitle(
         const last = first + supersetSteps(rows, index).length - 1;
         return `${supersetNameAt(rows, index)}, steps ${first} to ${last}`;
     }
-    return `Step ${numbers[index]}, ${step.name.trim() || stepKindName(step.kind).toLowerCase()}`;
+    return `Step ${numbers[index]}, ${rowName(step) || stepKindName(step.kind).toLowerCase()}`;
+}
+
+/** A step's name, with its pair's where it has one (BLD-19): "Squats + push-ups". */
+function rowName(step: StepModel): string {
+    const name = step.name.trim();
+    return step.kind === 'reps' && step.paired && name && step.thenName.trim()
+        ? pairedName({ name, then: { name: step.thenName } })
+        : name;
 }
 
 /** What a row's open button says: its title and amount, and the superset it's in. */
@@ -64,10 +72,10 @@ export function toggleLabel(
 export function summaryName(rows: readonly StepModel[], index: number): string {
     const step = rows[index];
     if (step.kind !== 'superset') {
-        return step.name.trim();
+        return rowName(step);
     }
     return supersetSteps(rows, index)
-        .map((member) => member.name.trim() || stepKindName(member.kind as StepKind))
+        .map((member) => rowName(member) || stepKindName(member.kind as StepKind))
         .join(', ');
 }
 

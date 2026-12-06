@@ -33,6 +33,10 @@
     </label>
 } @else {
     <app-setup-step-exercise [field]="step" [index]="i" />
+    <!-- A second exercise, each rep being both (BLD-19), added from the step's ⋮ -->
+    @if (kind === 'reps' && step().value().paired) {
+        <app-setup-step-pair [field]="step" [index]="i" />
+    }
 }
 
 @if (rowsShown) {

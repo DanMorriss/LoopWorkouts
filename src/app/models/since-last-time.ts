@@ -1,4 +1,4 @@
-import { HistoryEntry, isTimedSet, LoggedSet } from './history';
+import { HistoryEntry, isTimedSet, LoggedSet, perExercise } from './history';
 import { exerciseBests, sessionsByExercise } from './progress';
 
 /** A set as the summary compares it: its weight and reps, or a timed set's seconds. */
@@ -98,7 +98,8 @@ export function lastTime(
  */
 export function newBestIn(entry: HistoryEntry, history: readonly HistoryEntry[]): LastTime | null {
     const best = sinceLastTime(entry, history).find((line) => line.best);
-    const set = best && entry.sets?.find((one) => one.exerciseId === best.exerciseId);
+    const set =
+        best && perExercise(entry.sets ?? []).find((one) => one.exerciseId === best.exerciseId);
     return best && set?.name ? { name: set.name, mark: best.now } : null;
 }
 

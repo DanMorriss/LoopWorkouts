@@ -18,6 +18,7 @@ import {
     repStepsPerRound,
     roundSeconds,
     runsUntilStopped,
+    stepExercises,
     Workout,
 } from '../../models/workout';
 import { PageSlide } from '../../shared/navigation/page-slide';
@@ -105,9 +106,8 @@ export class WorkoutCardComponent {
     private readonly namedExercises = computed(() => [
         ...new Set(
             allSteps(this.workout())
-                .filter((step) => step.kind !== 'rest')
-                .map((step) => step.name.trim())
-                .filter(Boolean)
+                // A pair's (BLD-19) two, each counted
+                .flatMap((step) => stepExercises(step).map((exercise) => exercise.name.trim()))
         ),
     ]);
     /** The big number by its title: how many exercises, or steps if none is named. */

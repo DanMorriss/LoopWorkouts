@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { describeSets } from '../../history/history-format';
@@ -23,7 +24,7 @@ import { FaceSlide, WorkoutView } from '../workout-view';
  */
 @Component({
     selector: 'app-workout-face-slide',
-    imports: [ClockDigitsComponent, MatIconModule, WheelPickerComponent],
+    imports: [ClockDigitsComponent, MatIconModule, NgTemplateOutlet, WheelPickerComponent],
     templateUrl: './workout-face-slide.component.html',
     styleUrl: './workout-face-slide.component.scss',
 })

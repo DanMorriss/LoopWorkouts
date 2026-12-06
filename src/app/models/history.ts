@@ -1,6 +1,14 @@
 import { Synced } from './sync';
 import { MAX_WEIGHT_KG } from './weight';
-import { MAX_STEP_SECONDS, PlacedHeading, PlacedSuperset, RepSetAmount, Side } from './workout';
+import {
+    isPairedExercise,
+    MAX_STEP_SECONDS,
+    PairedExercise,
+    PlacedHeading,
+    PlacedSuperset,
+    RepSetAmount,
+    Side,
+} from './workout';
 
 /** One workout in the history: a workout run that finished, or was stopped part-way. */
 export interface HistoryEntry extends Synced {
@@ -95,6 +103,32 @@ export interface RepSet {
     weight?: number;
     /** The exercise it was, so its history can be followed. Missing for an unnamed step. */
     exerciseId?: string;
+    /**
+     * The second exercise of a pair (BLD-19), done the same reps with the same weight. Missing
+     * for one exercise. `perExercise()` makes it a set of its own, for an exercise's history.
+     */
+    then?: PairedExercise;
+}
+
+/**
+ * The sets with each pair's (BLD-19) made two, one for each exercise, the second straight
+ * after the first: for what follows an exercise's sets, e.g. its progress, bests or muscles.
+ */
+export function perExercise<T extends LoggedSet>(sets: readonly T[]): T[] {
+    return sets.flatMap((set) => {
+        if (isTimedSet(set) || !set.then) {
+            return [set];
+        }
+        const { then, exerciseId: _first, ...rest } = set as RepSet & { then: PairedExercise };
+        return [
+            set,
+            {
+                ...rest,
+                name: then.name,
+                ...(then.exerciseId === undefined ? {} : { exerciseId: then.exerciseId }),
+            } as T,
+        ];
+    });
 }
 
 /**
@@ -220,6 +254,7 @@ export function isLoggedSet(value: unknown): value is LoggedSet {
         (set['side'] === undefined || set['side'] === 'left' || set['side'] === 'right') &&
         typeof set['name'] === 'string' &&
         measured &&
-        (set['exerciseId'] === undefined || typeof set['exerciseId'] === 'string')
+        (set['exerciseId'] === undefined || typeof set['exerciseId'] === 'string') &&
+        (set['then'] === undefined || ('reps' in set && isPairedExercise(set['then'])))
     );
 }

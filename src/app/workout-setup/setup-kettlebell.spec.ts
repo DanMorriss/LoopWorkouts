@@ -24,6 +24,9 @@ function step(key: number, exerciseId: string, weight = 0, rows?: number[]): Ste
         restMinutes: 1,
         restSeconds: 0,
         eachSide: false,
+        paired: false,
+        thenName: '',
+        thenExerciseId: '',
         vary: rows !== undefined,
         setRows: (rows ?? []).map((w) => ({
             reps: 10,

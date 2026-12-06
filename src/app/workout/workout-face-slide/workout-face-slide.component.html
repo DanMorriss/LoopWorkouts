@@ -9,7 +9,18 @@
                  carries on underneath (RUN-9) -->
             <!-- Smaller over a clock, which is the big thing on a timed step or a rest -->
             <p class="workout-face__label" [class.workout-face__label--timed]="face.reps === null">
-                @if (face.exercise; as exercise) {
+                @if (face.pair; as pair) {
+                    <!-- A pair (BLD-19): each name a button for its own exercise's details -->
+                    <ng-container
+                        [ngTemplateOutlet]="named"
+                        [ngTemplateOutletContext]="{ $implicit: pair.first, tour: true }"
+                    />
+                    +
+                    <ng-container
+                        [ngTemplateOutlet]="named"
+                        [ngTemplateOutletContext]="{ $implicit: pair.then, tour: false }"
+                    />
+                } @else if (face.exercise; as exercise) {
                     <button
                         type="button"
                         class="workout-face__link"
@@ -95,3 +106,20 @@
 } @else {
     <p>You're finished!</p>
 }
+
+<!-- One of a pair's names (BLD-19), a button for its details where it's an exercise -->
+<ng-template #named let-one let-tour="tour">
+    @if (one.exercise; as exercise) {
+        <button
+            type="button"
+            class="workout-face__link"
+            [attr.data-tour]="tour ? 'info' : null"
+            aria-haspopup="dialog"
+            (click)="details.emit(exercise)"
+        >
+            {{ one.name }}
+        </button>
+    } @else {
+        {{ one.name }}
+    }
+</ng-template>

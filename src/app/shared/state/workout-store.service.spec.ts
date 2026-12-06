@@ -289,6 +289,27 @@ describe('WorkoutStore', () => {
             expect(createStore().workouts()).toEqual([weighted]);
         });
 
+        it("keeps a rep step's pair, and drops a broken one, keeping the step (BLD-19)", () => {
+            const pair = {
+                kind: 'reps' as const,
+                reps: 10,
+                name: 'Plank pull-through',
+                then: { name: 'Push-up', exerciseId: 'builtin:push-up' },
+            };
+            const saved: Workout = {
+                ...makeWorkout({
+                    steps: [pair, { ...pair, then: { name: '' } } as RepStep],
+                }),
+                id: 'workout-1',
+                updatedAt: 1,
+            };
+            localStorage.setItem('workouts', JSON.stringify([saved]));
+
+            const [step, broken] = allSteps(createStore().workouts()[0]);
+            expect(step).toEqual(pair);
+            expect(broken).toEqual({ kind: 'reps', reps: 10, name: 'Plank pull-through' });
+        });
+
         it("keeps each step's kind, length and name, in order", () => {
             const circuit: Workout = {
                 ...makeWorkout({ steps: [work(30, 'Squats'), work(45, 'Plank'), rest(20)] }),

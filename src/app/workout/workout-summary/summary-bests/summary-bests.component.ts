@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { describeScore, markText } from '../../../history/history-format';
-import { HistoryEntry } from '../../../models/history';
+import { HistoryEntry, perExercise } from '../../../models/history';
 import { isMostRounds, roundsScore } from '../../../models/progress';
 import { Mark, sinceLastTime } from '../../../models/since-last-time';
 import { HistoryStore } from '../../../shared/state/history-store.service';
@@ -69,7 +69,9 @@ export class SummaryBestsComponent {
             });
         }
         for (const line of sinceLastTime(entry, history)) {
-            const set = entry.sets?.find((one) => one.exerciseId === line.exerciseId);
+            const set = perExercise(entry.sets ?? []).find(
+                (one) => one.exerciseId === line.exerciseId
+            );
             const now = this.mark(line.now);
             const before = this.mark(line.before);
             lines.push({

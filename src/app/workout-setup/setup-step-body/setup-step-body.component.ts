@@ -6,6 +6,7 @@ import { ToggleSwitchComponent } from '../../shared/components/toggle-switch/tog
 import { WheelPickerComponent } from '../../shared/components/wheel-picker/wheel-picker.component';
 import { SetupSetRowsComponent } from '../setup-set-rows/setup-set-rows.component';
 import { SetupStepExerciseComponent } from '../setup-step-exercise/setup-step-exercise.component';
+import { SetupStepPairComponent } from '../setup-step-pair/setup-step-pair.component';
 import { StepModel } from '../step-model';
 import { SetupSupersets } from '../setup-supersets';
 import { SetupSteps } from '../setup-steps';
@@ -20,6 +21,7 @@ import { WorkoutSetupForm } from '../workout-setup-form';
         LabelledWheelComponent,
         SetupSetRowsComponent,
         SetupStepExerciseComponent,
+        SetupStepPairComponent,
         ToggleSwitchComponent,
         WheelPickerComponent,
     ],

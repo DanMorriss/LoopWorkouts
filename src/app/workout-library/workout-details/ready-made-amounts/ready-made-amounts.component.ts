@@ -6,6 +6,7 @@ import {
     RepSetAmount,
     RepStep,
     setAmountsOf,
+    shownName,
     TimedSetAmount,
     TimedStep,
     timedSetAmountsOf,
@@ -93,7 +94,7 @@ export class ReadyMadeAmountsComponent {
             }
             const setName = groupKind(block.steps) === 'exercise' ? 'Set' : 'Round';
             for (const step of block.steps) {
-                const name = step.name.trim() || (step.kind === 'reps' ? 'Reps' : 'Work');
+                const name = shownName(step).trim() || (step.kind === 'reps' ? 'Reps' : 'Work');
                 if (step.kind === 'reps' && step.exerciseId) {
                     const amounts = setAmountsOf(step, block.rounds);
                     const text = this.textOf(index, step, amounts);

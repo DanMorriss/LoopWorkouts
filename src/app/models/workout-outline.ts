@@ -1,5 +1,12 @@
 import { formatSeconds } from '../shared/format-time';
-import { runsUntilStopped, Step, supersetName, Workout } from './workout';
+import {
+    PairedExercise,
+    runsUntilStopped,
+    secondName,
+    Step,
+    supersetName,
+    Workout,
+} from './workout';
 
 /** One line of a workout written out: a heading, a step, or a superset and its steps. */
 export type OutlineLine =
@@ -16,11 +23,24 @@ export interface OutlineStep {
     /** "rest 1:00": the rest between its sets, at the end of `amount` too. */
     rest?: string;
     exerciseId?: string;
+    /** A pair's second exercise (BLD-19), named as it reads after the first: "push-up". */
+    then?: PairedExercise;
 }
 
-/** A step's linked exercise, as a line's field, or nothing for one with none. */
-function linkOf(step: Step): Pick<OutlineStep, 'exerciseId'> {
-    return step.kind !== 'rest' && step.exerciseId ? { exerciseId: step.exerciseId } : {};
+/**
+ * A step's linked exercise, as a line's field, and its pair's (BLD-19), or nothing for one
+ * with neither.
+ */
+function linkOf(step: Step): Pick<OutlineStep, 'exerciseId' | 'then'> {
+    const own = step.kind !== 'rest' && step.exerciseId ? { exerciseId: step.exerciseId } : {};
+    if (step.kind !== 'reps' || !step.then || !step.name.trim()) {
+        return own;
+    }
+    const { exerciseId } = step.then;
+    return {
+        ...own,
+        then: { name: secondName(step.then), ...(exerciseId ? { exerciseId } : {}) },
+    };
 }
 
 /** "1:30", "0:45": a time as it's written in a plan. */

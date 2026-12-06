@@ -1,6 +1,6 @@
 import { Exercise, exerciseKey, MeasuredBy, OwnExercise } from './exercise';
-import { HistoryEntry, isTimedSet, LoggedSet } from './history';
-import { allSteps, Step, Workout } from './workout';
+import { HistoryEntry, isTimedSet, LoggedSet, perExercise } from './history';
+import { allSteps, Step, stepExercises, Workout } from './workout';
 
 /** Finds an exercise by name, or makes one of your own, for linking steps and sets to. */
 export interface ExerciseFinder {
@@ -119,12 +119,38 @@ export function linkSteps(steps: readonly Step[], exercises: ExerciseFinder): St
         if (step.kind === 'rest' || step.name.trim() === '') {
             return unlinked;
         }
-        const exercise =
-            (linked === undefined ? undefined : exercises.byId(linked)) ??
-            exercises.find(step.name) ??
-            exercises.create(step.name, step.kind === 'reps' ? 'reps' : 'timed');
-        return { ...unlinked, exerciseId: exercise.id };
+        const exercise = linkedTo(
+            step.name,
+            linked,
+            step.kind === 'reps' ? 'reps' : 'timed',
+            exercises
+        );
+        if (unlinked.kind !== 'reps' || !unlinked.then) {
+            return { ...unlinked, exerciseId: exercise.id };
+        }
+        // Its pair's too (BLD-19), always counted in reps, as the step is
+        const then = unlinked.then;
+        const paired = linkedTo(then.name, then.exerciseId, 'reps', exercises);
+        return {
+            ...unlinked,
+            exerciseId: exercise.id,
+            then: { name: then.name, exerciseId: paired.id },
+        };
     });
+}
+
+/** The exercise linked, if it's still there, else the one by its name, else a new one. */
+function linkedTo(
+    name: string,
+    linked: string | undefined,
+    measuredBy: MeasuredBy,
+    exercises: ExerciseFinder
+): Exercise {
+    return (
+        (linked === undefined ? undefined : exercises.byId(linked)) ??
+        exercises.find(name) ??
+        exercises.create(name, measuredBy)
+    );
 }
 
 /**
@@ -133,12 +159,27 @@ export function linkSteps(steps: readonly Step[], exercises: ExerciseFinder): St
  */
 export function linkSets(sets: readonly LoggedSet[], exercises: ExerciseFinder): LoggedSet[] {
     return sets.map((set) => {
-        if (set.exerciseId !== undefined || set.name.trim() === '') {
-            return set;
+        const linked =
+            set.exerciseId !== undefined || set.name.trim() === ''
+                ? set
+                : {
+                      ...set,
+                      exerciseId: linkedTo(
+                          set.name,
+                          undefined,
+                          isTimedSet(set) ? 'timed' : 'reps',
+                          exercises
+                      ).id,
+                  };
+        // A pair's second exercise (BLD-19), the same way
+        if (isTimedSet(linked) || !linked.then || linked.then.exerciseId !== undefined) {
+            return linked;
         }
-        const measuredBy = isTimedSet(set) ? 'timed' : 'reps';
-        const exercise = exercises.find(set.name) ?? exercises.create(set.name, measuredBy);
-        return { ...set, exerciseId: exercise.id };
+        const then = linked.then;
+        return {
+            ...linked,
+            then: { ...then, exerciseId: linkedTo(then.name, undefined, 'reps', exercises).id },
+        };
     });
 }
 
@@ -156,11 +197,16 @@ export function exerciseUsage(
     history: readonly HistoryEntry[],
     active: Workout | null = null
 ): ExerciseUsage {
-    const usesIt = (workout: Workout) => allSteps(workout).some((s) => s.exerciseId === exerciseId);
+    const usesIt = (workout: Workout) =>
+        allSteps(workout).some((step) =>
+            stepExercises(step).some((exercise) => exercise.exerciseId === exerciseId)
+        );
     const saved = workouts.filter(usesIt);
     const running = active && usesIt(active) && !saved.some((w) => w.id === active.id);
     return {
         workouts: running ? [...saved, active] : saved,
-        inHistory: history.some((entry) => entry.sets?.some((s) => s.exerciseId === exerciseId)),
+        inHistory: history.some((entry) =>
+            perExercise(entry.sets ?? []).some((s) => s.exerciseId === exerciseId)
+        ),
     };
 }

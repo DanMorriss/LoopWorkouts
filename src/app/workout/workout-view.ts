@@ -9,6 +9,8 @@ import {
     runsUntilStopped,
     sideName,
     Step,
+    secondName,
+    shownName,
     stepKindName,
     StepKind,
     workoutSeconds,
@@ -178,7 +180,10 @@ export class WorkoutView {
      */
     readonly stepLabel = computed(() => {
         const step = this.state()?.step;
-        return step?.name || (step && step.kind !== 'work' ? stepKindName(step.kind) : '');
+        return (
+            (step && shownName(step)) ||
+            (step && step.kind !== 'work' ? stepKindName(step.kind) : '')
+        );
     });
     /** "Left side" or "Right side" for a step done each side (BLD-10), or ''. */
     readonly sideLabel = computed(() => {
@@ -231,6 +236,21 @@ export class WorkoutView {
         const id = this.state()?.step?.exerciseId;
         return id ? this.exercises.byId(id) : undefined;
     });
+    /**
+     * A pair's (BLD-19) two, each its name as the face shows it and its exercise, for each one's
+     * details from its name; null for a step that isn't a pair.
+     */
+    readonly stepPair = computed(() => {
+        const step = this.state()?.step;
+        if (step?.kind !== 'reps' || !step.then || !step.name.trim()) {
+            return null;
+        }
+        const exercise = (id?: string) => (id ? this.exercises.byId(id) : undefined);
+        return {
+            first: { name: step.name.trim(), exercise: exercise(step.exerciseId) },
+            then: { name: secondName(step.then), exercise: exercise(step.then.exerciseId) },
+        };
+    });
     /** The next step's exercise, for its details and Swap from the Up next card (RUN-11). */
     readonly nextExercise = computed(() => {
         const id = this.nextState()?.step?.exerciseId;
@@ -253,7 +273,8 @@ export class WorkoutView {
         }
         const next = this.state()?.phase === 'rest' ? this.nextExercise() : undefined;
         // As the step's named, as the Up next card has it
-        const name = this.nextState()?.step?.name || next?.name;
+        const nextStep = this.nextState()?.step;
+        const name = (nextStep && shownName(nextStep)) || next?.name;
         return next
             ? { text: `${text}, then ${name}`, exercise: next, next: true }
             : { text, exercise: undefined, next: false };
@@ -278,7 +299,7 @@ export class WorkoutView {
         // A step's second side is the same exercise again, so it's only the side; not one
         // skipped earlier, which comes after something else
         const side = !next.later && workout && secondSide(workout, next.stepIndex);
-        const name = side ? sideName(side) : step.name || stepKindName(step.kind);
+        const name = side ? sideName(side) : shownName(step) || stepKindName(step.kind);
         const amount = this.amountText(step);
         const detail = side || !set ? amount : `${this.setWords(set)} · ${amount}`;
         return { name, detail, kind: step.kind };
@@ -315,7 +336,7 @@ export class WorkoutView {
             return {
                 key: `${later.round}-${later.stepIndex}`,
                 later: { round: later.round, stepIndex: later.stepIndex },
-                name: later.step.name || stepKindName(later.step.kind),
+                name: shownName(later.step) || stepKindName(later.step.kind),
                 detail: [...where, this.amountText(later.step)].join(' · '),
             };
         });
@@ -406,6 +427,7 @@ export class WorkoutView {
                 label: this.stepLabel(),
                 side: this.sideLabel(),
                 exercise: this.stepExercise(),
+                pair: this.stepPair(),
                 reps: this.isRepsActive() ? this.reps() : null,
                 weight: this.weight(),
                 weightValue: this.weightValue(),
@@ -638,7 +660,7 @@ export class WorkoutView {
         if (state.later) {
             parts.push('skipped earlier');
         }
-        parts.push(state.step.name || stepKindName(state.step.kind));
+        parts.push(shownName(state.step) || stepKindName(state.step.kind));
         if (this.sideLabel()) {
             parts.push(this.sideLabel().toLowerCase());
         }

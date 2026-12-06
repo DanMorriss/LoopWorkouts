@@ -1,5 +1,13 @@
 import { makeWorkout } from '../shared/testing/make-workout';
-import { aToZ, isReadyMade, RepStep, setAmountsOf, withSetAmounts } from './workout';
+import {
+    aToZ,
+    isReadyMade,
+    pairedName,
+    RepStep,
+    setAmountsOf,
+    stepExercises,
+    withSetAmounts,
+} from './workout';
 
 describe('aToZ (LIB-3)', () => {
     it('sorts by title, ignoring case, untitled as "Untitled workout", yours first on a tie', () => {
@@ -50,5 +58,33 @@ describe("a rep step's sets' amounts (BLD-11)", () => {
             name: 'Back squat',
             sets: [{ reps: 8 }, { reps: 6, weight: 70 }],
         });
+    });
+});
+
+describe('a pair of exercises (BLD-19)', () => {
+    const pair: RepStep = {
+        kind: 'reps',
+        reps: 10,
+        name: 'Plank pull-through',
+        exerciseId: 'builtin:plank-pull-through',
+        then: { name: 'Push-up', exerciseId: 'builtin:push-up' },
+    };
+
+    it('names both, the second as it reads after the first', () => {
+        expect(pairedName(pair)).toBe('Plank pull-through + push-up');
+        expect(pairedName({ ...pair, then: { name: 'TRX row' } })).toBe(
+            'Plank pull-through + TRX row'
+        );
+        expect(pairedName({ name: 'Squats' })).toBe('Squats');
+    });
+
+    it("lists a step's exercises, its own then its pair's", () => {
+        expect(stepExercises(pair)).toEqual([
+            { name: 'Plank pull-through', exerciseId: 'builtin:plank-pull-through' },
+            { name: 'Push-up', exerciseId: 'builtin:push-up' },
+        ]);
+        expect(stepExercises({ kind: 'reps', reps: 5, name: 'Dips' })).toEqual([{ name: 'Dips' }]);
+        expect(stepExercises({ kind: 'rest', seconds: 30, name: 'Rest' })).toEqual([]);
+        expect(stepExercises({ ...pair, name: ' ' })).toEqual([]);
     });
 });

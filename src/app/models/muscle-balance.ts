@@ -1,7 +1,7 @@
 import { isStretch } from './built-in-stretches';
 import { Exercise, MUSCLE_LABELS, MuscleGroup } from './exercise';
-import { HistoryEntry } from './history';
-import { allSteps, Workout } from './workout';
+import { HistoryEntry, perExercise } from './history';
+import { allSteps, stepExerciseIds, Workout } from './workout';
 import { ALL_MUSCLES } from './workout-muscles';
 
 /**
@@ -80,7 +80,7 @@ export function setsByMuscle(
 ): Map<MuscleGroup, number> {
     const counts = new Map<MuscleGroup, number>();
     for (const entry of entries) {
-        for (const set of entry.sets ?? []) {
+        for (const set of perExercise(entry.sets ?? [])) {
             const exercise =
                 set.exerciseId && !isStretch(set.exerciseId) ? byId(set.exerciseId) : undefined;
             if (!exercise) {
@@ -228,11 +228,10 @@ function muscleWeights(
     byId: (id: string) => Exercise | undefined
 ): Map<MuscleGroup, number> {
     const weights = new Map<MuscleGroup, number>();
-    for (const step of allSteps(workout)) {
-        const exercise =
-            step.kind === 'rest' || !step.exerciseId || isStretch(step.exerciseId)
-                ? undefined
-                : byId(step.exerciseId);
+    // A pair's two (BLD-19), each its own
+    const ids = allSteps(workout).flatMap(stepExerciseIds);
+    for (const id of ids) {
+        const exercise = isStretch(id) ? undefined : byId(id);
         for (const muscle of exercise?.supportingMuscles ?? []) {
             weights.set(muscle, Math.max(weights.get(muscle) ?? 0, 0.5));
         }

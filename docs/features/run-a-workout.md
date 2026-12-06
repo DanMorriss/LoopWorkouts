@@ -50,6 +50,7 @@
 - As a rep step comes round, **Done swells once**, as it's the user's move now (not with reduced motion). The phone vibrates with the step's alarm, as for any step.
 - **Pressing Done** finishes the set: the full ring stays a moment over the next step's, swelling out as it fades (not with reduced motion), in the same frame as the next step's beep and vibration.
 - The time spent on reps doesn't come off any countdown, but it **counts as time spent** in the history.
+- A **pair** (BLD-19, in [build-a-workout](build-a-workout.md)) is one rep step: the face says "Plank pull-through + push-up", each name a button for its own exercise's details (RUN-9), with the reps and weight they share. One Done logs the set with both, and the history, progress, bests and muscles count it as a set of each, at those reps and weight. The Up next card names both, and opens the first's details.
 
 ### Skipping a step (RUN-12)
 
@@ -153,6 +154,7 @@
 - The Undo bar says "**Swapped to Goblet squat**", with **Undo** to put the step back, until the step ends (then it goes, rather than sitting over Pause); swapped from the rest before it, through that rest and the step. Focus goes back to the (i).
 - **Sets already done stay as they were**, under the old exercise, timed ones included; the history logs each set as the exercise it was done as, so progress, personal bests and the muscles worked count the right one.
 - **The saved workout keeps its own**: changing the reps or weight of a swapped step changes it in this run only. A step can be swapped again, or back.
+- A pair's (BLD-19) **two swap one at a time**: Swap exercise in one name's details swaps just that one, keeping the weight they share. From the Up next card it's the first.
 - The swaps are kept for the tab, so a **reload** carries on with them; a new run starts with none.
 - ✕, Escape or a tap outside close it, swapping nothing, with focus back on what opened the details (the name or the Up next card). Space and Escape are left to the dialog while it's open.
 - If the step ends while the dialog is open (a timed step running out), picking swaps nothing, and the Undo bar says "Back squat has finished, so it wasn't swapped". If the rest ends while the next one's is open, picking swaps it, now it's started.
@@ -302,6 +304,7 @@
 - Given a run of Plank then rest, twice, a second into round 2, when the workout is saved in Create with Side plank for Plank, then the run says Side plank, round 1's set is logged as Plank and round 2's as Side plank, the summary offers no swap to keep, and its Details say "Saved. The workout that's going has the change from here."
 - Given a run, when the workout is saved in Create with a step added, then the run carries on as it was, a reload too, and its Details say "Saved for next time. The workout that's going carries on as it was."
 - Given Push-up then Diamond push-up, when I press Swap on Push-up and search "diamond", then Diamond push-up says "Already in this workout", and can be picked.
+- Given a pair of Plank pull-through and Push-up at 10 reps and 16 kg, then the face says "Plank pull-through + push-up", each name a button; when I press Done, then the set logged is 10 at 16 kg with both; when I swap push-up for Burpee from its name, then it's "Plank pull-through + burpee", still at 16 kg, and the saved workout keeps Push-up.
 
 ## Platform notes
 

@@ -3,6 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActiveRunService } from '../../../shared/run/active-run.service';
 import { WorkoutStore } from '../../../shared/state/workout-store.service';
 import { injectFocusAfterRender } from '../../../shared/focus-after-render';
+import { shownName } from '../../../models/workout';
 
 /**
  * The exercises swapped mid-workout (RUN-11), on the summary: "Swapped Smith machine squat for
@@ -89,8 +90,8 @@ export class SummarySwapsComponent {
     protected readonly lines = computed(() =>
         this.run.swaps().map((swap) => ({
             step: swap.step,
-            was: swap.was.name,
-            now: swap.now.name,
+            was: shownName(swap.was),
+            now: shownName(swap.now),
             answer: this.answers().get(swap.step),
         }))
     );

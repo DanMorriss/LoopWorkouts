@@ -14,6 +14,7 @@ import {
 } from '../shared/testing/fake-sync';
 import { AccountComponent } from './account.component';
 import { SettingsStore } from '../shared/state/settings-store.service';
+import { PRIVACY_NOTICE_DATE } from '../legal/notice-date';
 
 describe('AccountComponent', () => {
     let fixture: ComponentFixture<AccountComponent>;
@@ -528,7 +529,7 @@ describe('AccountComponent', () => {
             await settle();
 
             expect(client.rpc).toHaveBeenCalledWith('give_health_consent', {
-                notice_date: '2026-11-21',
+                notice_date: PRIVACY_NOTICE_DATE,
             });
             expect(notesSwitch().getAttribute('aria-checked')).toBe('true');
             expect(text()).toContain('Agreed on 9 November 2026.');
@@ -584,7 +585,7 @@ describe('AccountComponent', () => {
 
             await toggle();
             expect(client.rpc).toHaveBeenCalledWith('give_body_weight_consent', {
-                notice_date: '2026-11-21',
+                notice_date: PRIVACY_NOTICE_DATE,
             });
             expect(weightSwitch()!.getAttribute('aria-checked')).toBe('true');
             expect(hint()).toBe('For calories burnt. Kept with your account');

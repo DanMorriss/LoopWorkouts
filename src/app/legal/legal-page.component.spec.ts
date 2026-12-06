@@ -42,7 +42,7 @@ describe('the Privacy notice and Terms of use', () => {
         expect(page.textContent).toContain('Loop Workouts is run by Dan Morriss');
         expect(page.textContent).toContain('just after you sign in, we ask once');
         expect(page.textContent).toContain('You can withdraw your consent at any time');
-        expect(page.textContent).toContain('Last updated 21 November 2026');
+        expect(page.textContent).toContain('Last updated 6 December 2026');
         expect(page.querySelector('a[href="https://ico.org.uk/make-a-complaint/"]')).not.toBeNull();
         expect(page.textContent).toContain('Last updated');
     });
@@ -54,7 +54,7 @@ describe('the Privacy notice and Terms of use', () => {
 
         expect(page.querySelector('h2')!.textContent!.trim()).toBe('Terms of use');
         expect(page.textContent).toContain('the law of England and Wales');
-        expect(page.textContent).toContain('Last updated 8 November 2026');
+        expect(page.textContent).toContain('Last updated 6 December 2026');
         page.querySelector<HTMLAnchorElement>('a[href="/privacy?from=terms"]')!.click();
 
         expect(navigate).toHaveBeenCalledWith('/privacy?from=terms', 'in');

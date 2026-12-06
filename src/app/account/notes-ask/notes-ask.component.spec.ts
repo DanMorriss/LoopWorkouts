@@ -9,6 +9,7 @@ import {
 import { provideFakeSyncStarter } from '../../shared/testing/fake-sync';
 import { NOTES_ASKED_KEY } from '../consent.service';
 import { NotesAskComponent } from './notes-ask.component';
+import { PRIVACY_NOTICE_DATE } from '../../legal/notice-date';
 
 @Component({ template: '' })
 class PageComponent {}
@@ -76,7 +77,7 @@ describe('NotesAskComponent (SYN-10)', () => {
         await pressContinue();
 
         expect(client.rpc).toHaveBeenCalledWith('give_health_consent', {
-            notice_date: '2026-11-21',
+            notice_date: PRIVACY_NOTICE_DATE,
         });
         await vi.waitFor(() => expect(dialog()).toBeNull());
     });

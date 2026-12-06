@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { AccountClient } from './account-client';
 import { ConsentService } from './consent.service';
+import { PRIVACY_NOTICE_DATE } from '../legal/notice-date';
 
 describe('ConsentService (SYN-10)', () => {
     let consent: ConsentService;
@@ -35,7 +36,9 @@ describe('ConsentService (SYN-10)', () => {
         answers['give_health_consent'] = given;
 
         expect(await consent.give(client)).toBe(true);
-        expect(rpc).toHaveBeenCalledWith('give_health_consent', { notice_date: '2026-11-21' });
+        expect(rpc).toHaveBeenCalledWith('give_health_consent', {
+            notice_date: PRIVACY_NOTICE_DATE,
+        });
         expect(consent.notesKept()).toBe(true);
 
         expect(await consent.withdraw(client)).toBe(true);
@@ -90,7 +93,7 @@ describe('ConsentService (SYN-10)', () => {
 
             expect(await consent.giveWeight(client)).toBe(true);
             expect(rpc).toHaveBeenCalledWith('give_body_weight_consent', {
-                notice_date: '2026-11-21',
+                notice_date: PRIVACY_NOTICE_DATE,
             });
             expect(consent.weightGiven()).toEqual({ at: 1000, notice: '2026-11-14' });
 

@@ -75,12 +75,16 @@ export class SetupExercises {
         return this.form
             .model()
             .steps.filter((step) => step.key !== stepKey)
-            .flatMap((step) => [
-                ...(this.exerciseFor(step)?.id ?? []),
-                ...(step.kind === 'reps' && step.paired && step.thenExerciseId
-                    ? [step.thenExerciseId]
-                    : []),
-            ]);
+            .flatMap((step) => {
+                const own = this.exerciseFor(step)?.id;
+                // A pair's second too (BLD-19), picked or by its name, as the step's own is
+                const then =
+                    step.kind === 'reps' && step.paired
+                        ? step.thenExerciseId ||
+                          findByName(step.thenName, this.exercises.exercises())?.id
+                        : undefined;
+                return [own, then].filter((id) => !!id) as string[];
+            });
     }
 
     noteFor(exercise: Exercise): string | undefined {
@@ -248,7 +252,8 @@ export class SetupExercises {
     /**
      * The step becomes `replacement`: its name and link, keeping its reps or time, sets and
      * sides, at the weight it was done at last time (each set's own where they vary), or
-     * none. Undo puts the step back as it was. Focus goes back to Swap.
+     * none; a pair (BLD-19) keeps its weight. Undo puts the step back as it was. Focus goes
+     * back to Swap.
      */
     swapFor(replacement: Exercise) {
         const opened = this.swapping();
@@ -268,14 +273,13 @@ export class SetupExercises {
                 ? { ...amount, weight: 0, savedWeight: null }
                 : { ...amount, weight: weightIn(kg, this.form.weightUnit), savedWeight: kg };
         };
+        // A pair's (BLD-19) weight is its second exercise's too, so it stays
+        const reweigh = before.kind === 'reps' && !(before.paired && before.thenName.trim());
         const swapped: StepModel = {
-            ...(before.kind === 'reps' ? weighed(before, 0) : before),
+            ...(reweigh ? weighed(before, 0) : before),
             name: replacement.name,
             exerciseId: replacement.id,
-            setRows:
-                before.kind === 'reps'
-                    ? before.setRows.map((row, set) => weighed(row, set))
-                    : before.setRows,
+            setRows: reweigh ? before.setRows.map((row, set) => weighed(row, set)) : before.setRows,
         };
         this.form.replaceStep(swapped);
         this.undo.offerUndo({

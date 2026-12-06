@@ -1763,6 +1763,25 @@ describe('WorkoutSetupComponent', () => {
             );
         });
 
+        it("says its second is in the workout already, as another step's picker lists it", async () => {
+            await setup();
+            await create({ empty: true });
+            typeName(0, 'Squats');
+            chooseReps(0, '10');
+            await press('Options for Step 1, Squats');
+            await press('Pair Step 1, Squats with another exercise');
+            typeInto(thenBox(0)!, 'Push-ups');
+            await addStep();
+
+            const box = el<HTMLInputElement>('input', steps()[1]);
+            box.focus();
+            typeName(1, 'push-up');
+            const options = Array.from(steps()[1].querySelectorAll('[role="option"]'), (option) =>
+                option.textContent!.replace(/\s+/g, ' ').trim()
+            );
+            expect(options[0]).toContain('Already in this workout');
+        });
+
         it('makes it one exercise again from its menu, focusing the menu', async () => {
             await setup();
             await create({ empty: true });

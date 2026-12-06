@@ -70,7 +70,7 @@
 - Named **"Plank pull-through + push-up"**: the second's first letter in lower case after the first, unless it's an abbreviation such as "TRX row". So it reads in Create's collapsed step, on the run's face, in the outline of its details, and in the history.
 - Saved with a second box left empty, or the step's own unnamed, it's one exercise. The second is linked to its exercise on saving as the step's own is, a name nothing has making one of your own, measured by reps (see [data](data.md)).
 - A kettlebell workout's (PRG-14) step counts as one that uses the kettlebell where either of the two does, and the workout's equipment, muscles and search take in both.
-- Swapping it in Create (BLD-14, from the ⋮) swaps the step's own; Browse on the second box changes that one.
+- Swapping it in Create (BLD-14, from the ⋮) swaps the step's own, keeping the weight, as it's the second's too; Browse on the second box changes that one.
 
 ### Vary each set (BLD-11)
 

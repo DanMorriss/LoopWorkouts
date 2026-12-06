@@ -4,9 +4,10 @@ import type { ServerRecord } from '../../sync/sync-records';
 import { SyncStarter, SyncStatus } from '../../sync/sync-starter.service';
 
 /**
- * A stand-in for the server's records and its sync functions (supabase/schema.sql), for
+ * A stand-in for the server's records and its sync functions (supabase/migrations/), for
  * `fakeAccountClient().rpc`: it keeps what's sent if it's newer, a deletion winning a tie,
- * takes a date more than a minute ahead as now, and gives what's been written since a seq.
+ * takes a date more than a minute ahead as now, and gives what's been written since a seq,
+ * with the highest seq of the deletions pruned (`prune()`).
  * The account keeps notes (SYN-10) unless `consent` is null: without it, an exercise's note
  * isn't kept and a history entry is kept without its note.
  */
@@ -15,6 +16,7 @@ export function fakeSyncServer(
     consent: { at: number; notice: string } | null = { at: now, notice: '2026-11-08' }
 ) {
     let seq = 0;
+    let prunedThrough = 0;
     const records = new Map<string, ServerRecord & { seq: number }>();
     const server = {
         /** The server's clock. */
@@ -53,9 +55,22 @@ export function fakeSyncServer(
             }
             return server.now;
         },
+        /**
+         * Removes the deletions dated before `before`, as `push_records` does with those over
+         * 90 days old.
+         */
+        prune(before: number) {
+            for (const [key, record] of records) {
+                if (record.deleted_at !== null && record.deleted_at < before) {
+                    records.delete(key);
+                    prunedThrough = Math.max(prunedThrough, record.seq);
+                }
+            }
+        },
         pull(after: number, pageSize: number) {
             return {
                 now: server.now,
+                pruned_through: prunedThrough,
                 records: [...records.values()]
                     .filter((record) => record.seq > after)
                     .sort((a, b) => a.seq - b.seq)

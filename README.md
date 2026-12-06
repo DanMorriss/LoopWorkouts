@@ -6,7 +6,7 @@ Loop Workouts is a workout app built around an interval timer (it was called Loo
 
 **Try it:** https://loopworkouts.com
 
-Built with Angular 22 (standalone components, signals and Signal Forms), Angular Material and Tailwind CSS, with Supabase (in Europe) for accounts and sync. The server side is in `supabase/schema.sql`.
+Built with Angular 22 (standalone components, signals and Signal Forms), Angular Material and Tailwind CSS, with Supabase (in Europe) for accounts and sync. The server side is in `supabase/migrations/`.
 
 ## What it does today
 
@@ -112,7 +112,7 @@ src/styles/
   _interaction.scss  Hover and press feedback, and 44px hit areas for small controls
   _type.scss         The two faces, display tracking by size, and small-text tracking
   _dialog.scss, _menu.scss  How dialogs and menus arrive and leave
-supabase/schema.sql  The server side: the records table, the sync and delete-account functions, and consent to keeping notes
+supabase/migrations/ The server side, a migration for each change: the records table, the sync and delete-account functions, consent to keeping notes, and each account's usage
 ```
 
 ## Roadmap

@@ -1,5 +1,6 @@
--- Loop Workouts' server side, in Supabase (see docs/features/backup-and-sync.md, Sync).
--- Run it in the project's SQL editor. It's safe to run again: it replaces what it made.
+-- Loop Workouts' server side, in Supabase (see docs/features/backup-and-sync.md, Sync), as it
+-- was when migrations began: until then it was supabase/schema.sql, run by hand in the SQL
+-- editor, so it's safe to run again. Later changes are the migrations after this one.
 
 -- Every record an account syncs, of every kind, in one table. A deletion is a record with
 -- deleted_at set, kept for good. seq goes up on every write, so a device can fetch

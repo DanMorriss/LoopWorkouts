@@ -190,9 +190,13 @@ const HALF_KNEELING_NEAR = {
 /** A ballistic row's hinge, wide-footed, the bell under the chest. */
 const BALLISTIC_ROW = { hips: [-24, -84], torso: 110, head: 135, stance: 48, legs: FEET } as const;
 
-/** A wood chop's stance, from the front: feet wide, the knees bending forwards. */
+/**
+ * A wood chop's stance, from the front: feet wide, the knees bending forwards, and the elbows
+ * pointing down the body all the way, so they can't fold back as the hands cross it.
+ */
 const WOOD_CHOP_LEGS = {
     kneesForward: 1,
+    elbowsDown: 1,
     legs: [reach(-16, -11.5, 'cw'), reach(16, -11.5, 'ccw')],
 } as const;
 
@@ -3285,7 +3289,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 label: 'Arm long',
                 hold: 200,
                 ms: 1100,
-                pose: { ...STANDING, ...BOTH_HANDS, arms: both(angles(4, 6)) },
+                pose: { ...STANDING, ...BOTH_HANDS, arms: both(angles(20, 14)) },
             },
             {
                 label: 'Curled',

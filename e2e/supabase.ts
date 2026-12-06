@@ -36,7 +36,7 @@ export function signedIn(email: string, now: number): Record<string, string> {
     return { [AUTH_KEY]: JSON.stringify(session(email, now)), welcomed: 'signed-in' };
 }
 
-/** A record as `pull_records` gives it (see supabase/schema.sql). */
+/** A record as `pull_records` gives it (see supabase/migrations/). */
 export interface PulledRecord {
     seq: number;
     kind: string;

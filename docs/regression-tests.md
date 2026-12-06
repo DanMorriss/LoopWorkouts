@@ -1363,7 +1363,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - `POST /auth/v1/otp` → `200 {}` (assert the body's `email`), or `429` for too many.
 - `POST /auth/v1/verify` → `200` with a session (`access_token`, `refresh_token`, `expires_in`, `token_type: "bearer"`, `user: { id, email }`), or `403` for a bad code.
 - `GET /auth/v1/user` → the user.
-- `POST /rest/v1/rpc/pull_records` → `{ "now": <ms>, "records": [...] }` (see `readPage()` in `sync/sync.service.ts` and `supabase/schema.sql`); `POST /rest/v1/rpc/push_records` → a number (the server's time); `POST /rest/v1/rpc/delete_my_account` → `204`.
+- `POST /rest/v1/rpc/pull_records` → `{ "now": <ms>, "records": [...] }` (see `readPage()` in `sync/sync.service.ts` and `supabase/migrations/`); `POST /rest/v1/rpc/push_records` → a number (the server's time); `POST /rest/v1/rpc/delete_my_account` → `204`.
 - `GET /auth/v1/authorize?provider=google…` → abort, or fulfil with a redirect back to `/account#error=access_denied&error_description=…`.
 - An alternative is a test build that provides the fake `ACCOUNT_CLIENT` from `shared/testing/`, but routing exercises the real client, which is what broke last (CSP, redirects).
 
@@ -1680,7 +1680,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Try a tap and a swipe mid page-slide on an iPhone; the summary's drag on an iPhone | REG-GES-01                                           | Manual in Safari                                                                                 |
 | Check the Content-Security-Policy on an iPhone                                     | All P1 tests on the production build                 | Fail on CSP console errors; real Safari manual                                                   |
 | Leaving Create may be slow                                                         | —                                                    | No timing assertions on leaving `/setup`                                                         |
-| Run `supabase/schema.sql` again before deploying the setup                         | —                                                    | Server-side; out of scope with Supabase stubbed                                                  |
+| Apply `supabase/migrations/` before deploying the setup                            | —                                                    | Server-side; out of scope with Supabase stubbed                                                  |
 | Keep the initial load under its 500 kB budget                                      | —                                                    | The build's budget, not e2e                                                                      |
 | Dan to check the exercises' movements; Dumbbell row needs a bench                  | —                                                    | Content decisions; don't assert Swap's exact ranking beyond the documented cases                 |
 | Watch how long CI takes with 2 test workers                                        | —                                                    | Run this pack as its own CI job with its own worker count, so it doesn't add to `ng test`'s time |

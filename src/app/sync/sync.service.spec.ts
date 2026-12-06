@@ -333,6 +333,68 @@ describe('SyncService', () => {
         expect(onServer('workout', kept.id)!.deleted_at).not.toBeNull();
     });
 
+    describe('once deletions it missed are pruned from the account', () => {
+        it('fetches everything again, and removes what was deleted there', async () => {
+            const kept = workouts().addWorkout(newWorkout('Kept'));
+            const gone = workouts().addWorkout(newWorkout('Deleted there'));
+            const changed = workouts().addWorkout(newWorkout('Changed here'));
+            await start();
+            // Fetched back, so this device is past them
+            await sync.sync();
+
+            for (const workout of [gone, changed]) {
+                server.write({
+                    kind: 'workout',
+                    id: workout.id,
+                    updated_at: workout.updatedAt + 1,
+                    deleted_at: workout.updatedAt + 1,
+                    data: null,
+                });
+            }
+            server.prune(Infinity);
+            workouts().updateWorkout(changed.id, newWorkout('Changed here, again'));
+            const pulls = () => client.rpc.mock.calls.filter(([fn]) => fn === 'pull_records');
+            const before = pulls().length;
+            await sync.sync();
+
+            const afters = pulls()
+                .slice(before)
+                .map(([, args]) => (args as { after: number }).after);
+            expect(afters[0]).toBeGreaterThan(0);
+            expect(afters[1]).toBe(0);
+            expect(workouts().findWorkoutById(kept.id)).not.toBeNull();
+            expect(workouts().findWorkoutById(gone.id)).toBeNull();
+            // Changed here since, so it stays, and goes back
+            expect(workouts().findWorkoutById(changed.id)?.title).toBe('Changed here, again');
+            expect(onServer('workout', changed.id)!.deleted_at).toBeNull();
+            // Its deletion isn't sent back, and the next sync fetches only what's new
+            expect(onServer('workout', gone.id)).toBeUndefined();
+            await sync.sync();
+            expect(pulls().at(-1)![1]).not.toMatchObject({ after: 0 });
+            expect(onServer('workout', gone.id)).toBeUndefined();
+        });
+
+        it('keeps notes, which the account removes without a deletion', async () => {
+            const own = exercises().addOwn('Sled push', 'reps');
+            exercises().setNote(own.id, 'Low handles');
+            await start();
+            await sync.sync();
+
+            server.write({
+                kind: 'hidden-exercise',
+                id: 'x',
+                updated_at: 5,
+                deleted_at: 5,
+                data: null,
+            });
+            server.prune(Infinity);
+            server.records.delete(`exercise-note:${own.id}`);
+            await sync.sync();
+
+            expect(exercises().noteFor(own.id)).toBe('Low handles');
+        });
+    });
+
     it('keeps the most recent change, either way', async () => {
         const ours = workouts().addWorkout(newWorkout('Changed here'));
         const theirs = workouts().addWorkout(newWorkout('Changed there'));

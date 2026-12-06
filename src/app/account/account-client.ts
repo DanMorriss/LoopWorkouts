@@ -5,7 +5,7 @@ import { AUTH_STORAGE_KEY } from '../shared/state/auth-storage-key';
 /**
  * Loop Workouts' Supabase project, in Europe. The publishable key is meant to be in the app:
  * what each account can reach is set on the server (row-level security, in
- * supabase/schema.sql). The secret key never goes in the app.
+ * supabase/migrations/). The secret key never goes in the app.
  */
 export const SUPABASE_URL = 'https://cpgacyzlfyskifzhkotu.supabase.co';
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YnL-skDr7iSBsqSqaIbWBg_vE-kGXQa';

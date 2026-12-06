@@ -2,7 +2,14 @@ import { HistoryEntry } from '../models/history';
 import { copyPlan, isWeekPlan, WeekPlan } from '../models/plan';
 import { Profile, readProfile } from '../models/profile';
 import { BodyWeightRecord, readBodyWeightKg } from '../models/weight';
-import { isDeletion, isLibraryOrder, LibraryOrder, readMark, SyncedKind } from '../models/sync';
+import {
+    Deletion,
+    isDeletion,
+    isLibraryOrder,
+    LibraryOrder,
+    readMark,
+    SyncedKind,
+} from '../models/sync';
 import { legacyFavourite } from '../models/workout';
 import { BACKUP_VERSION } from '../shared/backup/backup-file';
 import { CopyToMerge } from '../shared/backup/backup.service';
@@ -33,7 +40,7 @@ export const PROFILE_ID = 'me';
 /** And so is the body weight. */
 export const BODY_WEIGHT_ID = 'me';
 
-/** A record as the server keeps it (see supabase/schema.sql). A deletion has `deleted_at`. */
+/** A record as the server keeps it (see supabase/migrations/). A deletion has `deleted_at`. */
 export interface ServerRecord {
     kind: RecordKind;
     id: string;
@@ -177,20 +184,7 @@ export interface PulledPage {
  * may have taken a date too far ahead as its own time.
  */
 export function readPulled(fetched: readonly unknown[]): PulledPage {
-    const copy: CopyToMerge = {
-        workouts: [],
-        history: [],
-        exercises: [],
-        exerciseNotes: [],
-        hiddenExercises: [],
-        favourites: [],
-        readyMadeChanges: [],
-        libraryOrder: null,
-        plan: null,
-        profile: null,
-        bodyWeight: null,
-        deleted: [],
-    };
+    const copy = emptyCopy();
     const read: ServerRecord[] = [];
     let lastSeq: number | null = null;
     let tooNewAt: number | null = null;
@@ -215,6 +209,74 @@ export function readPulled(fetched: readonly unknown[]): PulledPage {
         }
     }
     return { copy, read, lastSeq, tooNewAt };
+}
+
+/** A copy to merge with nothing in it, to fill. */
+export function emptyCopy(): CopyToMerge {
+    return {
+        workouts: [],
+        history: [],
+        exercises: [],
+        exerciseNotes: [],
+        hiddenExercises: [],
+        favourites: [],
+        readyMadeChanges: [],
+        libraryOrder: null,
+        plan: null,
+        profile: null,
+        bodyWeight: null,
+        deleted: [],
+    };
+}
+
+/**
+ * The keys (`keyOf()`) of rows fetched from the server, readable or not: what's there,
+ * whether or not this version of the app can use it.
+ */
+export function keysOf(fetched: readonly unknown[]): string[] {
+    return fetched.flatMap((item) => {
+        const row = (item ?? {}) as Record<string, unknown>;
+        return typeof row['kind'] === 'string' && typeof row['id'] === 'string'
+            ? [`${row['kind']}:${row['id']}`]
+            : [];
+    });
+}
+
+/**
+ * The kinds a full fetch (`resync`) may find gone, deleted on another device and the deletion
+ * since pruned. Not notes, nor the body weight: withdrawing consent removes them from the
+ * account without a deletion, and each device keeps its own copy. The others are one record
+ * each, never deleted.
+ */
+const PRUNABLE_KINDS: readonly RecordKind[] = [
+    'workout',
+    'history',
+    'exercise',
+    'hidden-exercise',
+    'ready-made-favourite',
+    'ready-made-change',
+];
+
+/**
+ * After fetching everything (`resync`), the records here that were sent or fetched before
+ * (`seen` has their mark) and haven't changed since, but aren't on the server any more: they
+ * were deleted elsewhere and the deletion pruned. Given as deletions, dated when each last
+ * changed, so merging them removes just those.
+ */
+export function goneFrom(
+    server: ReadonlySet<string>,
+    here: readonly ServerRecord[],
+    seen: Readonly<Record<string, string>>
+): Deletion[] {
+    return here.flatMap((record) =>
+        record.deleted_at === null &&
+        record.updated_at > 0 &&
+        PRUNABLE_KINDS.includes(record.kind) &&
+        !server.has(keyOf(record)) &&
+        seen[keyOf(record)] === markOf(record)
+            ? [{ kind: record.kind as SyncedKind, id: record.id, deletedAt: record.updated_at }]
+            : []
+    );
 }
 
 function readRecord(row: Record<string, unknown>): ServerRecord | null {

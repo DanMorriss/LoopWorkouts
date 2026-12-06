@@ -11,7 +11,10 @@ import { SyncClock } from '../shared/state/sync-clock.service';
 import {
     changedSince,
     CopyHere,
+    emptyCopy,
+    goneFrom,
     keyOf,
+    keysOf,
     markOf,
     readPulled,
     recordsHere,
@@ -231,11 +234,17 @@ export class SyncService {
     /**
      * Fetches what's been written to the account since `state.seq` and merges it in. Gives
      * whether some of it was written by a newer version of the app: that's fetched again
-     * next time, until the app's updated.
+     * next time, until the app's updated. If deletions this device hadn't fetched have been
+     * pruned from the account (it's fetched only up to a seq below `pruned_through`), it
+     * fetches everything instead, and then removes what it had synced before that isn't there
+     * any more (`forgetGone()`).
      */
     private async pull(client: AccountClient, state: SyncState): Promise<boolean> {
         let tooNewAt: number | null = null;
         let after = state.seq;
+        // Everything's fetched from the start, so what isn't fetched isn't there
+        let everything = after === 0;
+        const onServer = new Set<string>();
         for (;;) {
             const sentAt = Date.now();
             const { data, error } = await client.rpc('pull_records', {
@@ -249,6 +258,15 @@ export class SyncService {
             this.clock.heard(page.now, sentAt, Date.now());
             if (state !== this.state) {
                 return false;
+            }
+            if (!everything && after < page.prunedThrough) {
+                everything = true;
+                after = 0;
+                tooNewAt = null;
+                continue;
+            }
+            if (everything) {
+                keysOf(page.records).forEach((key) => onServer.add(key));
             }
             const pulled = readPulled(page.records);
             // Notes the account doesn't keep come back without them: the device's stay
@@ -270,9 +288,41 @@ export class SyncService {
                 tooNewAt = Math.min(tooNewAt ?? Infinity, pulled.tooNewAt);
             }
             after = pulled.lastSeq ?? after;
+            // Fetched everything there is, so it's past what was pruned
+            if (everything && page.records.length < PULL_PAGE_SIZE) {
+                after = Math.max(after, page.prunedThrough);
+            }
             state.seq = tooNewAt === null ? after : Math.min(after, tooNewAt - 1);
             if (page.records.length < PULL_PAGE_SIZE) {
+                if (everything) {
+                    this.forgetGone(state, onServer);
+                }
                 return tooNewAt !== null;
+            }
+        }
+    }
+
+    /**
+     * After fetching everything, removes what was synced before and hasn't changed here since,
+     * but isn't on the server: it was deleted on another device, and the deletion pruned. What
+     * was changed here since is sent instead. Each removal leaves a deletion here, already
+     * synced, and what's in neither place is forgotten from `seen`.
+     */
+    private forgetGone(state: SyncState, onServer: ReadonlySet<string>) {
+        const gone = goneFrom(onServer, recordsHere(this.copyHere()), state.seen);
+        if (gone.length > 0) {
+            this.backup.merge({ ...emptyCopy(), deleted: gone });
+        }
+        const here = new Map(
+            recordsHere(this.copyHere()).map((record) => [keyOf(record), markOf(record)])
+        );
+        for (const deletion of gone) {
+            const key = keyOf(deletion);
+            state.seen[key] = here.get(key) ?? state.seen[key];
+        }
+        for (const key of Object.keys(state.seen)) {
+            if (!onServer.has(key) && !here.has(key)) {
+                delete state.seen[key];
             }
         }
     }
@@ -339,12 +389,18 @@ function hasNotes({ exerciseNotes, history }: Pick<CopyHere, 'exerciseNotes' | '
 }
 
 /** A page of `pull_records()`. */
-function readPage(data: unknown): { now: number; records: unknown[] } {
+function readPage(data: unknown): { now: number; records: unknown[]; prunedThrough: number } {
     const page = (data ?? {}) as Record<string, unknown>;
     if (!Number.isSafeInteger(page['now']) || !Array.isArray(page['records'])) {
         throw new Error('Not a page of records');
     }
-    return { now: page['now'] as number, records: page['records'] };
+    return {
+        now: page['now'] as number,
+        records: page['records'],
+        prunedThrough: Number.isSafeInteger(page['pruned_through'])
+            ? (page['pruned_through'] as number)
+            : 0,
+    };
 }
 
 function loadState(user: string): SyncState {

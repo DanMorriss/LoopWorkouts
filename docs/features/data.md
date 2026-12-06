@@ -227,7 +227,7 @@ Kept by Supabase's client while you're signed in (SYN-3): the sign-in tokens and
 
 ### `sync`: what's been synced
 
-While signed in (SYN-3): the account's user id, the last `seq` fetched from the server, each record's last change sent or fetched (`"workout:<id>": "<updatedAt>"`, or `"d<deletedAt>"` for a deletion), so only what's changed since is sent, and `notes`, whether notes went with what was last sent (SYN-10): false once something's sent without them, so they're all sent once the account keeps them (missing, from before 2026-11-21, is true). Signing out removes it.
+While signed in (SYN-3): the account's user id, the last `seq` fetched from the server, each record's last change sent or fetched (`"workout:<id>": "<updatedAt>"`, or `"d<deletedAt>"` for a deletion), so only what's changed since is sent (after fetching everything because deletions were pruned from the account, what it lists that's on neither the server nor here is dropped), and `notes`, whether notes went with what was last sent (SYN-10): false once something's sent without them, so they're all sent once the account keeps them (missing, from before 2026-11-21, is true). Signing out removes it.
 
 ### `synced-at`: when this device last synced
 

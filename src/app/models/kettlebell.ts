@@ -20,13 +20,19 @@ export type EquipmentOf = (
  * weight. Empty for any other workout, e.g. one with a barbell, or dumbbells and a swing.
  */
 export function kettlebellSteps(
-    steps: readonly Pick<Step, 'kind' | 'exerciseId'>[],
+    steps: readonly (Pick<Step, 'kind' | 'exerciseId'> & Pick<RepStep, 'then'>)[],
     equipmentOf: EquipmentOf
 ): ReadonlySet<number> {
+    // Each step's exercises that are known: a pair's two (BLD-19), or its one
     const exercises = steps.map((step) =>
-        step.exerciseId === undefined ? undefined : equipmentOf(step.exerciseId)
+        [step.exerciseId, step.kind === 'reps' ? step.then?.exerciseId : undefined].flatMap(
+            (id) => {
+                const exercise = id === undefined ? undefined : equipmentOf(id);
+                return exercise ? [exercise] : [];
+            }
+        )
     );
-    const known = exercises.filter((exercise) => exercise !== undefined);
+    const known = exercises.flat();
     const isKettlebellWorkout =
         known.some(({ equipment }) => equipment.includes('kettlebell')) &&
         known.every((exercise) => canDoWith(exercise, ['kettlebell']));
@@ -34,13 +40,14 @@ export function kettlebellSteps(
         return new Set();
     }
     return new Set(
-        steps.flatMap((step, i) => {
-            const exercise = exercises[i];
-            return step.kind === 'reps' &&
-                exercise?.equipment.some((need) => optionsOf(need).includes('kettlebell'))
+        steps.flatMap((step, i) =>
+            step.kind === 'reps' &&
+            exercises[i].some((exercise) =>
+                exercise.equipment.some((need) => optionsOf(need).includes('kettlebell'))
+            )
                 ? [i]
-                : [];
-        })
+                : []
+        )
     );
 }
 

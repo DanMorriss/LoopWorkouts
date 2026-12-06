@@ -15,6 +15,7 @@ import {
     MAX_SWITCH_SECONDS,
     RunSides,
     DEFAULT_RUN_SIDES,
+    isPairedExercise,
     RepSetAmount,
     RepStep,
     ReadyMadeWorkout,
@@ -972,6 +973,7 @@ function copyStep(step: Step, rounds: number): Step {
               ...link,
               ...eachSide,
               ...(copySets(step, rounds) as Pick<RepStep, 'sets'>),
+              ...copyPair(step),
           }
         : {
               kind: step.kind,
@@ -983,6 +985,23 @@ function copyStep(step: Step, rounds: number): Step {
           };
 }
 
+/**
+ * A rep step's pair (BLD-19), copied with just its own fields, or nothing if it has none or
+ * it isn't usable, leaving the step one exercise.
+ */
+function copyPair(step: RepStep): Pick<RepStep, 'then'> {
+    const then: unknown = step.then;
+    if (!isPairedExercise(then)) {
+        return {};
+    }
+    return {
+        then: {
+            name: then.name,
+            ...(then.exerciseId === undefined ? {} : { exerciseId: then.exerciseId }),
+        },
+    };
+}
+
 /** Whether two workouts are the same apart from their ids. */
 function sameWorkout(a: Workout, b: Workout): boolean {
     // By what the steps are, not the exercises they happen to be linked to
@@ -992,10 +1011,16 @@ function sameWorkout(a: Workout, b: Workout): boolean {
                 block.kind === 'group'
                     ? {
                           ...block,
-                          steps: block.steps.map((step) => ({
-                              ...copyStep(step, block.rounds),
-                              exerciseId: undefined,
-                          })),
+                          steps: block.steps.map((step) => {
+                              const copy = copyStep(step, block.rounds);
+                              return {
+                                  ...copy,
+                                  exerciseId: undefined,
+                                  ...(copy.kind === 'reps' && copy.then
+                                      ? { then: { name: copy.then.name } }
+                                      : {}),
+                              };
+                          }),
                       }
                     : block
             )

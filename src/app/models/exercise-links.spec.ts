@@ -243,3 +243,80 @@ describe('exerciseUsage', () => {
         expect(exerciseUsage('sled', [], [entry(undefined)]).inHistory).toBe(false);
     });
 });
+
+describe('a pair of exercises (BLD-19)', () => {
+    it("links a rep step's pair by its name too, making one of your own measured by reps", () => {
+        const exercises = finder();
+
+        const [linked] = linkSteps(
+            [{ kind: 'reps', reps: 10, name: 'Squats', then: { name: 'Hop and stick' } }],
+            exercises
+        );
+
+        expect(linked).toEqual({
+            kind: 'reps',
+            reps: 10,
+            name: 'Squats',
+            exerciseId: 'builtin:back-squat',
+            then: { name: 'Hop and stick', exerciseId: 'own-1' },
+        });
+        expect(exercises.made).toEqual([['Hop and stick', 'reps']]);
+    });
+
+    it("links a logged pair's second exercise, keeping one already linked", () => {
+        const [first, second] = linkSets(
+            [
+                { round: 0, step: 0, name: 'Squats', reps: 10, then: { name: 'Push-ups' } },
+                {
+                    round: 0,
+                    step: 0,
+                    name: 'Squats',
+                    reps: 10,
+                    exerciseId: 'builtin:back-squat',
+                    then: { name: 'Push-ups', exerciseId: 'kept' },
+                },
+            ],
+            finder()
+        );
+
+        expect(first).toEqual(
+            expect.objectContaining({
+                exerciseId: 'builtin:back-squat',
+                then: { name: 'Push-ups', exerciseId: 'builtin:push-up' },
+            })
+        );
+        expect(second).toEqual(
+            expect.objectContaining({ then: { name: 'Push-ups', exerciseId: 'kept' } })
+        );
+    });
+
+    it('counts an exercise as used where it is the second of a pair', () => {
+        const workout = makeWorkout({
+            steps: [
+                {
+                    kind: 'reps',
+                    reps: 10,
+                    name: 'Squats',
+                    exerciseId: 'builtin:back-squat',
+                    then: { name: 'Push-ups', exerciseId: 'builtin:push-up' },
+                },
+            ],
+        });
+        const entry = {
+            sets: [
+                {
+                    round: 0,
+                    step: 0,
+                    name: 'Squats',
+                    reps: 10,
+                    then: { name: 'Push-ups', exerciseId: 'builtin:push-up' },
+                },
+            ],
+        } as HistoryEntry;
+
+        expect(exerciseUsage('builtin:push-up', [workout], [entry])).toEqual({
+            workouts: [workout],
+            inHistory: true,
+        });
+    });
+});

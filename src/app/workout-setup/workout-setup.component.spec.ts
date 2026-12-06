@@ -16,6 +16,7 @@ import {
     Block,
     MAX_HEADINGS,
     MAX_STEPS,
+    RepStep,
     Step,
     UNTIL_STOPPED,
     Workout,
@@ -1733,6 +1734,68 @@ describe('WorkoutSetupComponent', () => {
         });
     });
 
+    describe('a pair of exercises (BLD-19)', () => {
+        const thenBox = (step: number) =>
+            steps()[step].querySelector<HTMLInputElement>('[id$="-then-name"]');
+
+        it("pairs a rep step from its menu, focusing the second's box, and saves both", async () => {
+            await setup();
+            await create({ empty: true });
+            typeName(0, 'Plank pull-through');
+            chooseReps(0, '10');
+            expect(thenBox(0)).toBeNull();
+
+            await press('Options for Step 1, Plank pull-through');
+            await press('Pair Step 1, Plank pull-through with another exercise');
+            await new Promise((done) => requestAnimationFrame(done));
+
+            expect(document.activeElement).toBe(thenBox(0));
+            typeInto(thenBox(0)!, 'Push-ups');
+            expect(button('Options for Step 1, Plank pull-through + push-ups')).toBeTruthy();
+            await submit();
+            const [step] = allSteps(store.workouts()[0]);
+            expect(step).toEqual(
+                expect.objectContaining({
+                    name: 'Plank pull-through',
+                    exerciseId: 'builtin:plank-pull-through',
+                    then: { name: 'Push-ups', exerciseId: 'builtin:push-up' },
+                })
+            );
+        });
+
+        it('makes it one exercise again from its menu, focusing the menu', async () => {
+            await setup();
+            await create({ empty: true });
+            typeName(0, 'Squats');
+            chooseReps(0, '10');
+            await press('Options for Step 1, Squats');
+            await press('Pair Step 1, Squats with another exercise');
+            typeInto(thenBox(0)!, 'Push-ups');
+
+            await press('Options for Step 1, Squats + push-ups');
+            await press('Make Step 1, Squats + push-ups one exercise again');
+            await new Promise((done) => requestAnimationFrame(done));
+
+            expect(thenBox(0)).toBeNull();
+            expect(document.activeElement?.id).toMatch(/-menu$/);
+            await submit();
+            expect(allSteps(unlinkedWorkout(store.workouts()[0])!)).toEqual([reps(10, 'Squats')]);
+        });
+
+        it('opens a saved pair named as both, with its second exercise in its box', async () => {
+            await setup();
+            const saved = store.addWorkout({
+                ...savedWorkout,
+                blocks: eachAGroup([{ ...(reps(8, 'Squats') as RepStep), then: { name: 'Hops' } }]),
+            });
+            queryParamMap.next(convertToParamMap({ editId: saved.id }));
+            await create();
+
+            await press('Step 1, Squats + hops, 8 reps');
+            expect(thenBox(0)?.value).toBe('Hops');
+        });
+    });
+
     describe('headings (BLD-13)', () => {
         const headingBox = (step: number) => el<HTMLInputElement>('input', steps()[step]);
 
@@ -2673,6 +2736,27 @@ describe('WorkoutSetupComponent', () => {
                 expect(el('.browse__hint').textContent!.trim()).toBe('Pick one for step 1.');
                 expect(cardNames()).toContain('Back squat');
                 expect(document.activeElement).toBe(el('.browse__title'));
+            });
+
+            it("fills in a pair's second exercise from its own Browse (BLD-19)", async () => {
+                await setup();
+                await create({ empty: true });
+                typeName(0, 'Squats');
+                chooseReps(0, '10');
+                await press('Options for Step 1, Squats');
+                await press('Pair Step 1, Squats with another exercise');
+                await press('Browse exercises to pair with step 1');
+
+                typeInto(el('#browse-search'), 'push-up');
+                pickCard('Push-up');
+                await fixture.whenStable();
+
+                expect(el<HTMLInputElement>('[id$="-then-name"]', steps()[0]).value).toBe(
+                    'Push-up'
+                );
+                expect(document.activeElement?.id).toMatch(/-then-browse$/);
+                // The step's own stays as it was
+                expect(el<HTMLInputElement>('[id$="-name"]', steps()[0]).value).toBe('Squats');
             });
 
             it("starts a new step at 10 reps, so it isn't skipped at 0", async () => {

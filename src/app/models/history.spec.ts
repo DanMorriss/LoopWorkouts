@@ -1,4 +1,11 @@
-import { LoggedSet, repSetsOfStep, setChanges, withSetChanges } from './history';
+import {
+    isLoggedSet,
+    LoggedSet,
+    perExercise,
+    repSetsOfStep,
+    setChanges,
+    withSetChanges,
+} from './history';
 
 describe('correcting sets', () => {
     const lunge = (side: 'left' | 'right', reps: number, weight?: number): LoggedSet => ({
@@ -48,5 +55,47 @@ describe('correcting sets', () => {
             lunge('right', 10),
             sets[5],
         ]);
+    });
+});
+
+describe('a pair of exercises (BLD-19)', () => {
+    const pair: LoggedSet = {
+        round: 0,
+        step: 3,
+        set: 1,
+        side: 'left',
+        name: 'Plank pull-through',
+        reps: 10,
+        weight: 16,
+        exerciseId: 'builtin:plank-pull-through',
+        then: { name: 'Push-up', exerciseId: 'builtin:push-up' },
+    };
+
+    it('makes each pair two sets, one for each exercise, and leaves the rest', () => {
+        const plank: LoggedSet = { round: 0, step: 0, name: 'Plank', seconds: 30 };
+
+        expect(perExercise([plank, pair])).toEqual([
+            plank,
+            pair,
+            {
+                round: 0,
+                step: 3,
+                set: 1,
+                side: 'left',
+                name: 'Push-up',
+                reps: 10,
+                weight: 16,
+                exerciseId: 'builtin:push-up',
+            },
+        ]);
+    });
+
+    it('reads a saved pair, and not a broken one or one on a timed set', () => {
+        expect(isLoggedSet(pair)).toBe(true);
+        expect(isLoggedSet({ ...pair, then: { name: '' } })).toBe(false);
+        expect(isLoggedSet({ ...pair, then: 'Push-up' })).toBe(false);
+        expect(
+            isLoggedSet({ round: 0, step: 0, name: 'Plank', seconds: 30, then: { name: 'Hop' } })
+        ).toBe(false);
     });
 });

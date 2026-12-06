@@ -47,6 +47,17 @@ describe('kettlebell workouts (PRG-14)', () => {
             // A goblet squat alone could be with a dumbbell
             expect(kettlebellSteps([rep('goblet', 10)], equipmentOf).size).toBe(0);
         });
+
+        it("counts both of a pair's exercises (BLD-19)", () => {
+            const pair = (first: string, then: string): RepStep => ({
+                ...rep(first, 10),
+                then: { name: then, exerciseId: then },
+            });
+            // A bridge, then a swing: a kettlebell step
+            expect([...kettlebellSteps([pair('bridge', 'swing')], equipmentOf)]).toEqual([0]);
+            // A swing, then a curl, needs dumbbells too
+            expect(kettlebellSteps([pair('swing', 'curl')], equipmentOf).size).toBe(0);
+        });
     });
 
     describe('withMyKettlebell', () => {

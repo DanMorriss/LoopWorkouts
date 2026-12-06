@@ -64,6 +64,58 @@ export interface RepStep {
      * reads as a whole one. Missing for every set alike.
      */
     sets?: RepSetAmount[];
+    /**
+     * A second exercise done with it as a pair (BLD-19): each rep is this step's exercise, then
+     * this one, with one Done for both, e.g. a plank pull-through, then a push-up. They share
+     * the step's reps, weight, each side and sets. Missing for one exercise.
+     */
+    then?: PairedExercise;
+}
+
+/** The second exercise of a pair (BLD-19), named and linked as a step's own exercise is. */
+export interface PairedExercise {
+    /** Not empty. */
+    name: string;
+    /** Linked by its name when the workout is saved, as a step's own is (`linkSteps()`). */
+    exerciseId?: string;
+}
+
+/**
+ * The exercises a step is, first its own, then its pair's (BLD-19): one or two, or none for a
+ * rest or an unnamed step.
+ */
+export function stepExercises(step: Step): PairedExercise[] {
+    if (step.kind === 'rest' || step.name.trim() === '') {
+        return [];
+    }
+    const own = { name: step.name, ...(step.exerciseId ? { exerciseId: step.exerciseId } : {}) };
+    return step.kind === 'reps' && step.then ? [own, step.then] : [own];
+}
+
+/** A step's name as shown, with its pair's (BLD-19): "Plank pull-through + push-up". */
+export function pairedName(step: Pick<RepStep, 'name' | 'then'>): string {
+    return step.then ? `${step.name.trim()} + ${lowerFirst(step.then.name.trim())}` : step.name;
+}
+
+/** "Push-up" as it reads after another name, "push-up"; a name in capitals stays as it is. */
+function lowerFirst(name: string): string {
+    const second = name.charAt(1);
+    return second && second === second.toUpperCase() && second !== second.toLowerCase()
+        ? name
+        : name.charAt(0).toLowerCase() + name.slice(1);
+}
+
+/** Whether a saved value is a usable pair (BLD-19): a name, and any exercise linked. */
+export function isPairedExercise(value: unknown): value is PairedExercise {
+    if (typeof value !== 'object' || value === null) {
+        return false;
+    }
+    const pair = value as Record<string, unknown>;
+    return (
+        typeof pair['name'] === 'string' &&
+        pair['name'].trim() !== '' &&
+        (pair['exerciseId'] === undefined || typeof pair['exerciseId'] === 'string')
+    );
 }
 
 /** One step of a round. */

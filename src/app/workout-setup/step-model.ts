@@ -53,6 +53,15 @@ export interface StepModel {
     /** A row for each set while `vary` is on, as many as `sets`; empty while it's off. */
     setRows: SetRowModel[];
     /**
+     * A rep step done as a pair (BLD-19): its second exercise's box is showing. Its name and
+     * exercise are kept while it's off, so turning it back on finds them.
+     */
+    paired: boolean;
+    /** The pair's second exercise's name, as `name` is the step's own. */
+    thenName: string;
+    /** The pair's second exercise, as `exerciseId` is the step's own: '' if none is picked. */
+    thenExerciseId: string;
+    /**
      * The key of the superset it's in, whose row it follows with the superset's other steps,
      * or 0 for none. Its `sets` are the superset's rounds, kept the same as they change.
      */
@@ -390,6 +399,14 @@ export function toStep(model: StepModel & { kind: StepKind }, unit: WeightUnit):
               ...(step.weight > 0 ? { weight: savedWeight(step, unit) } : {}),
               ...(step.exerciseId ? { exerciseId: step.exerciseId } : {}),
               ...eachSide,
+              ...(step.paired && step.thenName.trim()
+                  ? {
+                        then: {
+                            name: step.thenName.trim(),
+                            ...(step.thenExerciseId ? { exerciseId: step.thenExerciseId } : {}),
+                        },
+                    }
+                  : {}),
           }
         : {
               kind: step.kind,

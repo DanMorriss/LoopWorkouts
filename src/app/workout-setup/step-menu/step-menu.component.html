@@ -77,6 +77,32 @@
                 }}
             </button>
         }
+        <!-- A second exercise, each rep being both (BLD-19), or back to one -->
+        @if (kind === 'reps') {
+            @if (step().value().paired) {
+                <button
+                    type="button"
+                    class="menu__item"
+                    [id]="'step-' + key + '-unpair'"
+                    [attr.aria-label]="'Make ' + title + ' one exercise again'"
+                    (click)="closeAnd(() => exercises.unpair(key, setup.text.stepNumber(i)))"
+                >
+                    <mat-icon aria-hidden="true">link_off</mat-icon>
+                    One exercise
+                </button>
+            } @else {
+                <button
+                    type="button"
+                    class="menu__item"
+                    [id]="'step-' + key + '-pair'"
+                    [attr.aria-label]="'Pair ' + title + ' with another exercise'"
+                    (click)="closeAnd(() => exercises.pair(key))"
+                >
+                    <mat-icon aria-hidden="true">link</mat-icon>
+                    Pair with another
+                </button>
+            }
+        }
         <!-- Only where it can move: a step on its own has nowhere to go -->
         @if (steps.canMove(i, -1) || steps.canMove(i, 1)) {
             <button

@@ -97,6 +97,8 @@ export interface WeekBest {
     /** "up from 95 kg × 5", or empty where there was nothing to beat. */
     was: string;
     spoken: string;
+    /** When it was set. */
+    at: number;
 }
 
 export function describeWeek(week: ExerciseWeek, unit: WeightUnit, locale: string): WeekLine {
@@ -124,6 +126,7 @@ export function describeWeek(week: ExerciseWeek, unit: WeightUnit, locale: strin
                 text: line.text,
                 was: was ? `up from ${was.text}` : '',
                 spoken: `New best, ${line.label.toLowerCase()}: ${line.spoken}${was ? `, up from ${was.spoken}` : ''}`,
+                at: line.at,
             };
         }),
     };

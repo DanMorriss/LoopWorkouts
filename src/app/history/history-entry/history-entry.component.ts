@@ -19,6 +19,7 @@ import { HistoryStore } from '../../shared/state/history-store.service';
 import {
     describeRounds,
     describeSets,
+    endedEarly,
     entryName,
     formatDuration,
     sectionsOf,
@@ -67,7 +68,6 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
         '[id]': "'entry-' + entry().id",
         // Focusable from code only, for arriving from the workout summary
         tabindex: '-1',
-        '[class.entry--stopped]': "entry().outcome === 'stopped'",
         '[class.entry--highlighted]': 'highlighted()',
         '[class.entry--menu-open]': 'menuOpen()',
         '[class.entry--editing]': 'editing() || changingSets()',
@@ -108,6 +108,8 @@ export class HistoryEntryComponent {
     protected readonly name = computed(() => entryName(this.entry()));
     protected readonly duration = computed(() => formatDuration(this.entry().activeSeconds));
     protected readonly rounds = computed(() => describeRounds(this.entry()));
+    /** Stopped before its rounds or time limit were done, which its rounds line says too. */
+    protected readonly endedEarly = computed(() => endedEarly(this.entry()));
     /** About how many calories it burnt (CAL-1), with a body weight given. */
     protected readonly burnt = computed(() => this.calories.describe(this.entry()));
     /** About how many more it burns over the next day, after it (CAL-7); null under 5. */

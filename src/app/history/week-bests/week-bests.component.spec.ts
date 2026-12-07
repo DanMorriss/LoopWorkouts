@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HistoryEntry, LoggedSet } from '../../models/history';
@@ -78,10 +79,15 @@ describe('WeekBestsComponent (PRG-13)', () => {
         expect(texts('.bests__label')).toEqual(['Heaviest', 'Most reps']);
         expect(texts('.bests__value')).toEqual(['60 kg × 10', '60 kg × 8']);
         expect(texts('.bests__was')).toEqual(['up from 55 kg × 12', 'up from 70 kg × 6']);
-        expect(texts('.bests__name')).toEqual(['Back squat', 'Bench press']);
+        // With the day each was set: yesterday's, and the day before's by its weekday
+        const twoDaysAgo = formatDate(NOW - 2 * DAY, 'EEEE', 'en-US');
+        expect(texts('.bests__name')).toEqual([
+            'Back squat · Yesterday',
+            `Bench press · ${twoDaysAgo}`,
+        ]);
         expect(texts('.bests__tile .sr-only')).toEqual([
-            'New best, heaviest: 60 kg for 10 reps, up from 55 kg for 12 reps, Back squat',
-            'New best, most reps: 8 reps at 60 kg, up from 6 reps at 70 kg, Bench press',
+            'New best, heaviest: 60 kg for 10 reps, up from 55 kg for 12 reps, Back squat, Yesterday',
+            `New best, most reps: 8 reps at 60 kg, up from 6 reps at 70 kg, Bench press, ${twoDaysAgo}`,
         ]);
         expect(el().querySelector('.bests__tile')!.getAttribute('href')).toBe(
             '/exercises/back-squat?from=progress'

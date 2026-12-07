@@ -25,6 +25,32 @@ export function markText(mark: Mark, unit: WeightUnit): string {
  * e.g. "3 rounds", "ended in round 3 of 5", "12 rounds · until stopped"; with a time limit,
  * "7 rounds + 3 in 20:00", or "4 rounds · stopped before 20:00"
  */
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The day `time` is in, on the device's calendar, e.g. "2026-10-18". */
+export function dayKey(time: number): string {
+    const date = new Date(time);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** "Today" or "Yesterday" for a time in either, as of `now`; null for any other day. */
+export function recentDayName(time: number, now: number): 'Today' | 'Yesterday' | null {
+    const key = dayKey(time);
+    return key === dayKey(now) ? 'Today' : key === dayKey(now - DAY_MS) ? 'Yesterday' : null;
+}
+
+/**
+ * Whether it was stopped before its rounds or its time limit were done: not one that runs
+ * until stopped, where stopping is how it ends.
+ */
+export function endedEarly(entry: HistoryEntry): boolean {
+    return (
+        entry.outcome === 'stopped' &&
+        (entry.timeLimitSeconds !== undefined || entry.totalRounds !== 0)
+    );
+}
+
 export function describeRounds(entry: HistoryEntry): string {
     const rounds = (n: number) => counted(n, 'round');
     if (entry.timeLimitSeconds !== undefined) {

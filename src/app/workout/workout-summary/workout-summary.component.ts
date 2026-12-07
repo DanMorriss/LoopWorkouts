@@ -12,7 +12,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { form, FormField, maxLength } from '@angular/forms/signals';
-import { MatIconModule } from '@angular/material/icon';
 import { MAX_NOTE_LENGTH } from '../../models/history';
 import { isActiveRest } from '../../models/active-rest';
 import { stretchOffer } from '../../models/stretch-routine';
@@ -33,6 +32,7 @@ import { SummarySwapsComponent } from './summary-swaps/summary-swaps.component';
 import { SheetDrag } from '../../shared/sheet-drag';
 import { SummaryStatsComponent } from './summary-stats/summary-stats.component';
 import { SummaryBestsComponent } from './summary-bests/summary-bests.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * How the workout went, once it's finished or ended with End workout: the time, rounds and
@@ -49,7 +49,7 @@ import { SummaryBestsComponent } from './summary-bests/summary-bests.component';
         BodyMapComponent,
         CdkTrapFocus,
         FormField,
-        MatIconModule,
+        IconComponent,
         NgTemplateOutlet,
         SummaryCopyComponent,
         SummarySetsComponent,

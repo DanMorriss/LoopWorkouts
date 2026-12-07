@@ -9,7 +9,6 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { ExerciseDetailsDialogComponent } from '../shared/components/exercise-details-dialog/exercise-details-dialog.component';
 import { SwapExerciseDialogComponent } from '../shared/components/swap-exercise-dialog/swap-exercise-dialog.component';
@@ -34,6 +33,7 @@ import { LaterPicks } from './later-picks';
 import { tourWorkoutPage } from './workout-tour';
 import { WorkoutView } from './workout-view';
 import { Exercise } from '../models/exercise';
+import { IconComponent } from '../shared/components/icon/icon.component';
 
 /** What opened an exercise's details: its name on the face, or paused, or the Up next card. */
 type DetailsFrom = 'face' | 'paused' | 'card';
@@ -51,7 +51,7 @@ const SPACE_HANDLED_BY =
     selector: 'app-workout',
     imports: [
         RouterLink,
-        MatIconModule,
+        IconComponent,
         SoundPromptComponent,
         WorkoutSummaryComponent,
         LastSetDialogComponent,

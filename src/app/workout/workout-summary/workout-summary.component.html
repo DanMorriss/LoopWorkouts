@@ -120,7 +120,7 @@
                 [attr.aria-label]="'Stretch what you worked, ' + offer.time.spoken"
                 (click)="startStretches(offer.workout)"
             >
-                <mat-icon aria-hidden="true">self_improvement</mat-icon>
+                <app-icon>self_improvement</app-icon>
                 Stretch · {{ offer.time.short }}
             </button>
             @if (finished()) {
@@ -137,13 +137,13 @@
                 "
                 (click)="leave('done')"
             >
-                <mat-icon aria-hidden="true">check</mat-icon>
+                <app-icon>check</app-icon>
                 Done
             </button>
         </ng-template>
         @if (!finished()) {
             <button type="button" class="btn-pill summary__back" (click)="leave('back')">
-                <mat-icon aria-hidden="true">arrow_back</mat-icon>
+                <app-icon>arrow_back</app-icon>
                 Back to workout
             </button>
         }

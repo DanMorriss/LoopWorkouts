@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { BodyMapComponent } from '../../shared/components/body-map/body-map.component';
 import { builtInWorkoutEquipment } from '../../models/built-in-workouts';
 import { canDoWith, MUSCLE_LABELS, MuscleGroup } from '../../models/exercise';
@@ -14,6 +13,7 @@ import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { AddToPlanDialogComponent } from '../../shared/components/add-to-plan-dialog/add-to-plan-dialog.component';
 import { injectFocusAfterRender } from '../../shared/focus-after-render';
 import { injectPlanOnDays } from '../../shared/plan-on-days';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * At the foot of the Plan page: what the week's planned workouts work, on the body map; then
@@ -24,7 +24,7 @@ import { injectPlanOnDays } from '../../shared/plan-on-days';
  */
 @Component({
     selector: 'app-plan-muscles',
-    imports: [AddToPlanDialogComponent, BodyMapComponent, MatIconModule],
+    imports: [AddToPlanDialogComponent, BodyMapComponent, IconComponent],
     templateUrl: './plan-muscles.component.html',
     styleUrl: './plan-muscles.component.scss',
 })

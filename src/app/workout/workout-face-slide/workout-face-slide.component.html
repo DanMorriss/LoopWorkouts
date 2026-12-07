@@ -2,7 +2,7 @@
 @if (!face.complete) {
     <!-- The kind's icon, on its own line, so it isn't told by colour
                                          alone. Unnamed work shows just that above the time. -->
-    <mat-icon class="workout-face__kind" aria-hidden="true">{{ face.icon }}</mat-icon>
+    <app-icon class="workout-face__kind">{{ face.icon }}</app-icon>
     @if (face.label) {
         <div class="workout-face__name">
             <!-- An exercise's name is a button for how it's done, over the workout, which
@@ -81,14 +81,14 @@
             <!-- Every set hit the reps last time, so a step
                                                  up; a tap puts it on the wheel (PRG-5) -->
             <button type="button" class="workout-face__next-weight" (click)="setWeight(next)">
-                <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+                <app-icon>arrow_upward</app-icon>
                 Try {{ next }} {{ weightUnit() }}
             </button>
         } @else if (eachSetStepUp(); as more) {
             <!-- The same on a pyramid, on set 1, for every set
                                                  alike, so it keeps its shape (BLD-11) -->
             <button type="button" class="workout-face__next-weight" (click)="stepUpEachSet()">
-                <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+                <app-icon>arrow_upward</app-icon>
                 Try {{ more }} {{ weightUnit() }} more on each set
             </button>
         }

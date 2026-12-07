@@ -73,11 +73,11 @@ describe('HistoryComponent', () => {
     const button = (name: string) =>
         Array.from(document.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).find(
             (b) => {
-                // Icon fonts put the icon's name in the text ("delete"), so leave <mat-icon> out
+                // Icon fonts put the icon's name in the text ("delete"), so leave <app-icon> out
                 const label =
                     b.getAttribute('aria-label') ??
                     Array.from(b.childNodes)
-                        .filter((node) => node.nodeName !== 'MAT-ICON')
+                        .filter((node) => node.nodeName !== 'APP-ICON')
                         .map((node) => node.textContent)
                         .join('');
                 // Times use a narrow no-break space ("11:00\u202FAM"), so compare with spaces collapsed

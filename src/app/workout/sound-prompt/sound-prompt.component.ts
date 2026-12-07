@@ -1,8 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { HelpLinkComponent } from '../../help/help-link/help-link.component';
 import { AlarmService } from '../../shared/alarms/alarm.service';
 import { SettingsStore } from '../../shared/state/settings-store.service';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * After a reload the browser blocks sound until the page is tapped again, while the workout
@@ -12,7 +12,7 @@ import { SettingsStore } from '../../shared/state/settings-store.service';
  */
 @Component({
     selector: 'app-sound-prompt',
-    imports: [MatIconModule, HelpLinkComponent],
+    imports: [IconComponent, HelpLinkComponent],
     template: `
         @if (locked()) {
             <div class="sound-prompt">
@@ -21,7 +21,7 @@ import { SettingsStore } from '../../shared/state/settings-store.service';
                     class="btn-pill sound-prompt__button"
                     (click)="alarms.unlock()"
                 >
-                    <mat-icon aria-hidden="true">volume_off</mat-icon>
+                    <app-icon>volume_off</app-icon>
                     Sound off · tap to turn on
                 </button>
                 <app-help-link topic="no-sound" />

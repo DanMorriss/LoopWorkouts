@@ -13,7 +13,7 @@
                 aria-label="Pause"
                 (click)="paused.emit()"
             >
-                <mat-icon aria-hidden="true">pause</mat-icon>
+                <app-icon>pause</app-icon>
             </button>
             <span class="workout-control__caption" aria-hidden="true">Pause</span>
         </div>
@@ -32,7 +32,7 @@
         [attr.aria-label]="name()"
         (click)="main.emit()"
     >
-        <mat-icon aria-hidden="true">{{ icon() }}</mat-icon>
+        <app-icon>{{ icon() }}</app-icon>
     </button>
     <span class="workout-control__caption" aria-hidden="true">{{ caption() }}</span>
     <!-- Shown where there's likely a keyboard; screen readers get aria-keyshortcuts -->
@@ -45,7 +45,7 @@
         [attr.aria-label]="view.isRestActive() ? 'Skip rest' : 'Skip step'"
         (click)="skipped.emit()"
     >
-        <mat-icon aria-hidden="true">skip_next</mat-icon>
+        <app-icon>skip_next</app-icon>
     </button>
     <span class="workout-control__caption" aria-hidden="true">Skip</span>
 </div>

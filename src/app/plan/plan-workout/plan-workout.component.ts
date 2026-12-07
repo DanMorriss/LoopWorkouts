@@ -1,10 +1,10 @@
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Component, computed, input, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { WEEKDAYS } from '../../models/plan';
 import { colourVar } from '../../shared/components/week-days/week-view';
 import { MenuPlacementDirective } from '../../shared/menu-placement.directive';
 import { PlanRow } from '../plan-page-view';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * What's done to a planned workout from its row: its days picked (its handle pressed), taken
@@ -23,7 +23,7 @@ export type PlanAction = 'days' | 'remove' | 'start' | 'details' | 'today' | 'ba
  */
 @Component({
     selector: 'app-plan-workout',
-    imports: [CdkDragHandle, MatIconModule, MenuPlacementDirective],
+    imports: [CdkDragHandle, IconComponent, MenuPlacementDirective],
     host: {
         '[class.row--done]': "row().status === 'done'",
         '[class.row--missed]': "row().status === 'missed'",
@@ -42,7 +42,7 @@ export type PlanAction = 'days' | 'remove' | 'start' | 'details' | 'today' | 'ba
             [attr.aria-label]="'Move ' + item.name + ' to other days'"
             (click)="acted.emit('days')"
         >
-            <mat-icon aria-hidden="true">drag_indicator</mat-icon>
+            <app-icon>drag_indicator</app-icon>
         </button>
         <div
             class="row__menu-wrap"
@@ -64,7 +64,7 @@ export type PlanAction = 'days' | 'remove' | 'start' | 'details' | 'today' | 'ba
                         [style.--c]="colour(item.colour)"
                     ></span>
                     <span class="row__text">{{ item.name }}</span>
-                    <mat-icon class="row__more" aria-hidden="true">expand_more</mat-icon>
+                    <app-icon class="row__more">expand_more</app-icon>
                 </span>
                 @if (movedFrom(); as from) {
                     <span class="row__moved">From {{ from }}, this week</span>
@@ -80,34 +80,34 @@ export type PlanAction = 'days' | 'remove' | 'start' | 'details' | 'today' | 'ba
                     [attr.aria-label]="item.name"
                 >
                     <button type="button" class="menu__item" (click)="acted.emit('start')">
-                        <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                        <app-icon>play_arrow</app-icon>
                         Start
                     </button>
                     <button type="button" class="menu__item" (click)="acted.emit('details')">
-                        <mat-icon aria-hidden="true">info</mat-icon>
+                        <app-icon>info</app-icon>
                         Details
                     </button>
                     @if (item.canDoToday) {
                         <button type="button" class="menu__item" (click)="acted.emit('today')">
-                            <mat-icon aria-hidden="true">today</mat-icon>
+                            <app-icon>today</app-icon>
                             Do it today instead
                         </button>
                     }
                     @if (item.canMoveUp) {
                         <button type="button" class="menu__item" (click)="acted.emit('up')">
-                            <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+                            <app-icon>arrow_upward</app-icon>
                             Move up
                         </button>
                     }
                     @if (item.canMoveDown) {
                         <button type="button" class="menu__item" (click)="acted.emit('down')">
-                            <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+                            <app-icon>arrow_downward</app-icon>
                             Move down
                         </button>
                     }
                     @if (movedFrom(); as from) {
                         <button type="button" class="menu__item" (click)="acted.emit('back')">
-                            <mat-icon aria-hidden="true">undo</mat-icon>
+                            <app-icon>undo</app-icon>
                             Put back on {{ from }}
                         </button>
                     }
@@ -117,7 +117,7 @@ export type PlanAction = 'days' | 'remove' | 'start' | 'details' | 'today' | 'ba
         @if (item.label; as status) {
             <span class="row__status">
                 @if (item.status === 'done') {
-                    <mat-icon aria-hidden="true">check</mat-icon>
+                    <app-icon>check</app-icon>
                 }
                 {{ status }}
             </span>
@@ -128,7 +128,7 @@ export type PlanAction = 'days' | 'remove' | 'start' | 'details' | 'today' | 'ba
             [attr.aria-label]="'Take ' + item.name + ' off ' + plannedOn()"
             (click)="acted.emit('remove')"
         >
-            <mat-icon aria-hidden="true">close</mat-icon>
+            <app-icon>close</app-icon>
         </button>
     `,
     styleUrl: './plan-workout.component.scss',

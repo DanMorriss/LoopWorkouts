@@ -8,7 +8,6 @@ import {
     output,
     viewChild,
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { workoutEquipment } from '../../models/built-in-workouts';
 import { capitalise, equipmentPhrases } from '../../models/exercise';
 import { musclesOnACard, musclesWorked } from '../../models/workout-muscles';
@@ -36,6 +35,7 @@ import { ShowcaseCountComponent } from '../../shared/components/showcase/showcas
 import { ShowcaseKitComponent } from '../../shared/components/showcase/showcase-kit.component';
 import { ShowcaseMusclesComponent } from '../../shared/components/showcase/showcase-muscles.component';
 import { MenuPlacementDirective } from '../../shared/menu-placement.directive';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * One workout in the list, yours or ready-made (with its badge): its title and what's in it,
@@ -51,7 +51,7 @@ import { MenuPlacementDirective } from '../../shared/menu-placement.directive';
     selector: 'li[appWorkoutCard]',
     imports: [
         FavouriteButtonComponent,
-        MatIconModule,
+        IconComponent,
         MenuPlacementDirective,
         ReadyMadeBadgeComponent,
         ShowcaseCountComponent,

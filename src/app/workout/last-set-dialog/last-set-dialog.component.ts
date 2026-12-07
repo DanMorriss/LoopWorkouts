@@ -1,11 +1,11 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { REP_OPTIONS } from '../../models/workout';
 import { DialogComponent } from '../../shared/components/dialog/dialog.component';
 import { WheelPickerComponent } from '../../shared/components/wheel-picker/wheel-picker.component';
 import { ActiveRunService } from '../../shared/run/active-run.service';
 import { ExerciseStore } from '../../shared/state/exercise-store.service';
 import { ownExerciseName } from '../own-exercise-name';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * Time ran out part-way through a rep step (RUN-8): how many reps of it were done? A card over
@@ -18,7 +18,7 @@ import { ownExerciseName } from '../own-exercise-name';
  */
 @Component({
     selector: 'app-last-set-dialog',
-    imports: [DialogComponent, MatIconModule, WheelPickerComponent],
+    imports: [DialogComponent, IconComponent, WheelPickerComponent],
     template: `
         @if (lastSet(); as last) {
             <app-dialog
@@ -48,7 +48,7 @@ import { ownExerciseName } from '../own-exercise-name';
                     cdkFocusInitial
                     (click)="add()"
                 >
-                    <mat-icon aria-hidden="true">add</mat-icon>
+                    <app-icon>add</app-icon>
                     Add set
                 </button>
                 <button type="button" dialogActions class="btn-pill" (click)="pass()">Skip</button>

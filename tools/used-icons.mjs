@@ -1,7 +1,7 @@
 // The icons the app uses, by name, for the icon font (tools/build-icon-font.mjs) and its check
 // (tools/check-icons.mjs).
 //
-// An icon's name is found as the text of a `mat-icon` or `app-icon`, the quoted names in an
+// An icon's name is found as the text of an `app-icon`, the quoted names in an
 // `{{ … }}` there, an `icon: '…'` field, or a value in a `…_ICONS` table. An icon named some
 // other way (built from parts, say) is missed: add it to one of those, or to EXTRA below.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -19,7 +19,7 @@ export function usedIcons() {
     const used = new Set(EXTRA);
     const quoted = (text) => [...text.matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
     for (const text of files) {
-        for (const [, , inner] of text.matchAll(/<(mat-icon|app-icon)\b[^>]*>([^<]*)<\/\1\s*>/g)) {
+        for (const [, inner] of text.matchAll(/<app-icon\b[^>]*>([^<]*)<\/app-icon\s*>/g)) {
             const content = inner.trim();
             if (content.includes('{{')) quoted(content).forEach((n) => used.add(n));
             else if (content) used.add(content);

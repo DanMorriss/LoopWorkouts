@@ -102,9 +102,7 @@
                             (click)="toggleEquipment(equipment)"
                         >
                             @if (hasEquipment(equipment)) {
-                                <mat-icon class="editor__chip-icon" aria-hidden="true"
-                                    >check</mat-icon
-                                >
+                                <app-icon class="editor__chip-icon">check</app-icon>
                             }
                             {{ equipmentLabel(equipment) }}
                         </button>
@@ -123,9 +121,7 @@
                             (click)="toggleMuscle(muscle, 'main')"
                         >
                             @if (isMain(muscle)) {
-                                <mat-icon class="editor__chip-icon" aria-hidden="true"
-                                    >check</mat-icon
-                                >
+                                <app-icon class="editor__chip-icon">check</app-icon>
                             }
                             {{ muscleLabels[muscle] }}
                         </button>
@@ -144,9 +140,7 @@
                             (click)="toggleMuscle(muscle, 'supporting')"
                         >
                             @if (isSupporting(muscle)) {
-                                <mat-icon class="editor__chip-icon" aria-hidden="true"
-                                    >check</mat-icon
-                                >
+                                <app-icon class="editor__chip-icon">check</app-icon>
                             }
                             {{ muscleLabels[muscle] }}
                         </button>

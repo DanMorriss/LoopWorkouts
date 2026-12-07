@@ -29,7 +29,7 @@
                 [attr.aria-label]="'Start ' + name()"
                 (click)="start(workout)"
             >
-                <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                <app-icon>play_arrow</app-icon>
                 Start workout
             </button>
 
@@ -43,7 +43,7 @@
                     [attr.aria-describedby]="plannedOn() ? 'workout-details-planned' : null"
                     (click)="planning.set(true)"
                 >
-                    <mat-icon aria-hidden="true">event</mat-icon>
+                    <app-icon>event</app-icon>
                     {{ plannedOn() ? 'Change days' : 'Add to plan' }}
                 </button>
                 @if (plannedOn()) {
@@ -124,13 +124,13 @@
                         class="btn-pill details__reset"
                         (click)="resetAmounts(workout)"
                     >
-                        <mat-icon aria-hidden="true">restart_alt</mat-icon>
+                        <app-icon>restart_alt</app-icon>
                         Reset reps and weights
                     </button>
                 }
                 @if (!readyMade()) {
                     <button type="button" class="btn-pill details__edit" (click)="edit(workout)">
-                        <mat-icon aria-hidden="true">edit</mat-icon>
+                        <app-icon>edit</app-icon>
                         Edit
                     </button>
                 }
@@ -140,7 +140,7 @@
                     class="btn-pill details__copy"
                     (click)="copy(workout)"
                 >
-                    <mat-icon aria-hidden="true">content_copy</mat-icon>
+                    <app-icon>content_copy</app-icon>
                     Make a copy
                 </button>
             </div>

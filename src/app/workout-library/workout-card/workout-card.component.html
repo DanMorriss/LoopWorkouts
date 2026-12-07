@@ -1,6 +1,6 @@
 <!-- Behind the card: what a swipe to the left does, showing as the card slides off it -->
 <div class="workout-card__delete" aria-hidden="true">
-    <mat-icon>delete</mat-icon>
+    <app-icon>delete</app-icon>
     Delete
 </div>
 
@@ -75,7 +75,7 @@
         [attr.aria-describedby]="'workout-summary-' + workout().id"
         (click)="start($event)"
     >
-        <mat-icon aria-hidden="true">play_arrow</mat-icon>
+        <app-icon>play_arrow</app-icon>
     </button>
 
     <div
@@ -93,7 +93,7 @@
             [attr.aria-controls]="'workout-options-' + workout().id"
             (click)="menuToggled.emit()"
         >
-            <mat-icon class="workout-card__action-icon" aria-hidden="true">more_vert</mat-icon>
+            <app-icon class="workout-card__action-icon">more_vert</app-icon>
         </button>
 
         @if (menuOpen()) {
@@ -111,7 +111,7 @@
                     aria-haspopup="dialog"
                     (click)="planRequested.emit()"
                 >
-                    <mat-icon aria-hidden="true">event</mat-icon>
+                    <app-icon>event</app-icon>
                     Add to plan
                 </button>
                 <!-- A ready-made one can't be changed or deleted, only copied -->
@@ -121,7 +121,7 @@
                         class="menu__item workout-card__menu-item--edit"
                         (click)="editRequested.emit()"
                     >
-                        <mat-icon aria-hidden="true">edit</mat-icon>
+                        <app-icon>edit</app-icon>
                         Edit
                     </button>
                 }
@@ -130,7 +130,7 @@
                     class="menu__item workout-card__menu-item--copy"
                     (click)="copyRequested.emit()"
                 >
-                    <mat-icon aria-hidden="true">content_copy</mat-icon>
+                    <app-icon>content_copy</app-icon>
                     Make a copy
                 </button>
                 @if (!readyMade()) {
@@ -139,7 +139,7 @@
                         class="menu__item menu__item--danger workout-card__menu-item--danger"
                         (click)="deleteRequested.emit()"
                     >
-                        <mat-icon aria-hidden="true">delete</mat-icon>
+                        <app-icon>delete</app-icon>
                         Delete
                     </button>
                 }

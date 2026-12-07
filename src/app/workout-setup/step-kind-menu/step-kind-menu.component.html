@@ -9,7 +9,7 @@
     (click)="toggled.emit()"
 >
     <span class="step__kind-label">{{ kindName(kind()) }}</span>
-    <mat-icon class="step__kind-arrow" aria-hidden="true">arrow_drop_down</mat-icon>
+    <app-icon class="step__kind-arrow">arrow_drop_down</app-icon>
 </button>
 @if (open()) {
     <div
@@ -30,7 +30,7 @@
                 <span class="step__kind-dot" aria-hidden="true"></span>
                 {{ kindName(option) }}
                 @if (option === kind()) {
-                    <mat-icon class="step__kind-check" aria-hidden="true">check</mat-icon>
+                    <app-icon class="step__kind-check">check</app-icon>
                 }
             </button>
         }

@@ -31,7 +31,7 @@
 - Or a time limit: as many rounds as fit in it (BLD-8; running it is RUN-8).
 - Steps run in order to make one round, each for its **sets** (below); then the round repeats.
 - **Rest at the end of the last round is skipped**: every rest step after the last timed or rep step of the round is left out of the final round, since the workout is over. Rest at the start or middle of a round is kept.
-- A workout must have **some work**: at least one timed step with time, or one rep step with reps. Otherwise it can't be started, and once something has been put in a step (a name, a time, reps or a weight) the form says "Workout needs a timed step or some reps".
+- A workout must have **some work**: at least one timed step with time, or one rep step with reps. Otherwise it can't be started, and once something has been put in a step (a name, a time, reps or a weight) the form says "Workout needs a timed step or some reps". Before then, as a new workout opens, Start and Save are greyed out with "Give a step some reps or a time to start." under them, which screen readers hear with each (since 2026-12-07; until then nothing said why).
 
 ### Steps
 
@@ -80,7 +80,7 @@
 - Turning it on starts every row at the step's reps and weight (or time). Turning it off sets every set back to **set 1's**.
 - Raising Sets adds a row **copied from the last set**; lowering it removes rows from the end. Down to 1 set there's nothing to vary, so it turns off, the step keeping set 1's.
 - For a step done each side, a row is for both sides.
-- A row left at 0 reps (or 00:00) while others have some stops the workout starting, with "Each set needs some reps or time". A step whose rows are all empty is left out, as any empty step is.
+- A row left at 0 reps (or 00:00) while others have some stops the workout starting, saying which step, as Create numbers them: "Step 2 needs some reps or time in each set", or "Steps 1 and 3 need …" (since 2026-12-07; until then "Each set needs some reps or time", whichever step it was). A step whose rows are all empty is left out, as any empty step is.
 - Collapsed, the step lists its sets: "12, 10, 8 @ 40–50 kg · rest 01:00" (one weight if they share it, none if none has one), or "00:30, 00:45, 01:00 · rest 00:30".
 - Saved, set 1's reps and weight (or time) are the step's own, and each set's go in its `sets` (see [data](data.md)). Running it, a change mid-workout is for that set only (RUN-6, in [run-a-workout](run-a-workout.md)).
 
@@ -91,7 +91,7 @@
 - A superset has a **row of its own** heading its steps: "SUPERSET" (or "GIANT SET") where a step has its kind pill, its edge and the line to its steps in a neutral grey, as a heading's is (the phase colours are for work, rest and reps; until 2026-11-25 it was the accent, the same blue as rest), a **Rounds** wheel (1 to 30) and, with more than one round, **Rest after each round** (as Rest after each set). Its steps sit in from it, joined to it by a line, each as a step is, with Each side and **Vary each round** (rows "Round 1 · 10 reps"…), but no Sets of their own: Rounds sets each of their sets. A rest step can go in it too (e.g. bench, rest 0:15, row).
 - Its **+ Step** adds a rep step at its end, opened with the cursor in its name box; the 20 steps include a superset's steps, and its own row doesn't count.
 - **Take out**, on one of its steps, makes it an exercise of its own again, just after the superset, with its rounds as its sets and its rest between them. A superset left with one step becomes that exercise the same way, and so does one left with one step by a delete.
-- **Collapsed**, a superset is one line of its steps' names and its rounds and rest, e.g. "Bench, Row" and "3 rounds · rest 01:00", and its steps are hidden with it, so a collapsed workout reads as its plan.
+- **Collapsed**, a superset is its steps' names, wrapping so each is there in full (since 2026-12-07; until then one line, cut off), and its rounds and rest, e.g. "Bench, Row" and "3 rounds · rest 01:00", and its steps are hidden with it, so a collapsed workout reads as its plan.
 - **Moving:** a superset moves up and down with Move up and Move down in its ⋮ menu, with its steps, past the step or whole superset beside it, or is **dragged whole** by its row's handle: once it's dragged (not as the handle is pressed, so the list stays put under the finger), its steps fold away under its row (if it's open), it drags as one card, "Superset" (or "Giant set") with its steps' names and rounds, e.g. "Bench, Row · 3 rounds · rest 01:00", and its steps follow it to where it's dropped, open again as they were. It can't be dropped into another superset; just under another's row, collapsed, it goes after that one's steps. Pressed and let go without dragging, nothing moves. Its steps move up and down within it, by their menus or dragged, and can't leave it but by Take out. Other steps move past it whole, and dragged, can't go into it; one dropped just under a collapsed superset's row goes after its steps, which is where it shows.
 - **Deleting** a superset deletes its steps with it, with Undo ("Deleted Superset, steps 2 to 3"), which brings the lot back.
 - Saved, a superset is a group of its steps, with its rounds and rest (see [data](data.md)). Steps left at 00:00 or 0 reps are left out as any are, and a superset left with none goes with them. A group of several steps of **one round** opens in Create as its steps on their own, as it runs the same: workouts from before groups are one group of all their steps, run once a round.
@@ -157,7 +157,7 @@
 - **‹** at the top goes back without saving, sliding the page off, to where it was opened from: **‹ Workouts** from New, a card's Edit or anywhere else, the workout's title from Edit in its details, or **‹ Exercise** from an exercise's Add to workout (since 2026-11-05). Create also slides in now. There's no swipe back here, as its rows are dragged and its wheels turned.
 - **Leaving with unsaved changes** (since 2026-11-05), by ‹, the tab bar, the workout's bar or the browser's back button, asks first: "Discard your changes?", saying "Your changes to Legs haven't been saved." or "This workout hasn't been saved.", with **Keep editing** as the main button, where focus starts, and **Discard changes**. **‹ Back**, Escape or a tap outside keep editing. Changes are anything different from how the form opened: looking around, opening and closing steps, or changing something and changing it back asks nothing, and nor does a new workout left empty. Closing or reloading the tab gets the browser's own question, where the browser offers one.
 - **How long it takes** (LIB-9, since 2026-11-14): above Save, centred, the stopwatch and what that's from beside it, as on a workout's Details (see [library](library.md)), changing as the workout's set up: adding or removing a step, its sets, reps or time, or the rounds. It shows only while the workout can be saved. Editing a workout uses your pace from its runs; a new one, or a copy, has the first guess.
-- The main button says **Start workout** for a new workout and **Save & start workout** when editing. It saves the workout to the library, starts it, and opens the workout page.
+- The main button says **Start workout** for a new workout and **Save & start** when editing (since 2026-12-07; until then **Save & start workout**, which left no room for Save beside it on a phone). It saves the workout to the library, starts it, and opens the workout page.
 - **Save** (BLD-15) sits to its left, a smaller pill, so Start stays the main one. It saves the workout as Start does, without starting it, and Create slides back out to the right, as ‹ does, still showing what was saved (since 2026-11-06; until then it emptied the form and Workouts came in at once). A **new** workout goes back to Workouts, with it highlighted, in view and focused; one **being edited** goes back to its Details, where the change shows, scrolled where it was left, with focus on Edit if that's in view (or on its title, e.g. for a copy just made). Either way screen readers hear "Saved Sprints" (see [library](library.md)). It's held back by the same checks as Start.
 - Saving a new workout gives it the next id (one more than the highest saved).
 - Editing replaces the saved workout, keeping its id. If it's been deleted meanwhile, it's saved as a new one.
@@ -180,7 +180,7 @@
 
 ## Acceptance criteria
 
-- Given a new workout, then it has one open rep step at 0 reps and 1 round, shows no error, and can't be started.
+- Given a new workout, then it has one open rep step at 0 reps and 1 round, shows no error, and can't be started, saying "Give a step some reps or a time to start." under Start.
 - Given a rep step, when I pick Timed from its kind pill, then it's a timed step with Minutes and Seconds wheels, and focus is on the pill.
 - Given a timed step "Squats" at 0:30, when I change it to Reps and back, then it's "Squats" at 0:30 again; saved as Reps with 10 reps, it's saved with just the reps.
 - Given every step is 0:00, when I try to start, then it won't, and says it needs a timed step or some reps.
@@ -192,6 +192,7 @@
 - Given a heading left empty, when I save, then it's left out.
 - Given 3 sets of 10 @ 40 kg, when Vary each set is turned on, then there are 3 rows of 10 × 40 kg; when set 3 is changed to 8 and Sets goes to 4, then a 4th row copies the 3rd (8 × 40 kg).
 - Given rows of 12, 8 and 10, when Vary each set is turned off, then every set is 12, as set 1 was.
+- Given step 2's sets vary and its set 2 is at 0 reps, then it won't start, saying "Step 2 needs some reps or time in each set".
 - Given 10 headings, then + Heading is disabled, with the reason shown, and + Step still works.
 - Given a new workout, when I type a step's exercise and press Enter, then the keyboard goes and the workout isn't started.
 - Given a new rep step, when I pick Back squat for it, then it's 10 reps; collapsed with nothing picked, it says "0 reps · skipped".
@@ -203,6 +204,7 @@
 - Given that superset, when I join shoulder press to it, then it's called a giant set; when I take shoulder press out again, then it's a superset, and shoulder press is the step after it, with 3 sets.
 - Given a superset of two steps, when I take one out, then both are exercises of their own, each with the superset's rounds as its sets and its rest.
 - Given a superset of bench and row, then plank, when I drag the superset by its handle past plank, then plank is first and the superset second with bench and row still in it, and a screen reader hears "Moved superset to the end".
+- Given a collapsed superset of Bulgarian split squat and Single-arm dumbbell bench press on a phone, then both names show in full.
 - Given a collapsed superset of bench and row, then it shows "Bench, Row" and "3 rounds · rest 01:00", and its steps are hidden.
 - Given a step after a superset, when I move it up, then it goes before the whole superset; given the superset's first step, then it can't move up.
 - Given I edit a saved workout, then it opens with its steps collapsed, and saving updates it rather than adding another.

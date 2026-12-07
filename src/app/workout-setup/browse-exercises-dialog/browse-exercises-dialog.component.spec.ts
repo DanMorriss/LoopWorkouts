@@ -47,6 +47,8 @@ describe('BrowseExercisesDialogComponent', () => {
             (b) => b.textContent!.replace(/check|expand_more|expand_less/g, '').trim() === text
         )!;
 
+    const onlyMine = () => el().querySelector('[role="switch"]') as HTMLButtonElement;
+
     async function search(text: string) {
         const box = el().querySelector('#browse-search') as HTMLInputElement;
         box.value = text;
@@ -99,15 +101,30 @@ describe('BrowseExercisesDialogComponent', () => {
         expect(button('All muscles').getAttribute('aria-pressed')).toBe('false');
     });
 
-    it('shows only what I have, with that setting on', async () => {
-        TestBed.inject(SettingsStore).update({ myEquipment: ['dumbbells'], onlyMyEquipment: true });
+    it('starts with only what I have, whatever the Exercises list has, without changing it', async () => {
+        const settings = TestBed.inject(SettingsStore);
+        settings.update({ myEquipment: ['dumbbells'], onlyMyEquipment: false });
         await create();
 
+        expect(onlyMine().getAttribute('aria-checked')).toBe('true');
         expect(names().length).toBeGreaterThan(0);
         expect(names().length).toBeLessThan(BUILT_IN_EXERCISES.length);
         for (const name of names()) {
             expect(canDoWith(byName(name), ['dumbbells'])).toBe(true);
         }
+
+        onlyMine().click();
+        await render();
+        expect(names().length).toBe(BUILT_IN_EXERCISES.length);
+        expect(settings.onlyMyEquipment()).toBe(false);
+    });
+
+    it('starts with everything when no equipment has been picked', async () => {
+        TestBed.inject(SettingsStore).update({ myEquipment: [], onlyMyEquipment: true });
+        await create();
+
+        expect(onlyMine().getAttribute('aria-checked')).toBe('false');
+        expect(names().length).toBe(BUILT_IN_EXERCISES.length);
     });
 
     it('leaves out hidden exercises, unless their whole name is typed', async () => {
@@ -122,7 +139,7 @@ describe('BrowseExercisesDialogComponent', () => {
     });
 
     it('says when nothing matches, and clears the search and filters', async () => {
-        TestBed.inject(SettingsStore).update({ onlyMyEquipment: true });
+        TestBed.inject(SettingsStore).update({ myEquipment: ['dumbbells'], onlyMyEquipment: true });
         await create();
         button('Calves').click();
         await search('zzz');
@@ -132,7 +149,9 @@ describe('BrowseExercisesDialogComponent', () => {
         await render();
 
         expect(names().length).toBe(BUILT_IN_EXERCISES.length);
-        expect(TestBed.inject(SettingsStore).onlyMyEquipment()).toBe(false);
+        expect(onlyMine().getAttribute('aria-checked')).toBe('false');
+        // Browse's own switch: the Exercises list's stays on
+        expect(TestBed.inject(SettingsStore).onlyMyEquipment()).toBe(true);
         expect(document.activeElement).toBe(el().querySelector('#browse-search'));
     });
 

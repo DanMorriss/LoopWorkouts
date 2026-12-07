@@ -276,7 +276,7 @@ describe('WorkoutDetailsComponent (LIB-4)', () => {
             // 10 sets of 20 reps, at about 3 seconds a rep and 5 to get ready
             expect(said()).toEqual([
                 'Takes about 11 minutes',
-                "Guessed for the rep steps until you've done them, then it's from your own pace.",
+                "A guess until you've done this workout, then it's at your pace.",
             ]);
 
             TestBed.inject(HistoryStore).record({
@@ -475,7 +475,7 @@ describe('WorkoutDetailsComponent (LIB-4)', () => {
                 await new Promise(requestAnimationFrame);
                 await new Promise(requestAnimationFrame);
                 wheel.dispatchEvent(
-                    new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })
+                    new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })
                 );
                 await render();
             };

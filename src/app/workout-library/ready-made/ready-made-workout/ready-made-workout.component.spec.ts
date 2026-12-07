@@ -70,7 +70,7 @@ describe("ReadyMadeWorkoutComponent, a ready-made plan's workout (PLN-6)", () =>
         expect(watch.getAttribute('aria-label')).toMatch(/^Takes about \d+ minutes$/);
         expect(text(watch)).toMatch(/^\d+\s*mins$/);
         expect(text(el().querySelector('app-workout-time p')!)).toContain(
-            'Guessed for the rep steps'
+            "A guess until you've done this workout"
         );
     });
 

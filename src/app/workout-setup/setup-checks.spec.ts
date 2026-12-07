@@ -15,6 +15,11 @@ describe("Create's checks", () => {
         const errors = setupErrors(tree, model);
         return {
             valid: () => tree().valid(),
+            startHint: () => errors.startHint(),
+            message: (kind: string) =>
+                tree()
+                    .errors()
+                    .find((error) => error.kind === kind)?.message,
             shown: () =>
                 [errors.noTime(), errors.noSetAmount(), errors.noTimeLimit()]
                     .filter((error) => error !== undefined)
@@ -26,10 +31,13 @@ describe("Create's checks", () => {
         const empty = check(rows.empty());
         expect(empty.valid()).toBe(false);
         expect(empty.shown()).toEqual([]);
+        // Only a hint, so Start being greyed out isn't left unexplained
+        expect(empty.startHint()).toBe('Give a step some reps or a time to start.');
 
         const named = rows.empty();
         named.steps[0].name = 'Squats';
         expect(check(named).shown()).toEqual(['noTime']);
+        expect(check(named).startHint()).toBeUndefined();
     });
 
     it('passes a step with reps, and finds a time limit of 00:00 too short', () => {
@@ -77,5 +85,9 @@ describe("Create's checks", () => {
             ],
         });
         expect(check(setup).shown()).toEqual(['noSetAmount']);
+        expect(check(setup).message('noSetAmount')).toBe(
+            'Step 1 needs some reps or time in each set'
+        );
+        expect(check(setup).startHint()).toBeUndefined();
     });
 });

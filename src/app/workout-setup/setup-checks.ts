@@ -8,6 +8,7 @@ import {
     ValidationError,
 } from '@angular/forms/signals';
 import { MAX_EXERCISE_NAME_LENGTH } from '../models/exercise';
+import { joinAnd } from '../models/text';
 import { WeightUnit } from '../models/weight';
 import { allSteps, hasWork, MAX_HEADING_LENGTH } from '../models/workout';
 import {
@@ -19,6 +20,7 @@ import {
     varies,
     WorkoutSetupModel,
 } from './step-model';
+import { stepNumbers } from './step-text';
 
 /**
  * Create's checks, as the form's schema: names short enough to fit on the workout, some work
@@ -39,17 +41,25 @@ export function setupChecks(unit: WeightUnit): SchemaFn<WorkoutSetupModel> {
                 ? undefined
                 : { kind: 'noTime', message: 'Workout needs a timed step or some reps' }
         );
-        // ...that each set of a step whose sets vary has some, if the step's to be kept
-        validate(setup, ({ value }) =>
-            value().steps.some(
-                (step) =>
-                    varies(step) &&
-                    step.setRows.some((row) => !rowHasAmount(step, row)) &&
-                    step.setRows.some((row) => rowHasAmount(step, row))
-            )
-                ? { kind: 'noSetAmount', message: 'Each set needs some reps or time' }
-                : undefined
-        );
+        // ...that each set of a step whose sets vary has some, if the step's to be kept, saying
+        // which steps haven't
+        validate(setup, ({ value }) => {
+            const steps = value().steps;
+            const numbers = stepNumbers(steps);
+            const short = steps.flatMap((step, i) =>
+                varies(step) &&
+                step.setRows.some((row) => !rowHasAmount(step, row)) &&
+                step.setRows.some((row) => rowHasAmount(step, row))
+                    ? [String(numbers[i])]
+                    : []
+            );
+            if (short.length === 0) {
+                return undefined;
+            }
+            const which =
+                short.length === 1 ? `Step ${short[0]} needs` : `Steps ${joinAnd(short)} need`;
+            return { kind: 'noSetAmount', message: `${which} some reps or time in each set` };
+        });
         // ...and that a time limit has some time in it
         validate(setup, ({ value }) =>
             value().repeatMode === 'time' && timeLimitSeconds(value()) === 0
@@ -64,6 +74,11 @@ export interface SetupErrors {
     noTime: Signal<ValidationError | undefined>;
     noSetAmount: Signal<ValidationError | undefined>;
     noTimeLimit: Signal<ValidationError | undefined>;
+    /**
+     * Why Start and Save can't be pressed yet, where no error says so: a new workout's empty
+     * step, before anything's put in it. Not an error, as nothing's wrong yet.
+     */
+    startHint: Signal<string | undefined>;
 }
 
 /** Each of the checks' errors, as the form's checks find them. */
@@ -77,17 +92,19 @@ export function setupErrors(
                 .errors()
                 .find((each) => each.kind === kind)
         );
-    const noTime = error('noTime');
+    const found = error('noTime');
+    // Not until something's been put in a step: a new workout opens with an empty one
+    const untouched = computed(() =>
+        model()
+            .steps.filter(isStep)
+            .every((step) => !step.name.trim() && !hasAmount(step))
+    );
     return {
-        // Not until something's been put in a step: a new workout opens with an empty one
-        noTime: computed(() =>
-            model()
-                .steps.filter(isStep)
-                .every((step) => !step.name.trim() && !hasAmount(step))
-                ? undefined
-                : noTime()
-        ),
+        noTime: computed(() => (untouched() ? undefined : found())),
         noSetAmount: error('noSetAmount'),
         noTimeLimit: error('noTimeLimit'),
+        startHint: computed(() =>
+            untouched() && found() ? 'Give a step some reps or a time to start.' : undefined
+        ),
     };
 }

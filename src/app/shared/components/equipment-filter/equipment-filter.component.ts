@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, model, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { EquipmentChipsComponent } from '../equipment-chips/equipment-chips.component';
 import { SettingsStore } from '../../state/settings-store.service';
@@ -9,7 +9,8 @@ import { hasNoEquipment } from '../../../models/exercise';
 /**
  * Only what I have, a switch, with the equipment you have under it, opening as chips to pick
  * from. Both are saved with the settings, so the Exercises list and the ready-made workouts
- * (and anywhere else filtered by them) are set once, together.
+ * (and anywhere else filtered by them) are set once, together. Given `onlyMine`, the switch is
+ * that instead, for one place alone (Browse in Create); the equipment is still the setting.
  */
 @Component({
     selector: 'app-equipment-filter',
@@ -33,7 +34,7 @@ import { hasNoEquipment } from '../../../models/exercise';
             </div>
             <app-toggle-switch
                 [labelledBy]="idPrefix() + '-only-mine'"
-                [checked]="settings.onlyMyEquipment()"
+                [checked]="checked()"
                 (checkedChange)="setOnlyMine($event)"
             />
         </div>
@@ -54,8 +55,12 @@ export class EquipmentFilterComponent {
     /** What it filters, for its hint: "Exercises", "Workouts". */
     readonly things = input.required<string>();
 
+    /** The switch, where it's this place's own rather than the setting. */
+    readonly onlyMine = model<boolean | undefined>(undefined);
+
     protected readonly settings = inject(SettingsStore);
     protected readonly open = signal(false);
+    protected readonly checked = computed(() => this.onlyMine() ?? this.settings.onlyMyEquipment());
 
     protected readonly summary = computed(() => {
         const mine = this.settings.myEquipment();
@@ -66,6 +71,10 @@ export class EquipmentFilterComponent {
     });
 
     protected setOnlyMine(only: boolean) {
-        this.settings.update({ onlyMyEquipment: only });
+        if (this.onlyMine() === undefined) {
+            this.settings.update({ onlyMyEquipment: only });
+        } else {
+            this.onlyMine.set(only);
+        }
     }
 }

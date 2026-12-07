@@ -36,7 +36,8 @@ const CLOSE_AFTER_OPEN = 1000;
  * go. Scroll, swipe or drag the list and the number that settles in the middle is selected;
  * clicking a number selects it and closes the wheel. It also closes on its own once it's
  * stopped turning (or after a second, if opened and not turned). For
- * keyboard and screen reader users it's a spin button (Up/Down, Page Up/Down, Home/End),
+ * keyboard and screen reader users it's a spin button (Up/Down, Page Up/Down, Home/End,
+ * Up for more),
  * and typing a number jumps to it.
  *
  * Works with Signal Forms: bind it with `[formField]`.
@@ -205,10 +206,11 @@ export class WheelPickerComponent implements FormValueControl<number> {
         const last = this.options().length - 1;
         const current = this.selectedIndex();
         const target = {
-            ArrowUp: current - 1,
-            ArrowDown: current + 1,
-            PageUp: current - 5,
-            PageDown: current + 5,
+            // Up for more, as on any spin button, though the wheel's numbers go up downwards
+            ArrowUp: current + 1,
+            ArrowDown: current - 1,
+            PageUp: current + 5,
+            PageDown: current - 5,
             Home: 0,
             End: last,
         }[event.key];

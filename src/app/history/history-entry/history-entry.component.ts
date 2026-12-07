@@ -13,7 +13,6 @@ import {
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { form, FormField, maxLength } from '@angular/forms/signals';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { HistoryEntry, isTimedSet, MAX_NOTE_LENGTH } from '../../models/history';
 import { HistoryStore } from '../../shared/state/history-store.service';
@@ -36,6 +35,7 @@ import { ShowcaseMusclesComponent } from '../../shared/components/showcase/showc
 import { MenuPlacementDirective } from '../../shared/menu-placement.directive';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { PageSlide } from '../../shared/navigation/page-slide';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * One workout in the history, as a card in the family of Workouts' and Plan's: its title, the
@@ -53,7 +53,7 @@ import { PageSlide } from '../../shared/navigation/page-slide';
         ChangeSetLinesComponent,
         DatePipe,
         FormField,
-        MatIconModule,
+        IconComponent,
         MenuPlacementDirective,
         RouterLink,
         SetLinesComponent,

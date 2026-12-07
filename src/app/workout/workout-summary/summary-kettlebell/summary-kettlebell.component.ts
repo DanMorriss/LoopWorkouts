@@ -1,5 +1,4 @@
 import { Component, computed, inject } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { describeSets } from '../../../history/history-format';
 import { kettlebellSteps } from '../../../models/kettlebell';
 import { readyForHeavierKettlebell } from '../../../models/progress';
@@ -8,6 +7,7 @@ import { ActiveRunService } from '../../../shared/run/active-run.service';
 import { ExerciseStore } from '../../../shared/state/exercise-store.service';
 import { SettingsStore } from '../../../shared/state/settings-store.service';
 import { ownExerciseName } from '../../own-exercise-name';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 /**
  * On the workout summary of a kettlebell workout (PRG-14), where a kettlebell step got every
@@ -16,11 +16,11 @@ import { ownExerciseName } from '../../own-exercise-name';
  */
 @Component({
     selector: 'app-summary-kettlebell',
-    imports: [MatIconModule],
+    imports: [IconComponent],
     template: `
         @if (lines().length) {
             <section class="kettlebell" aria-labelledby="summary-kettlebell">
-                <mat-icon class="kettlebell__icon" aria-hidden="true">celebration</mat-icon>
+                <app-icon class="kettlebell__icon">celebration</app-icon>
                 <div>
                     <h3 id="summary-kettlebell">Time for a new kettlebell</h3>
                     <p class="kettlebell__text">

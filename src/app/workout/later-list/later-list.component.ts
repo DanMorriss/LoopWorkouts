@@ -12,7 +12,6 @@ import {
     untracked,
     viewChild,
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { LaterStep } from '../../models/later';
 import { injectPrefersReducedMotion } from '../../shared/reduced-motion';
 import { UndoService } from '../../shared/undo/undo.service';
@@ -20,6 +19,7 @@ import { LaterPicks } from '../later-picks';
 import { WorkoutView } from '../workout-view';
 import { flyInto, flyOnto } from './later-fly';
 import { LaterOptionComponent } from '../later-option/later-option.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /** An exercise put aside, with how many of its sets are. */
 type LaterGroup = ReturnType<WorkoutView['aside']>[number] & { sets: number };
@@ -32,7 +32,7 @@ type LaterGroup = ReturnType<WorkoutView['aside']>[number] & { sets: number };
  */
 @Component({
     selector: 'app-later-list',
-    imports: [LaterOptionComponent, MatIconModule],
+    imports: [LaterOptionComponent, IconComponent],
     templateUrl: './later-list.component.html',
     styleUrl: './later-list.component.scss',
     host: {

@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { ExerciseDetailsComponent } from '../../shared/components/exercise-details/exercise-details.component';
@@ -26,6 +25,7 @@ import { HistoryStore } from '../../shared/state/history-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { UndoService } from '../../shared/undo/undo.service';
 import { counted } from '../../shared/format-count';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * One exercise (EXR-7, EXR-8): once done, its latest sets and best under its name (PRG-3),
@@ -43,7 +43,7 @@ import { counted } from '../../shared/format-count';
 @Component({
     selector: 'app-exercise-page',
     imports: [
-        MatIconModule,
+        IconComponent,
         WorkoutChoiceDialogComponent,
         TopBarComponent,
         ExerciseDetailsComponent,

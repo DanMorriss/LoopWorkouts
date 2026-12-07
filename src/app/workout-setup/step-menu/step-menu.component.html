@@ -16,7 +16,7 @@
     [attr.aria-controls]="open ? 'step-' + key + '-options' : null"
     (click)="setup.view.toggleStepMenu(key)"
 >
-    <mat-icon aria-hidden="true">more_vert</mat-icon>
+    <app-icon>more_vert</app-icon>
 </button>
 @if (open) {
     <div
@@ -36,7 +36,7 @@
                 [attr.aria-label]="'Details of ' + exercise.name"
                 (click)="closeAnd(() => exercises.showDetails(exercise, key))"
             >
-                <mat-icon aria-hidden="true">info</mat-icon>
+                <app-icon>info</app-icon>
                 Details
             </button>
             <!-- Another exercise for the same muscles (BLD-14) -->
@@ -48,7 +48,7 @@
                 [attr.aria-label]="'Swap ' + exercise.name"
                 (click)="closeAnd(() => exercises.startSwap(exercise, key, kind))"
             >
-                <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+                <app-icon>swap_horiz</app-icon>
                 Swap
             </button>
             <button
@@ -65,9 +65,7 @@
                 "
                 (click)="closeAnd(() => exercises.openExercise(exercise, key))"
             >
-                <mat-icon aria-hidden="true">{{
-                    isBuiltIn(exercise) ? 'edit_note' : 'edit'
-                }}</mat-icon>
+                <app-icon>{{ isBuiltIn(exercise) ? 'edit_note' : 'edit' }}</app-icon>
                 {{
                     isBuiltIn(exercise)
                         ? exercises.noteFor(exercise)
@@ -87,7 +85,7 @@
                     [attr.aria-label]="'Make ' + title + ' one exercise again'"
                     (click)="closeAnd(() => exercises.unpair(key, setup.text.stepNumber(i)))"
                 >
-                    <mat-icon aria-hidden="true">link_off</mat-icon>
+                    <app-icon>link_off</app-icon>
                     One exercise
                 </button>
             } @else {
@@ -98,7 +96,7 @@
                     [attr.aria-label]="'Pair ' + title + ' with another exercise'"
                     (click)="closeAnd(() => exercises.pair(key))"
                 >
-                    <mat-icon aria-hidden="true">link</mat-icon>
+                    <app-icon>link</app-icon>
                     Pair with another
                 </button>
             }
@@ -113,7 +111,7 @@
                 [disabled]="!steps.canMove(i, -1)"
                 (click)="steps.moveStep(i, -1)"
             >
-                <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+                <app-icon>arrow_upward</app-icon>
                 Move up
             </button>
             <button
@@ -124,7 +122,7 @@
                 [disabled]="!steps.canMove(i, 1)"
                 (click)="steps.moveStep(i, 1)"
             >
-                <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+                <app-icon>arrow_downward</app-icon>
                 Move down
             </button>
         }
@@ -135,7 +133,7 @@
             [attr.aria-label]="'Delete ' + title"
             (click)="closeAnd(() => steps.deleteStep(i))"
         >
-            <mat-icon aria-hidden="true">delete</mat-icon>
+            <app-icon>delete</app-icon>
             Delete
         </button>
     </div>

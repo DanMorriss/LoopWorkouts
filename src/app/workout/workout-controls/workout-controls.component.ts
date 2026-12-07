@@ -1,7 +1,7 @@
 import { Component, computed, ElementRef, inject, input, output, viewChild } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { LaterListComponent } from '../later-list/later-list.component';
 import { WorkoutView } from '../workout-view';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * The media-player controls under the ring (RUN-12): the big button in the middle, the one
@@ -16,7 +16,7 @@ const CAPTIONS = { start: 'Start', done: 'Done', pause: 'Pause' } as const;
 
 @Component({
     selector: 'app-workout-controls',
-    imports: [LaterListComponent, MatIconModule],
+    imports: [LaterListComponent, IconComponent],
     templateUrl: './workout-controls.component.html',
     styleUrl: './workout-controls.component.scss',
     host: { class: 'workout-controls', 'data-tour': 'controls' },

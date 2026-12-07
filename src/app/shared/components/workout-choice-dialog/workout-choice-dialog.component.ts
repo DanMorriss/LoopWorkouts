@@ -1,7 +1,7 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { DialogComponent } from '../dialog/dialog.component';
 import { ReadyMadeBadgeComponent } from '../ready-made-badge/ready-made-badge.component';
+import { IconComponent } from '../icon/icon.component';
 
 /** A workout to pick: its name, a word on it (e.g. "6 steps"), and whether it can be. */
 export interface WorkoutChoice {
@@ -34,7 +34,7 @@ let nextId = 0;
  */
 @Component({
     selector: 'app-workout-choice-dialog',
-    imports: [DialogComponent, MatIconModule, ReadyMadeBadgeComponent],
+    imports: [DialogComponent, IconComponent, ReadyMadeBadgeComponent],
     template: `
         <app-dialog
             [labelledBy]="id + '-title'"
@@ -56,7 +56,7 @@ let nextId = 0;
                                 class="menu__item choice__choice"
                                 (click)="picked.emit(null)"
                             >
-                                <mat-icon aria-hidden="true">add</mat-icon>
+                                <app-icon>add</app-icon>
                                 <span class="choice__name">{{ label }}</span>
                             </button>
                         </li>
@@ -77,9 +77,9 @@ let nextId = 0;
                                 [attr.aria-pressed]="picks() ? on : null"
                                 (click)="press(choice.id)"
                             >
-                                <mat-icon aria-hidden="true">{{
+                                <app-icon>{{
                                     on ? 'check' : (choice.icon ?? 'view_list')
-                                }}</mat-icon>
+                                }}</app-icon>
                                 <span class="choice__name">
                                     {{ choice.name }}
                                     @if (choice.note) {

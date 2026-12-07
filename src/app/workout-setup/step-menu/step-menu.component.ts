@@ -1,6 +1,5 @@
 import { Component, ElementRef, inject, input, viewChild } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
-import { MatIconModule } from '@angular/material/icon';
 import { isBuiltIn } from '../../models/exercise';
 import { focusLeft } from '../../shared/focus-left';
 import { MenuPlacementDirective } from '../../shared/menu-placement.directive';
@@ -8,6 +7,7 @@ import { SetupExercises } from '../setup-exercises';
 import { SetupSteps } from '../setup-steps';
 import { StepModel } from '../step-model';
 import { WorkoutSetupForm } from '../workout-setup-form';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * An open step's ⋮, and the menu it opens: its exercise's Details, Swap (BLD-14) and note,
@@ -17,7 +17,7 @@ import { WorkoutSetupForm } from '../workout-setup-form';
  */
 @Component({
     selector: 'app-step-menu',
-    imports: [MatIconModule, MenuPlacementDirective],
+    imports: [IconComponent, MenuPlacementDirective],
     templateUrl: './step-menu.component.html',
     styleUrl: './step-menu.component.scss',
     host: {

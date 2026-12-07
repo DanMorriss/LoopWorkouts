@@ -8,7 +8,6 @@ import {
     Injector,
     signal,
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Workout } from '../models/workout';
 import { WorkoutCardComponent } from './workout-card/workout-card.component';
@@ -25,6 +24,7 @@ import { WorkoutStore } from '../shared/state/workout-store.service';
 import { Favourites } from '../shared/state/favourites.service';
 import { UndoService } from '../shared/undo/undo.service';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
+import { IconComponent } from '../shared/components/icon/icon.component';
 
 /**
  * Every workout, yours and the ready-made ones (LIB-6), together, A to Z, with those of only
@@ -39,7 +39,7 @@ import { TopBarComponent } from '../nav/top-bar/top-bar.component';
         TopBarComponent,
         AddToPlanDialogComponent,
         LibraryFiltersComponent,
-        MatIconModule,
+        IconComponent,
         WorkoutCardComponent,
     ],
     providers: [{ provide: FavouriteChange, useExisting: WorkoutLibraryComponent }],

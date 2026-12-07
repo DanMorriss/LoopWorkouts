@@ -55,7 +55,7 @@
                     [attr.aria-label]="'Plan ' + suggestion.workout.title + ' on a day'"
                     (click)="choosingDay.set(true)"
                 >
-                    <mat-icon aria-hidden="true">event</mat-icon>
+                    <app-icon>event</app-icon>
                     Add to a day
                 </button>
                 @if (choosingDay()) {

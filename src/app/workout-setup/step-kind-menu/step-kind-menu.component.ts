@@ -1,8 +1,8 @@
 import { Component, ElementRef, input, output, viewChild } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { StepKind, stepKindName } from '../../models/workout';
 import { focusLeft } from '../../shared/focus-left';
 import { MenuPlacementDirective } from '../../shared/menu-placement.directive';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * A step's kind as a pill, which opens a menu of the kinds under it. Which step's menu is
@@ -10,7 +10,7 @@ import { MenuPlacementDirective } from '../../shared/menu-placement.directive';
  */
 @Component({
     selector: 'app-step-kind-menu',
-    imports: [MatIconModule, MenuPlacementDirective],
+    imports: [IconComponent, MenuPlacementDirective],
     templateUrl: './step-kind-menu.component.html',
     styleUrl: './step-kind-menu.component.scss',
     host: {

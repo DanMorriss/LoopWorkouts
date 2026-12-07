@@ -11,7 +11,7 @@
 } @else {
     <a class="exercise-card" [href]="url()" (click)="slide.follow($event, url(), 'in')">
         <ng-container [ngTemplateOutlet]="text" />
-        <mat-icon class="exercise-card__chevron" aria-hidden="true">chevron_right</mat-icon>
+        <app-icon class="exercise-card__chevron">chevron_right</app-icon>
     </a>
 }
 

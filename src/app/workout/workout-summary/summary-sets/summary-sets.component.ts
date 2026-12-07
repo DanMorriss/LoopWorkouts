@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { describeSets, sectionsOf } from '../../../history/history-format';
 import { ownExerciseName } from '../../own-exercise-name';
 import { placedHeadings, placedSupersets } from '../../../models/workout';
@@ -12,6 +11,7 @@ import { ExerciseStore } from '../../../shared/state/exercise-store.service';
 import { SettingsStore } from '../../../shared/state/settings-store.service';
 import { WorkoutStore } from '../../../shared/state/workout-store.service';
 import { SetLinesComponent } from '../../../history/set-lines/set-lines.component';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 /**
  * The run's sets on the workout summary, one line per step, e.g. "Squats: 10, 10, 8 @ 60 kg".
@@ -22,7 +22,7 @@ import { SetLinesComponent } from '../../../history/set-lines/set-lines.componen
  */
 @Component({
     selector: 'app-summary-sets',
-    imports: [ChangeSetLinesComponent, MatIconModule, SetLinesComponent],
+    imports: [ChangeSetLinesComponent, IconComponent, SetLinesComponent],
     templateUrl: './summary-sets.component.html',
     styleUrl: './summary-sets.component.scss',
 })

@@ -11,7 +11,7 @@
                 aria-label="New exercise"
                 (click)="drafting.set(true)"
             >
-                <mat-icon aria-hidden="true">add</mat-icon>
+                <app-icon>add</app-icon>
                 New
             </button>
         </div>
@@ -40,7 +40,7 @@
             (click)="mapOpen.set(!mapOpen())"
         >
             {{ mapOpen() ? 'Hide the body map' : 'Pick on the body map' }}
-            <mat-icon aria-hidden="true">{{ mapOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+            <app-icon>{{ mapOpen() ? 'expand_less' : 'expand_more' }}</app-icon>
         </button>
         @if (mapOpen()) {
             <section
@@ -71,9 +71,7 @@
                 (click)="hiddenOpen.set(!hiddenOpen())"
             >
                 Hidden from the picker ({{ hidden().length }})
-                <mat-icon aria-hidden="true">{{
-                    hiddenOpen() ? 'expand_less' : 'expand_more'
-                }}</mat-icon>
+                <app-icon>{{ hiddenOpen() ? 'expand_less' : 'expand_more' }}</app-icon>
             </button>
             @if (hiddenOpen()) {
                 <app-exercise-cards

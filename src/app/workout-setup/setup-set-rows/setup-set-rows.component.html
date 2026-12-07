@@ -18,7 +18,7 @@
                 (click)="setup.view.toggleSetRow(key, j)"
             >
                 {{ setup.text.setRowText(step().value(), j) }}
-                <mat-icon class="wheel-row__chevron" aria-hidden="true">expand_more</mat-icon>
+                <app-icon class="wheel-row__chevron">expand_more</app-icon>
             </button>
             @if (rowOpen) {
                 <div

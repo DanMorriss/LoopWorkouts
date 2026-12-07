@@ -1,18 +1,18 @@
 import { Component, inject, input } from '@angular/core';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { FieldTree } from '@angular/forms/signals';
-import { MatIconModule } from '@angular/material/icon';
 import { SetupDrag } from '../setup-drag';
 import { StepKindMenuComponent } from '../step-kind-menu/step-kind-menu.component';
 import { StepMenuComponent } from '../step-menu/step-menu.component';
 import { StepModel } from '../step-model';
 import { SetupSteps } from '../setup-steps';
 import { WorkoutSetupForm } from '../workout-setup-form';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /** A step's row: its handle, kind, number and summary, what opens it, and its ⋮ menu. */
 @Component({
     selector: 'app-setup-step-header',
-    imports: [CdkDragHandle, MatIconModule, StepKindMenuComponent, StepMenuComponent],
+    imports: [CdkDragHandle, IconComponent, StepKindMenuComponent, StepMenuComponent],
     templateUrl: './setup-step-header.component.html',
     styleUrl: './setup-step-header.component.scss',
     host: { class: 'step__header' },

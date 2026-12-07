@@ -1,6 +1,5 @@
 import { Component, inject, input } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
-import { MatIconModule } from '@angular/material/icon';
 import { LabelledWheelComponent } from '../../shared/components/wheel-picker/labelled-wheel.component';
 import { ToggleSwitchComponent } from '../../shared/components/toggle-switch/toggle-switch.component';
 import { WheelPickerComponent } from '../../shared/components/wheel-picker/wheel-picker.component';
@@ -11,13 +10,14 @@ import { StepModel } from '../step-model';
 import { SetupSupersets } from '../setup-supersets';
 import { SetupSteps } from '../setup-steps';
 import { WorkoutSetupForm } from '../workout-setup-form';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /** What an open step's for: its name or exercise, its amount, sets and rest, and its superset. */
 @Component({
     selector: 'app-setup-step-body',
     imports: [
         FormField,
-        MatIconModule,
+        IconComponent,
         LabelledWheelComponent,
         SetupSetRowsComponent,
         SetupStepExerciseComponent,

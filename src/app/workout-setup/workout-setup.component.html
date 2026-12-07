@@ -39,7 +39,7 @@
                         (click)="setup.view.infoOpen.set(true)"
                         (keydown.escape)="setup.view.infoOpen.set(false)"
                     >
-                        <mat-icon class="icon-outline" aria-hidden="true">info</mat-icon>
+                        <app-icon class="icon-outline">info</app-icon>
                     </button>
                     <span
                         class="info__tip"
@@ -60,9 +60,9 @@
                         class="btn-pill steps-toggle-all"
                         (click)="setup.view.setAllExpanded(!setup.view.anyExpanded())"
                     >
-                        <mat-icon aria-hidden="true">{{
+                        <app-icon>{{
                             setup.view.anyExpanded() ? 'unfold_less' : 'unfold_more'
-                        }}</mat-icon>
+                        }}</app-icon>
                         {{ setup.view.anyExpanded() ? 'Collapse all' : 'Expand all' }}
                     </button>
                 </div>
@@ -153,7 +153,7 @@
                     aria-label="Add step"
                     (click)="steps.addStep()"
                 >
-                    <mat-icon aria-hidden="true">add</mat-icon>
+                    <app-icon>add</app-icon>
                     Step
                 </button>
                 <button
@@ -164,7 +164,7 @@
                     aria-label="Add heading"
                     (click)="steps.addHeading()"
                 >
-                    <mat-icon aria-hidden="true">add</mat-icon>
+                    <app-icon>add</app-icon>
                     Heading
                 </button>
             </div>
@@ -227,7 +227,7 @@
                     </div>
                     <p class="setup-hint mb-4">As many rounds as you can before time's up.</p>
                     @if (setup.errors.noTimeLimit(); as error) {
-                        <mat-error>{{ error.message }}</mat-error>
+                        <div>{{ error.message }}</div>
                     }
                 } @else {
                     <!-- The switch and the ∞ at the end of the wheel are two ways to set the same thing -->
@@ -258,10 +258,10 @@
             <app-setup-carry-on />
 
             @if (setup.errors.noTime(); as error) {
-                <mat-error>{{ error.message }}</mat-error>
+                <div>{{ error.message }}</div>
             }
             @if (setup.errors.noSetAmount(); as error) {
-                <mat-error>{{ error.message }}</mat-error>
+                <div>{{ error.message }}</div>
             }
             <!-- How long it takes, as it's set up now (LIB-9) -->
             @if (setup.workoutForm().valid()) {
@@ -277,11 +277,11 @@
                     [disabled]="setup.workoutForm().invalid()"
                     (click)="save.saveOnly()"
                 >
-                    <mat-icon aria-hidden="true">bookmark_add</mat-icon>
+                    <app-icon>bookmark_add</app-icon>
                     Save
                 </button>
                 <button class="btn-main" type="submit" [disabled]="setup.workoutForm().invalid()">
-                    <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                    <app-icon>play_arrow</app-icon>
                     {{ setup.editingWorkoutId() ? 'Save & start workout' : 'Start workout' }}
                 </button>
             </div>

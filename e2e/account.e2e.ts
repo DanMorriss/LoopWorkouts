@@ -1,6 +1,7 @@
 import { expect, NOW, run, seed, test, timed, workout } from './fixtures';
 import { HistoryPage } from './history-page';
 import { AUTH_KEY, FakeSupabase, signedIn } from './supabase';
+import { PRIVACY_NOTICE_DATE } from '../src/app/legal/notice-date';
 
 // Signing in, sync and the account, with Supabase answered by FakeSupabase (supabase.ts) rather
 // than reached (backup-and-sync.md): REG-ACC in docs/regression-tests.md.
@@ -484,7 +485,7 @@ test.describe('keeping notes with the account, signed in', () => {
             await go.click();
             await expect(ask).toHaveCount(0);
             expect(supabase.callsTo('rpc/give_health_consent').at(-1)!.body).toEqual({
-                notice_date: '2026-11-21',
+                notice_date: PRIVACY_NOTICE_DATE,
             });
 
             await app.tab('You').click();

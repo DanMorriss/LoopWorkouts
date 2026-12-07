@@ -127,7 +127,7 @@ Work on these, plus design and technical follow-ups, is tracked in [TODO.md](TOD
 
 ## User stories
 
-Every feature's stories, exact rules and acceptance criteria are in [docs/features](docs/features/README.md), written so the app could be rebuilt on another platform (e.g. as an iPhone app) without reading the code. A change in behaviour updates its file there in the same PR.
+Every feature's stories, exact rules and acceptance criteria are in [docs/features](docs/features/README.md), what the app must do wherever it runs: the web, and the iPhone and Android apps, which are this app in a native shell ([docs/native-apps.md](docs/native-apps.md)). A change in behaviour updates its file there in the same PR.
 
 These were the original five:
 

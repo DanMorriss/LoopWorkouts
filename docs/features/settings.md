@@ -59,4 +59,4 @@
 ## Platform notes
 
 - **Web:** `SettingsStore` (`src/app/shared/state/settings-store.service.ts`), `SettingsComponent` (`src/app/settings/`), `ThemeService`. Profile is `ProfileComponent` (`src/app/account/profile/`), and the About section is in `AccountComponent` (`src/app/account/`).
-- **iOS:** `@AppStorage` for each setting. Settings is a `NavigationLink` row in the You tab's `List`, so it pushes in with the system's back button and swipe. The theme maps onto `preferredColorScheme` (nil for System). Vibration would always be available on an iPhone, so its disabled state goes.
+- **Native apps:** an iPhone can't vibrate from the web, so the setting is off there with its reason; once the apps vibrate through `@capacitor/haptics`, it's on there and the reason goes.

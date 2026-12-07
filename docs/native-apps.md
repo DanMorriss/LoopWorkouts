@@ -1,0 +1,34 @@
+# Native apps
+
+The iPhone and Android apps are this web app in a native shell, with [Capacitor](https://capacitorjs.com): one codebase for the web, iPhone and Android. Decided with Dan on 2026-12-07, in place of a separate SwiftUI app. The app's code, sync and tests are the same everywhere; what a phone does better than a browser comes from Capacitor's plugins, called from TypeScript. The Watch app waits: Apple only takes Watch apps written in Swift, so it would be a small Swift app beside the iPhone one, getting the workout from the phone.
+
+## How it's built
+
+- `capacitor.config.ts` names the app (`com.loopworkouts.app`, Loop Workouts) and where the built web app is (`dist/loop-workouts/browser`).
+- `ios/` is the Xcode project (Swift Package Manager, no CocoaPods) and `android/` the Android Studio one, both made by `cap add` and kept in git. The web app copied into them isn't (their `.gitignore`s).
+- `npm run native` builds the web app and copies it into both (`cap sync`). Then `npx cap open ios` (on a Mac, with Xcode) or `npx cap open android` (Android Studio) runs it on a phone or simulator. The Capacitor CLI needs Node 24, as `.nvmrc` says.
+- Native changes so far, all in `ios/`: `audio` in `UIBackgroundModes` (`App/App/Info.plist`), and the audio session set to playback alongside other apps' music in `AppDelegate.swift`, for the alarms when locked (below).
+- The icon and splash screen are still Capacitor's placeholders.
+
+## The first test: alarms when locked (ALM-2)
+
+The main reason for an app. On the web, an iPhone stops the alarms when it's locked by hand. In the app, with the `audio` background mode, iOS should keep the app running while its audio plays, so the same Web Audio alarms should keep sounding. On a real iPhone (a simulator doesn't lock the same way):
+
+1. `npm run native`, then `npx cap open ios`, and run it on the phone from Xcode (a free Apple ID can sign it for a week).
+2. Start a workout of timed steps of 20 seconds or so, with Countdown beeps on, and lock the phone with its side button. Do the beeps carry on, on time, for a few minutes?
+3. Again with music playing in another app: does the music keep playing, with the beeps over it?
+4. Unlock: is the workout where it should be, and does Pause still stop the beeps?
+5. The same on an Android phone, from Android Studio.
+
+If the beeps stop when locked, the fallback is a local notification with the alarm's sound for each one coming up (`@capacitor/local-notifications`), as in the [alarms](features/alarms.md) platform notes. Write down what happened there, and in `TODO.md`.
+
+## Before the stores
+
+What's different in the app's WebView, to sort before the App Store and Google Play (each feature's **Native apps** platform note says more):
+
+- **Signing in with Google** comes back to the website, not the app: it needs a deep link back. The App Store then asks for Sign in with Apple too.
+- **Export** downloads nothing in a WebView: it needs the share sheet.
+- **Vibration** on an iPhone needs `@capacitor/haptics`; **Keep screen on**, a plugin if the WebView has no Wake Lock.
+- **Analytics** (Vercel's scripts come from the website, `/_vercel/…`) and the old address's move (`AddressMove`) mean nothing in the app: leave them out there.
+- **The run when the app is closed:** log it on going to the background (`@capacitor/app`), as `pagehide` may not come.
+- **App Store review** turns down apps that are only a website in a wrapper (guideline 4.2). This one works offline, and with native alarms, vibration and Sign in with Apple it does more than the site; say so in the review notes.

@@ -102,4 +102,3 @@
 ## Platform notes
 
 - **Web:** `HistoryStore` (`src/app/shared/state/history-store.service.ts`) and `HistoryComponent` (`src/app/history/`), at `/history`. The history is saved in IndexedDB (`history-database.ts`; see [data](data.md#history-the-history)) and loads in the background, so `/history` and `/exercises/:id` wait for it to open, and a backup waits for it too; `?run=<id>` comes from the workout summary, and from ‹ Progress on a workout's Details opened from an entry (`HistoryEntryComponent`'s `workoutUrl`, `/library/<workout>?run=<id>`). Formatting is in `src/app/history/history-format.ts`. The list closes up and opens out around a deleted entry with `captureLayout()` (`src/app/shared/layout-change.ts`).
-- **iOS:** SwiftData (or a JSON file) for entries, with no cap. Swipe to delete with an Undo toast is the iOS habit. The date groups should follow the user's locale, as they do on the web.

@@ -359,4 +359,4 @@ Saved data that's broken or unexpected never stops the app starting: unusable wo
 
 ## Platform notes
 
-- **iOS:** reading and writing the same backup file lets workouts and history move between the web app and an iPhone app. Keep the "drop what's broken, keep the rest" rule when reading.
+- **Native apps:** the same saved data, in the app's own WebView storage, which the phone doesn't clear after a week unused as Safari can a website's. It's apart from the website's, so a backup file or signing in moves workouts and history between the two.

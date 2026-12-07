@@ -14,7 +14,8 @@
     "unused": "knip --production",
     "e2e": "tsc -p e2e && playwright test",
     "e2e:p1": "tsc -p e2e && playwright test --grep @p1",
-    "e2e:ui": "playwright test --ui"
+    "e2e:ui": "playwright test --ui",
+    "native": "npm run build && cap sync"
   },
   "private": true,
   "engines": {
@@ -29,6 +30,9 @@
     "@angular/material": "^22.2.3",
     "@angular/platform-browser": "^22.2.3",
     "@angular/router": "^22.2.3",
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0",
     "@supabase/supabase-js": "^2.118.0",
     "@tailwindcss/postcss": "^4.0.8",
     "@vercel/analytics": "^2.0.1",
@@ -41,6 +45,7 @@
     "@angular/build": "^22.2.3",
     "@angular/cli": "^22.2.3",
     "@angular/compiler-cli": "^22.2.3",
+    "@capacitor/cli": "^9.1.0",
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.19.2",
     "@types/three": "^0.187.0",

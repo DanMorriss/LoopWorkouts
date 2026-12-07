@@ -34,7 +34,7 @@ Agreed October 2026. This sets the direction; the stories are in [features](feat
 
 ### Not now
 
-- Full programmes (phases, deloads), social features, and an iPhone app. The [feature docs](features/README.md) keep the iPhone app possible; it would build on sync.
+- Full programmes (phases, deloads), social features, and an Apple Watch app. The iPhone and Android apps are this app in a native shell ([native apps](native-apps.md)), so they come with it rather than as a second codebase; a Watch app would be a small Swift one beside the iPhone app.
 
 ## Order of work
 

@@ -66,7 +66,7 @@
 - **Web limits:**
     - **ALM-2:** iPhones suspend web audio when the phone locks, so alarms stop if it's locked by hand. Scheduled notifications aren't possible on iOS web (no Notification Triggers). Playing the alarms as an `<audio>` track was tried in PR #64 and was silent once locked in Safari, so it was taken out (#65).
     - **ALM-3:** iPhones don't support web vibration at all.
-- **iOS:** this is where a native app does better than the web.
-    - **ALM-2** should be possible: schedule a **local notification** (`UNUserNotificationCenter`) with a custom sound for each upcoming alarm. They fire when locked, and must be cancelled and re-booked on pause, resume, Done and Stop, as the web app does. iOS allows 64 pending at a time, so book in batches. An alternative is background audio (`AVAudioSession` playback category), which keeps playing when locked but ducks other music.
-    - **ALM-3:** haptics with `UIImpactFeedbackGenerator` or Core Haptics while the app is open; a notification's own vibration when locked.
-    - Keep screen on: `UIApplication.shared.isIdleWorkoutDisabled = true` while running.
+- **Native apps:** this is where the apps do better than the web (see [native apps](../native-apps.md)).
+    - **ALM-2:** the iPhone app has the `audio` background mode, with its audio session set to play alongside other apps' music (`AppDelegate.swift`), so the same Web Audio alarms should keep sounding when it's locked by hand. Not yet tried on a phone. If they don't, the fallback is a **local notification** (`@capacitor/local-notifications`) with the alarm's sound for each upcoming alarm, cancelled and booked again on pause, resume, Done and Stop as the web's alarms are; iOS allows 64 waiting at a time, so book in batches. Android needs the same check.
+    - **ALM-3:** vibration on an iPhone through `@capacitor/haptics`, while the app's open.
+    - Keep screen on: the Screen Wake Lock API, if the WebView has it, else `@capacitor-community/keep-awake`.

@@ -20,6 +20,8 @@ npm run e2e                                   # end-to-end, on the production bu
 npm run e2e:p1                                # just the P1 regression tests
 ```
 
+`npm run native` builds the app and copies it into the iPhone and Android projects (`docs/native-apps.md`); CI doesn't run it.
+
 `npm run e2e` builds the app first; `E2E_NO_BUILD=1 npm run e2e` reuses the last build when only the tests have changed, and `npm run e2e:ui` opens Playwright's UI. End-to-end specs are `e2e/*.e2e.ts` and import `test` from `e2e/fixtures.ts`, never from `@playwright/test`.
 
 The compiler fails on unused locals and parameters, and the build on its budgets.
@@ -27,7 +29,8 @@ The compiler fails on unused locals and parameters, and the build on its budgets
 ## Where things are
 
 - **What to work on:** `TODO.md`, highest priority first; `docs/direction.md` explains the order.
-- **What the app does:** `docs/features/`, with stories by stable id (e.g. `ALM-2`), rules, acceptance criteria and web and iOS notes.
+- **What the app does:** `docs/features/`, with stories by stable id (e.g. `ALM-2`), rules, acceptance criteria and platform notes, for the web and what the native apps need beyond it.
+- **The iPhone and Android apps:** this same code in a native shell (Capacitor, `capacitor.config.ts`, `ios/` and `android/`); `docs/native-apps.md` says how to build and try them. There's no second codebase: a feature for the apps is written here, with a plugin where the web can't do it.
 - **Marketing:** `docs/marketing.md`, the brand voice, audience and what's true to say, for the marketing skills and any copy in the app.
 - **Design:** `PRODUCT.md`, who the app is for and the scene it's used in, and `DESIGN.md`, the look (its tokens, type, components and rules), which the Impeccable skill (`/impeccable`) reads before any design work. Change `DESIGN.md` when the look changes. Its design hook (`.claude/settings.json`) checks UI files as they're edited.
 - **Code:** `src/app/models/` is pure logic and data with no Angular in it; `src/app/shared/` is what several features use, and must not import from a feature; each other folder is a feature.

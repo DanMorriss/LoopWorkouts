@@ -207,13 +207,13 @@ describe('WorkoutSetupComponent', () => {
         const all = Array.from(
             fixture.nativeElement.querySelectorAll('button')
         ) as HTMLButtonElement[];
-        // Icon fonts put the icon's name in the text ("add"), so leave <mat-icon> out, and
+        // Icon fonts put the icon's name in the text ("add"), so leave <app-icon> out, and
         // the comments Angular leaves where an @if goes
         const accessibleName = (b: HTMLButtonElement) =>
             b.getAttribute('aria-label') ??
             Array.from(b.childNodes)
                 .filter(
-                    (node) => node.nodeName !== 'MAT-ICON' && node.nodeType !== Node.COMMENT_NODE
+                    (node) => node.nodeName !== 'APP-ICON' && node.nodeType !== Node.COMMENT_NODE
                 )
                 .map((node) => node.textContent)
                 .join('')

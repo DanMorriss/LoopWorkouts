@@ -1,13 +1,13 @@
 import { Component, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /** Your note on the step's exercise (EXR-10), e.g. a cue or a machine setting, under the ring. */
 @Component({
     selector: 'app-workout-note',
-    imports: [MatIconModule],
+    imports: [IconComponent],
     template: `
         <p class="workout-note" [class.workout-note--muted]="muted()">
-            <mat-icon class="workout-note__icon" aria-hidden="true">sticky_note_2</mat-icon>
+            <app-icon class="workout-note__icon">sticky_note_2</app-icon>
             <span><span class="sr-only">Your note: </span>{{ text() }}</span>
         </p>
     `,

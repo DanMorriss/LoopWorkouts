@@ -1,8 +1,8 @@
 import { Component, computed, inject, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { isReadyMade, Workout } from '../../../models/workout';
 import { ActiveRunService } from '../../../shared/run/active-run.service';
 import { MakeCopy } from '../../../shared/state/make-copy.service';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 /**
  * On the summary of a ready-made workout (LIB-6) with a swap made (RUN-11), whose exercises
@@ -11,13 +11,13 @@ import { MakeCopy } from '../../../shared/state/make-copy.service';
  */
 @Component({
     selector: 'app-summary-copy',
-    imports: [MatIconModule],
+    imports: [IconComponent],
     template: `
         @if (readyMade(); as workout) {
             <div class="summary-copy">
                 <p>{{ message() }}</p>
                 <button type="button" class="btn-pill summary-copy__make" (click)="copy(workout)">
-                    <mat-icon aria-hidden="true">content_copy</mat-icon>
+                    <app-icon>content_copy</app-icon>
                     Make a copy
                 </button>
             </div>

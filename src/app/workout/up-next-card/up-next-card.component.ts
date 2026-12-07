@@ -1,8 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, input, output, viewChild } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { Exercise } from '../../models/exercise';
 import { WorkoutView } from '../workout-view';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 export type UpNext = NonNullable<ReturnType<WorkoutView['upNextCard']>>;
 
@@ -15,7 +15,7 @@ export type UpNext = NonNullable<ReturnType<WorkoutView['upNextCard']>>;
  */
 @Component({
     selector: 'app-up-next-card',
-    imports: [MatIconModule, NgTemplateOutlet],
+    imports: [IconComponent, NgTemplateOutlet],
     template: `
         @let up = next();
         @if (up.exercise; as exercise) {
@@ -35,7 +35,7 @@ export type UpNext = NonNullable<ReturnType<WorkoutView['upNextCard']>>;
                     [ngTemplateOutlet]="body"
                     [ngTemplateOutletContext]="{ eyebrow: 'Up next' }"
                 />
-                <mat-icon class="up-next__end" aria-hidden="true">info</mat-icon>
+                <app-icon class="up-next__end">info</app-icon>
             </button>
         } @else {
             <p
@@ -54,7 +54,7 @@ export type UpNext = NonNullable<ReturnType<WorkoutView['upNextCard']>>;
         }
         <ng-template #body let-eyebrow="eyebrow">
             <span class="up-next__kind" aria-hidden="true">
-                <mat-icon>{{ up.icon }}</mat-icon>
+                <app-icon>{{ up.icon }}</app-icon>
             </span>
             <span class="up-next__text">
                 <span class="up-next__eyebrow">{{ eyebrow }}<span class="sr-only">: </span></span>

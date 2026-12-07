@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { describeSets, spokenDuration } from '../../../history/history-format';
 import {
     progressionSuggestions,
@@ -19,6 +18,7 @@ import { WorkoutStore } from '../../../shared/state/workout-store.service';
 import { ownExerciseName } from '../../own-exercise-name';
 import { injectFocusAfterRender } from '../../../shared/focus-after-render';
 import { counted } from '../../../shared/format-count';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 /**
  * What to step up next time on the workout summary (PRG-10), e.g. "Squats: try 62.5 kg, up
@@ -31,7 +31,7 @@ import { counted } from '../../../shared/format-count';
  */
 @Component({
     selector: 'app-summary-step-ups',
-    imports: [MatIconModule],
+    imports: [IconComponent],
     template: `
         @if (lines().length) {
             <section class="step-ups" aria-labelledby="summary-step-ups">
@@ -40,7 +40,7 @@ import { counted } from '../../../shared/format-count';
                 <ul class="step-ups__list">
                     @for (line of lines(); track line.step) {
                         <li>
-                            <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+                            <app-icon>arrow_upward</app-icon>
                             <span class="step-ups__text">{{ line.text }}</span>
                             @if (line.applied) {
                                 <span
@@ -48,7 +48,7 @@ import { counted } from '../../../shared/format-count';
                                     [id]="'step-up-' + line.step"
                                     tabindex="-1"
                                 >
-                                    <mat-icon aria-hidden="true">check</mat-icon>
+                                    <app-icon>check</app-icon>
                                     Applied
                                     <span class="sr-only">: {{ line.text }}</span>
                                 </span>
@@ -68,7 +68,7 @@ import { counted } from '../../../shared/format-count';
                 <!-- Two or more to apply: all at once, rather than a tap each (2026-11-24) -->
                 @if (canApply() && toApply().length > 1) {
                     <button type="button" class="btn-pill step-ups__all" (click)="applyAll()">
-                        <mat-icon aria-hidden="true">done_all</mat-icon>
+                        <app-icon>done_all</app-icon>
                         Apply all {{ toApply().length }}
                     </button>
                 }

@@ -147,7 +147,7 @@ How it works:
 - **Clocks:** "most recent wins" goes by each device's clock, so a phone set an hour fast would win every change for an hour. So the server gives its own time with every reply, the device keeps how far its clock is off from that, and dates changes by the server's time once it knows it. As a backstop, the server takes any `updatedAt` more than a minute ahead of its own time as now. A change made offline before a device's first sync goes by its own clock, which is fine for one person's devices. A change is always dated after the one it replaces (a deletion after the record, Undo after the deletion), so it wins even when that one was dated by a clock that was ahead.
 - **Signing out** forgets what was sent and fetched, so signing in again, as this account or another, merges everything again as a first sign-in does. Deleting the account signs out too.
 - **On the You tab**, signed in, under what syncs: "Syncing…", "Synced at 12:30." (today) or "Last synced on 27 October.", "Not synced yet.", "You're offline: it'll sync when you're back online.", "It couldn't sync just now, and will try again in a minute.", or "Some of your data is from a newer version of Loop Workouts. Reload the app to update it, and it will sync too."
-- **The code that syncs** is loaded only once someone signs in, so it doesn't add to the app's first load (near its 500 kB budget); nor does Supabase's.
+- **The code that syncs** is loaded only once someone signs in, so it doesn't add to the app's first load (500 kB at most); nor does Supabase's.
 
 ### The backend
 

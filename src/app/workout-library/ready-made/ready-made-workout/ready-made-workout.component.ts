@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { BUILT_IN_WORKOUTS } from '../../../models/built-in-workouts';
@@ -15,6 +14,7 @@ import { injectStartWorkout } from '../../../shared/run/start-workout';
 import { ExerciseStore } from '../../../shared/state/exercise-store.service';
 import { WorkoutStore } from '../../../shared/state/workout-store.service';
 import { readyMadeCard } from '../ready-made-card';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 /**
  * One of a ready-made plan's workouts (PLN-6), from the plan's card, at
@@ -29,7 +29,7 @@ import { readyMadeCard } from '../ready-made-card';
     imports: [
         TopBarComponent,
         BodyMapComponent,
-        MatIconModule,
+        IconComponent,
         SwipeBackDirective,
         WorkoutOutlineComponent,
         WorkoutTimeComponent,

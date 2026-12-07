@@ -1,11 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, DOCUMENT, inject, input } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { sessionsByExercise } from '../../../models/progress';
 import { goToSection } from '../../../shared/navigation/go-to-section';
 import { HistoryStore } from '../../../shared/state/history-store.service';
 import { SettingsStore } from '../../../shared/state/settings-store.service';
 import { latestAndBest } from '../../progress-format';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 /**
  * An exercise's latest sets and best (PRG-3) under its name on its page, once it's been done:
@@ -15,7 +15,7 @@ import { latestAndBest } from '../../progress-format';
  */
 @Component({
     selector: 'app-exercise-last-time',
-    imports: [DatePipe, MatIconModule],
+    imports: [DatePipe, IconComponent],
     template: `
         @if (summary(); as s) {
             <div class="last-time">
@@ -37,7 +37,7 @@ import { latestAndBest } from '../../progress-format';
                 </dl>
                 <button type="button" class="last-time__more" (click)="goToProgress()">
                     Your progress
-                    <mat-icon aria-hidden="true">expand_more</mat-icon>
+                    <app-icon>expand_more</app-icon>
                 </button>
             </div>
         }

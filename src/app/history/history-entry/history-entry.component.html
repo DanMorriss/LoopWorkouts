@@ -52,7 +52,7 @@
             [attr.aria-controls]="'options-' + id()"
             (click)="menuToggled.emit()"
         >
-            <mat-icon aria-hidden="true">more_vert</mat-icon>
+            <app-icon>more_vert</app-icon>
         </button>
 
         @if (menuOpen()) {
@@ -69,7 +69,7 @@
                     class="menu__item entry__edit-note"
                     (click)="editRequested.emit()"
                 >
-                    <mat-icon aria-hidden="true">edit_note</mat-icon>
+                    <app-icon>edit_note</app-icon>
                     {{ entry().note ? 'Edit note' : 'Add note' }}
                 </button>
                 @if (hasRepSets()) {
@@ -78,7 +78,7 @@
                         class="menu__item entry__change-sets"
                         (click)="changeSetsRequested.emit()"
                     >
-                        <mat-icon aria-hidden="true">tune</mat-icon>
+                        <app-icon>tune</app-icon>
                         Change reps or weight
                     </button>
                 }
@@ -88,7 +88,7 @@
                         class="menu__item entry__remove-note"
                         (click)="removeNote()"
                     >
-                        <mat-icon aria-hidden="true">backspace</mat-icon>
+                        <app-icon>backspace</app-icon>
                         Remove note
                     </button>
                 }
@@ -97,7 +97,7 @@
                     class="menu__item menu__item--danger entry__delete"
                     (click)="deleteRequested.emit()"
                 >
-                    <mat-icon aria-hidden="true">delete</mat-icon>
+                    <app-icon>delete</app-icon>
                     Delete
                 </button>
             </div>
@@ -125,7 +125,7 @@
             />
             <div class="entry__sets-actions">
                 <button type="button" class="btn-pill entry__sets-done" (click)="closeSets()">
-                    <mat-icon aria-hidden="true">check</mat-icon>
+                    <app-icon>check</app-icon>
                     Done changing
                 </button>
             </div>

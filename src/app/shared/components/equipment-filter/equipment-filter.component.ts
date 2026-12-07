@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { EquipmentChipsComponent } from '../equipment-chips/equipment-chips.component';
 import { SettingsStore } from '../../state/settings-store.service';
 import { ToggleSwitchComponent } from '../toggle-switch/toggle-switch.component';
 import { counted } from '../../format-count';
 import { hasNoEquipment } from '../../../models/exercise';
+import { IconComponent } from '../icon/icon.component';
 
 /**
  * Only what I have, a switch, with the equipment you have under it, opening as chips to pick
@@ -13,7 +13,7 @@ import { hasNoEquipment } from '../../../models/exercise';
  */
 @Component({
     selector: 'app-equipment-filter',
-    imports: [EquipmentChipsComponent, MatIconModule, ToggleSwitchComponent],
+    imports: [EquipmentChipsComponent, IconComponent, ToggleSwitchComponent],
     template: `
         <div class="kit__row">
             <div class="kit__text">
@@ -26,9 +26,7 @@ import { hasNoEquipment } from '../../../models/exercise';
                     (click)="open.set(!open())"
                 >
                     My equipment: {{ summary() }}
-                    <mat-icon aria-hidden="true">{{
-                        open() ? 'expand_less' : 'expand_more'
-                    }}</mat-icon>
+                    <app-icon>{{ open() ? 'expand_less' : 'expand_more' }}</app-icon>
                 </button>
             </div>
             <app-toggle-switch

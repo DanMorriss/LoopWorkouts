@@ -1,10 +1,10 @@
 import { Component, inject, input } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
-import { MatIconModule } from '@angular/material/icon';
 import { ExercisePickerComponent } from '../exercise-picker/exercise-picker.component';
 import { SetupExercises } from '../setup-exercises';
 import { StepModel } from '../step-model';
 import { WorkoutSetupForm } from '../workout-setup-form';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * A rep step's second exercise, done with it as a pair (BLD-19): its name box, with Browse,
@@ -12,7 +12,7 @@ import { WorkoutSetupForm } from '../workout-setup-form';
  */
 @Component({
     selector: 'app-setup-step-pair',
-    imports: [ExercisePickerComponent, FormField, MatIconModule],
+    imports: [ExercisePickerComponent, FormField, IconComponent],
     template: `
         @let step = field();
         @let key = step().value().key;
@@ -38,7 +38,7 @@ import { WorkoutSetupForm } from '../workout-setup-form';
                     [attr.aria-label]="'Browse exercises to pair with step ' + number"
                     (click)="exercises.startBrowse(key, number, true)"
                 >
-                    <mat-icon aria-hidden="true">manage_search</mat-icon>
+                    <app-icon>manage_search</app-icon>
                 </button>
             </div>
         </div>

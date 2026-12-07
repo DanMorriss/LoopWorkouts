@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ExerciseEditorComponent } from '../shared/components/exercise-editor/exercise-editor.component';
 import { EquipmentFilterComponent } from '../shared/components/equipment-filter/equipment-filter.component';
@@ -19,6 +18,7 @@ import { ExerciseCardsComponent } from './exercise-cards/exercise-cards.componen
 import { filterExercises } from './exercise-filter';
 import { MuscleChipsComponent } from '../shared/components/muscle-chips/muscle-chips.component';
 import { SearchFieldComponent } from '../shared/components/search-field/search-field.component';
+import { IconComponent } from '../shared/components/icon/icon.component';
 
 /**
  * Every exercise, built-in and your own, to browse and search (EXR-6). The list can be cut
@@ -28,7 +28,7 @@ import { SearchFieldComponent } from '../shared/components/search-field/search-f
 @Component({
     selector: 'app-exercise-list',
     imports: [
-        MatIconModule,
+        IconComponent,
         SearchFieldComponent,
         EquipmentFilterComponent,
         BodyMapComponent,

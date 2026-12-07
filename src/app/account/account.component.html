@@ -45,14 +45,14 @@
                 aria-describedby="settings-link-hint"
                 (click)="slide.follow($event, '/settings', 'in')"
             >
-                <mat-icon class="account__link-icon" aria-hidden="true">settings</mat-icon>
+                <app-icon class="account__link-icon">settings</app-icon>
                 <span class="account__link-text">
                     <span class="account__link-name">Settings</span>
                     <span class="account__hint" id="settings-link-hint">
                         Theme, alarms and sounds
                     </span>
                 </span>
-                <mat-icon class="account__link-chevron" aria-hidden="true">chevron_right</mat-icon>
+                <app-icon class="account__link-chevron">chevron_right</app-icon>
             </a>
             <!-- The questions people ask (NAV-7), sliding in as Settings does -->
             <a
@@ -61,14 +61,14 @@
                 aria-describedby="help-link-hint"
                 (click)="slide.follow($event, '/help', 'in')"
             >
-                <mat-icon class="account__link-icon icon-outline" aria-hidden="true">help</mat-icon>
+                <app-icon class="account__link-icon icon-outline">help</app-icon>
                 <span class="account__link-text">
                     <span class="account__link-name">Help</span>
                     <span class="account__hint" id="help-link-hint">
                         Questions and answers, from planning to sound
                     </span>
                 </span>
-                <mat-icon class="account__link-chevron" aria-hidden="true">chevron_right</mat-icon>
+                <app-icon class="account__link-chevron">chevron_right</app-icon>
             </a>
         </section>
 

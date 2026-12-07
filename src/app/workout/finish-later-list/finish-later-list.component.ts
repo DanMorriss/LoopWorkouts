@@ -9,11 +9,11 @@ import {
     output,
     signal,
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { LaterStep } from '../../models/later';
 import { DropSpring } from '../../shared/drop-spring';
 import { LaterOptionComponent } from '../later-option/later-option.component';
 import { WorkoutView } from '../workout-view';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 type Item = ReturnType<WorkoutView['aside']>[number];
 
@@ -24,7 +24,7 @@ type Item = ReturnType<WorkoutView['aside']>[number];
  */
 @Component({
     selector: 'app-finish-later-list',
-    imports: [CdkDrag, CdkDragHandle, CdkDropList, LaterOptionComponent, MatIconModule],
+    imports: [CdkDrag, CdkDragHandle, CdkDropList, LaterOptionComponent, IconComponent],
     template: `
         @let all = items();
         <ol
@@ -49,7 +49,7 @@ type Item = ReturnType<WorkoutView['aside']>[number];
                         aria-hidden="true"
                         title="Drag to reorder"
                     >
-                        <mat-icon>drag_indicator</mat-icon>
+                        <app-icon>drag_indicator</app-icon>
                     </span>
                     <div class="later-row__pick">
                         <button
@@ -67,7 +67,7 @@ type Item = ReturnType<WorkoutView['aside']>[number];
                         [disabled]="i === 0"
                         (click)="moveUp(i, item)"
                     >
-                        <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+                        <app-icon>arrow_upward</app-icon>
                     </button>
                 </li>
             }

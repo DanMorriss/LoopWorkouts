@@ -364,9 +364,10 @@ body::before {
 }
 
 // Set once on the page and inherited, so a part in the display face (`@include display`) is
-// in it all the way down. Material's typography sets 14px Roboto on the page and its own
-// fonts on headings: reading size is 16px, in rem so it follows the browser's text size,
+// in it all the way down: reading size is 16px, in rem so it follows the browser's text size,
 // and headings are the system's face, semibold. Form controls inherit it (Tailwind's reset).
+// The page's class, mat-typography, is from when Material's typography styled the page (until
+// 2026-12-07); its headings' and paragraphs' rules are kept under it, as they were.
 html,
 body.mat-typography {
     font-family: var(--font-text);
@@ -375,6 +376,8 @@ body.mat-typography {
 body.mat-typography {
     font-size: 1rem;
     line-height: 1.45;
+    // As Material's typography spaced it (its theme, gone since 2026-12-07, set 0.25px at 14px)
+    letter-spacing: 0.0178571429em;
 }
 
 .mat-typography :is(h1, h2, h3, h4, h5, h6) {
@@ -383,10 +386,10 @@ body.mat-typography {
     letter-spacing: normal;
 }
 
-// Material sets each heading's size, leading and margin (and a paragraph's margin) in px,
-// which stay put when the browser's text is made bigger: a title that wraps would run its
-// lines into each other. The same at the default size, in rem so they grow with the text. A
-// heading that sets its own size keeps these leadings and margins unless it sets its own too.
+// Each heading's size, leading and margin (and a paragraph's margin), in rem so they grow with
+// the browser's text (Material's were in px, so a title that wrapped ran its lines into each
+// other). A heading that sets its own size keeps these leadings and margins unless it sets its
+// own too.
 .mat-typography h1 {
     font-size: 1.5rem;
     line-height: 2rem;
@@ -433,23 +436,8 @@ body.mat-typography {
 
 // The icon font is Material Symbols, filled to look as Material Icons did, and drawn as an
 // outline with the icon-outline class (e.g. a favourite's heart when it's off). The font has
-// both (styles/_fonts.scss, which styles app-icon's class too); mat-icon's default class,
-// material-icons, is styled here the same, as giving mat-icon another default
-// (MAT_ICON_DEFAULT_OPTIONS) brings Material's icon module into the first load.
-.material-icons {
-    font-family: 'Material Symbols Outlined';
-    font-size: 24px;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    white-space: nowrap;
-    direction: ltr;
-    font-feature-settings: 'liga';
-    -webkit-font-smoothing: antialiased;
-}
-
-.material-symbols-outlined,
-.material-icons {
+// both (styles/_fonts.scss, which styles app-icon's class).
+.material-symbols-outlined {
     font-variation-settings: 'FILL' 1;
 
     &.icon-outline {

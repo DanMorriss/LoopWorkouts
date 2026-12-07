@@ -1,9 +1,9 @@
 import { Component, inject, input } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
-import { MatIconModule } from '@angular/material/icon';
 import { LabelledWheelComponent } from '../../shared/components/wheel-picker/labelled-wheel.component';
 import { StepModel } from '../step-model';
 import { WorkoutSetupForm } from '../workout-setup-form';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * A row for each set of a step whose sets vary (BLD-11), or each round in a superset, opened
@@ -11,7 +11,7 @@ import { WorkoutSetupForm } from '../workout-setup-form';
  */
 @Component({
     selector: 'app-setup-set-rows',
-    imports: [LabelledWheelComponent, MatIconModule],
+    imports: [LabelledWheelComponent, IconComponent],
     templateUrl: './setup-set-rows.component.html',
     // In the step's own layout, as if its list were directly on it
     styles: `

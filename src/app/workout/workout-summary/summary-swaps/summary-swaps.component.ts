@@ -1,9 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { ActiveRunService } from '../../../shared/run/active-run.service';
 import { WorkoutStore } from '../../../shared/state/workout-store.service';
 import { injectFocusAfterRender } from '../../../shared/focus-after-render';
 import { shownName } from '../../../models/workout';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 /**
  * The exercises swapped mid-workout (RUN-11), on the summary: "Swapped Smith machine squat for
@@ -13,7 +13,7 @@ import { shownName } from '../../../models/workout';
  */
 @Component({
     selector: 'app-summary-swaps',
-    imports: [MatIconModule],
+    imports: [IconComponent],
     template: `
         @if (lines().length) {
             <section class="swaps" aria-labelledby="summary-swaps">
@@ -22,7 +22,7 @@ import { shownName } from '../../../models/workout';
                     @for (line of lines(); track line.step) {
                         <li>
                             <p class="swaps__what">
-                                <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+                                <app-icon>swap_horiz</app-icon>
                                 {{ line.was }} for {{ line.now }}
                             </p>
                             @switch (line.answer) {

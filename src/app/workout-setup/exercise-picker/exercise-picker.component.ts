@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, model, output, signal } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
-import { MatIconModule } from '@angular/material/icon';
 import { Exercise, exerciseHint, isBuiltIn } from '../../models/exercise';
 import { findByName, searchExercises } from '../../models/exercise-links';
 import { ExerciseStore } from '../../shared/state/exercise-store.service';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /** One row of the list: an exercise to pick, or making a new one from what's typed. */
 type PickerOption =
@@ -33,7 +33,7 @@ let nextId = 0;
  */
 @Component({
     selector: 'app-exercise-picker',
-    imports: [MatIconModule],
+    imports: [IconComponent],
     templateUrl: './exercise-picker.component.html',
     styleUrl: './exercise-picker.component.scss',
 })

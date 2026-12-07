@@ -1,6 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import {
     capitalise,
@@ -12,6 +11,7 @@ import {
 } from '../../models/exercise';
 import { PageSlide } from '../../shared/navigation/page-slide';
 import { LatestAndBest } from '../progress-format';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /** The Exercises list's search, muscles and `from`, as its address keeps them. */
 interface ListQueryParams {
@@ -60,7 +60,7 @@ export function exerciseCard(
  */
 @Component({
     selector: 'app-exercise-card',
-    imports: [DatePipe, MatIconModule, NgTemplateOutlet],
+    imports: [DatePipe, IconComponent, NgTemplateOutlet],
     templateUrl: './exercise-card.component.html',
     styleUrl: './exercise-card.component.scss',
 })

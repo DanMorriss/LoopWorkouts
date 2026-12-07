@@ -48,7 +48,7 @@ describe('ExercisePickerComponent', () => {
     const optionText = () =>
         options().map((option) => {
             const copy = option.cloneNode(true) as HTMLElement;
-            copy.querySelectorAll('mat-icon, .exercise-picker__hint').forEach((e) => e.remove());
+            copy.querySelectorAll('app-icon, .exercise-picker__hint').forEach((e) => e.remove());
             return copy.textContent!.replace(/\s+/g, ' ').trim();
         });
 

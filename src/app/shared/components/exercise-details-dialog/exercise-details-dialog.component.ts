@@ -1,8 +1,8 @@
 import { Component, input, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { DialogComponent } from '../dialog/dialog.component';
 import { ExerciseDetailsComponent } from '../exercise-details/exercise-details.component';
 import { Exercise } from '../../../models/exercise';
+import { IconComponent } from '../icon/icon.component';
 
 /**
  * An exercise in full: what its page shows, without leaving the workout. In Create it's the
@@ -14,7 +14,7 @@ import { Exercise } from '../../../models/exercise';
  */
 @Component({
     selector: 'app-exercise-details-dialog',
-    imports: [DialogComponent, MatIconModule, ExerciseDetailsComponent],
+    imports: [DialogComponent, IconComponent, ExerciseDetailsComponent],
     template: `
         <app-dialog labelledBy="exercise-details-title" (closed)="closed.emit()">
             <h2 id="exercise-details-title" class="details__title">
@@ -28,7 +28,7 @@ import { Exercise } from '../../../models/exercise';
                     class="btn-pill details__pick-another"
                     (click)="pickAnother.emit()"
                 >
-                    <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+                    <app-icon>swap_horiz</app-icon>
                     {{ pickAnotherLabel() }}
                 </button>
             }

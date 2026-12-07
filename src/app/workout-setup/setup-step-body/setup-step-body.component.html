@@ -187,7 +187,7 @@
                 [attr.aria-label]="'Add a step to the ' + setup.text.supersetName(i).toLowerCase()"
                 (click)="supersets.addToSuperset(i)"
             >
-                <mat-icon aria-hidden="true">add</mat-icon>
+                <app-icon>add</app-icon>
                 Step
             </button>
         }
@@ -200,7 +200,7 @@
                 [attr.aria-label]="'Join ' + setup.text.stepTitle(i) + ' with the next step'"
                 (click)="supersets.joinWithNext(i)"
             >
-                <mat-icon aria-hidden="true">link</mat-icon>
+                <app-icon>link</app-icon>
                 Join with next
             </button>
         }
@@ -212,7 +212,7 @@
                 [attr.aria-label]="'Take ' + setup.text.stepTitle(i) + ' out'"
                 (click)="supersets.takeOut(i)"
             >
-                <mat-icon aria-hidden="true">link_off</mat-icon>
+                <app-icon>link_off</app-icon>
                 Take out
             </button>
         }

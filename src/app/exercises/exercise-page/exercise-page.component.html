@@ -29,7 +29,7 @@
                         aria-haspopup="dialog"
                         (click)="adding.set(true)"
                     >
-                        <mat-icon aria-hidden="true">playlist_add</mat-icon>
+                        <app-icon>playlist_add</app-icon>
                         Add to workout
                     </button>
                     <button
@@ -39,9 +39,7 @@
                         data-tour="exercise-note"
                         (click)="openEditor()"
                     >
-                        <mat-icon aria-hidden="true">{{
-                            builtIn() ? 'edit_note' : 'edit'
-                        }}</mat-icon>
+                        <app-icon>{{ builtIn() ? 'edit_note' : 'edit' }}</app-icon>
                         @if (!builtIn()) {
                             Edit
                         } @else if (note()) {
@@ -61,9 +59,7 @@
                     class="btn-pill"
                     (click)="toggleHidden()"
                 >
-                    <mat-icon aria-hidden="true">{{
-                        hidden() ? 'visibility' : 'visibility_off'
-                    }}</mat-icon>
+                    <app-icon>{{ hidden() ? 'visibility' : 'visibility_off' }}</app-icon>
                     {{ hidden() ? 'Show in the picker' : 'Hide from the picker' }}
                 </button>
                 @if (!builtIn()) {
@@ -73,7 +69,7 @@
                         class="btn-pill btn-pill--danger"
                         (click)="delete()"
                     >
-                        <mat-icon aria-hidden="true">delete</mat-icon>
+                        <app-icon>delete</app-icon>
                         Delete
                     </button>
                 }

@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { DialogComponent } from '../dialog/dialog.component';
 import {
     Equipment,
@@ -14,6 +13,7 @@ import { ExerciseStore } from '../../state/exercise-store.service';
 import { SettingsStore } from '../../state/settings-store.service';
 import { counted } from '../../format-count';
 import { SearchFieldComponent } from '../search-field/search-field.component';
+import { IconComponent } from '../icon/icon.component';
 
 /**
  * Something to do instead of a step's exercise: mid-workout (RUN-11), e.g. when the machine is
@@ -26,7 +26,7 @@ import { SearchFieldComponent } from '../search-field/search-field.component';
  */
 @Component({
     selector: 'app-swap-exercise-dialog',
-    imports: [DialogComponent, MatIconModule, SearchFieldComponent],
+    imports: [DialogComponent, IconComponent, SearchFieldComponent],
     template: `
         <app-dialog labelledBy="swap-title" [width]="440" (closed)="closed.emit()">
             <h2 id="swap-title" class="swap__title">Swap {{ exercise().name }}</h2>
@@ -53,7 +53,7 @@ import { SearchFieldComponent } from '../search-field/search-field.component';
                                 class="menu__item swap__option"
                                 (click)="picked.emit(option)"
                             >
-                                <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+                                <app-icon>swap_horiz</app-icon>
                                 <span class="swap__text">
                                     <span class="swap__name">{{ option.name }}</span>
                                     @if (inWorkout().includes(option.id)) {

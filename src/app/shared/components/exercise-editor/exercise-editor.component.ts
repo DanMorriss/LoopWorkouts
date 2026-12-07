@@ -1,6 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { form, FormField, maxLength, validate } from '@angular/forms/signals';
-import { MatIconModule } from '@angular/material/icon';
 import {
     Effort,
     EFFORTS,
@@ -26,6 +25,7 @@ import { ExerciseStore } from '../../state/exercise-store.service';
 import { WorkoutStore } from '../../state/workout-store.service';
 import { BodyMapComponent } from '../body-map/body-map.component';
 import { DialogComponent } from '../dialog/dialog.component';
+import { IconComponent } from '../icon/icon.component';
 
 /** What the editor holds: an exercise's details (used only for your own) and your note. */
 interface ExerciseEditorModel {
@@ -57,7 +57,7 @@ const NO_TEXT: ExerciseText = { description: '', steps: [], tips: [] };
  */
 @Component({
     selector: 'app-exercise-editor',
-    imports: [DialogComponent, FormField, MatIconModule, BodyMapComponent],
+    imports: [DialogComponent, FormField, IconComponent, BodyMapComponent],
     templateUrl: './exercise-editor.component.html',
     styleUrl: './exercise-editor.component.scss',
 })

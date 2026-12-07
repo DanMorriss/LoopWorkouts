@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { describeSets } from '../../history/history-format';
 import { lastRepSets } from '../../history/last-sets';
 import { Exercise } from '../../models/exercise';
@@ -17,6 +16,7 @@ import { SettingsStore } from '../../shared/state/settings-store.service';
 import { ClockDigitsComponent } from '../clock-digits/clock-digits.component';
 import { placeAt } from '../../models/workout-state';
 import { FaceSlide, WorkoutView } from '../workout-view';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * A step's text on the workout's face: its name, the time or the reps and weight, which can be
@@ -24,7 +24,7 @@ import { FaceSlide, WorkoutView } from '../workout-view';
  */
 @Component({
     selector: 'app-workout-face-slide',
-    imports: [ClockDigitsComponent, MatIconModule, NgTemplateOutlet, WheelPickerComponent],
+    imports: [ClockDigitsComponent, IconComponent, NgTemplateOutlet, WheelPickerComponent],
     templateUrl: './workout-face-slide.component.html',
     styleUrl: './workout-face-slide.component.scss',
 })

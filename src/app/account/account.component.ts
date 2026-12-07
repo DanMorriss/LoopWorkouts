@@ -1,5 +1,4 @@
 import { Component, computed, DOCUMENT, effect, inject } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { PageSlide } from '../shared/navigation/page-slide';
 import { LoopLogoComponent } from '../shared/components/loop-logo/loop-logo.component';
@@ -13,6 +12,7 @@ import { LeavingComponent } from './leaving/leaving.component';
 import { hasSignInTokens } from './sign-in-landing';
 import { YourDataComponent } from './your-data/your-data.component';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
+import { IconComponent } from '../shared/components/icon/icon.component';
 
 /**
  * The You tab (SYN-3, SYN-7, SYN-10, CAL-6): signing in (SignInComponent), or who's signed
@@ -27,7 +27,7 @@ import { TopBarComponent } from '../nav/top-bar/top-bar.component';
         LoopLogoComponent,
         KeptWithAccountComponent,
         LeavingComponent,
-        MatIconModule,
+        IconComponent,
         ProfileComponent,
         SignInComponent,
         YourDataComponent,

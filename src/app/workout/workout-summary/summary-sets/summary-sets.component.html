@@ -10,7 +10,7 @@
                     [attr.aria-expanded]="changingSets()"
                     (click)="changingSets.set(!changingSets())"
                 >
-                    <mat-icon aria-hidden="true">{{ changingSets() ? 'check' : 'tune' }}</mat-icon>
+                    <app-icon>{{ changingSets() ? 'check' : 'tune' }}</app-icon>
                     {{ changingSets() ? 'Done changing' : 'Change reps or weight' }}
                 </button>
             }

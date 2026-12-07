@@ -2,8 +2,6 @@ import { CdkDrag, CdkDragPlaceholder, CdkDragPreview, CdkDropList } from '@angul
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot } from '@angular/forms/signals';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WEEKDAYS } from '../models/plan';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
@@ -29,6 +27,7 @@ import { SetupStepBodyComponent } from './setup-step-body/setup-step-body.compon
 import { SetupStepHeaderComponent } from './setup-step-header/setup-step-header.component';
 import { SetupCarryOnComponent } from './setup-carry-on/setup-carry-on.component';
 import { WorkoutSetupForm } from './workout-setup-form';
+import { IconComponent } from '../shared/components/icon/icon.component';
 
 /**
  * Create: making a workout, or changing one. The form is WorkoutSetupForm; this is the page
@@ -63,8 +62,7 @@ import { WorkoutSetupForm } from './workout-setup-form';
         SetupStepHeaderComponent,
         SetupStepBodyComponent,
         SetupCarryOnComponent,
-        MatFormFieldModule,
-        MatIconModule,
+        IconComponent,
     ],
 })
 export class WorkoutSetupComponent {

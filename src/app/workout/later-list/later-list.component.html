@@ -11,7 +11,7 @@
             [attr.aria-expanded]="open()"
             (click)="toggle()"
         >
-            <mat-icon aria-hidden="true">update</mat-icon>
+            <app-icon>update</app-icon>
             @if (items.length > 1) {
                 <span class="later__count" aria-hidden="true">{{ items.length }}</span>
             }

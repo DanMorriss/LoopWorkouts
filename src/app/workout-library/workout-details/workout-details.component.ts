@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { afterNextRender, Component, computed, ElementRef, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, ActivatedRouteSnapshot, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { describeRounds, formatDuration, markText } from '../../history/history-format';
@@ -33,6 +32,7 @@ import { daysPlannedOn, WEEKDAYS } from '../../models/plan';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { FavouriteButtonComponent } from '../favourite-button/favourite-button.component';
 import { ReadyMadeAmountsComponent } from './ready-made-amounts/ready-made-amounts.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /** How many of its latest runs it lists. */
 const RECENT_RUNS = 5;
@@ -56,7 +56,7 @@ const PLAN_BUTTON_ID = 'workout-details-plan';
         BodyMapComponent,
         DatePipe,
         FavouriteButtonComponent,
-        MatIconModule,
+        IconComponent,
         ReadyMadeAmountsComponent,
         ReadyMadeBadgeComponent,
         RouterLink,

@@ -11,6 +11,7 @@ import {
 import { form } from '@angular/forms/signals';
 import { ParamMap } from '@angular/router';
 import { isBuiltIn } from '../models/exercise';
+import { evenReps, repsInTwos } from '../models/one-sided';
 import { weightIn, weightOptions } from '../models/weight';
 import {
     MAX_HEADINGS,
@@ -71,6 +72,8 @@ export class WorkoutSetupForm {
     readonly minuteOptions = pickerOptions(0, 99, padded);
     readonly secondOptions = pickerOptions(0, 59, padded);
     readonly repOptions = pickerOptions(0, MAX_REPS, String);
+    // Only the even ones, by any odd number kept on them (0 for none), made once each
+    private readonly evenRepOptions = new Map<number, WheelPickerOption[]>();
     readonly setOptions = pickerOptions(1, MAX_REPEATS, String);
     readonly weightOptions = weightOptions(this.weightUnit);
     readonly nameExamples = NAME_EXAMPLES;
@@ -80,6 +83,24 @@ export class WorkoutSetupForm {
         ...pickerOptions(1, MAX_REPEATS, String),
         { value: UNTIL_STOPPED, label: '∞', spokenLabel: 'until stopped' },
     ];
+
+    /**
+     * A rep step's reps wheel, for a set of it at `reps`: every number, or only even ones where
+     * its reps go in twos (a one-sided exercise, with Each side off), keeping `reps` if it's odd.
+     */
+    repOptionsFor(step: StepModel, reps: number): readonly WheelPickerOption[] {
+        const then = step.paired ? { exerciseId: step.thenExerciseId } : undefined;
+        if (!repsInTwos({ eachSide: step.eachSide, exerciseId: step.exerciseId, then })) {
+            return this.repOptions;
+        }
+        const odd = reps % 2 === 1 ? reps : 0;
+        let options = this.evenRepOptions.get(odd);
+        if (!options) {
+            options = evenReps(this.repOptions, [odd]);
+            this.evenRepOptions.set(odd, options);
+        }
+        return options;
+    }
 
     /** Turns a saved workout into the form's rows, and back. */
     readonly rows = new SetupRows(this.weightUnit);

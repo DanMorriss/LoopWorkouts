@@ -24,8 +24,9 @@ import { FavouriteChange } from './favourite-change';
         </button>
     `,
     styles: `
+        // Red, as hearts are, so it isn't taken for the card's ▶ beside it
         .favourite-button[aria-pressed='true'] {
-            color: var(--accent);
+            color: var(--favourite);
         }
     `,
 })

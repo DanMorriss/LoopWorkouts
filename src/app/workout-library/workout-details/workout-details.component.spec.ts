@@ -483,6 +483,18 @@ describe('WorkoutDetailsComponent (LIB-4)', () => {
             beforeEach(() => document.body.appendChild(el()));
             afterEach(() => el().remove());
 
+            it('has the name and the sets as two things to press, side by side', () => {
+                const line = squat().closest('li')!;
+                const name = line.querySelector<HTMLElement>('.outline__link')!;
+                expect(text(name)).toBe('Back squat chevron_right');
+                // A press just beside the sets' pill is on neither, rather than opening the exercise
+                squat().scrollIntoView({ block: 'center' });
+                const pill = squat().getBoundingClientRect();
+                const beside = document.elementFromPoint(pill.left - 3, pill.top + pill.height / 2);
+                expect(beside?.closest('a')).toBeNull();
+                expect(beside?.closest('button')).toBeNull();
+            });
+
             it("lists each rep exercise with its sets in What's in it, each a button", () => {
                 expect(lines()).toEqual([
                     'Change Back squat, 12, 10, 8',

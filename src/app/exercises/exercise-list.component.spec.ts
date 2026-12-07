@@ -199,20 +199,31 @@ describe('ExerciseListComponent', () => {
         expect(button('Quads').getAttribute('aria-pressed')).toBe('false');
     });
 
-    it('shows only what you can do with your equipment, remembered', async () => {
+    it('shows only what you can do with your equipment once some is picked, remembered', async () => {
         await create();
+        const onlyMine = () => el().querySelector<HTMLButtonElement>('[role="switch"]')!;
+        expect(onlyMine().getAttribute('aria-checked')).toBe('false');
         el().querySelector<HTMLButtonElement>('.kit__edit')!.click();
         await render();
+        // The first equipment picked turns the switch on, as the setup does
         button('Pull-up bar').click();
-        el().querySelector<HTMLButtonElement>('[role="switch"]')!.click();
         await render();
 
         const settings = TestBed.inject(SettingsStore);
         expect(settings.myEquipment()).toEqual(['pull-up bar']);
         expect(settings.onlyMyEquipment()).toBe(true);
+        expect(onlyMine().getAttribute('aria-checked')).toBe('true');
         expect(names()).toContain('Pull-up');
         expect(names()).toContain('Push-up');
         expect(names()).not.toContain('Back squat');
+
+        // Turned off, it stays off as more is picked
+        onlyMine().click();
+        await render();
+        button('Barbell').click();
+        await render();
+        expect(settings.onlyMyEquipment()).toBe(false);
+        expect(names()).toContain('Back squat');
     });
 
     it('shows only what needs nothing with No equipment, which a piece takes off', async () => {
@@ -223,11 +234,11 @@ describe('ExerciseListComponent', () => {
         expect(kit()).toContain('My equipment: none picked');
 
         button('No equipment').click();
-        el().querySelector<HTMLButtonElement>('[role="switch"]')!.click();
         await render();
 
         const settings = TestBed.inject(SettingsStore);
         expect(settings.myEquipment()).toEqual(['none']);
+        expect(settings.onlyMyEquipment()).toBe(true);
         expect(kit()).toContain('My equipment: no equipment');
         expect(button('No equipment').getAttribute('aria-pressed')).toBe('true');
         expect(names()).toContain('Push-up');

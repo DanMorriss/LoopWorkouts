@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import {
     CarouselComponent,
     SlideDirective,
@@ -64,13 +65,14 @@ interface ChartPoint {
  * An exercise's progress (PRG-4): its personal bests, a chart of one value per workout over
  * time, and its recent workouts, each linking to its workout in the history. The chart's
  * values can be read by hovering, by stepping through them with the arrow keys, or in a
- * table swiped to beside it.
+ * table swiped to beside it. With nothing logged, it offers Add to workout (`added`).
  */
 @Component({
     selector: 'app-exercise-progress',
     imports: [
         CarouselComponent,
         DatePipe,
+        IconComponent,
         ProgressBestsComponent,
         ProgressTooltipComponent,
         RecentSessionsComponent,
@@ -85,6 +87,8 @@ export class ExerciseProgressComponent {
     private readonly now = Date.now();
 
     readonly exerciseId = input.required<string>();
+    /** Add to workout, pressed where nothing is logged yet. */
+    readonly added = output<void>();
     /** For ids that are unique on the page. */
     readonly id = 'exercise-progress';
 
@@ -173,7 +177,10 @@ export class ExerciseProgressComponent {
         return ticks;
     });
 
-    /** The dates at each end of the time axis. */
+    /**
+     * The dates at each end of the time axis, and the one halfway, where that's another day
+     * (since 2026-12-07; until then only the ends, which left a long span hard to place).
+     */
     protected readonly axisDates = computed(() => {
         const points = this.points();
         const { from, to } = this.span();
@@ -182,7 +189,11 @@ export class ExerciseProgressComponent {
         }
         const start = from ?? points[0].at;
         const end = from === null ? points.at(-1)!.at : to;
-        return start === end ? null : { start, end, format: this.dateFormat(start) };
+        if (start === end) {
+            return null;
+        }
+        const middle = end - start >= 2 * DAY_MS ? (start + end) / 2 : null;
+        return { start, middle, end, format: this.dateFormat(start) };
     });
 
     protected readonly line = computed(() =>

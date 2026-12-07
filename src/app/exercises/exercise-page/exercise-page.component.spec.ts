@@ -483,6 +483,16 @@ describe('ExercisePageComponent', () => {
             expect(el().querySelector('app-workout-choice-dialog')).toBeNull();
             expect(document.activeElement).toBe(el().querySelector('#exercise-page-add'));
         });
+
+        it("offers it under Progress while it's never been done, focus going back there", async () => {
+            await open('/exercises/back-squat');
+
+            await click('#exercise-progress-add');
+            expect(text('.choice__title')).toBe('Add Back squat to');
+            await click('.dialog-back');
+
+            expect(document.activeElement).toBe(el().querySelector('#exercise-progress-add'));
+        });
     });
 
     it("says when there's no such exercise", async () => {

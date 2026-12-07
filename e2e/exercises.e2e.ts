@@ -124,7 +124,7 @@ test.describe("an exercise's page", () => {
                 .getByRole('list', { name: "Equipment and how it's measured" })
                 .getByRole('listitem')
         ).toHaveText(['Barbell', 'Rack', 'Reps']);
-        await expect(page.getByRole('button', { name: 'Add to workout' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Add to workout' }).first()).toBeVisible();
         await expect(page.getByRole('button', { name: 'Add note' })).toBeVisible();
         const muscles = page.getByRole('region', { name: 'Muscles worked' });
         await expect(muscles.getByRole('list', { name: 'Main' }).getByRole('listitem')).toHaveText([
@@ -364,7 +364,7 @@ test.describe('adding to a workout from its page', () => {
         { tag: '@p2' },
         async ({ app, page }) => {
             await app.goto('/exercises/back-squat');
-            const add = page.getByRole('button', { name: 'Add to workout' });
+            const add = page.getByRole('button', { name: 'Add to workout' }).first();
             await add.click();
             const dialog = page.getByRole('dialog', { name: 'Add Back squat to' });
             await expect(dialog).toContainText(

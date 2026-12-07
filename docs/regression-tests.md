@@ -1469,7 +1469,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
     2. Separately, with none on record, press Continue unticked; reload.
     3. Separately, with consent on record, open You; offline, turn **Keep notes with my account** off; online, turn it off, then on; reload with the lookup failing.
 - **Expected:**
-    1. The dialog "Keep your notes too?" with the tick unticked and focus on Continue; offline, "That couldn't be saved. Check your connection and try again." and it stays; online, it goes, `give_health_consent` has `notice_date` 2026-11-21, and You's switch is on, "Agreed on 11 November 2026."
+    1. The dialog "Keep your notes too?" with the tick unticked and focus on Continue; offline, "That couldn't be saved. Check your connection and try again." and it stays; online, it goes, `give_health_consent` has `notice_date` the privacy notice's date (`PRIVACY_NOTICE_DATE`), and You's switch is on, "Agreed on 11 November 2026."
     2. It goes with no `give_health_consent`; after the reload it isn't asked again, and You's switch is off.
     3. On, "Agreed on 8 November 2026. Notes may mention your health. Turn off to delete them from your account; they stay on this device."; offline, "That couldn't be saved." and it stays on; online, off (a second `withdraw_health_consent`), "Notes may mention your health, so they stay on this device.", no dialog; then on again; with the lookup failing, no switch.
 

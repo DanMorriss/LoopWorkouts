@@ -2,6 +2,7 @@ import { expect, NOW, seed, test, timed, workout } from './fixtures';
 import { FakeSupabase, signedIn } from './supabase';
 import { HistoryPage } from './history-page';
 import { WorkoutPage } from './workout-page';
+import { PRIVACY_NOTICE_DATE } from '../src/app/legal/notice-date';
 
 // Calories (calories.md): REG-CAL in docs/regression-tests.md. The run works from the page's
 // clock, which these move on with runFor, so nothing waits in real time.
@@ -120,7 +121,7 @@ test.describe('signed in, keeping the body weight with the account', () => {
                 /^Agreed on 11 November 2026\. It's health data/
             );
             expect(supabase.callsTo('rpc/give_body_weight_consent')[0].body).toEqual({
-                notice_date: '2026-11-21',
+                notice_date: PRIVACY_NOTICE_DATE,
             });
             // Sent with the rest, as a record of its own
             await expect

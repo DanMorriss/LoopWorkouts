@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { evenReps } from '../../../models/one-sided';
 import { weightIn, weightOptions, weightToKg } from '../../../models/weight';
 import { RepSetAmount, REP_OPTIONS, TimedSetAmount } from '../../../models/workout';
 import { DialogComponent } from '../dialog/dialog.component';
@@ -103,6 +104,11 @@ export class StepAmountsDialogComponent {
     /** What a set is called: "Set", or "Round" in a superset. */
     readonly setName = input('Set');
     readonly eachSide = input(false);
+    /**
+     * Its reps go in twos (`repsInTwos()`), so the Reps wheels offer even numbers, and any odd
+     * one a set has now.
+     */
+    readonly repsInTwos = input(false);
     /** Each set's name, e.g. "Set 1, left", in place of "Set 1", "Set 2" and so on. */
     readonly rowNames = input<readonly string[]>();
     /** What it says under its name, in place of what a ready-made workout's says. */
@@ -121,7 +127,16 @@ export class StepAmountsDialogComponent {
     protected readonly labels = computed(() =>
         this.timed() ? ['Minutes', 'Seconds'] : ['Reps', `Weight (${this.unit()})`]
     );
-    protected readonly firstOptions = computed(() => (this.timed() ? MINUTE_OPTIONS : REP_OPTIONS));
+    protected readonly firstOptions = computed(() => {
+        if (this.timed()) {
+            return MINUTE_OPTIONS;
+        }
+        if (!this.repsInTwos()) {
+            return REP_OPTIONS;
+        }
+        const now = this.amounts().map((amount) => ('reps' in amount ? amount.reps : 0));
+        return evenReps(REP_OPTIONS, now);
+    });
     protected readonly secondOptions = computed(() =>
         this.timed() ? SECOND_OPTIONS : weightOptions(this.unit())
     );

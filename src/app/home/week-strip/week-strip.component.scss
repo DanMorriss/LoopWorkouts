@@ -44,6 +44,12 @@
     }
 }
 
+// The days reach into the card's sides, so each is 44px to press on a 360px phone (with the gaps
+// beside it), where the card's padding left them 43px
+.week__days {
+    margin-inline: -0.5rem;
+}
+
 // The picked day's workouts, under the days
 .week__panel {
     margin-top: 0.75rem;

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { describeSets } from '../../../history/history-format';
 import { LoggedSet } from '../../../models/history';
+import { repsInTwos } from '../../../models/one-sided';
 import {
     groupKind,
     RepSetAmount,
@@ -63,6 +64,7 @@ type AmountsLine = {
                 [amounts]="line.amounts"
                 [setName]="line.setName"
                 [eachSide]="line.step.eachSide === true"
+                [repsInTwos]="repsInTwos(line.step)"
                 (closed)="close(line)"
                 (saved)="save(line, $event)"
             />
@@ -75,6 +77,8 @@ export class ReadyMadeAmountsComponent {
     readonly workout = input.required<Workout>();
     /** Where an exercise's link goes, as the outline's. */
     readonly exerciseUrl = input<(exerciseId: string) => string | null>();
+
+    protected readonly repsInTwos = repsInTwos;
 
     private readonly workouts = inject(WorkoutStore);
     private readonly changes = inject(ReadyMadeChanges);

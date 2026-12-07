@@ -1,5 +1,3 @@
-import { RepStep } from './workout';
-
 /**
  * The built-in exercises worked one side at a time: a lunge, a one-arm row or press, a
  * devil's halo. Done as a step with Each side on (BLD-10), its reps are for each side; with it
@@ -47,13 +45,39 @@ export function isOneSided(exerciseId: string | undefined): boolean {
     return exerciseId !== undefined && ONE_SIDED_EXERCISES.has(exerciseId);
 }
 
+/** A rep step, as far as which side it's done on goes: Create's form holds one this way too. */
+export interface SidedStep {
+    eachSide?: boolean;
+    exerciseId?: string;
+    then?: { exerciseId?: string };
+}
+
 /**
- * How many reps a rep step goes up by next time (PRG-10, PRG-14): 2 for an exercise worked one
- * side at a time whose step counts both sides together (Each side off), so each side gets one
- * more and it stays even; otherwise 1, which for a step done each side is 1 more on each.
+ * Whether a rep step's reps go in twos: an exercise worked one side at a time, counting both
+ * sides together (Each side off), so each side does as many as the other.
  */
-export function repIncrease(step: Pick<RepStep, 'eachSide' | 'exerciseId' | 'then'>): number {
+export function repsInTwos(step: SidedStep): boolean {
     // A pair (BLD-19) counts as one-sided if either of its two is
     const ids = [step.exerciseId, step.then?.exerciseId];
-    return !step.eachSide && ids.some((id) => isOneSided(id)) ? 2 : 1;
+    return !step.eachSide && ids.some((id) => isOneSided(id));
+}
+
+/**
+ * How many reps a rep step goes up by next time (PRG-10, PRG-14): 2 for a step whose reps go in
+ * twos, so each side gets one more and it stays even; otherwise 1, which for a step done each
+ * side is 1 more on each.
+ */
+export function repIncrease(step: SidedStep): number {
+    return repsInTwos(step) ? 2 : 1;
+}
+
+/**
+ * The reps a wheel offers: only the even ones where they go in twos, except any odd number
+ * already set (`kept`), so opening a workout saved with one doesn't change it.
+ */
+export function evenReps<T extends { value: number }>(
+    options: readonly T[],
+    kept: readonly number[]
+): T[] {
+    return options.filter((option) => option.value % 2 === 0 || kept.includes(option.value));
 }

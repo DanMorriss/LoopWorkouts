@@ -11,7 +11,8 @@
 
 // Behind the bar, showing as much as a swipe to the right leaves (--reveal, set while it
 // moves): red, with End workout at its left, coming fully on once letting go would end it.
-// The same as Delete behind a workout card.
+// The same as Delete behind a workout card, but on a solid surface, as the bar floats over the
+// page and the see-through red would show its text.
 .run-bar__end {
     position: absolute;
     inset: 0;
@@ -20,7 +21,7 @@
     gap: 0.35rem;
     padding-left: 1.1rem;
     border-radius: 999px;
-    background: var(--danger-soft);
+    background: linear-gradient(var(--danger-soft), var(--danger-soft)), var(--raised);
     color: var(--text-danger);
     font-weight: 600;
     white-space: nowrap;

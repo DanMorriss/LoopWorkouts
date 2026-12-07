@@ -42,7 +42,12 @@ import { WeekWorkout, weekDays, weekTally } from '../../shared/components/week-d
                 }
             </div>
             @if (planned()) {
-                <app-week-days [days]="days()" [picked]="picked()" (pick)="pick($event)" />
+                <app-week-days
+                    class="week__days"
+                    [days]="days()"
+                    [picked]="picked()"
+                    (pick)="pick($event)"
+                />
                 <!-- Made afresh for each day picked, so it slides in from that side -->
                 @for (day of shown(); track day.day) {
                     <app-day-panel

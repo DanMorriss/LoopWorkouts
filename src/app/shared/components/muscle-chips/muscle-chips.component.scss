@@ -4,14 +4,33 @@
     display: block;
 }
 
-// One row that scrolls sideways, so the list starts high on a phone
+// One row that scrolls sideways, so the list starts high on a phone. An end with more chips
+// past it fades out (--more-before, --more-after), and a chip tabbed to stops clear of the fade.
 .muscle-chips {
+    --fade-start: 0px;
+    --fade-end: 0px;
     display: flex;
     gap: 0.4rem;
     margin: 0 -0.25rem;
     padding: 0.25rem;
     overflow-x: auto;
     scrollbar-width: thin;
+    scroll-padding-inline: 2rem;
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--fade-start),
+        #000 calc(100% - var(--fade-end)),
+        transparent
+    );
+}
+
+.muscle-chips--more-before {
+    --fade-start: 2rem;
+}
+
+.muscle-chips--more-after {
+    --fade-end: 2rem;
 }
 
 // A toggle: picked ones are outlined in the accent and filled, so it isn't colour alone

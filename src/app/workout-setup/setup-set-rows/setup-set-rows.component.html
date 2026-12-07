@@ -31,7 +31,7 @@
                             [wheelId]="rowId + '-reps'"
                             label="Reps"
                             [field]="row.reps"
-                            [options]="setup.repOptions"
+                            [options]="setup.repOptionsFor(step().value(), row().value().reps)"
                             [context]="'step-' + key + '-title ' + rowId + '-name'"
                         />
                         <app-labelled-wheel

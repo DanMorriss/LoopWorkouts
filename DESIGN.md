@@ -20,6 +20,7 @@ colors:
     rest-blue: '#38bdf8'
     reps-violet: '#a78bfa'
     danger-red: '#dc2626'
+    favourite-red: '#ef4444'
 typography:
     display:
         fontFamily: "Audiowide, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
@@ -153,6 +154,7 @@ The palette is cool and night-time: navy and slate neutrals, sky and cyan for wh
 
 - **Plan colours** (`--plan-1` to `--plan-4`: cyan, amber, green and orange): to tell a ready-made plan's workouts apart on its week, each numbered too. Never a phase colour, which would say work, rest or reps (until 2026-11-24 the second and third were the reps violet and work pink); `theme-contrast.spec.ts` checks it.
 - **Danger Red** (`--danger`, `--danger-soft`, `--danger-strong`): deleting, and a swipe about to delete.
+- **Favourite Red** (`--favourite`; `#dc2626` in the light theme): a favourite's filled heart, so it isn't taken for a workout card's ▶ beside it (it was the accent until 2026-12-07).
 
 ### Neutral
 

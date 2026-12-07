@@ -1,6 +1,6 @@
 import { BUILT_IN_EXERCISES } from './built-in-exercises';
 import { BUILT_IN_WORKOUTS } from './built-in-workouts';
-import { isOneSided, ONE_SIDED_EXERCISES, repIncrease } from './one-sided';
+import { evenReps, isOneSided, ONE_SIDED_EXERCISES, repIncrease, repsInTwos } from './one-sided';
 import { allSteps } from './workout';
 
 describe('exercises worked one side at a time', () => {
@@ -40,5 +40,15 @@ describe('exercises worked one side at a time', () => {
                 }
             }
         }
+    });
+
+    it('offer only even reps on a wheel where they go in twos, keeping an odd number already set', () => {
+        expect(repsInTwos({ exerciseId: 'builtin:devils-halo' })).toBe(true);
+        expect(repsInTwos({ exerciseId: 'builtin:devils-halo', eachSide: true })).toBe(false);
+        expect(repsInTwos({ exerciseId: 'builtin:push-up' })).toBe(false);
+
+        const options = [0, 1, 2, 3, 4, 5, 6].map((value) => ({ value, label: String(value) }));
+        expect(evenReps(options, []).map((o) => o.value)).toEqual([0, 2, 4, 6]);
+        expect(evenReps(options, [5, 4]).map((o) => o.value)).toEqual([0, 2, 4, 5, 6]);
     });
 });

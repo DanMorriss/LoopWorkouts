@@ -28,7 +28,7 @@ const TEXT = [
     '--reps',
 ];
 // Controls and focus rings need 3:1 (WCAG 1.4.11)
-const NON_TEXT = ['--control-off', '--glow', '--accent'];
+const NON_TEXT = ['--control-off', '--glow', '--accent', '--favourite'];
 
 function token(name: string): string {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();

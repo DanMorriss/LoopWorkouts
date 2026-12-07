@@ -47,7 +47,7 @@
             [wheelId]="'step-' + key + '-reps'"
             label="Reps"
             [field]="step.reps"
-            [options]="setup.repOptions"
+            [options]="setup.repOptionsFor(step().value(), step().value().reps)"
             [context]="'step-' + key + '-title'"
         />
 

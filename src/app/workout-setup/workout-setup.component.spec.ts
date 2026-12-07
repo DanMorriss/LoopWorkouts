@@ -1718,6 +1718,40 @@ describe('WorkoutSetupComponent', () => {
             );
         });
 
+        it('offers even reps for a one-sided exercise with both sides counted together', async () => {
+            await setup();
+            const saved = store.addWorkout({
+                title: 'Lunges',
+                repeats: 1,
+                blocks: asOneGroup([
+                    {
+                        kind: 'reps',
+                        reps: 5,
+                        name: 'Reverse lunge',
+                        exerciseId: 'builtin:reverse-lunge',
+                    },
+                ]),
+            });
+            await create({ empty: true });
+            const form = fixture.debugElement.injector.get(WorkoutSetupForm);
+            form.load(saved);
+            form.view.toggleStep(form.model().steps[0].key);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            const offered = () =>
+                [...steps()[0].querySelectorAll('[id$="-reps"] [data-value]')]
+                    .map((option) => Number(option.getAttribute('data-value')))
+                    .slice(0, 6);
+
+            // The 5 it was saved with is kept, so opening it changes nothing
+            expect(offered()).toEqual([0, 2, 4, 5, 6, 8]);
+
+            eachSide(0).click();
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(offered()).toEqual([0, 1, 2, 3, 4, 5]);
+        });
+
         it('leaves it off a step changed to rest', async () => {
             await setup();
             await create();

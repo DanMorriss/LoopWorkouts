@@ -19,7 +19,8 @@ export interface OutlineAmount {
  * exercise a link to its page, sliding in, with a › to show it is on a phone. `amounts`
  * makes the sets of the steps in it a button with a pencil, pressed to change them
  * (`changeAmount`, with the step's place in `allSteps()`): a ready-made workout's on its
- * details.
+ * details. There, each name is a link on its own, with its › after it, rather than its whole
+ * line, so the line has two things to press, not a pill on top of a link.
  */
 @Component({
     selector: 'app-workout-outline',
@@ -51,7 +52,7 @@ export interface OutlineAmount {
             @if (urlOf(named.exerciseId); as url) {
                 <a
                     class="outline__name outline__link"
-                    [class.outline__link--own]="pair"
+                    [class.outline__link--own]="pair || amounts()"
                     [href]="url"
                     (click)="slide.follow($event, url, 'in')"
                 >
@@ -90,7 +91,7 @@ export interface OutlineAmount {
         </ng-template>
 
         <p class="outline__repeats">{{ repeats() }}</p>
-        <ul class="outline__lines" [class.outline__lines--links]="exerciseUrl()">
+        <ul class="outline__lines" [class.outline__lines--links]="exerciseUrl() && !amounts()">
             @for (line of lines(); track $index) {
                 @switch (line.kind) {
                     @case ('heading') {

@@ -1,0 +1,13 @@
+import type { CapacitorConfig } from '@capacitor/cli';
+
+/**
+ * The iPhone and Android apps: this web app in a native shell (see docs/native-apps.md).
+ * `npm run native` builds the web app and copies it into `ios/` and `android/`.
+ */
+const config: CapacitorConfig = {
+    appId: 'com.loopworkouts.app',
+    appName: 'Loop Workouts',
+    webDir: 'dist/loop-workouts/browser',
+};
+
+export default config;

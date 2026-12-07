@@ -6,7 +6,7 @@
 
 web
 
-This repository is the web app, an installable PWA built for phones first. A native iPhone app (SwiftUI) is planned as a separate codebase built from `docs/features/`, and will have its own product record.
+This repository is the web app, an installable PWA built for phones first, and the iPhone and Android apps, which are the same app in a native shell (Capacitor, see `docs/native-apps.md`): one codebase, one design. The apps follow each phone's habits only where a plugin does (vibration, alarms when locked, the share sheet); the look is the same everywhere.
 
 ## Users
 

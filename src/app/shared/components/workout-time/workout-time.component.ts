@@ -7,7 +7,7 @@ import { WorkoutWatchComponent } from '../workout-watch/workout-watch.component'
 /** What a workout's estimate is from; nothing to add for one that's all timed. */
 const HINTS: Record<EstimateBasis, string> = {
     clock: '',
-    guess: "Guessed for the rep steps until you've done them, then it's from your own pace.",
+    guess: "A guess until you've done this workout, then it's at your pace.",
     yours: 'At your pace, from your last runs of it.',
     limit: 'Its time limit.',
 };

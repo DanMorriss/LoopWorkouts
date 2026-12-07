@@ -311,7 +311,7 @@ test.describe('only a keyboard', () => {
         await expect(run.done).toBeVisible();
         const wheel = run.wheel('reps');
         await wheel.focus();
-        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowUp');
         await expect(wheel).toHaveAttribute('aria-valuenow', '11');
         await page.keyboard.press('Space');
         await expect(run.done).toBeVisible();

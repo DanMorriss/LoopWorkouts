@@ -5,7 +5,6 @@ import { FormField, FormRoot } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WEEKDAYS } from '../models/plan';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
-import { WorkoutTimeComponent } from '../shared/components/workout-time/workout-time.component';
 import { LeaveCheck, LeaveQuestion } from '../shared/navigation/leave-check';
 import { ExerciseDetailsDialogComponent } from '../shared/components/exercise-details-dialog/exercise-details-dialog.component';
 import { ExerciseEditorComponent } from '../shared/components/exercise-editor/exercise-editor.component';
@@ -26,6 +25,7 @@ import { UnsavedChangesDialogComponent } from '../shared/components/unsaved-chan
 import { SetupStepBodyComponent } from './setup-step-body/setup-step-body.component';
 import { SetupStepHeaderComponent } from './setup-step-header/setup-step-header.component';
 import { SetupCarryOnComponent } from './setup-carry-on/setup-carry-on.component';
+import { SetupFootComponent } from './setup-foot/setup-foot.component';
 import { WorkoutSetupForm } from './workout-setup-form';
 import { IconComponent } from '../shared/components/icon/icon.component';
 
@@ -44,7 +44,6 @@ import { IconComponent } from '../shared/components/icon/icon.component';
     },
     imports: [
         TopBarComponent,
-        WorkoutTimeComponent,
         UnsavedChangesDialogComponent,
         CdkDropList,
         CdkDrag,
@@ -62,6 +61,7 @@ import { IconComponent } from '../shared/components/icon/icon.component';
         SetupStepHeaderComponent,
         SetupStepBodyComponent,
         SetupCarryOnComponent,
+        SetupFootComponent,
         IconComponent,
     ],
 })

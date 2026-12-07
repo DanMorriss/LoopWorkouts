@@ -73,6 +73,13 @@
     }
 }
 
+// A superset's exercises wrap, so each is named in full: beside its badge, two long names
+// can take five lines on a phone
+.step__summary-name--superset {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
 // A collapsed heading reads as a section title, as the Steps heading does
 .step__summary--heading {
     overflow: hidden;

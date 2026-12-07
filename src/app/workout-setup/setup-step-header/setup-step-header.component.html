@@ -62,7 +62,11 @@
         }}</span>
     } @else if (!expanded) {
         <span class="step__summary">
-            <span class="step__summary-name">{{ setup.text.summaryName(i) }}</span>
+            <span
+                class="step__summary-name"
+                [class.step__summary-name--superset]="kind === 'superset'"
+                >{{ setup.text.summaryName(i) }}</span
+            >
             <span class="step__summary-amount">
                 <span class="step__summary-time">{{ time }}</span>
                 <!-- At 0 reps or 00:00 it's left out of the workout, so it says so -->

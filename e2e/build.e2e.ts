@@ -157,7 +157,7 @@ test.describe('a new workout', () => {
         await expect(page).toHaveURL(/\/setup/);
         // Steps collapsed, and the main button saves and starts
         await expect(create.field(1, 'Seconds')).toHaveCount(0);
-        await expect(create.start).toHaveAccessibleName('Save & start workout');
+        await expect(create.start).toHaveAccessibleName('Save & start');
 
         await create.title.fill('Sprints 2');
         await create.save.click();

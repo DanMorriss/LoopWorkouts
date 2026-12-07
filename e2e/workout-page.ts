@@ -190,7 +190,7 @@ export async function setWheel(wheel: Locator, value: number, step = 1) {
         // pressed before it (CLAUDE.md, zoneless tests)
         await frames(page, 2);
         const rows = Math.round((value - current) / step);
-        const [page5, one] = rows > 0 ? ['PageDown', 'ArrowDown'] : ['PageUp', 'ArrowUp'];
+        const [page5, one] = rows > 0 ? ['PageUp', 'ArrowUp'] : ['PageDown', 'ArrowDown'];
         for (let i = 0; i < Math.floor(Math.abs(rows) / 5); i++) {
             await page.keyboard.press(page5);
         }

@@ -387,7 +387,7 @@ describe('WheelPickerComponent', () => {
         it('opens while the keyboard turns it, and closes on Escape', async () => {
             await create();
 
-            press('ArrowDown');
+            press('ArrowUp');
             fixture.detectChanges();
             expect(isOpen()).toBe(true);
 
@@ -514,14 +514,15 @@ describe('WheelPickerComponent', () => {
         it('moves one with the arrow keys and five with Page Up/Down', async () => {
             await create();
 
-            press('ArrowDown');
+            // Up for more, as on any spin button
+            press('ArrowUp');
             expect(host.value()).toBe(4);
-            press('ArrowUp');
-            press('ArrowUp');
+            press('ArrowDown');
+            press('ArrowDown');
             expect(host.value()).toBe(2);
-            press('PageDown');
-            expect(host.value()).toBe(7);
             press('PageUp');
+            expect(host.value()).toBe(7);
+            press('PageDown');
             expect(host.value()).toBe(2);
         });
 
@@ -530,18 +531,18 @@ describe('WheelPickerComponent', () => {
 
             press('End');
             expect(host.value()).toBe(20);
-            press('ArrowDown');
-            press('PageDown');
+            press('ArrowUp');
+            press('PageUp');
             expect(host.value()).toBe(20);
             press('Home');
-            press('ArrowUp');
+            press('ArrowDown');
             expect(host.value()).toBe(0);
         });
 
         it('turns the wheel to follow the keys', async () => {
             await create();
 
-            press('PageDown');
+            press('PageUp');
             await settle();
             await scrolled();
 

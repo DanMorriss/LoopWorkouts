@@ -127,9 +127,9 @@ export class CreatePage {
         return this.page.getByRole('button', { name: 'Save', exact: true });
     }
 
-    /** Start workout, or Save & start workout for one already saved. */
+    /** Start workout, or Save & start for one already saved. */
     get start(): Locator {
-        return this.page.getByRole('button', { name: /^(Save & start|Start) workout$/ });
+        return this.page.getByRole('button', { name: /^(Save & start|Start workout)$/ });
     }
 
     /** Builds a new workout on Create: its title, then each step's kind, name and amount. */

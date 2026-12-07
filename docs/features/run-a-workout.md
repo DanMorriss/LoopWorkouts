@@ -135,7 +135,7 @@
 
 - Since 2026-11-16, saving the workout that's running in Create (its Edit, then **Save**) gives the run the change **from where it is**, when the change keeps it to the same clock: another exercise or name for a step, or other reps or weights. Sets already done stay as they were, under the exercise they were done as, as with a swap (RUN-11), and the summary doesn't offer the change to keep, as it's saved already. A step swapped mid-workout and then changed in Create runs as Create has it.
 - A change that would move the clock (a step added, removed or moved, a time, or the sets or rounds) is saved **for next time**, and the run carries on as it was, a reload included.
-- Its Details then say which, in the bar: "Saved. The workout that's going has the change from here." or "Saved for next time. The workout that's going carries on as it was.", each with **Back to workout**. Save & start workout starts it again from the beginning, as before.
+- Its Details then say which, in the bar: "Saved. The workout that's going has the change from here." or "Saved for next time. The workout that's going carries on as it was.", each with **Back to workout**. Save & start starts it again from the beginning, as before.
 - Until then the run kept the workout as it was when it started, until a reload, which picked up the saved one and could put the run's place, swaps and sets on the wrong steps.
 
 ### Swapping an exercise (RUN-11)

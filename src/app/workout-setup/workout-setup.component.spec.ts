@@ -634,6 +634,19 @@ describe('WorkoutSetupComponent', () => {
             });
         });
 
+        it('says why Start and Save are greyed out on a new, empty workout', async () => {
+            await create({ empty: true });
+            const hint = el('#setup-start-hint');
+
+            expect(submitButton().disabled).toBe(true);
+            expect(hint.textContent!.trim()).toBe('Give a step some reps or a time to start.');
+            expect(submitButton().getAttribute('aria-describedby')).toBe('setup-start-hint');
+
+            chooseReps(0, '10');
+            expect(fixture.nativeElement.querySelector('#setup-start-hint')).toBeNull();
+            expect(submitButton().hasAttribute('aria-describedby')).toBe(false);
+        });
+
         it('will not start a workout with no work time', async () => {
             chooseTime(1, 'seconds', '30'); // only rest
             expect(submitButton().disabled).toBe(true);
@@ -680,7 +693,7 @@ describe('WorkoutSetupComponent', () => {
             // And 20 reps a round, guessed at 65 seconds, so the last rest isn't skipped now
             expect(time()).toEqual([
                 'Takes about 10 minutes',
-                "Guessed for the rep steps until you've done them, then it's from your own pace.",
+                "A guess until you've done this workout, then it's at your pace.",
             ]);
         });
 
@@ -1655,7 +1668,9 @@ describe('WorkoutSetupComponent', () => {
             await openRow(0, 1);
             choose(0, 'set-1-reps', '0');
 
-            expect(fixture.nativeElement.textContent).toContain('Each set needs some reps or time');
+            expect(fixture.nativeElement.textContent).toContain(
+                'Step 1 needs some reps or time in each set'
+            );
             expect(submitButton().disabled).toBe(true);
         });
 
@@ -3176,7 +3191,7 @@ describe('WorkoutSetupComponent', () => {
                 ],
                 repeats: '4',
             });
-            expect(submitButton().textContent).toContain('Save & start workout');
+            expect(submitButton().textContent).toContain('Save & start');
         });
 
         describe('weights in pounds', () => {

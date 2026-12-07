@@ -372,7 +372,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     3. Rename it "Sprints 2" and press **Save**.
 - **Expected:**
     1. `/library?saved=<id>`: Sprints is highlighted (tinted, with a bar down its left), scrolled into view, focused, and "Saved Sprints" is announced. No run bar: nothing is running.
-    2. Create opens with every step collapsed; the main button says **Save & start workout**.
+    2. Create opens with every step collapsed; the main button says **Save & start**.
     3. Workouts has one Sprints 2 (no extra copy), with the same id; nothing running.
 - **In the pack:** focus lands on the saved card's play button ("Start Sprints"). It's scrolled into view, on a phone too (B2, fixed 2026-11-10).
 

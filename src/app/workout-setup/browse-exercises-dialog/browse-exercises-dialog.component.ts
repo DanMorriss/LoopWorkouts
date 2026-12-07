@@ -14,6 +14,8 @@ import { SearchFieldComponent } from '../../shared/components/search-field/searc
  * Browse for a step's exercise in Create (BLD-16): the exercises as the Exercises list has
  * them (search, Only what I have, the main-muscle chips, a card each with its muscles and
  * equipment), over Create so the workout being made stays as it is. Picking a card emits it.
+ * It starts with only what you have, once you've said what that is, as a step's exercise is
+ * for doing: its switch is its own, so the Exercises list's stays as it was.
  * Hidden ones are left out, as the picker leaves them out, unless their whole name is typed.
  * Focus starts on its title, so a phone's keyboard doesn't open over it, and is trapped
  * inside while it's open; ‹ Back, Escape or a click outside close it. Where it's used, it has animate.leave="dialog-leave".
@@ -34,7 +36,12 @@ import { SearchFieldComponent } from '../../shared/components/search-field/searc
 
             <app-search-field class="browse__search" inputId="browse-search" [(value)]="query" />
 
-            <app-equipment-filter class="browse__kit" idPrefix="browse" things="Exercises" />
+            <app-equipment-filter
+                class="browse__kit"
+                idPrefix="browse"
+                things="Exercises"
+                [(onlyMine)]="onlyMine"
+            />
 
             <app-muscle-chips class="browse__chips" [(selected)]="muscles" />
 
@@ -60,12 +67,13 @@ export class BrowseExercisesDialogComponent {
 
     protected readonly query = signal('');
     protected readonly muscles = signal<MuscleGroup[]>([]);
+    protected readonly onlyMine = signal(this.settings.myEquipment().length > 0);
 
     protected readonly cards = computed(() => {
         return filterExercises(this.exercises.shownFor(this.query().trim()), {
             query: this.query(),
             muscles: this.muscles(),
-            onlyMine: this.settings.onlyMyEquipment(),
+            onlyMine: this.onlyMine(),
             myEquipment: this.settings.myEquipment(),
         }).map(({ exercise, otherName }) => exerciseCard(exercise, otherName));
     });
@@ -73,7 +81,7 @@ export class BrowseExercisesDialogComponent {
     protected clearFilters() {
         this.query.set('');
         this.muscles.set([]);
-        this.settings.update({ onlyMyEquipment: false });
+        this.onlyMine.set(false);
         document.getElementById('browse-search')?.focus();
     }
 }

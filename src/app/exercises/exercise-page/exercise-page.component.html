@@ -27,7 +27,7 @@
                         class="btn-pill"
                         data-tour="exercise-add"
                         aria-haspopup="dialog"
-                        (click)="adding.set(true)"
+                        (click)="openAdding('exercise-page-add')"
                     >
                         <app-icon>playlist_add</app-icon>
                         Add to workout
@@ -49,7 +49,11 @@
                         }
                     </button>
                 </div>
-                <app-exercise-progress atEnd [exerciseId]="exercise.id" />
+                <app-exercise-progress
+                    atEnd
+                    [exerciseId]="exercise.id"
+                    (added)="openAdding('exercise-progress-add')"
+                />
             </app-exercise-details>
 
             <div class="exercise__manage">

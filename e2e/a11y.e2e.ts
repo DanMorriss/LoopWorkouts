@@ -199,7 +199,7 @@ test.describe('dialogs', () => {
             const add = page.getByRole('dialog', { name: 'Add Back squat to' });
             await checkDialog(
                 page,
-                page.getByRole('button', { name: 'Add to workout' }),
+                page.getByRole('button', { name: 'Add to workout' }).first(),
                 add,
                 add.getByRole('heading', { name: 'Add Back squat to' })
             );

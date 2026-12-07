@@ -178,6 +178,8 @@ export class ExercisePageComponent {
     protected readonly editing = signal(false);
     /** The dialog asking which workout to add it to is open. */
     protected readonly adding = signal(false);
+    /** Which Add to workout opened it, the top one or Progress's, for focus to go back to. */
+    private addedFrom = 'exercise-page-add';
     /** The library's workouts to add it to, in order; one already at MAX_STEPS can't be. */
     protected readonly workoutChoices = computed((): WorkoutChoice[] =>
         this.workouts.workouts().map((workout) => {
@@ -204,9 +206,14 @@ export class ExercisePageComponent {
         document.getElementById('exercise-page-edit')?.focus();
     }
 
+    protected openAdding(from: string) {
+        this.addedFrom = from;
+        this.adding.set(true);
+    }
+
     protected closeAdding() {
         this.adding.set(false);
-        document.getElementById('exercise-page-add')?.focus();
+        document.getElementById(this.addedFrom)?.focus();
     }
 
     /** Opens Create on the workout picked, or a new one, with the exercise added at the end. */

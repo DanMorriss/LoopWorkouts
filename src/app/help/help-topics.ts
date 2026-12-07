@@ -339,7 +339,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'only-what-i-have',
                 question: 'What does Only what I have do?',
                 answer: [
-                    'It shows only the exercises, ready-made workouts and plans your equipment allows. Pick your equipment under **My equipment**; those that need nothing always show.',
+                    'It shows only the exercises, ready-made workouts and plans your equipment allows. Pick your equipment under **My equipment**, which turns it on the first time; those that need nothing always show.',
                     "It's one setting for all three, so set it once.",
                 ],
             },

@@ -17,6 +17,8 @@ const GYM_EQUIPMENT = EQUIPMENT_CHOICES.filter((e) => !HOME_EQUIPMENT.includes(e
  * A chip for each piece of equipment, pressed for what you have, saved with the settings, after
  * **No equipment** first, for having none (since 2026-11-06): picking it takes the pieces off,
  * and picking a piece takes it off. It has no name of its own: wrap it in a labelled group.
+ * The first equipment picked, where none was, turns on Only what I have, as the setup does:
+ * said what you have, the lists show what you can do with it (since 2026-12-07).
  *
  * With `homeFirst` (the setup, since 2026-11-24), what people have at home comes first, and the
  * rest wait behind **Gym equipment**, open from the start if any of it's picked.
@@ -96,7 +98,7 @@ export class EquipmentChipsComponent {
     protected readonly none = computed(() => hasNoEquipment(this.settings.myEquipment()));
 
     protected toggleNone() {
-        this.settings.update({ myEquipment: this.none() ? [] : ['none'] });
+        this.pick(this.none() ? [] : ['none']);
     }
 
     protected has(equipment: Equipment): boolean {
@@ -110,6 +112,11 @@ export class EquipmentChipsComponent {
             ? pieces.filter((e) => e !== equipment)
             : [...pieces, equipment];
         // In the order it's offered, as it's saved
-        this.settings.update({ myEquipment: EQUIPMENT_CHOICES.filter((e) => mine.includes(e)) });
+        this.pick(EQUIPMENT_CHOICES.filter((e) => mine.includes(e)));
+    }
+
+    private pick(mine: Equipment[]) {
+        const first = this.settings.myEquipment().length === 0 && mine.length > 0;
+        this.settings.update({ myEquipment: mine, ...(first ? { onlyMyEquipment: true } : {}) });
     }
 }

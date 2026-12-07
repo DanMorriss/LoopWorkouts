@@ -6,6 +6,17 @@
         <p class="progress__empty">
             Nothing logged yet. Do it in a workout and its bests and progress show up here.
         </p>
+        <!-- So the way to start is there, rather than back at the top of the page -->
+        <button
+            type="button"
+            id="exercise-progress-add"
+            class="btn-pill progress__add"
+            aria-haspopup="dialog"
+            (click)="added.emit()"
+        >
+            <app-icon>playlist_add</app-icon>
+            Add to workout
+        </button>
     } @else {
         <app-progress-bests [bests]="bests()" />
 
@@ -78,6 +89,16 @@
                                 <text class="progress__axis" [attr.x]="left" [attr.y]="height - 6">
                                     {{ dates.start | date: dates.format }}
                                 </text>
+                                @if (dates.middle; as middle) {
+                                    <text
+                                        class="progress__axis"
+                                        [attr.x]="(left + right) / 2"
+                                        [attr.y]="height - 6"
+                                        text-anchor="middle"
+                                    >
+                                        {{ middle | date: dateFormat(middle) }}
+                                    </text>
+                                }
                                 <text
                                     class="progress__axis"
                                     [attr.x]="right"

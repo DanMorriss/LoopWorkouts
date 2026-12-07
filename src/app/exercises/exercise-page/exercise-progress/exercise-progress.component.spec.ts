@@ -1,3 +1,5 @@
+import { formatDate } from '@angular/common';
+import { dateFormatFor } from '../../progress-format';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LoggedSet } from '../../../models/history';
@@ -83,6 +85,30 @@ describe('ExerciseProgressComponent', () => {
             'Nothing logged yet. Do it in a workout and its bests and progress show up here.',
         ]);
         expect(chart()).toBeNull();
+
+        let added = 0;
+        fixture.componentInstance.added.subscribe(() => added++);
+        el().querySelector<HTMLButtonElement>('#exercise-progress-add')!.click();
+        expect(added).toBe(1);
+    });
+
+    it('dates the chart at each end and halfway, where halfway is another day', async () => {
+        logged(60, [squat(5, 100)]);
+        logged(10, [squat(5, 110)]);
+        await create();
+        const day = (daysAgo: number) =>
+            formatDate(now - daysAgo * DAY_MS, dateFormatFor(now - daysAgo * DAY_MS, now), 'en-US');
+        expect(all('.progress__axis').slice(-3)).toEqual([day(60), day(35), day(10)]);
+    });
+
+    it('leaves out the date halfway with only a day between the ends', async () => {
+        logged(2, [squat(5, 100)]);
+        logged(1, [squat(5, 110)]);
+        await create();
+        const day = (daysAgo: number) =>
+            formatDate(now - daysAgo * DAY_MS, dateFormatFor(now - daysAgo * DAY_MS, now), 'en-US');
+        const dates = all('.progress__axis').filter((label) => /[A-Z][a-z]{2}/.test(label));
+        expect(dates).toEqual([day(2), day(1)]);
     });
 
     it('lists its bests, in the unit chosen', async () => {

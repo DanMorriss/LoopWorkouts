@@ -56,11 +56,11 @@ Built: last time on each rep step (PRG-1), personal bests and last time on the w
 
 At the end of the page, after How to do it and Tips (since 2026-11-17; it was under the body map), a **Progress** section:
 
-- With no sessions: "Nothing logged yet. Do it in a workout and its bests and progress show up here."
+- With no sessions: "Nothing logged yet. Do it in a workout and its bests and progress show up here.", and **Add to workout** under it (since 2026-12-07), as at the top of the page, with focus back on it when its dialog closes.
 - **Bests**, as tiles, each with when it was set.
 - **A chart**, titled by what it shows: "Heaviest weight" (by weight), "Most reps in a set" (by reps) or "Longest set" (by time). One point per session: the session's best of that. A session with no set that counts (e.g. a bodyweight session of a weighted exercise) has no point.
     - **Range**: 4 weeks, 3 months, Year (365 days), or All (the default). A fixed range runs to today; All runs from the first session to the latest. With nothing in range: "Not done in the last 4 weeks." (and so on).
-    - The value axis runs between round numbers (whole reps, halves of a kg or lb, round seconds) and never below 0. Dates at each end of the time axis.
+    - The value axis runs between round numbers (whole reps, halves of a kg or lb, round seconds) and never below 0. Dates at each end of the time axis, and halfway where that's at least two days from each end (since 2026-12-07; until then only the ends).
     - **Reading it**: hovering snaps to the nearest workout and shows its value, date and workout. With the keyboard, the chart takes focus, starts on the latest workout, and the left and right arrows (and Home and End) step through them; screen readers hear each, e.g. "90 kg, 21 October 2026, Legs".
     - **The table**, swiped to from the chart (since 2026-11-19), as the time per week's is: the chart and a table of the same points in range (date, workout and value) are two slides, with a dot for each under them ("Chart 1 of 2", "Table 2 of 2", the one shown marked) that goes to it. The section is as tall as the slide in view. A finger dragged across the chart swipes to the table; a tap still shows the workout under it. From 2026-11-08 a **Show as a table** link by the chart's title swapped the table in place of the chart (and before that it was under the chart and added the table below it).
 - **Recent workouts** ("Recent sessions" until 2026-11-25: PRODUCT.md keeps "session" out of what the app says), newest first: the 5 latest, then "Show all N". Each has its date and workout, linking to it in the history (`/history?run=<id>`), and its sets as the history writes them.
@@ -161,6 +161,8 @@ At the end of the page, after How to do it and Tips (since 2026-11-17; it was un
 - Given a workout on Sunday night and one just after midnight on Monday, then they count in different weeks.
 - Given a workout of 5 reps at 80 kg, then beside the chart is a table of one row, named "Table 2 of 2", which swiping across the chart or pressing its dot shows.
 - Given 5 reps at 60, 80 and 90 kg in three workouts, then the chart has three points, and with focus on it the latest is read first ("105 kg"); Home goes to the first ("70 kg") and the right arrow to the next ("93.5 kg").
+- Given sessions 60 and 10 days ago, then the chart's dates are those days' and the day halfway; given two a day apart, only theirs.
+- Given an exercise never done, then its Progress says "Nothing logged yet…" with Add to workout under it.
 - Given sessions 40 and 10 days ago, when I pick 4 weeks, then the chart has one point; with none in the last 4 weeks, it says "Not done in the last 4 weeks."
 - Given a bodyweight exercise, then the chart is "Most reps in a set"; given only timed sets, "Longest set", with Longest the only best.
 - Given 7 sessions, then the 5 latest are listed, each linking to its workout in the history, and "Show all 7" lists them all.

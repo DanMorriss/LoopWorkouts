@@ -7,6 +7,7 @@ import { WorkoutStore } from '../shared/state/workout-store.service';
 import { UndoService } from '../shared/undo/undo.service';
 import {
     describeRounds,
+    endedEarly,
     describeSets,
     formatDuration,
     sectionsOf,
@@ -177,6 +178,39 @@ describe('HistoryComponent', () => {
         expect(document.activeElement!.id).toBe(`entry-${NOW - 40 * DAY}-1`);
     });
 
+    it('finds workouts by name or exercise, however long ago, saying how many', async () => {
+        create(
+            makeEntry({ startedAt: NOW - HOUR, title: 'Arms' }),
+            makeEntry({
+                startedAt: NOW - 40 * DAY,
+                title: 'Legs',
+                sets: [{ round: 0, step: 0, name: 'Back squat', reps: 5 }],
+            })
+        );
+        const search = async (typed: string) => {
+            const box = fixture.nativeElement.querySelector('#log-search') as HTMLInputElement;
+            box.value = typed;
+            box.dispatchEvent(new Event('input'));
+            fixture.detectChanges();
+            await fixture.whenStable();
+        };
+
+        await search('squat');
+        expect(text('.entry__title')).toEqual(['Legs']);
+        expect(text('.history__found')).toEqual(['1 workout']);
+        expect(button('Show 1 older workout')).toBeUndefined();
+
+        await search('row');
+        expect(text('.entry__title')).toEqual([]);
+        expect(text('.history__none')).toEqual(['No workouts match.']);
+        // Still the page with workouts on it, not the one with none yet
+        expect(text('.history__log-title')).toEqual(['Log']);
+
+        await search('');
+        expect(text('.entry__title')).toEqual(['Arms']);
+        expect(text('.history__found')).toEqual([]);
+    });
+
     it('shows when each one started, how long it ran, and the rounds', () => {
         create(
             makeEntry({
@@ -188,6 +222,11 @@ describe('HistoryComponent', () => {
         );
 
         expect(text('.entry__detail')).toEqual(['11:00 AM · ended in round 3 of 5 · 12:34 spent']);
+        // Tagged as ended early, which the line above says in words
+        expect(text('.entry__ended')).toEqual(['Ended early']);
+        expect(
+            fixture.nativeElement.querySelector('.entry__ended').getAttribute('aria-hidden')
+        ).toBe('true');
         // The time is the card's big number, said in the line above for screen readers
         expect(text('.entry__time')).toEqual(['12:34 time']);
     });
@@ -953,6 +992,22 @@ describe('HistoryComponent', () => {
             expect(
                 describeRounds(makeEntry({ ...limit, roundsCompleted: 4, outcome: 'stopped' }))
             ).toBe('4 rounds · stopped before 20:00');
+        });
+    });
+
+    describe('endedEarly', () => {
+        it('is a run stopped before its rounds or its time limit, not one until stopped', () => {
+            const stopped = { outcome: 'stopped' as const };
+            expect(endedEarly(makeEntry({ ...stopped, roundsCompleted: 2, totalRounds: 5 }))).toBe(
+                true
+            );
+            expect(
+                endedEarly(makeEntry({ ...stopped, totalRounds: 0, timeLimitSeconds: 1200 }))
+            ).toBe(true);
+            expect(endedEarly(makeEntry({ ...stopped, roundsCompleted: 12, totalRounds: 0 }))).toBe(
+                false
+            );
+            expect(endedEarly(makeEntry({ roundsCompleted: 3, totalRounds: 3 }))).toBe(false);
         });
     });
 

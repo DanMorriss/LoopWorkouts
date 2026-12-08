@@ -3,7 +3,7 @@
         <app-top-bar />
         <h2 class="history__title">Progress</h2>
 
-        @if (groups().length === 0) {
+        @if (shown.entries().length === 0) {
             <div class="history__empty" data-tour="progress-empty">
                 <p>
                     Nothing here yet. After your first workout, this is where you'll see what you
@@ -37,6 +37,21 @@
 
             <!-- Every workout done, newest first, under the muscles they worked -->
             <h3 class="history__log-title">Log</h3>
+
+            <!-- Finds a workout, or every one with an exercise in, however long ago -->
+            <app-search-field
+                class="history__search"
+                inputId="log-search"
+                label="Find a workout or exercise"
+                placeholder="e.g. legs, or squat"
+                [(value)]="logQuery"
+            />
+            @if (searching()) {
+                <p class="history__found" role="status">{{ foundCount() }}</p>
+                @if (groups().length === 0) {
+                    <p class="history__none">No workouts match.</p>
+                }
+            }
 
             @for (group of shownGroups(); track group.key) {
                 <section class="history__day" [attr.aria-labelledby]="'day-' + group.key">

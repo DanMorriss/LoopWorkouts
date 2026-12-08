@@ -15,6 +15,10 @@ import { changeSmoothly } from '../shared/layout-change';
 import { injectPrefersReducedMotion } from '../shared/reduced-motion';
 import { HistoryStore } from '../shared/state/history-store.service';
 import { ShownHistory } from './shown-history';
+import { searchLog } from './log-search';
+import { ExerciseStore } from '../shared/state/exercise-store.service';
+import { SearchFieldComponent } from '../shared/components/search-field/search-field.component';
+import { counted } from '../shared/format-count';
 import { provideShownHistoryWithSample } from './shown-history-with-sample';
 import { UndoService } from '../shared/undo/undo.service';
 import { HistoryEntryComponent } from './history-entry/history-entry.component';
@@ -22,7 +26,7 @@ import { ExercisesThisWeekComponent } from './exercises-this-week/exercises-this
 import { WeekBestsComponent } from './week-bests/week-bests.component';
 import { MusclesThisWeekComponent } from './muscles-this-week/muscles-this-week.component';
 import { TimePerWeekComponent } from './time-per-week/time-per-week.component';
-import { entryName, formatDuration } from './history-format';
+import { dayKey, entryName, formatDuration, recentDayName } from './history-format';
 import { injectFocusAfterRender } from '../shared/focus-after-render';
 import { SetsChanged } from './set-lines/change-set-lines.component';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
@@ -42,12 +46,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** How far back the log goes to start with; older workouts are behind Show older. */
 const RECENT_DAYS = 28;
 
-function dayKey(time: number): string {
-    const date = new Date(time);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
 /**
  * The Progress tab: the last seven days, the time per week (PRG-12), the muscles worked this week (PRG-6, PRG-8), the
  * exercises done this week with their new bests (PRG-13), then the log, every workout done by day, whose sets can be corrected (HIS-6). The workout to do next is on Today and the workout summary,
@@ -64,6 +62,7 @@ function dayKey(time: number): string {
         HistoryEntryComponent,
         MusclesThisWeekComponent,
         RouterLink,
+        SearchFieldComponent,
         TimePerWeekComponent,
     ],
     templateUrl: './history.component.html',
@@ -76,6 +75,7 @@ function dayKey(time: number): string {
 })
 export class HistoryComponent {
     private readonly history = inject(HistoryStore);
+    private readonly exercises = inject(ExerciseStore);
     /** What's listed: the history, or examples while the tour shows the page. */
     protected readonly shown = inject(ShownHistory);
     private readonly injector = inject(Injector);
@@ -83,16 +83,22 @@ export class HistoryComponent {
     private readonly reducedMotion = injectPrefersReducedMotion();
     private readonly now = Date.now();
 
-    /** Workouts grouped by the day they started, newest first. */
+    /** What's typed in the log's search, finding workouts by their name or an exercise's. */
+    protected readonly logQuery = signal('');
+    protected readonly searching = computed(() => this.logQuery().trim() !== '');
+    private readonly found = computed(() =>
+        searchLog(this.shown.entries(), this.logQuery(), (id) => this.exercises.byId(id)?.name)
+    );
+    protected readonly foundCount = computed(() => counted(this.found().length, 'workout'));
+
+    /** The workouts found, grouped by the day they started, newest first. */
     protected readonly groups = computed(() => {
-        const today = dayKey(this.now);
-        const yesterday = dayKey(this.now - DAY_MS);
         const groups: DayGroup[] = [];
-        for (const entry of this.shown.entries()) {
+        for (const entry of this.found()) {
             const key = dayKey(entry.startedAt);
             let group = groups.at(-1);
             if (group?.key !== key) {
-                const label = key === today ? 'Today' : key === yesterday ? 'Yesterday' : '';
+                const label = recentDayName(entry.startedAt, this.now) ?? '';
                 group = { key, label, date: label ? null : entry.startedAt, entries: [] };
                 groups.push(group);
             }
@@ -106,13 +112,15 @@ export class HistoryComponent {
     private readonly recentFrom = this.now - RECENT_DAYS * DAY_MS;
     /** The days the log shows: the last 4 weeks', or every one once older are shown. */
     protected readonly shownGroups = computed(() =>
-        this.olderOpen()
+        this.olderOpen() || this.searching()
             ? this.groups()
             : this.groups().filter((group) => group.entries[0].startedAt >= this.recentFrom)
     );
     /** The workouts before those, behind Show older. */
     protected readonly older = computed(() =>
-        this.shown.entries().filter((entry) => entry.startedAt < this.recentFrom)
+        this.searching()
+            ? []
+            : this.shown.entries().filter((entry) => entry.startedAt < this.recentFrom)
     );
 
     /** For each workout shown, the exercises it set a new best in (PRG-2), as the summary says. */

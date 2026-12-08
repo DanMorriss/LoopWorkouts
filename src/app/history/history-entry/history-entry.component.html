@@ -16,6 +16,10 @@
                 >{{ name() }}</span
             ></a
         >
+        <!-- Seen at a glance; its rounds line says so in words, for screen readers too -->
+        @if (endedEarly()) {
+            <span class="entry__ended" aria-hidden="true">Ended early</span>
+        }
         <span class="entry__detail"
             >{{ time }} · {{ rounds() }}<span class="sr-only"> · {{ duration() }} spent</span>
             @if (burnt(); as burnt) {

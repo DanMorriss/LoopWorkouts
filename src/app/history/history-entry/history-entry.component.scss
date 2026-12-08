@@ -144,6 +144,14 @@
 }
 
 // On a line that beat every time before it, as the workout's summary said
+// A run stopped before it was done: a tag in the muted border, as it's a fact, not a warning
+.entry__ended {
+    justify-self: start;
+    @include tag;
+    border-color: var(--border-strong);
+    color: var(--text-muted);
+}
+
 .entry__best {
     margin-left: 0.35rem;
     @include tag;

@@ -230,20 +230,65 @@ export class ActiveRunService {
             const after = queue.steps[queue.steps.findIndex((step) => sameStep(step, on.step)) + 1];
             return (after && laterState(workout, after, 0, clock)) || clock;
         }
-        const stepEndMs = elapsedMs - state.phaseElapsedMs + state.phaseSeconds * 1000;
-        // A rep step ends with Done, which adds one to the rep steps done, and its wait to
-        // the time on rep steps
+        const end = this.stepEnd();
+        return end && this.stateFrom(end.ms, end.repStepsDone, end.offClockMs);
+    });
+
+    /**
+     * Where the clock is as the step on now ends: when, and the rep steps done and time on
+     * them by then. A rep step ends with Done, which adds one to the rep steps done, and its
+     * wait to the time on rep steps.
+     */
+    private readonly stepEnd = computed(() => {
+        const state = this.state();
+        const elapsedMs = this.elapsedMs();
+        if (!state || elapsedMs === null) {
+            return null;
+        }
         const reps = state.phase === 'reps';
-        const repStepsDone = this.store.activeRepStepsDone() + (reps ? 1 : 0);
+        return {
+            ms: elapsedMs - state.phaseElapsedMs + state.phaseSeconds * 1000,
+            repStepsDone: this.store.activeRepStepsDone() + (reps ? 1 : 0),
+            offClockMs: this.store.activeOffClockMs() + (reps ? state.phaseElapsedMs : 0),
+        };
+    });
+
+    /**
+     * When what comes next is a rest on the clock, what comes after it, so the Up next card
+     * can say what the rest is before; otherwise null. A rest is timed, so it only moves the
+     * clock on.
+     */
+    readonly afterNextRest = computed(() => {
+        const next = this.nextState();
+        const end = this.stepEnd();
+        // Not after a step done later (RUN-16), where what's next is wherever the clock holds
+        if (next?.phase !== 'rest' || next.later || !end || this.laterClock()?.on) {
+            return null;
+        }
+        const restEndMs = end.ms + next.phaseSeconds * 1000 - next.phaseElapsedMs;
+        const after = this.stateFrom(restEndMs, end.repStepsDone, end.offClockMs);
+        return after?.step ? after : null;
+    });
+
+    /**
+     * The state as a step ends at `stepEndMs` on the clock: the first exercise picked to do
+     * next (RUN-16) once it's due, or else where the clock is then.
+     */
+    private stateFrom(stepEndMs: number, repStepsDone: number, offClockMs: number) {
+        const workout = this.running();
+        const clock = this.clockState();
+        if (!workout || !clock) {
+            return null;
+        }
+        const queue = this.store.activeLater().queue;
         if (queue && stepEndMs >= queue.atMs && repStepsDone >= queue.repStepsDone) {
             const first = laterState(workout, queue.steps[0], 0, clock);
             if (first) {
                 return first;
             }
         }
-        const offClockMs = this.store.activeOffClockMs() + (reps ? state.phaseElapsedMs : 0);
         return workoutStateAt(workout, stepEndMs, repStepsDone, offClockMs);
-    });
+    }
 
     /**
      * The exercises skipped to do later (RUN-16), each with its step as it runs, in the order

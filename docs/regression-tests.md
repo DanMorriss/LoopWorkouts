@@ -673,7 +673,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     1. Start it. Read the page.
     2. `runFor` 3000, 2000, 3000, reading the page after each.
 - **Expected:**
-    1. Title "Short" in the header; the face shows the stopwatch icon, "Squats", "00:03"; "round 1 of 2" with two dots; the Up next card "Rest", "00:02"; only **Pause** and **Skip** under the ring.
+    1. Title "Short" in the header; the face shows the stopwatch icon, "Squats", "00:03"; "round 1 of 2" with two dots; the Up next card "Rest", "00:02", "Then Squats"; only **Pause** and **Skip** under the ring.
     2. At 3 s it's rest ("Rest", 00:02, and Up next "Squats", "00:03"); at 5 s round 2 with "Last round!"; at 8 s "You're finished!", with no rest after the last work, and the summary opens: "Workout finished", "Short", Time 0:08, "2 rounds", no **Back to workout**.
     3. The audio stub recorded the work alarm (880 Hz ×2) at 0 s and 5 s, the rest (440 Hz) at 3 s, and the finish (523/659/784 Hz) at 8 s; the vibrate stub recorded `[150,100,150]`, `[500]`, … in the same order.
     4. Pressing **Done** opens Progress with Short highlighted under Today: "9:00 AM · 0:08 · 2 rounds".
@@ -689,7 +689,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     3. Focus nothing in particular and press Space.
     4. `runFor` 10000; press Done (the Up next card) with the mouse.
 - **Expected:**
-    1. The face shows "10 reps" and "20 kg" (as wheels: spin buttons "reps" and "Weight, kg"), the ring full and violet; Done is the big button under the ring, ✓ "Done", named "Done. Next: Rest · 00:10", with Pause beside it on its left and Skip on its right; the Up next card reads "Up next", "Rest", "00:10".
+    1. The face shows "10 reps" and "20 kg" (as wheels: spin buttons "reps" and "Weight, kg"), the ring full and violet; Done is the big button under the ring, ✓ "Done", named "Done. Next: Rest · 00:10", with Pause beside it on its left and Skip on its right; the Up next card reads "Up next", "Rest", "00:10", "Then Squats".
     2. Still waiting on Push-ups.
     3. Space presses Done: rest starts from its **full** 00:10.
     4. At Squats (the last step, a rep step) it waits; it finishes only after Done. The history entry has "Push-ups: 10 reps @ 20 kg" and "Squats: 5 reps"; time spent includes the hour on the push-ups.

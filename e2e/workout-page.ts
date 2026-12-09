@@ -83,7 +83,7 @@ export class WorkoutPage {
         await this.done.click();
     }
 
-    /** What's next, the text of the Up next card under the ring: "Up next: Rest, 00:10". */
+    /** What's next, the text of the Up next card under the ring: "Up next: Rest, 00:10, Then Squats". */
     get next(): Locator {
         return this.main.locator('app-up-next-card .up-next__text');
     }

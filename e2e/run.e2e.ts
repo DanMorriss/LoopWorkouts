@@ -52,7 +52,7 @@ test.describe('a simple workout', () => {
             await expect(run.face.getByText('Squats', { exact: true })).toBeVisible();
             await expect(run.faceTime).toHaveText(/^00:(30|29)$/);
             await expect(run.main.getByText('Round 1 of 2', { exact: true })).toBeVisible();
-            await expect(run.next).toHaveText('Up next: Rest, 00:20');
+            await expect(run.next).toHaveText('Up next: Rest, 00:20, Then Squats');
             // Only Pause and Skip under the ring
             await expect(run.main.getByRole('button')).toHaveCount(2);
             await expect(run.pause).toBeVisible();
@@ -122,7 +122,7 @@ test.describe('rep steps', () => {
         await expect(run.wheel('reps')).toHaveAttribute('aria-valuenow', '10');
         await expect(run.wheel('Weight, kg')).toHaveAttribute('aria-valuenow', '20');
         await expect(run.done).toHaveAccessibleName('Done. Next: Rest · 00:10');
-        await expect(run.next).toHaveText('Up next: Rest, 00:10');
+        await expect(run.next).toHaveText('Up next: Rest, 00:10, Then Squats');
         await expect(run.pause).toBeVisible();
         await expect(run.skip).toBeVisible();
 

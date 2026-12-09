@@ -284,8 +284,10 @@ export class WorkoutView {
      * What's next in two parts: its name ("Squats", or "Right side" for a step's second side)
      * and its set and amount ("set 2 of 3 · 10 reps @ 60 kg", "00:45"). Null at the finish.
      */
-    private readonly nextParts = computed(() => {
-        const next = this.nextState();
+    private readonly nextParts = computed(() => this.partsOf(this.nextState()));
+
+    /** A step's name, and its set and amount, as `nextParts` says them. */
+    private partsOf(next: WorkoutState | null) {
         const step = next?.step;
         if (!step) {
             return null;
@@ -302,7 +304,20 @@ export class WorkoutView {
         const name = side ? sideName(side) : shownName(step) || stepKindName(step.kind);
         const amount = this.amountText(step);
         const detail = side || !set ? amount : `${this.setWords(set)} · ${amount}`;
-        return { name, detail, kind: step.kind };
+        return { name, detail, kind: step.kind, side: !!side };
+    }
+
+    /**
+     * What's after a rest that's next, e.g. "Then Squats" or "Then right side"; or '' for the
+     * finish, or a step with no name, as "Then Timed" says nothing to get ready for.
+     */
+    private readonly thenText = computed(() => {
+        const state = this.run.afterNextRest();
+        const after = state?.step && shownName(state.step) ? this.partsOf(state) : null;
+        if (!after) {
+            return '';
+        }
+        return `Then ${after.side ? after.name.toLowerCase() : after.name}`;
     });
 
     /** A step's reps and weight, e.g. "10 reps @ 60 kg", or its time, "00:45". */
@@ -354,7 +369,8 @@ export class WorkoutView {
     /**
      * What's next, for the Up next card under the ring: its name, its set and amount ("Set 2
      * of 3 · 10 reps @ 60 kg"), its kind and icon, and its exercise, whose details and Swap the
-     * card's (i) opens (RUN-11). "Finish" before the end; null once finished.
+     * card's (i) opens (RUN-11). A rest says what's after it too, e.g. "Then Squats", so it
+     * can be got ready for before the rest starts. "Finish" before the end; null once finished.
      */
     readonly upNextCard = computed(() => {
         if (!this.nextState()) {
@@ -368,13 +384,16 @@ export class WorkoutView {
                 kind: 'finish',
                 icon: 'check',
                 exercise: undefined,
+                then: '',
             };
         }
         return {
-            ...parts,
+            name: parts.name,
+            kind: parts.kind,
             detail: parts.detail.charAt(0).toUpperCase() + parts.detail.slice(1),
             icon: KIND_ICONS[parts.kind],
             exercise: this.nextExercise(),
+            then: this.thenText(),
         };
     });
 

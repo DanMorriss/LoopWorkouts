@@ -11,7 +11,8 @@ export type UpNext = NonNullable<ReturnType<WorkoutView['upNextCard']>>;
  * under it, in the next step's colour, pulsing with the face as a timed step ends. When it's an
  * exercise, the whole card is a button with an (i) for its details and Swap (RUN-11), to get
  * ready or swap it before it starts. Done on a rep step is the big button under it, not this
- * card (since 2026-11-24).
+ * card (since 2026-11-24). A rest says what's after it on a line of its own, "Then Squats", so
+ * the next exercise can be got ready for before the rest (since 2026-12-09).
  */
 @Component({
     selector: 'app-up-next-card',
@@ -66,6 +67,9 @@ export type UpNext = NonNullable<ReturnType<WorkoutView['upNextCard']>>;
                 </span>
                 @if (up.detail) {
                     <span class="up-next__detail">{{ up.detail }}</span>
+                }
+                @if (up.then) {
+                    <span class="up-next__then"><span class="sr-only">, </span>{{ up.then }}</span>
                 }
             </span>
         </ng-template>

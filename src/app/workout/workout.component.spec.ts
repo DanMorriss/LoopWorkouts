@@ -1423,7 +1423,8 @@ describe('WorkoutComponent', () => {
             expect(next()).toBe('Up next: Plank, 00:02');
 
             advance(3000);
-            expect(next()).toBe('Up next: Rest, 00:02');
+            // And what's after the rest, to get ready for (since 2026-12-09)
+            expect(next()).toBe('Up next: Rest, 00:02, Then Squats');
 
             advance(4000); // round 2
             expect(next()).toBe('Up next: Plank, 00:02');
@@ -1516,6 +1517,13 @@ describe('WorkoutComponent', () => {
             expect(face()).toBe('Rest 00:02');
             // Squats has no exercise to show the details of, so it isn't a button
             expect(fixture.nativeElement.querySelector('app-up-next-card button')).toBeNull();
+            fixture.destroy();
+        });
+
+        it('says nothing after a rest before a step with no name', async () => {
+            start(makeWorkout({ steps: [work(3), rest(2)], repeats: 2 }));
+
+            expect(upNextCard()).toBe('Up next: Rest, 00:02');
             fixture.destroy();
         });
 
@@ -4497,7 +4505,7 @@ describe('WorkoutComponent', () => {
             await roll();
             await advanceAndRoll(5000);
 
-            expect(upNextCard()).toBe('Up next: Rest, 00:05');
+            expect(upNextCard()).toBe('Up next: Rest, 00:05, Then Plank');
             pressDone();
             await roll();
             expect(view().isRestActive()).toBe(true);
@@ -4696,7 +4704,7 @@ describe('WorkoutComponent', () => {
 
             pressDone();
             expect(face()).toContain('Right side');
-            expect(upNextCard()).toBe('Up next: Rest, 00:05');
+            expect(upNextCard()).toBe('Up next: Rest, 00:05, Then Step-up');
             fixture.destroy();
         });
 

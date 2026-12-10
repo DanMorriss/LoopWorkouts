@@ -1,6 +1,10 @@
 -- What each account stores, kept as a running total rather than counted on every push, and
 -- old deletions pruned, so they don't count against an account for good.
 
+-- All of it or none: `supabase db push` doesn't run a migration as one transaction itself, and
+-- the lock below needs one
+begin;
+
 -- Nothing writes records while this runs, so the totals below start right
 lock table public.records in share row exclusive mode;
 
@@ -22,6 +26,10 @@ drop policy if exists "Read own usage" on public.account_usage;
 create policy "Read own usage" on public.account_usage
     for select to authenticated
     using ((select auth.uid()) = user_id);
+
+-- pull_records() reads it as the account, so without this every fetch would fail where Supabase
+-- doesn't grant new tables by itself
+grant select on public.account_usage to authenticated;
 
 -- Records written: an account's first adds its row. A transition table can only be on a
 -- trigger for one event, so there are three
@@ -235,3 +243,5 @@ $$;
 
 revoke execute on function public.pull_records(bigint, integer) from public, anon;
 grant execute on function public.pull_records(bigint, integer) to authenticated;
+
+commit;

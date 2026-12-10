@@ -74,8 +74,11 @@ import { ReadyMadeChange, readReadyMadeChange } from '../../models/ready-made-ch
  * 20: `effort` on your own exercises, how hard each is (CAL-4): `light`, `moderate` or `hard`,
  *    moderate where it's missing. Nothing to convert; an older app turns the file down, and
  *    leaves synced records this new alone, rather than writing an exercise back without it.
+ * 21: `oneSided` on your own exercises, worked one side at a time (BLD-10): `true` or `false`,
+ *    false where it's missing. Nothing to convert; an older app turns the file down, and leaves
+ *    synced records this new alone, rather than writing an exercise back without it.
  */
-export const BACKUP_VERSION = 20;
+export const BACKUP_VERSION = 21;
 
 /** Far more than years of workouts take (about 1 KB each), so a bigger file isn't a backup. */
 export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;

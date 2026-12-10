@@ -436,13 +436,15 @@ export interface ProgressionSuggestion {
  * TIME_INCREASE seconds more. Nothing for a step that missed its reps, had a set skipped
  * part-way, or is at the top. A step of `kettlebell` (PRG-14, by `kettlebellSteps()`) goes up
  * the same way, with a weight or not, up to KETTLEBELL_TOP_REPS, where `readyForHeavierKettlebell()`
- * takes over; one whose sets vary, e.g. a ladder, has none.
+ * takes over; one whose sets vary, e.g. a ladder, has none. `oneSided` are the exercises of
+ * your own worked one side at a time, for `repIncrease()`.
  */
 export function progressionSuggestions(
     sets: readonly LoggedSet[],
     steps: readonly Step[],
     unit: WeightUnit,
-    kettlebell: ReadonlySet<number> = new Set()
+    kettlebell: ReadonlySet<number> = new Set(),
+    oneSided?: ReadonlySet<string>
 ): ProgressionSuggestion[] {
     const { byStep, timedByStep } = setsByStep(sets);
     const suggestions: ProgressionSuggestion[] = [];
@@ -459,14 +461,14 @@ export function progressionSuggestions(
             continue;
         }
         if (kettlebell.has(index)) {
-            const suggestion = kettlebellSuggestion(index, step, stepSets);
+            const suggestion = kettlebellSuggestion(index, step, stepSets, oneSided);
             if (suggestion) {
                 suggestions.push(suggestion);
             }
             continue;
         }
         if (step.sets) {
-            const suggestion = eachSetSuggestion(index, step, step.sets, stepSets, unit);
+            const suggestion = eachSetSuggestion(index, step, step.sets, stepSets, unit, oneSided);
             if (suggestion) {
                 suggestions.push(suggestion);
             }
@@ -487,7 +489,7 @@ export function progressionSuggestions(
                 step: index,
                 kind: 'reps',
                 from: step.reps,
-                to: Math.min(step.reps + repIncrease(step), MAX_REPS),
+                to: Math.min(step.reps + repIncrease(step, oneSided), MAX_REPS),
             });
         }
     }
@@ -576,7 +578,8 @@ function gotEveryRep(step: RepStep, stepSets: readonly RepSet[]): boolean {
 function kettlebellSuggestion(
     index: number,
     step: RepStep,
-    stepSets: readonly RepSet[]
+    stepSets: readonly RepSet[],
+    oneSided?: ReadonlySet<string>
 ): ProgressionSuggestion | null {
     if (step.sets || step.reps >= KETTLEBELL_TOP_REPS || !gotEveryRep(step, stepSets)) {
         return null;
@@ -585,7 +588,7 @@ function kettlebellSuggestion(
         step: index,
         kind: 'reps',
         from: step.reps,
-        to: Math.min(step.reps + repIncrease(step), KETTLEBELL_TOP_REPS),
+        to: Math.min(step.reps + repIncrease(step, oneSided), KETTLEBELL_TOP_REPS),
     };
 }
 
@@ -625,7 +628,8 @@ function eachSetSuggestion(
     step: RepStep,
     sets: readonly RepSetAmount[],
     stepSets: readonly RepSet[],
-    unit: WeightUnit
+    unit: WeightUnit,
+    oneSided?: ReadonlySet<string>
 ): ProgressionSuggestion | null {
     if (!gotEveryRep(step, stepSets)) {
         return null;
@@ -645,7 +649,7 @@ function eachSetSuggestion(
             eachSet: true,
         };
     }
-    const increase = repIncrease(step);
+    const increase = repIncrease(step, oneSided);
     return sets.every((set) => set.reps + increase <= MAX_REPS)
         ? { step: index, kind: 'reps', from: first.reps, to: first.reps + increase, eachSet: true }
         : null;

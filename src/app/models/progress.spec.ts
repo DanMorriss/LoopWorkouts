@@ -295,6 +295,21 @@ describe('next time on the workout summary', () => {
         ]);
     });
 
+    it('adds 2 reps to one of your own that is one-sided, however its step goes up', () => {
+        const row: RepStep = { kind: 'reps', reps: 10, name: 'Sandbag row', exerciseId: 'my-row' };
+        const varied: RepStep = { ...row, sets: [{ reps: 10 }, { reps: 8 }] };
+        const own = new Set(['my-row']);
+        const done = [squat(10)];
+        const from10 = { step: 0, kind: 'reps', from: 10, to: 12 };
+        const suggested = (step: RepStep, kettlebell: number[], oneSided?: Set<string>) =>
+            progressionSuggestions(done, [step], 'kg', new Set(kettlebell), oneSided);
+
+        expect(suggested(row, [], own)).toEqual([from10]);
+        expect(suggested(row, [0], own)).toEqual([from10]);
+        expect(suggested(varied, [], own)).toEqual([{ ...from10, eachSet: true }]);
+        expect(suggested(row, [])).toEqual([{ ...from10, to: 11 }]);
+    });
+
     it('never adds reps to a weighted step, even where its last set had none', () => {
         expect(progressionSuggestions([squat(10, 60), squat(10)], steps, 'lb')).toEqual([
             { step: 0, kind: 'weight', from: 132.5, to: 137.5 },

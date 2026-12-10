@@ -115,6 +115,18 @@
     @include chip-icon;
 }
 
+// Its name and the switch on a line, with what it's for under both
+.editor__switch {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+
+    > .editor__hint {
+        grid-column: 1 / -1;
+        margin-top: 0;
+    }
+}
+
 // Under the pills, rather than tucked up under a field as the other hints are
 .editor__effort > .editor__hint {
     margin-top: 0.4rem;

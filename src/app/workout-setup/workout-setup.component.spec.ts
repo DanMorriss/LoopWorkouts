@@ -1767,6 +1767,32 @@ describe('WorkoutSetupComponent', () => {
             expect(offered()).toEqual([0, 1, 2, 3, 4, 5]);
         });
 
+        it('offers even reps for one of your own marked one-sided, and every number once not', async () => {
+            await setup();
+            const exercises = TestBed.inject(ExerciseStore);
+            const row = exercises.addOwn('Sandbag row', 'reps');
+            exercises.updateOwn(row.id, { ...row, oneSided: true });
+            const saved = store.addWorkout({
+                title: 'Rows',
+                repeats: 1,
+                blocks: asOneGroup([
+                    { kind: 'reps', reps: 10, name: 'Sandbag row', exerciseId: row.id },
+                ]),
+            });
+            await create({ empty: true });
+            const form = fixture.debugElement.injector.get(WorkoutSetupForm);
+            form.load(saved);
+            const offered = () =>
+                form
+                    .repOptionsFor(form.model().steps[0], 10)
+                    .slice(0, 4)
+                    .map((option) => option.value);
+            expect(offered()).toEqual([0, 2, 4, 6]);
+
+            exercises.updateOwn(row.id, { ...row, oneSided: false });
+            expect(offered()).toEqual([0, 1, 2, 3]);
+        });
+
         it('leaves it off a step changed to rest', async () => {
             await setup();
             await create();

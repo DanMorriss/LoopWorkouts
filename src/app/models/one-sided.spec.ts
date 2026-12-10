@@ -28,6 +28,19 @@ describe('exercises worked one side at a time', () => {
         expect(repIncrease({ exerciseId: 'builtin:push-up', then, eachSide: true })).toBe(1);
     });
 
+    it('include the ones of your own handed in', () => {
+        const own = new Set(['my-row']);
+        expect(isOneSided('my-row')).toBe(false);
+        expect(isOneSided('my-row', own)).toBe(true);
+        expect(isOneSided('builtin:devils-halo', own)).toBe(true);
+        expect(repsInTwos({ exerciseId: 'my-row' }, own)).toBe(true);
+        expect(repsInTwos({ exerciseId: 'my-row', eachSide: true }, own)).toBe(false);
+        expect(repIncrease({ exerciseId: 'my-row' }, own)).toBe(2);
+        expect(repIncrease({ exerciseId: 'my-press' }, own)).toBe(1);
+        const then = { exerciseId: 'my-row' };
+        expect(repIncrease({ exerciseId: 'builtin:push-up', then }, own)).toBe(2);
+    });
+
     it('are given an even number of reps in the ready-made workouts, unless done each side', () => {
         for (const workout of BUILT_IN_WORKOUTS) {
             for (const step of allSteps(workout)) {

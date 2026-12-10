@@ -80,6 +80,24 @@
                 </p>
             </fieldset>
 
+            <!-- It's about counting reps, so there's nothing to ask of a timed one -->
+            @if (editorForm.measuredBy().value() === 'reps') {
+                <div class="editor__switch">
+                    <span id="exercise-editor-one-sided" class="picker-field__label">
+                        One side at a time
+                    </span>
+                    <app-toggle-switch
+                        [formField]="editorForm.oneSided"
+                        labelledBy="exercise-editor-one-sided"
+                        describedBy="exercise-editor-one-sided-hint"
+                    />
+                    <p id="exercise-editor-one-sided-hint" class="editor__hint">
+                        Like a lunge or a one-arm row. Both sides are counted together, so reps go
+                        up in twos, unless a step has Each side on.
+                    </p>
+                </div>
+            }
+
             <label class="picker-field" for="exercise-editor-description">
                 <span class="picker-field__label">Description (optional)</span>
                 <textarea

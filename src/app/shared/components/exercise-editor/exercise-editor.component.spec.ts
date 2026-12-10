@@ -162,6 +162,36 @@ describe('ExerciseEditorComponent', () => {
             expect(allSteps(workouts.workouts()[0])[0].name).toBe('Sled drag');
         });
 
+        it("saves that it's one side at a time, asked only of one measured by reps", async () => {
+            const mine = exercises.addOwn('Sandbag row', 'reps');
+            await open(mine);
+            const oneSided = () =>
+                el('[role="switch"][aria-labelledby="exercise-editor-one-sided"]');
+            expect(oneSided().getAttribute('aria-checked')).toBe('false');
+
+            oneSided().click();
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(oneSided().getAttribute('aria-checked')).toBe('true');
+
+            // It's a change like any other, so closing asks first
+            el('.dialog-back').click();
+            fixture.detectChanges();
+            expect(host.closed).toBe(0);
+            button('Keep editing').click();
+            fixture.detectChanges();
+
+            el<HTMLInputElement>('input[type="radio"][value="timed"]').click();
+            fixture.detectChanges();
+            expect(oneSided()).toBeNull();
+            el<HTMLInputElement>('input[type="radio"][value="reps"]').click();
+            fixture.detectChanges();
+            expect(oneSided().getAttribute('aria-checked')).toBe('true');
+
+            await save();
+            expect(exercises.byId(mine.id)).toEqual(expect.objectContaining({ oneSided: true }));
+        });
+
         it('marks the muscles picked, main or supporting but not both, and shades them', async () => {
             await open(exercises.addOwn('Sled push', 'reps'));
 

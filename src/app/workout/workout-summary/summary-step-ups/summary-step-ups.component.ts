@@ -116,7 +116,13 @@ export class SummaryStepUpsComponent {
         return [
             ...applied.values(),
             ...[
-                ...progressionSuggestions(sets, steps, unit, kettlebell),
+                ...progressionSuggestions(
+                    sets,
+                    steps,
+                    unit,
+                    kettlebell,
+                    this.exercises.ownOneSided()
+                ),
                 ...restSuggestions(sets, workout, kettlebell),
             ].filter(
                 ({ step }) => !applied.has(step) && !swappedAway(step) && !this.cutShort(step)

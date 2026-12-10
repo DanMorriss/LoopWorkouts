@@ -90,7 +90,8 @@ export class WorkoutSetupForm {
      */
     repOptionsFor(step: StepModel, reps: number): readonly WheelPickerOption[] {
         const then = step.paired ? { exerciseId: step.thenExerciseId } : undefined;
-        if (!repsInTwos({ eachSide: step.eachSide, exerciseId: step.exerciseId, then })) {
+        const sided = { eachSide: step.eachSide, exerciseId: step.exerciseId, then };
+        if (!repsInTwos(sided, this.exercises.ownOneSided())) {
             return this.repOptions;
         }
         const odd = reps % 2 === 1 ? reps : 0;

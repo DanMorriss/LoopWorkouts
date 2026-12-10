@@ -181,6 +181,7 @@ export function listFinder(
                 equipment: [],
                 measuredBy,
                 effort: 'moderate',
+                oneSided: false,
                 mainMuscles: [],
                 supportingMuscles: [],
                 description: '',

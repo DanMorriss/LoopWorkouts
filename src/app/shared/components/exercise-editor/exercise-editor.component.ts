@@ -26,12 +26,14 @@ import { WorkoutStore } from '../../state/workout-store.service';
 import { BodyMapComponent } from '../body-map/body-map.component';
 import { DialogComponent } from '../dialog/dialog.component';
 import { IconComponent } from '../icon/icon.component';
+import { ToggleSwitchComponent } from '../toggle-switch/toggle-switch.component';
 
 /** What the editor holds: an exercise's details (used only for your own) and your note. */
 interface ExerciseEditorModel {
     name: string;
     measuredBy: MeasuredBy;
     effort: Effort;
+    oneSided: boolean;
     description: string;
     equipment: Equipment[];
     mainMuscles: MuscleGroup[];
@@ -57,7 +59,7 @@ const NO_TEXT: ExerciseText = { description: '', steps: [], tips: [] };
  */
 @Component({
     selector: 'app-exercise-editor',
-    imports: [DialogComponent, FormField, IconComponent, BodyMapComponent],
+    imports: [DialogComponent, FormField, IconComponent, BodyMapComponent, ToggleSwitchComponent],
     templateUrl: './exercise-editor.component.html',
     styleUrl: './exercise-editor.component.scss',
 })
@@ -114,6 +116,7 @@ export class ExerciseEditorComponent {
             measuredBy: exercise.measuredBy,
             // Moderate, as it's taken, for a built-in one, which isn't saved from here
             effort: isBuiltIn(exercise) ? 'moderate' : exercise.effort,
+            oneSided: !isBuiltIn(exercise) && exercise.oneSided,
             description: text.description,
             // Only single pieces can be picked; a choice of them (from a backup) stays as it is
             equipment: exercise.equipment.filter(
@@ -265,6 +268,7 @@ export class ExerciseEditorComponent {
             name: editor.name,
             measuredBy: editor.measuredBy,
             effort: editor.effort,
+            oneSided: editor.oneSided,
             description: editor.description,
             mainMuscles: editor.mainMuscles,
             supportingMuscles: editor.supportingMuscles,

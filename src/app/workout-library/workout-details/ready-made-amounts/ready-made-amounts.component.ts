@@ -20,6 +20,7 @@ import {
     WorkoutOutlineComponent,
 } from '../../../shared/components/workout-outline/workout-outline.component';
 import { injectFocusAfterRender } from '../../../shared/focus-after-render';
+import { ExerciseStore } from '../../../shared/state/exercise-store.service';
 import { ReadyMadeChanges } from '../../../shared/state/ready-made-changes.service';
 import { SettingsStore } from '../../../shared/state/settings-store.service';
 import { WorkoutStore } from '../../../shared/state/workout-store.service';
@@ -64,7 +65,7 @@ type AmountsLine = {
                 [amounts]="line.amounts"
                 [setName]="line.setName"
                 [eachSide]="line.step.eachSide === true"
-                [repsInTwos]="repsInTwos(line.step)"
+                [repsInTwos]="inTwos(line.step)"
                 (closed)="close(line)"
                 (saved)="save(line, $event)"
             />
@@ -78,9 +79,8 @@ export class ReadyMadeAmountsComponent {
     /** Where an exercise's link goes, as the outline's. */
     readonly exerciseUrl = input<(exerciseId: string) => string | null>();
 
-    protected readonly repsInTwos = repsInTwos;
-
     private readonly workouts = inject(WorkoutStore);
+    private readonly exercises = inject(ExerciseStore);
     private readonly changes = inject(ReadyMadeChanges);
     private readonly undo = inject(UndoService);
     private readonly unit = inject(SettingsStore).weightUnit;
@@ -139,6 +139,10 @@ export class ReadyMadeAmountsComponent {
 
     protected open(index: number) {
         this.editing.set(this.lines().find((line) => line.index === index) ?? null);
+    }
+
+    protected inTwos(step: RepStep | TimedStep): boolean {
+        return repsInTwos(step, this.exercises.ownOneSided());
     }
 
     protected buttonId(index: number): string {

@@ -21,6 +21,7 @@ function own(id: string, name: string, otherNames: string[] = []): OwnExercise {
         equipment: [],
         measuredBy: 'reps',
         effort: 'moderate',
+        oneSided: false,
         mainMuscles: [],
         supportingMuscles: [],
         description: '',

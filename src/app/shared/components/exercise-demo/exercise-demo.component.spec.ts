@@ -51,6 +51,7 @@ describe('ExerciseDemoComponent', () => {
             ...builtIn('builtin:deadlift'),
             id: 'my-deadlift',
             effort: 'moderate',
+            oneSided: false,
             description: '',
             steps: [],
             tips: [],

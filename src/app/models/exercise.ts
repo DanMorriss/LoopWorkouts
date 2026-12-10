@@ -146,6 +146,8 @@ export interface OwnExercise extends Synced {
     measuredBy: MeasuredBy;
     /** Moderate unless you say otherwise. */
     effort: Effort;
+    /** Worked one side at a time, as a built-in lunge is (see `models/one-sided.ts`). */
+    oneSided: boolean;
     mainMuscles: MuscleGroup[];
     supportingMuscles: MuscleGroup[];
     /** Empty until you add one. */
@@ -162,6 +164,7 @@ export type OwnExerciseDetails = Pick<
     | 'name'
     | 'measuredBy'
     | 'effort'
+    | 'oneSided'
     | 'equipment'
     | 'mainMuscles'
     | 'supportingMuscles'

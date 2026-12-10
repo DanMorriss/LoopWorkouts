@@ -3,7 +3,8 @@
  * devil's halo. Done as a step with Each side on (BLD-10), its reps are for each side; with it
  * off, they're both sides' together, the sides taking turns rep by rep, so they're done in even
  * numbers. A list of its own, as the stretches are, as the summary needs it and the exercises
- * aren't in the first download. Exercises of your own aren't in it.
+ * aren't in the first download. Exercises of your own say it themselves (`oneSided`), and are
+ * handed in by id, as `ExerciseStore.ownOneSided()` has them.
  */
 export const ONE_SIDED_EXERCISES: ReadonlySet<string> = new Set([
     // Legs
@@ -40,9 +41,11 @@ export const ONE_SIDED_EXERCISES: ReadonlySet<string> = new Set([
     'builtin:russian-twist',
 ]);
 
-/** Whether an exercise is worked one side at a time. */
-export function isOneSided(exerciseId: string | undefined): boolean {
-    return exerciseId !== undefined && ONE_SIDED_EXERCISES.has(exerciseId);
+const NO_OWN: ReadonlySet<string> = new Set();
+
+/** Whether an exercise is worked one side at a time: a built-in one, or one of `own`. */
+export function isOneSided(exerciseId: string | undefined, own = NO_OWN): boolean {
+    return exerciseId !== undefined && (ONE_SIDED_EXERCISES.has(exerciseId) || own.has(exerciseId));
 }
 
 /** A rep step, as far as which side it's done on goes: Create's form holds one this way too. */
@@ -56,10 +59,10 @@ export interface SidedStep {
  * Whether a rep step's reps go in twos: an exercise worked one side at a time, counting both
  * sides together (Each side off), so each side does as many as the other.
  */
-export function repsInTwos(step: SidedStep): boolean {
+export function repsInTwos(step: SidedStep, own = NO_OWN): boolean {
     // A pair (BLD-19) counts as one-sided if either of its two is
     const ids = [step.exerciseId, step.then?.exerciseId];
-    return !step.eachSide && ids.some((id) => isOneSided(id));
+    return !step.eachSide && ids.some((id) => isOneSided(id, own));
 }
 
 /**
@@ -67,8 +70,8 @@ export function repsInTwos(step: SidedStep): boolean {
  * twos, so each side gets one more and it stays even; otherwise 1, which for a step done each
  * side is 1 more on each.
  */
-export function repIncrease(step: SidedStep): number {
-    return repsInTwos(step) ? 2 : 1;
+export function repIncrease(step: SidedStep, own = NO_OWN): number {
+    return repsInTwos(step, own) ? 2 : 1;
 }
 
 /**

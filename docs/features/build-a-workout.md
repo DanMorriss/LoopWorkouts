@@ -60,7 +60,7 @@
 ### Each side (BLD-10)
 
 - A timed or rep step has an **Each side** switch beside its Sets wheel, off to start with. A rest step has none, and a step changed to rest is saved without it.
-- With Each side off, a rep step of a built-in exercise worked one side at a time (`models/one-sided.ts`: lunges, one-arm rows and presses, the devil's halo and others, or a pair with one of them) counts both sides together, the sides taking turns, so its **Reps** wheels offer only even numbers (since 2026-12-07), as Next time steps it up by 2 (PRG-10). An odd number it already has stays on the wheel, so opening the workout doesn't change it. With Each side on, or for an exercise of your own, they offer every number.
+- With Each side off, a rep step of an exercise worked one side at a time (a built-in one in `models/one-sided.ts`: lunges, one-arm rows and presses, the devil's halo and others; one of your own with **One side at a time** on, since 2026-12-10, see Editing in [exercises](exercises.md); or a pair with one of them) counts both sides together, the sides taking turns, so its **Reps** wheels offer only even numbers (since 2026-12-07), as Next time steps it up by 2 (PRG-10). An odd number it already has stays on the wheel, so opening the workout doesn't change it. With Each side on, they offer every number.
 - On, each set runs **both sides**, the reps (or time) and weight being for each side: "10 reps each side" is 10 left and 10 right. Which side goes first, and the countdown between a timed step's two sides, are settings (see [settings](settings.md)); running it is in [run-a-workout](run-a-workout.md).
 - Collapsed, the step says so: "10 reps each side", "00:30 each side", or with sets, "2 × 10 each side · rest 00:45".
 

@@ -126,6 +126,8 @@ A JSON list of the exercises you've made (EXR-9); the built-in ones come with th
         "otherNames": [],
         "equipment": [],
         "measuredBy": "timed",
+        "effort": "moderate",
+        "oneSided": false,
         "mainMuscles": [],
         "supportingMuscles": [],
         "description": "",
@@ -135,6 +137,7 @@ A JSON list of the exercises you've made (EXR-9); the built-in ones come with th
 ]
 ```
 
+- `effort` is `light`, `moderate` or `hard` (CAL-4), moderate where it's missing or anything else. `oneSided` is `true` for one worked one side at a time (since 2026-12-10), and anything else is not.
 - `measuredBy` is `reps` or `timed`. One needs an `id` (never starting `builtin:`), a `name` and a date; missing or broken lists read as empty, and unknown muscles are dropped.
 
 ### `exercise-notes`: your notes on exercises
@@ -334,6 +337,7 @@ From these, everything on the workout page is worked out (see [run-a-workout](ru
 - `version` goes up whenever the file's shape changes. A file from an older version is converted when imported; one from a newer version is turned down.
 - **Version 1** files (from before random ids) have number workout ids, no `updatedAt` and no `deleted`. They're converted as saved data is: their workouts get new random ids, so they're matched on what they are (title, steps and rounds) rather than by id.
 - **Version 3 and older** files call workouts timers: a `timers` list in place of `workouts`, `timerId` in the history and the kind `timer` in `deleted`. They're renamed as they're read.
+- **Version 20 and older** files have no `oneSided` on your own exercises: nothing to convert, as they read as not one-sided. An older app turns a version 21 file down, and leaves synced records written by version 21 alone until it's updated, rather than writing an exercise back without it.
 - **Version 18 and older** files have no `rests` in `readyMadeChanges`: nothing to convert. An older app turns a version 19 file down, and leaves synced records written by version 19 alone until it's updated, rather than dropping the rests and writing the record back without them.
 - **Version 17 and older** files have no `carryOn` on workouts: nothing to convert. An older app turns a version 18 file down, and leaves synced records written by version 18 alone until it's updated, rather than writing a workout back without it.
 - **Version 16 and older** files have `readyMadeFavourites`, only the ready-made workouts' favourites, in place of `favourites`, and `favourite: true` on each of your workouts with its heart pressed: both are read as `favourites`, a workout's dated as it last changed. An older app turns a version 17 file down, and leaves synced records written by version 17 alone until it's updated, rather than losing your workouts' hearts.

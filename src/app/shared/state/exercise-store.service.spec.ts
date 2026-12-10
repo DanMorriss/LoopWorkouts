@@ -48,6 +48,7 @@ describe('ExerciseStore', () => {
             equipment: [],
             measuredBy: 'reps',
             effort: 'moderate',
+            oneSided: false,
             mainMuscles: [],
             supportingMuscles: [],
             description: '',
@@ -83,11 +84,22 @@ describe('ExerciseStore', () => {
         expect(createStore().own()).toEqual([good]);
     });
 
+    it('has the ids of your own that are one-sided', () => {
+        const store = createStore();
+        const drag = store.addOwn('Sled drag', 'reps');
+        store.addOwn('Sled push', 'reps');
+        expect(store.ownOneSided()).toEqual(new Set());
+
+        store.updateOwn(drag.id, { ...drag, oneSided: true });
+        expect(store.ownOneSided()).toEqual(new Set([drag.id]));
+    });
+
     describe('changing your own exercise', () => {
         const details = {
             name: 'Sled push',
             measuredBy: 'reps' as const,
             effort: 'moderate' as const,
+            oneSided: false,
             equipment: [],
             mainMuscles: [],
             supportingMuscles: [],
@@ -105,6 +117,7 @@ describe('ExerciseStore', () => {
                 name: '  Sled   drag ',
                 measuredBy: 'timed',
                 effort: 'hard',
+                oneSided: true,
                 equipment: ['machine'],
                 mainMuscles: ['quads', 'glutes'],
                 // A muscle in both counts as main
@@ -119,6 +132,7 @@ describe('ExerciseStore', () => {
                 name: 'Sled drag',
                 measuredBy: 'timed',
                 effort: 'hard',
+                oneSided: true,
                 equipment: ['machine'],
                 mainMuscles: ['quads', 'glutes'],
                 supportingMuscles: ['calves'],
@@ -191,6 +205,7 @@ describe('ExerciseStore', () => {
                 name: ' Sled  drag ',
                 measuredBy: 'timed',
                 effort: 'light',
+                oneSided: false,
                 equipment: ['machine'],
                 mainMuscles: ['quads'],
                 supportingMuscles: ['quads', 'glutes'],
@@ -206,6 +221,7 @@ describe('ExerciseStore', () => {
                     name: 'Sled drag',
                     otherNames: [],
                     effort: 'light',
+                    oneSided: false,
                     supportingMuscles: ['glutes'],
                     description: 'Pulled backwards.',
                     steps: ['Lean in.'],
@@ -219,6 +235,7 @@ describe('ExerciseStore', () => {
             const blank = {
                 measuredBy: 'reps' as const,
                 effort: 'moderate' as const,
+                oneSided: false,
                 equipment: [],
                 mainMuscles: [],
                 supportingMuscles: [],
@@ -420,6 +437,14 @@ describe('reading saved exercises', () => {
         expect(readOwnExercise({ ...saved, effort: 'light' })?.effort).toBe('light');
         expect(readOwnExercise(saved)?.effort).toBe('moderate');
         expect(readOwnExercise({ ...saved, effort: 'brutal' })?.effort).toBe('moderate');
+    });
+
+    it("reads whether it's one-sided, or not where it says nothing or something unknown", () => {
+        const saved = { id: 'a', name: 'Sled push', measuredBy: 'reps', updatedAt: 1 };
+
+        expect(readOwnExercise({ ...saved, oneSided: true })?.oneSided).toBe(true);
+        expect(readOwnExercise(saved)?.oneSided).toBe(false);
+        expect(readOwnExercise({ ...saved, oneSided: 'left' })?.oneSided).toBe(false);
     });
 
     it('reads the neck, since merged, as the traps, and drops the shins', () => {

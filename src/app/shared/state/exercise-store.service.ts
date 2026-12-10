@@ -48,6 +48,15 @@ export class ExerciseStore {
 
     /** Your own exercises, oldest first. */
     readonly own = computed(() => this._own());
+    /** The ids of those worked one side at a time, for `repsInTwos()` and `repIncrease()`. */
+    readonly ownOneSided = computed<ReadonlySet<string>>(
+        () =>
+            new Set(
+                this._own()
+                    .filter((exercise) => exercise.oneSided)
+                    .map((exercise) => exercise.id)
+            )
+    );
     /** The built-in exercises, once `load()` has them: at once if they've loaded before. */
     private readonly builtIn = signal<readonly BuiltInExercise[]>(loadedBuiltInExercises());
     /** Whether the built-in exercises are here. */
@@ -370,6 +379,7 @@ export function blankOwnExercise(name = '', measuredBy: MeasuredBy = 'reps'): Ow
         equipment: [],
         measuredBy,
         effort: 'moderate',
+        oneSided: false,
         mainMuscles: [],
         supportingMuscles: [],
         description: '',
@@ -394,6 +404,7 @@ function tidied(details: OwnExerciseDetails): OwnExerciseDetails {
         name: tidyName(details.name),
         measuredBy: details.measuredBy,
         effort: details.effort,
+        oneSided: details.oneSided,
         equipment: [...details.equipment],
         mainMuscles: [...details.mainMuscles],
         supportingMuscles: details.supportingMuscles.filter(
@@ -444,7 +455,8 @@ const equipment = (value: unknown): EquipmentNeed[] =>
  * Reads one of your own exercises, from this device or a backup, or returns null if it isn't
  * usable: it needs an id (not a built-in one), a name, how it's measured and a date. Lists
  * that are missing or broken are read as empty, unknown muscles are dropped, and how hard it
- * is, missing (from before CAL-4) or unknown, is read as moderate.
+ * is, missing (from before CAL-4) or unknown, is read as moderate, and not saying whether it's
+ * one-sided, as not.
  */
 export function readOwnExercise(value: unknown): OwnExercise | null {
     if (typeof value !== 'object' || value === null) {
@@ -472,6 +484,7 @@ export function readOwnExercise(value: unknown): OwnExercise | null {
         equipment: equipment(saved['equipment']),
         measuredBy,
         effort: EFFORTS.find((effort) => effort === saved['effort']) ?? 'moderate',
+        oneSided: saved['oneSided'] === true,
         mainMuscles: muscles(saved['mainMuscles']),
         supportingMuscles: muscles(saved['supportingMuscles']),
         description: isText(saved['description']) ? saved['description'] : '',

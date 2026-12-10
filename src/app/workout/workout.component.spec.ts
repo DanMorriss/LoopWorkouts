@@ -3679,6 +3679,30 @@ describe('WorkoutComponent', () => {
                 fixture.destroy();
             });
 
+            it('is 2 more reps for one of your own marked one-sided', () => {
+                const exercises = TestBed.inject(ExerciseStore);
+                const row = exercises.addOwn('Sandbag row', 'reps');
+                exercises.updateOwn(row.id, { ...row, oneSided: true });
+                start(
+                    makeWorkout({
+                        repeats: 1,
+                        steps: [
+                            { kind: 'reps', reps: 10, name: 'Sandbag row', exerciseId: row.id },
+                        ],
+                    })
+                );
+                (
+                    fixture.nativeElement.querySelector(
+                        '#workout-pause[aria-label^="Done"]'
+                    ) as HTMLElement
+                ).click();
+                fixture.detectChanges();
+
+                expect(summaryText()).toContain('Sandbag row: try 12 reps, up from 10');
+                exercises.deleteOwn(row.id);
+                fixture.destroy();
+            });
+
             it("isn't offered for a step a workout ended early didn't do every set of", () => {
                 start(
                     makeWorkout({

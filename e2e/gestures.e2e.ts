@@ -178,6 +178,11 @@ test.describe('swiping', () => {
             await app.undo.click();
             await expect(arms).toHaveCount(1);
             await expect(page).toHaveURL('/library');
+            // Grown back to its full height before Core, below it, is held: on a busy machine
+            // it can still be growing, with Core moving down, so a hold aimed at Core lands on it
+            const height = async (title: string) =>
+                (await library.card(title).boundingBox())!.height;
+            await expect.poll(() => height('Arms')).toBeCloseTo(await height('Core'), 0);
 
             // Held still, its options open; it doesn't start or open
             await finger.hold(await Finger.within(library.card('Core'), 0.5, 0.3), 700);

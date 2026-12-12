@@ -1292,4 +1292,14 @@ export const BUILT_IN_EXERCISES: readonly BuiltInExercise[] = [
         mainMuscles: ['abs', 'obliques'],
         supportingMuscles: ['shoulders', 'forearms'],
     },
+    // Asked for by Dan after doing Kettlebell upper and core: the pullover he does, kneeling
+    {
+        id: 'builtin:kneeling-kettlebell-pullover',
+        name: 'Kneeling kettlebell pullover',
+        otherNames: ['Tall-kneeling kettlebell pullover', 'Kneeling KB pullover'],
+        equipment: ['kettlebell'],
+        measuredBy: 'reps',
+        mainMuscles: ['upper-back', 'chest'],
+        supportingMuscles: ['triceps', 'abs', 'shoulders'],
+    },
 ];

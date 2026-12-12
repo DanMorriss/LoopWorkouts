@@ -231,9 +231,9 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
         blocks: [
             once(reps('half-kneeling-kettlebell-row', 10, { eachSide: true })),
             once(reps('half-kneeling-kettlebell-press', 6, { eachSide: true })),
-            once(reps('kettlebell-pullover', 10)),
+            once(reps('kneeling-kettlebell-pullover', 10)),
             once(reps('kettlebell-curl', 10)),
-            once(reps('kettlebell-wood-chop', 10, { eachSide: true })),
+            once(reps('kettlebell-wood-chop', 20)),
             once(reps('kettlebell-around-the-world-dead-stop', 10)),
         ],
     },

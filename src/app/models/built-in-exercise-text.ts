@@ -1647,12 +1647,12 @@ export const BUILT_IN_EXERCISE_TEXT: Readonly<Record<BuiltInExercise['id'], Exer
     },
     'builtin:kettlebell-wood-chop': {
         description:
-            'You swing a kettlebell from above one shoulder down across your body to the opposite knee, as if chopping wood. Works your middle.',
+            'You chop a kettlebell from above one shoulder down across your body to the other knee, swapping sides each rep. Works your middle.',
         steps: [
             'Stand with your feet wider than your hips, holding the kettlebell by its horns with both hands.',
             'Lift it up and over one shoulder, turning your chest that way.',
             'Chop it down across your body to the outside of the opposite knee, bending your knees as you go.',
-            'Lift it back up the same way. Do all your reps, then swap sides.',
+            'Lift it up over that shoulder, then chop it down to the other knee. Keep swapping sides each rep.',
         ],
         tips: [
             'Pivot on your back foot so the turn comes from your hips, not just your lower back.',
@@ -1748,6 +1748,20 @@ export const BUILT_IN_EXERCISE_TEXT: Readonly<Record<BuiltInExercise['id'], Exer
         tips: [
             'Do them in pairs, one each way, so both sides get the same.',
             "Keep your hips still and facing forwards: the bell moves, you don't.",
+        ],
+    },
+    // Asked for by Dan after doing Kettlebell upper and core
+    'builtin:kneeling-kettlebell-pullover': {
+        description:
+            'Kneeling tall, you lower a kettlebell behind your head, then pull it back over to the front. Works your upper back and chest.',
+        steps: [
+            'Kneel tall on a mat, knees hip-width apart, holding the kettlebell by its horns in front of your chest.',
+            'Lift it over your head and lower it behind your head, letting your elbows bend.',
+            'Pull it back up over your head and down in front of your chest, arms long.',
+        ],
+        tips: [
+            "Squeeze your glutes and keep your ribs down, so your lower back doesn't arch as the bell goes back.",
+            'Only take it as far back as your shoulders let you.',
         ],
     },
 };

@@ -189,4 +189,5 @@ export const BUILT_IN_MOVEMENTS: Readonly<Record<string, Movement>> = {
     'builtin:kettlebell-reverse-lunge': 'lunge',
     'builtin:devils-halo': 'whole body',
     'builtin:kettlebell-around-the-world-dead-stop': 'circle',
+    'builtin:kneeling-kettlebell-pullover': 'vertical pull',
 };

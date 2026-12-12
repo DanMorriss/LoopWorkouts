@@ -131,6 +131,14 @@ const HALF_KNEELING = {
     feet: [90, -90],
 } as const;
 
+/** Kneeling tall on both knees, from the side, the shins flat on the floor behind. */
+const TALL_KNEELING = {
+    hips: [0, -50],
+    torso: 180,
+    legs: both(angles(0, -90)),
+    feet: [-90, -90],
+} as const;
+
 /** On the hands and knees, from the side: the hands under the shoulders, the knees under the hips. */
 const ALL_FOURS = {
     hips: [0, -50],
@@ -199,6 +207,39 @@ const WOOD_CHOP_LEGS = {
     elbowsDown: 1,
     legs: [reach(-16, -11.5, 'cw'), reach(16, -11.5, 'ccw')],
 } as const;
+
+/** A wood chop's bell above one shoulder: -1 for the one on the left of the picture, 1 the right. */
+const chopHigh = (side: -1 | 1): Pose => ({
+    ...WOOD_CHOP_LEGS,
+    hips: [0, -97],
+    torso: 180,
+    twist: 30 * side,
+    heldBy: 0.5,
+    handsForward: 16,
+    arms: [reach(24 * side - 6, -196, 'ccw'), reach(24 * side + 6, -196, 'cw')],
+});
+
+/** A wood chop's bell passing in front of the chest. */
+const CHOP_MIDDLE: Pose = {
+    ...WOOD_CHOP_LEGS,
+    hips: [0, -92],
+    torso: 178,
+    twist: 0,
+    heldBy: 0.5,
+    handsForward: 44,
+    arms: [reach(-6, -112, 'ccw'), reach(6, -112, 'cw')],
+};
+
+/** A wood chop's bell by the outside of one knee: -1 on the left of the picture, 1 the right. */
+const chopLow = (side: -1 | 1): Pose => ({
+    ...WOOD_CHOP_LEGS,
+    hips: [0, -84],
+    torso: 172,
+    twist: 30 * side,
+    heldBy: 0.5,
+    handsForward: 34,
+    arms: [reach(24 * side - 6, -80, 'ccw'), reach(24 * side + 6, -80, 'cw')],
+});
 
 /** A kettlebell held in both hands, by its horns. */
 const BOTH_HANDS = { handsApart: 10, heldBy: 0.5 } as const;
@@ -4106,53 +4147,18 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
         ],
     },
     // Both hands on the horns, arms long and well in front, from high on one side down across
-    // the body to the other knee, passing in front of the chest so the elbows don't flip
+    // the body to the other knee, passing in front of the chest so the elbows don't flip; then
+    // up over that shoulder and down across to the first knee, as the sides take turns
     'builtin:kettlebell-wood-chop': {
         view: 'front',
         props: ['kettlebell'],
         frames: [
-            {
-                label: 'Over the shoulder',
-                hold: 200,
-                ms: 500,
-                pose: {
-                    ...WOOD_CHOP_LEGS,
-                    hips: [0, -97],
-                    torso: 180,
-                    twist: -30,
-                    heldBy: 0.5,
-                    handsForward: 16,
-                    arms: [reach(-30, -196, 'ccw'), reach(-18, -196, 'cw')],
-                },
-            },
-            {
-                label: 'In front of the chest',
-                through: true,
-                ms: 500,
-                pose: {
-                    ...WOOD_CHOP_LEGS,
-                    hips: [0, -92],
-                    torso: 178,
-                    twist: 0,
-                    heldBy: 0.5,
-                    handsForward: 44,
-                    arms: [reach(-6, -112, 'ccw'), reach(6, -112, 'cw')],
-                },
-            },
-            {
-                label: 'By the other knee',
-                hold: 200,
-                ms: 1100,
-                pose: {
-                    ...WOOD_CHOP_LEGS,
-                    hips: [0, -84],
-                    torso: 172,
-                    twist: 30,
-                    heldBy: 0.5,
-                    handsForward: 34,
-                    arms: [reach(18, -80, 'ccw'), reach(30, -80, 'cw')],
-                },
-            },
+            { label: 'Over one shoulder', hold: 200, ms: 500, pose: chopHigh(-1) },
+            { label: 'In front of the chest', through: true, ms: 500, pose: CHOP_MIDDLE },
+            { label: 'By the other knee', hold: 150, ms: 1000, pose: chopLow(1) },
+            { label: 'Over that shoulder', hold: 200, ms: 500, pose: chopHigh(1) },
+            { label: 'Across the chest', through: true, ms: 500, pose: CHOP_MIDDLE },
+            { label: 'By the first knee', hold: 150, ms: 1000, pose: chopLow(-1) },
         ],
     },
     'builtin:kettlebell-romanian-deadlift': {
@@ -4407,6 +4413,38 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
             { label: 'Back to the other side', ms: 500, through: true, pose: aroundToSide(1) },
             { label: 'Behind again', ms: 500, pose: AROUND_BEHIND },
             { label: 'Back to the first side', ms: 500, through: true, pose: aroundToSide(0) },
+        ],
+    },
+    // Kneeling tall, both hands on the horns: from in front of the chest, over the head and
+    // down behind it, the elbows bending, then back
+    'builtin:kneeling-kettlebell-pullover': {
+        view: 'side',
+        props: ['kettlebell'],
+        frames: [
+            {
+                label: 'In front',
+                hold: 200,
+                ms: 900,
+                pose: { ...TALL_KNEELING, ...BOTH_HANDS, arms: both(angles(95, 95)) },
+            },
+            {
+                label: 'Overhead',
+                through: true,
+                ms: 700,
+                pose: { ...TALL_KNEELING, ...BOTH_HANDS, arms: both(angles(175, 180)) },
+            },
+            {
+                label: 'Behind the head',
+                hold: 200,
+                ms: 1200,
+                pose: { ...TALL_KNEELING, ...BOTH_HANDS, arms: both(angles(195, 310)) },
+            },
+            {
+                label: 'Back overhead',
+                through: true,
+                ms: 700,
+                pose: { ...TALL_KNEELING, ...BOTH_HANDS, arms: both(angles(175, 180)) },
+            },
         ],
     },
 };

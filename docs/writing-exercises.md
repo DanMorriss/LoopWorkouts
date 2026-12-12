@@ -85,7 +85,7 @@ and in `built-in-exercise-text.ts`:
 
 ## Backlog
 
-136 written (batches 1–13). The list is complete for now; more can be added at the end of the backlog.
+137 written (batches 1–13, and one more). The list is complete for now; more can be added at the end of the backlog.
 
 - [x] **Batch 4, core, carries and variations:** side plank, dead bug, Russian twist, farmer's carry, sumo deadlift, Bulgarian split squat, step-up, hammer curl, skull crusher, glute bridge
 - [x] **Batch 5, chest, shoulders and arms:** dumbbell bench press, incline bench press, close-grip bench press, dumbbell fly, cable crossover, Arnold press, rear delt fly, shrug, preacher curl, overhead triceps extension
@@ -97,3 +97,4 @@ and in `built-in-exercise-text.ts`:
 - [x] **Batch 11, resistance bands (for a band workout):** band row, band chest press, band overhead press, band face pull, band curl, band triceps pushdown, band squat, band pull-through, band lateral walk, Pallof press (a band or a cable)
 - [x] **Batch 12, a stretch for every muscle group (for the stretches after a workout, PRG-16; 9, as the others had one):** doorway chest stretch, cross-body shoulder stretch, standing biceps stretch, overhead triceps stretch, wrist flexor stretch, standing side stretch, upper trap stretch, standing IT band stretch, butterfly stretch
 - [x] **Batch 13, kettlebells for Dan's kettlebell AMRAPs:** kettlebell pullover, half-kneeling kettlebell row, kettlebell wood chop, kettlebell Romanian deadlift, kettlebell bent-over row, kettlebell clean and thruster, kettlebell ballistic row (alternating hands), kettlebell reverse lunge, devil's halo, kettlebell around the world dead stop
+- [x] **One more, asked for by Dan after doing Kettlebell upper and core (2026-12-12):** kneeling kettlebell pullover, which that workout now has in place of the lying one

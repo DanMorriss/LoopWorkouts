@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { AccountService } from '../account/account.service';
 import { SignInComponent } from '../account/sign-in/sign-in.component';
 import { LoopLogoComponent } from '../shared/components/loop-logo/loop-logo.component';
+import { LegalLinkDirective } from '../shared/navigation/legal-link.directive';
 import { SETUP_DUE, SETUP_KEY, WELCOMED_KEY } from './welcome-first';
 
 /**
@@ -14,7 +15,7 @@ import { SETUP_DUE, SETUP_KEY, WELCOMED_KEY } from './welcome-first';
  */
 @Component({
     selector: 'app-welcome',
-    imports: [LoopLogoComponent, SignInComponent],
+    imports: [LoopLogoComponent, SignInComponent, LegalLinkDirective],
     template: `
         <div class="flex justify-center">
             <div class="welcome w-full max-w-md p-4">
@@ -27,7 +28,7 @@ import { SETUP_DUE, SETUP_KEY, WELCOMED_KEY } from './welcome-first';
                     <h2 class="welcome__card-title" id="welcome-sync-title">
                         Keep your workouts on every device
                     </h2>
-                    <app-sign-in (signedIn)="goHome('signed-in')" />
+                    <app-sign-in legalFrom="welcome" (signedIn)="goHome('signed-in')" />
                 </section>
             </div>
         </div>
@@ -44,7 +45,9 @@ import { SETUP_DUE, SETUP_KEY, WELCOMED_KEY } from './welcome-first';
                     Start without an account
                 </button>
                 <p class="welcome__hint" id="welcome-guest-hint">
-                    Free while in beta. Without an account, everything stays on this device.
+                    Free while in beta. Without an account, everything stays on this device. By
+                    starting, you agree to the
+                    <a appLegalLink="terms" legalFrom="welcome">Terms of use</a>.
                 </p>
             </div>
         </div>

@@ -11,6 +11,15 @@
     text-wrap: pretty;
 }
 
+// Inline in the sentence, so they needn't be 44px tall (WCAG 2.5.8)
+.sign-in__legal {
+    margin-top: 1rem;
+
+    a {
+        @include text-link;
+    }
+}
+
 .sign-in__status {
     margin-top: 0.5rem;
 }

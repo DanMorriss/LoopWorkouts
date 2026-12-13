@@ -122,6 +122,14 @@
             </button>
         </div>
     </form>
+    <!-- What signing in agrees to, where it's done, so the terms are seen before an account
+         is made: the age limit, and the Privacy notice -->
+    <p class="sign-in__hint sign-in__legal">
+        By signing in, you agree to the
+        <a appLegalLink="terms" [legalFrom]="legalFrom()">Terms of use</a> and confirm you're 13 or
+        older. The <a appLegalLink="privacy" [legalFrom]="legalFrom()">Privacy notice</a> says how
+        your data is handled.
+    </p>
 }
 
 <!-- What it's doing, read out; what went wrong is in red under the part it's about -->

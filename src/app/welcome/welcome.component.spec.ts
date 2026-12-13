@@ -47,6 +47,12 @@ describe('WelcomeComponent (NAV-3)', () => {
         expect(element.querySelector('#welcome-guest-hint')!.textContent).toContain(
             'Free while in beta. Without an account, everything stays on this device.'
         );
+        // Starting either way agrees to the terms, which come back here; signing in, at 13 or older
+        const hint = element.querySelector('#welcome-guest-hint')!;
+        expect(hint.querySelector('a')!.getAttribute('href')).toBe('/terms?from=welcome');
+        expect(card.textContent).toContain("you agree to the Terms of use and confirm you're 13");
+        expect(card.querySelector('a[href="/terms?from=welcome"]')).not.toBeNull();
+        expect(card.querySelector('a[href="/privacy?from=welcome"]')).not.toBeNull();
     });
 
     const start = (element: HTMLElement) =>

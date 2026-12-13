@@ -1,3 +1,4 @@
+@use 'interaction' as *;
 @use 'bottom-actions' as *;
 @use 'type' as *;
 @use 'panel-card' as *;
@@ -72,4 +73,9 @@
     font-size: 0.85rem;
     text-align: center;
     text-wrap: balance;
+}
+
+// The Terms of use, inline in the hint's sentence, so it needn't be 44px tall (WCAG 2.5.8)
+.welcome__hint a {
+    @include text-link;
 }

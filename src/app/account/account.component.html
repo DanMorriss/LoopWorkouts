@@ -99,12 +99,10 @@
             <!-- Slide in over Account, as an exercise does over the list -->
             <ul class="account__legal">
                 <li>
-                    <a href="/privacy" (click)="slide.follow($event, '/privacy', 'in')"
-                        >Privacy notice</a
-                    >
+                    <a appLegalLink="privacy">Privacy notice</a>
                 </li>
                 <li>
-                    <a href="/terms" (click)="slide.follow($event, '/terms', 'in')">Terms of use</a>
+                    <a appLegalLink="terms">Terms of use</a>
                 </li>
             </ul>
         </section>

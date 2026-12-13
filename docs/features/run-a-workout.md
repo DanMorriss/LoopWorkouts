@@ -156,7 +156,7 @@
 - **The saved workout keeps its own**: changing the reps or weight of a swapped step changes it in this run only. A step can be swapped again, or back.
 - A pair's (BLD-19) **two swap one at a time**: Swap exercise in one name's details swaps just that one, keeping the weight they share. From the Up next card it's the first.
 - The swaps are kept for the tab, so a **reload** carries on with them; a new run starts with none.
-- ✕, Escape or a tap outside close it, swapping nothing, with focus back on what opened the details (the name or the Up next card). Space and Escape are left to the dialog while it's open.
+- ✕, Escape or a tap outside close it, swapping nothing, with focus back on what opened the details (the name or the Up next card). Space and Escape are left to the dialog while it's open; once it's closed, Space on the name or card presses Done, Pause or Start as usual, rather than opening the details again.
 - If the step ends while the dialog is open (a timed step running out), picking swaps nothing, and the Undo bar says "Back squat has finished, so it wasn't swapped". If the rest ends while the next one's is open, picking swaps it, now it's started.
 
 ### Finishing, and the summary (RUN-4, RUN-7)

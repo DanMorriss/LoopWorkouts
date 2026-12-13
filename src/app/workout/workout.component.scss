@@ -91,17 +91,6 @@
     }
 }
 
-// Past a phone the ring grows (30rem, 36rem wide): the paused words grow with it, by the ring
-@media (min-width: 640px) {
-    .workout-paused__label {
-        font-size: 6cqi;
-    }
-
-    .workout-paused__end {
-        font-size: 3.5cqi;
-    }
-}
-
 // There, the section line ("Exercise 2 of 6") goes too: the round line says where you are
 @media (max-height: 740px) and (max-width: 639px) {
     .workout-section {
@@ -244,7 +233,9 @@
     align-items: center;
     justify-content: center;
     gap: min(1rem, 4cqi);
-    padding-inline: 12cqi;
+    // Of the ring, as its words are: not cqi, which here, on its own container, would be the
+    // window's, leaving the words a sliver of a large ring on a computer to size themselves by
+    padding-inline: 12%;
     text-align: center;
     text-wrap: balance;
 
@@ -263,12 +254,21 @@
     margin: 0;
     color: var(--face-ink);
     font-size: min(1.25rem, 6.5cqi);
+
+    // Past a phone the ring grows (to 36rem wide or more): its words grow with it
+    @media (min-width: 640px) {
+        font-size: 6cqi;
+    }
 }
 
 .workout-paused__end {
     border-color: $track-color;
     color: var(--face-ink);
     font-size: min(0.9rem, 5cqi);
+
+    @media (min-width: 640px) {
+        font-size: 4cqi;
+    }
 
     // Its icon by its words, not the text size, as they are
     .icon {

@@ -2333,6 +2333,23 @@ describe('WorkoutComponent', () => {
                 expect(info()!.getAttribute('aria-haspopup')).toBe('dialog');
             });
 
+            // Focus comes back to the name as they close, where Space should still carry on
+            it('takes Space on the name as Done, not as opening them again', () => {
+                advance(3000);
+                const space = new KeyboardEvent('keydown', {
+                    key: ' ',
+                    code: 'Space',
+                    bubbles: true,
+                    cancelable: true,
+                });
+                info()!.dispatchEvent(space);
+                fixture.detectChanges();
+
+                expect(space.defaultPrevented).toBe(true);
+                expect(view().isComplete()).toBe(true);
+                expect(el('app-exercise-details-dialog')).toBeNull();
+            });
+
             it('shows just how it is done: the demo, description, note, steps and tips', async () => {
                 const exercises = TestBed.inject(ExerciseStore);
                 exercises.setNote('builtin:push-up', 'Elbows in');

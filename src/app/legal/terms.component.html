@@ -32,12 +32,10 @@
     <p>
         Your workouts and history are saved on your device, and with your account too if you sign in
         (see the
-        <a href="/privacy?from=terms" (click)="slide.follow($event, '/privacy?from=terms', 'in')"
-            >Privacy notice</a
-        >). Syncing isn't a backup: what you delete on one device is deleted on the others. We can't
-        get your data back if it's lost, so use <strong>Export backup</strong> on the You tab now
-        and then. Plans you import, including ones written by an AI, are yours to check before you
-        follow them.
+        <a appLegalLink="privacy" [legalFrom]="privacyFrom">Privacy notice</a>). Syncing isn't a
+        backup: what you delete on one device is deleted on the others. We can't get your data back
+        if it's lost, so use <strong>Export backup</strong> on the You tab now and then. Plans you
+        import, including ones written by an AI, are yours to check before you follow them.
     </p>
 
     <h3>Accounts</h3>
@@ -55,8 +53,9 @@
     </p>
     <p>
         As far as the law allows, we're not liable for any injury, lost data or other loss that
-        comes from using it. Nothing in these terms limits any liability that the law doesn't allow
-        to be limited.
+        comes from using it. Nothing in these terms limits our liability for death or personal
+        injury caused by our negligence, for fraud, or for anything else the law doesn't allow us to
+        limit.
     </p>
 
     <h3>Using it fairly</h3>
@@ -71,8 +70,10 @@
 
     <h3>Changes</h3>
     <p>
-        These terms may change as Loop Workouts does. The date at the top shows when they last did,
-        and using Loop Workouts after that means you accept the new terms.
+        These terms may change as Loop Workouts does, and the date at the top shows when they last
+        did. Before an important change takes effect, we'll tell you in the app, or by email if you
+        have an account. If you don't agree to it, you can stop using Loop Workouts and delete your
+        account; using it after the change means you accept the new terms.
     </p>
 
     <h3>Questions</h3>

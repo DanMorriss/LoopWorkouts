@@ -28,6 +28,10 @@ describe('the Privacy notice and Terms of use', () => {
         });
     });
 
+    // A jump to a section glides down this long page, and the test files share the page: a
+    // glide still going would scroll the next file's tests. Scrolling at once stops it
+    afterEach(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+
     it('has a privacy notice, saying what stays on the device and what syncs', async () => {
         const harness = await RouterTestingHarness.create();
         await harness.navigateByUrl('/privacy');
@@ -42,6 +46,8 @@ describe('the Privacy notice and Terms of use', () => {
         expect(page.textContent).toContain('Loop Workouts is run by Dan Morriss');
         expect(page.textContent).toContain('just after you sign in, we ask once');
         expect(page.textContent).toContain('You can withdraw your consent at any time');
+        expect(page.textContent).toContain('to have its use limited');
+        expect(page.textContent).toContain("You don't have to give your email address");
         expect(page.textContent).toContain('Last updated 13 December 2026');
         expect(page.textContent).toContain("There are no backups of it, so once it's deleted");
         expect(page.querySelector('a[href="https://ico.org.uk/make-a-complaint/"]')).not.toBeNull();
@@ -55,7 +61,7 @@ describe('the Privacy notice and Terms of use', () => {
 
         expect(page.querySelector('h2')!.textContent!.trim()).toBe('Terms of use');
         expect(page.textContent).toContain('the law of England and Wales');
-        expect(page.textContent).toContain('Last updated 6 December 2026');
+        expect(page.textContent).toContain('Last updated 13 December 2026');
         page.querySelector<HTMLAnchorElement>('a[href="/privacy?from=terms"]')!.click();
 
         expect(navigate).toHaveBeenCalledWith('/privacy?from=terms', 'in');
@@ -65,6 +71,35 @@ describe('the Privacy notice and Terms of use', () => {
 
         expect(back.getAttribute('href')).toBe('/terms');
         expect(back.textContent).toContain('Terms');
+    });
+
+    it('opened from the welcome screen, goes back to it, through the terms if from them', async () => {
+        const harness = await RouterTestingHarness.create();
+        await harness.navigateByUrl('/terms?from=welcome');
+        const back = () =>
+            harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.back-link')!;
+
+        expect(back().getAttribute('href')).toBe('/welcome');
+        expect(back().textContent).toContain('Welcome');
+        harness
+            .routeNativeElement!.querySelector<HTMLAnchorElement>(
+                'a[href="/privacy?from=welcome-terms"]'
+            )!
+            .click();
+        expect(navigate).toHaveBeenCalledWith('/privacy?from=welcome-terms', 'in');
+
+        await harness.navigateByUrl('/privacy?from=welcome-terms');
+        expect(back().getAttribute('href')).toBe('/terms?from=welcome');
+        expect(back().textContent).toContain('Terms');
+    });
+
+    it('says what liability it can never limit, and how changes are told', async () => {
+        const harness = await RouterTestingHarness.create();
+        await harness.navigateByUrl('/terms');
+        const text = harness.routeNativeElement!.textContent;
+
+        expect(text).toContain('death or personal injury caused by our negligence, for fraud');
+        expect(text).toContain("Before an important change takes effect, we'll tell you");
     });
 
     it("lists the privacy notice's sections, each a jump to it", async () => {

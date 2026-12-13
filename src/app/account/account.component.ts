@@ -1,6 +1,7 @@
 import { Component, computed, DOCUMENT, effect, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { PageSlide } from '../shared/navigation/page-slide';
+import { LegalLinkDirective } from '../shared/navigation/legal-link.directive';
 import { LoopLogoComponent } from '../shared/components/loop-logo/loop-logo.component';
 import { SyncStarter } from '../sync/sync-starter.service';
 import { syncText } from '../sync/sync-text';
@@ -31,13 +32,14 @@ import { IconComponent } from '../shared/components/icon/icon.component';
         ProfileComponent,
         SignInComponent,
         YourDataComponent,
+        LegalLinkDirective,
     ],
     templateUrl: './account.component.html',
     styleUrl: './account.component.scss',
 })
 export class AccountComponent {
     protected readonly account = inject(AccountService);
-    /** Into Settings, the Privacy notice and Terms of use. */
+    /** Into Settings and Help. */
     protected readonly slide = inject(PageSlide);
     private readonly document = inject(DOCUMENT);
 

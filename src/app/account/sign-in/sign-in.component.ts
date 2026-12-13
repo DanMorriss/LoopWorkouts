@@ -16,6 +16,7 @@ import { injectFocusAfterRender } from '../../shared/focus-after-render';
 import { CodeInputComponent, CODE_LENGTH } from './code-input/code-input.component';
 import { ResendCodeComponent } from './resend-code/resend-code.component';
 import { counted } from '../../shared/format-count';
+import { LegalFrom, LegalLinkDirective } from '../../shared/navigation/legal-link.directive';
 
 const PROVIDER_NAMES: Record<SignInProvider, string> = { google: 'Google', apple: 'Apple' };
 /** How long Supabase makes an address wait between sign-in emails, by default. */
@@ -45,7 +46,7 @@ function tooManyMessage(wait: number | null): string {
  */
 @Component({
     selector: 'app-sign-in',
-    imports: [CodeInputComponent, FormField, ResendCodeComponent],
+    imports: [CodeInputComponent, FormField, ResendCodeComponent, LegalLinkDirective],
     templateUrl: './sign-in.component.html',
     styleUrl: './sign-in.component.scss',
     // Supabase's code loads as soon as the form's used, so it's there by the time it's sent
@@ -54,6 +55,8 @@ function tooManyMessage(wait: number | null): string {
 export class SignInComponent {
     /** Why sign in, over the buttons, and what the email field is described by, if given. */
     readonly intro = input<string>();
+    /** Where the Terms of use and Privacy notice, linked under it, go back to; You without. */
+    readonly legalFrom = input<LegalFrom | null>(null);
     /** Signed in here, with the code; Google and Apple come back to the You tab. */
     readonly signedIn = output<void>();
 

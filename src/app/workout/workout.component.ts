@@ -42,6 +42,11 @@ type DetailsFrom = 'face' | 'paused' | 'card';
 const SPACE_HANDLED_BY =
     'button, a, input, textarea, select, [contenteditable], [role="button"], [role="spinbutton"]';
 
+// But not these, which open an exercise's details: focus comes back to one as they close, and
+// Space there carries on with the workout, as it does elsewhere, rather than opening them again.
+// Enter (or a click) still opens them
+const DETAILS_OPENERS = '.workout-face__link, .workout-paused__link, .up-next';
+
 /**
  * Shows the workout in progress and takes the user's presses. The run itself (its clock,
  * alarms and history) lives in ActiveRunService, so it carries on on any page of the app;
@@ -294,7 +299,7 @@ export class WorkoutComponent {
             this.swap.swapping() ||
             this.view.isComplete() ||
             (event as KeyboardEvent).repeat ||
-            target?.closest?.(SPACE_HANDLED_BY)
+            (target?.closest?.(SPACE_HANDLED_BY) && !target.closest(DETAILS_OPENERS))
         ) {
             return;
         }

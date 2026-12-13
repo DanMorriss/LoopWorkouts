@@ -106,7 +106,8 @@ export class ExerciseEditorComponent {
         () => this.exercises.textOf(this.exercise())?.description
     );
 
-    private readonly model = linkedSignal<ExerciseEditorModel>(() => {
+    /** The form as it opened, for whether it's been changed since. */
+    private readonly opened = computed<ExerciseEditorModel>(() => {
         const exercise = this.exercise();
         // Only your own exercise's words are edited here: a built-in one has just a note. Not
         // read from the store, so the form doesn't start again when a built-in one's words load
@@ -129,6 +130,8 @@ export class ExerciseEditorComponent {
             note: this.exercises.noteFor(exercise.id) ?? '',
         };
     });
+
+    private readonly model = linkedSignal(() => this.opened());
 
     protected readonly editorForm = form(this.model, (editor) => {
         maxLength(editor.description, MAX_EXERCISE_DESCRIPTION_LENGTH);
@@ -164,9 +167,12 @@ export class ExerciseEditorComponent {
     protected readonly nameErrorShown = computed(() =>
         this.editorForm.name().touched() || this.saveTried() ? this.nameError() : undefined
     );
-    /** Changed from how it opened, so closing asks first. */
+    /**
+     * Changed from how it opened, so closing asks first. Compared rather than the form's dirty,
+     * which only typing sets: measured by, effort, equipment and muscles are picked in code.
+     */
     protected readonly unsaved = computed(() => {
-        if (!this.editorForm().dirty()) {
+        if (sameEditor(this.model(), this.opened())) {
             return null;
         }
         return this.isNew()
@@ -307,4 +313,16 @@ function linesError(text: string, max: number, what: 'steps' | 'tips') {
               message: `Keep each one to ${MAX_EXERCISE_LINE_LENGTH} characters`,
           }
         : undefined;
+}
+
+/** Whether two of the editor's forms say the same, the order things were picked in aside. */
+function sameEditor(a: ExerciseEditorModel, b: ExerciseEditorModel): boolean {
+    const plain = (model: ExerciseEditorModel) =>
+        JSON.stringify({
+            ...model,
+            equipment: [...model.equipment].sort(),
+            mainMuscles: [...model.mainMuscles].sort(),
+            supportingMuscles: [...model.supportingMuscles].sort(),
+        });
+    return plain(a) === plain(b);
 }

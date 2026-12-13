@@ -162,6 +162,49 @@ describe('ExerciseEditorComponent', () => {
             expect(allSteps(workouts.workouts()[0])[0].name).toBe('Sled drag');
         });
 
+        // Each is picked, not typed, so the form's own dirty doesn't see it
+        it('asks before closing once only a choice has changed, but not once changed back', async () => {
+            const back = async () => {
+                el('.dialog-back').click();
+                fixture.detectChanges();
+                await fixture.whenStable();
+            };
+            const asked = () => el('app-unsaved-changes-dialog');
+            const changes: (() => void)[] = [
+                () => el<HTMLInputElement>('input[type="radio"][value="timed"]').click(),
+                () => el<HTMLInputElement>('input[type="radio"][value="hard"]').click(),
+                () => button('Machine').click(),
+                () => button('Quads').click(),
+                () => button('Glutes', 1).click(),
+            ];
+            for (const change of changes) {
+                await open(exercises.addOwn(`Sled push ${changes.indexOf(change)}`, 'reps'));
+                change();
+                fixture.detectChanges();
+                await back();
+
+                expect(asked()).not.toBeNull();
+                expect(host.closed).toBe(0);
+                button('Discard changes').click();
+                fixture.detectChanges();
+                expect(host.closed).toBe(1);
+                fixture.destroy();
+            }
+        });
+
+        it("doesn't ask once a choice is changed back as it was", async () => {
+            await open(exercises.addOwn('Sled push', 'reps'));
+            button('Machine').click();
+            fixture.detectChanges();
+            button('Machine').click();
+            fixture.detectChanges();
+            el('.dialog-back').click();
+            fixture.detectChanges();
+
+            expect(el('app-unsaved-changes-dialog')).toBeNull();
+            expect(host.closed).toBe(1);
+        });
+
         it("saves that it's one side at a time, asked only of one measured by reps", async () => {
             const mine = exercises.addOwn('Sandbag row', 'reps');
             await open(mine);

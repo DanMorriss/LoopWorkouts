@@ -23,6 +23,8 @@ describe('ExerciseLastTimeComponent', () => {
         fixture.destroy();
         heading.remove();
         localStorage.clear();
+        // Stops a glide to the heading still going, which would scroll the next file's tests
+        window.scrollTo({ top: 0, behavior: 'instant' });
     });
 
     const swing = (reps: number, weight: number): LoggedSet => ({

@@ -28,6 +28,10 @@ describe('the Privacy notice and Terms of use', () => {
         });
     });
 
+    // A jump to a section glides down this long page, and the test files share the page: a
+    // glide still going would scroll the next file's tests. Scrolling at once stops it
+    afterEach(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+
     it('has a privacy notice, saying what stays on the device and what syncs', async () => {
         const harness = await RouterTestingHarness.create();
         await harness.navigateByUrl('/privacy');

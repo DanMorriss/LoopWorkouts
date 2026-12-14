@@ -1,6 +1,7 @@
 import { Signal, signal } from '@angular/core';
 import { project, rubberband, VelocityTracker } from '../../shared/gesture';
 import { criticallyDampedSpring } from '../../shared/spring';
+import { tick } from '../../shared/native/haptics';
 
 /** How long a press is held, still, before the card lifts, to open its options. */
 const HOLD_MS = 500;
@@ -107,7 +108,7 @@ export class CardGestures {
                 this.gesture = null;
                 this.swallowClick = true;
                 this.lifted.set(true);
-                navigator.vibrate?.(10);
+                tick(10);
             }
         }, HOLD_MS);
     }
@@ -153,7 +154,7 @@ export class CardGestures {
         this.moveTo(offset);
         // A tick as it crosses the point where letting go would delete it
         if (canDelete && wasPast !== offset < -width / 2) {
-            navigator.vibrate?.(8);
+            tick(8);
         }
     }
 

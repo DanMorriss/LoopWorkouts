@@ -7,6 +7,7 @@ The iPhone and Android apps are this web app in a native shell, with [Capacitor]
 - `capacitor.config.ts` names the app (`com.loopworkouts.app`, Loop Workouts) and where the built web app is (`dist/loop-workouts/browser`).
 - `ios/` is the Xcode project (Swift Package Manager, no CocoaPods) and `android/` the Android Studio one, both made by `cap add` and kept in git. The web app copied into them isn't (their `.gitignore`s).
 - `npm run native` builds the web app and copies it into both (`cap sync`). Then `npx cap open ios` (on a Mac, with Xcode) or `npx cap open android` (Android Studio) runs it on a phone or simulator. The Capacitor CLI needs Node 24, as `.nvmrc` says.
+- `src/app/shared/native/` is where the web and the apps differ: `isNativeApp()` (read from the bridge Capacitor's shell adds, so the web app doesn't load Capacitor to find out), and helpers that do the web's thing in a browser and the plugin's in the app. Plugins are loaded only when first used, so they're not in the web's first download. The plugins: `@capacitor/app`, `@capacitor/filesystem`, `@capacitor/haptics` and `@capacitor/share`; after adding one, `npm run native` registers it in both projects.
 - Native changes so far, all in `ios/`: `audio` in `UIBackgroundModes` (`App/App/Info.plist`), and the audio session set to playback alongside other apps' music in `AppDelegate.swift`, for the alarms when locked (below).
 - The icon and splash screen are still Capacitor's placeholders.
 
@@ -27,8 +28,8 @@ If the beeps stop when locked, the fallback is a local notification with the ala
 What's different in the app's WebView, to sort before the App Store and Google Play (each feature's **Native apps** platform note says more):
 
 - **Signing in with Google** comes back to the website, not the app: it needs a deep link back. The App Store then asks for Sign in with Apple too.
-- **Export** downloads nothing in a WebView: it needs the share sheet.
-- **Vibration** on an iPhone needs `@capacitor/haptics`; **Keep screen on**, a plugin if the WebView has no Wake Lock.
-- **Analytics** (Vercel's scripts come from the website, `/_vercel/…`) and the old address's move (`AddressMove`) mean nothing in the app: leave them out there.
-- **The run when the app is closed:** log it on going to the background (`@capacitor/app`), as `pagehide` may not come.
+- **Keep screen on**, a plugin if the WebView has no Wake Lock (try it on a phone).
+- **The icon and splash screen.**
 - **App Store review** turns down apps that are only a website in a wrapper (guideline 4.2). This one works offline, and with native alarms, vibration and Sign in with Apple it does more than the site; say so in the review notes.
+
+Done, but not yet tried on a phone: **Export** through the share sheet; **vibration** through `@capacitor/haptics`; **analytics** left out in the app (`startAnalytics()`), as Vercel's scripts come from the website; and **the run logged on going to the background** (`onAppPause()`), as `pagehide` may not come. The old address's move (`AddressMove`) does nothing there already, as the app isn't on that address.

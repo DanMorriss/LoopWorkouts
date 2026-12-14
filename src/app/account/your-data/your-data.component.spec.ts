@@ -76,6 +76,17 @@ describe('YourDataComponent', () => {
             expect(status()).toBe('Backup saved as loop-workouts-2026-10-21.json.');
         });
 
+        it("says the backup wasn't saved when the app's share sheet is closed", async () => {
+            create();
+            vi.spyOn(TestBed.inject(BackupService), 'export').mockResolvedValue(null);
+
+            button('Export backup').click();
+            await fixture.whenStable();
+            fixture.detectChanges();
+
+            expect(status()).toBe('Backup not saved.');
+        });
+
         it('opens the file picker from Import backup, keeping the input itself out of reach', () => {
             create();
             const click = vi.spyOn(fileInput(), 'click').mockImplementation(() => {});

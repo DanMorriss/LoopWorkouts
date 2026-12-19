@@ -10,6 +10,20 @@ The iPhone and Android apps are this web app in a native shell, with [Capacitor]
 - Native changes so far, all in `ios/`: `audio` in `UIBackgroundModes` (`App/App/Info.plist`), and the audio session set to playback alongside other apps' music in `AppDelegate.swift`, for the alarms when locked (below).
 - The icon and splash screen are still Capacitor's placeholders.
 
+## The iPhone app without Xcode
+
+The current Xcode needs a Mac with Apple silicon. Without one, GitHub builds the app on a cloud Mac (`.github/workflows/ios.yml`):
+
+- **On a pull request** that changes what the iPhone app is made from (`ios/`, `src/app/shared/native/`, `package-lock.json` or the Capacitor config), it checks that the app compiles. Other pull requests skip it, as a cloud Mac uses up the Actions allowance much faster than Linux.
+- **By hand** (Actions → iPhone app → Run workflow), it opens the app in a simulator too, and keeps a screenshot with the run for 14 days.
+
+Neither is signed, so neither can go on a phone. That's for **TestFlight** (decided with Dan on 2026-12-19, as the App Store needs the same account), which isn't set up yet:
+
+1. Dan joins the [Apple Developer Program](https://developer.apple.com/programs/) (paid yearly).
+2. In App Store Connect, add the app, with the bundle ID `com.loopworkouts.app`.
+3. Make an App Store Connect API key there, and save it as secrets of this GitHub repository. Never commit it, or paste it into a chat.
+4. Add a job to the workflow, run by hand, that signs the app and uploads it. Then install it from the TestFlight app on the iPhone, for the test below.
+
 ## The first test: alarms when locked (ALM-2)
 
 The main reason for an app. On the web, an iPhone stops the alarms when it's locked by hand. In the app, with the `audio` background mode, iOS should keep the app running while its audio plays, so the same Web Audio alarms should keep sounding. On a real iPhone (a simulator doesn't lock the same way):

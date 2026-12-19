@@ -59,4 +59,4 @@
 ## Platform notes
 
 - **Web:** `SettingsStore` (`src/app/shared/state/settings-store.service.ts`), `SettingsComponent` (`src/app/settings/`), `ThemeService`. Profile is `ProfileComponent` (`src/app/account/profile/`), and the About section is in `AccountComponent` (`src/app/account/`).
-- **Native apps:** an iPhone can't vibrate from the web, so the setting is off there with its reason; once the apps vibrate through `@capacitor/haptics`, it's on there and the reason goes.
+- **Native apps:** an iPhone can't vibrate from the web, so the setting is off there with its reason; in the apps it vibrates through `@capacitor/haptics` (`src/app/shared/native/haptics.ts`), so the setting is on there. An iPhone's buzz is a fixed length, so an alarm's pattern is buzzes at each of its times, and two close together run into one.

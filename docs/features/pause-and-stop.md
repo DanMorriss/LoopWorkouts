@@ -57,4 +57,4 @@
 ## Platform notes
 
 - **Web:** `ActiveRunService` (`src/app/shared/run/active-run.service.ts`) owns the run; `WorkoutStore` (`src/app/shared/state/workout-store.service.ts`) saves the run's state in `sessionStorage` (see [data](data.md)). Closing the tab is caught with `pagehide`. The glide between Pause and Resume is a FLIP animation (`WorkoutComponent.glideFrom()`) with a spring easing from `src/app/shared/spring.ts`, rather than a view transition, which would block taps while it ran.
-- **Native apps:** a phone may close an app in the background without `pagehide`, so the apps need to log the run as it stands when they go to the background (`appStateChange` from `@capacitor/app`), which covers being swiped away.
+- **Native apps:** a phone may close an app in the background without `pagehide`, so the apps log the run as it stands each time they go to the background (`pause` from `@capacitor/app`, `onAppPause()` in `src/app/shared/native/app-pause.ts`), which covers being swiped away. The entry is updated as the run goes on, as after a refresh.

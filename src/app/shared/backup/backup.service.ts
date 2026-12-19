@@ -12,6 +12,7 @@ import { PlanStore } from '../state/plan-store.service';
 import { Profile } from '../../models/profile';
 import { BodyWeightRecord } from '../../models/weight';
 import { WorkoutStore } from '../state/workout-store.service';
+import { saveFile } from '../native/save-file';
 import {
     BackupProblem,
     backupFileName,
@@ -83,8 +84,11 @@ export class BackupService {
     private readonly readyMadeChanges = inject(ReadyMadeChanges);
     private readonly document = inject(DOCUMENT);
 
-    /** Downloads a backup of everything, once the history has loaded, and gives the file's name. */
-    async export(): Promise<string> {
+    /**
+     * Downloads a backup of everything (in the app, through the share sheet), once the history
+     * has loaded, and gives the file's name, or `null` if the share sheet was closed instead.
+     */
+    async export(): Promise<string | null> {
         await this.history.ready;
         const exportedAt = Date.now();
         const backup = makeBackup(
@@ -118,16 +122,13 @@ export class BackupService {
             exportedAt
         );
         const name = backupFileName(exportedAt);
-        const url = URL.createObjectURL(
-            new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+        const saved = await saveFile(
+            this.document,
+            name,
+            JSON.stringify(backup, null, 2),
+            'application/json'
         );
-        const link = this.document.createElement('a');
-        link.href = url;
-        link.download = name;
-        link.click();
-        // Leave the download a moment to start before letting the file go
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        return name;
+        return saved ? name : null;
     }
 
     /**

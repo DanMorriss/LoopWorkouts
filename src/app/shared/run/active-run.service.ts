@@ -63,6 +63,7 @@ import { HistoryStore } from '../state/history-store.service';
 import { SettingsStore } from '../state/settings-store.service';
 import { WorkoutStore } from '../state/workout-store.service';
 import { KeepAwakeService } from './keep-awake.service';
+import { onAppPause } from '../native/app-pause';
 
 // How often the clock ticks, in ms, at most
 const TICK_MS = 250;
@@ -498,9 +499,12 @@ export class ActiveRunService {
         };
         document.addEventListener('visibilitychange', onVisible);
         window.addEventListener('pagehide', onPageHide);
+        // In the app, going to the background may be the last it hears before it's closed
+        const stopPause = onAppPause(onPageHide);
         inject(DestroyRef).onDestroy(() => {
             document.removeEventListener('visibilitychange', onVisible);
             window.removeEventListener('pagehide', onPageHide);
+            stopPause();
         });
     }
 

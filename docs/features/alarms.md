@@ -68,5 +68,5 @@
     - **ALM-3:** iPhones don't support web vibration at all.
 - **Native apps:** this is where the apps do better than the web (see [native apps](../native-apps.md)).
     - **ALM-2:** the iPhone app has the `audio` background mode, with its audio session set to play alongside other apps' music (`AppDelegate.swift`), so the same Web Audio alarms should keep sounding when it's locked by hand. Not yet tried on a phone. If they don't, the fallback is a **local notification** (`@capacitor/local-notifications`) with the alarm's sound for each upcoming alarm, cancelled and booked again on pause, resume, Done and Stop as the web's alarms are; iOS allows 64 waiting at a time, so book in batches. Android needs the same check.
-    - **ALM-3:** vibration on an iPhone through `@capacitor/haptics`, while the app's open.
+    - **ALM-3:** vibration on an iPhone through `@capacitor/haptics` (`vibrate()` in `src/app/shared/native/haptics.ts`), as the web's `navigator.vibrate` isn't there. Gestures' ticks (swiping a card to delete, the run bar to end) are the phone's light tap (`tick()`). Not yet tried on a phone.
     - Keep screen on: the Screen Wake Lock API, if the WebView has it, else `@capacitor-community/keep-awake`.

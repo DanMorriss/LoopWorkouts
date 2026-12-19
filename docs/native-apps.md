@@ -18,12 +18,21 @@ The current Xcode needs a Mac with Apple silicon. Without one, GitHub builds the
 - **On a pull request** that changes what the iPhone app is made from (`ios/`, `src/app/shared/native/`, `package-lock.json` or the Capacitor config), it checks that the app compiles. Other pull requests skip it, as a cloud Mac uses up the Actions allowance much faster than Linux.
 - **By hand** (Actions → iPhone app → Run workflow), it opens the app in a simulator too, and keeps a screenshot with the run for 14 days.
 
-Neither is signed, so neither can go on a phone. That's for **TestFlight** (decided with Dan on 2026-12-19, as the App Store needs the same account), which isn't set up yet:
+Neither is signed, so neither can go on a phone. That's for **TestFlight**, below.
 
-1. Dan joins the [Apple Developer Program](https://developer.apple.com/programs/) (paid yearly).
-2. In App Store Connect, add the app, with the bundle ID `com.loopworkouts.app`.
-3. Make an App Store Connect API key there, and save it as secrets of this GitHub repository. Never commit it, or paste it into a chat.
-4. Add a job to the workflow, run by hand, that signs the app and uploads it. Then install it from the TestFlight app on the iPhone, for the test below.
+## Putting it on an iPhone (TestFlight)
+
+`.github/workflows/testflight.yml` signs the app on a cloud Mac and uploads it to TestFlight, only by hand: Actions → TestFlight → Run workflow. Once Apple has processed the build, install it from the TestFlight app on the iPhone. A build lasts 90 days. Each gets its build number from the run; the version people see is `MARKETING_VERSION` in the Xcode project.
+
+Set up once, by Dan (who joined the Apple Developer Program in December 2026):
+
+1. **Register the bundle ID** at [developer.apple.com](https://developer.apple.com/account/resources/identifiers/list): an App ID, explicit, `com.loopworkouts.app`.
+2. **Add the app** in [App Store Connect](https://appstoreconnect.apple.com/apps): a new iOS app with that bundle ID.
+3. **Make an API key** there (Users and Access → Integrations → App Store Connect API, a Team key), with the Admin role, so Apple can make and keep the signing certificate itself. The `.p8` file downloads only once.
+4. **Save four secrets** in this GitHub repository (Settings → Secrets and variables → Actions): `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_PRIVATE_KEY` (everything in the `.p8` file). Never commit the key, or paste it into a chat.
+5. **Add yourself as a tester** in the app's TestFlight tab (an internal group), and install TestFlight on the iPhone.
+
+The app is built unsigned and signed as it's exported, so a capability that needs an entitlement, such as Sign in with Apple, will need the build signed too. `PrivacyInfo.xcprivacy` gives Apple the reason for each API it asks about: so far, file dates, for `@capacitor/filesystem`. Check a new plugin's README for its own. `ITSAppUsesNonExemptEncryption` in `Info.plist` says the app has no encryption of its own, only HTTPS.
 
 ## The first test: alarms when locked (ALM-2)
 

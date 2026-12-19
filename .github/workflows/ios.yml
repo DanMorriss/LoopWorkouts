@@ -1,0 +1,76 @@
+# Builds the iPhone app on a cloud Mac, as Xcode needs an Apple silicon Mac (see
+# docs/native-apps.md). A Mac costs many times what a Linux runner does, so it runs only when a
+# pull request changes what the iPhone app is made from. Run by hand (Actions → iPhone app → Run
+# workflow), it opens the app in a simulator and takes a screenshot too, which takes about 10
+# minutes more, mostly the simulator starting. It isn't signed, so it can't go on a phone.
+name: iPhone app
+
+on:
+    workflow_dispatch:
+    pull_request:
+        paths:
+            - ios/**
+            - src/app/shared/native/**
+            - capacitor.config.ts
+            - package-lock.json
+            - .github/workflows/ios.yml
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ios-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    build:
+        name: Build the iPhone app
+        runs-on: macos-26
+        timeout-minutes: 30
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Build the web app and copy it in
+              run: npm run native
+
+            - name: Build the iPhone app
+              run: |
+                  xcodebuild -version
+                  xcodebuild build \
+                    -project ios/App/App.xcodeproj \
+                    -scheme App \
+                    -configuration Debug \
+                    -destination 'generic/platform=iOS Simulator' \
+                    -derivedDataPath build/ios \
+                    CODE_SIGNING_ALLOWED=NO
+
+            # Fails if the app can't start, or has closed by the time of the screenshot
+            - name: Open it in a simulator and take a screenshot
+              if: github.event_name != 'pull_request'
+              run: |
+                  udid=$(xcrun simctl list devices available --json |
+                    jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+                  xcrun simctl bootstatus "$udid" -b > /dev/null
+                  xcrun simctl install "$udid" build/ios/Build/Products/Debug-iphonesimulator/App.app
+                  pid=$(xcrun simctl launch "$udid" com.loopworkouts.app | awk '{print $NF}')
+                  sleep 60
+                  xcrun simctl io "$udid" screenshot iphone.png
+                  kill -0 "$pid"
+
+            - name: Upload the screenshot
+              if: always() && github.event_name != 'pull_request'
+              uses: actions/upload-artifact@v7
+              with:
+                  name: iphone-screenshot
+                  path: iphone.png
+                  if-no-files-found: ignore
+                  retention-days: 14

@@ -1,6 +1,7 @@
 import { DestroyRef, inject, InjectionToken, Service, signal } from '@angular/core';
 import { AlarmEvent, AlarmKind } from '../../models/alarm-schedule';
 import { SettingsStore } from '../state/settings-store.service';
+import { canVibrate, vibrate } from '../native/haptics';
 
 /** Makes the audio context, or returns null where the browser has no Web Audio. */
 export const AUDIO_CONTEXT_FACTORY = new InjectionToken<() => AudioContext | null>(
@@ -79,7 +80,7 @@ export class AlarmService {
     /** Whether the browser is allowing sound yet. */
     readonly unlocked = this._unlocked.asReadonly();
     readonly supported = typeof AudioContext !== 'undefined';
-    readonly canVibrate = 'vibrate' in navigator;
+    readonly canVibrate = canVibrate();
 
     constructor() {
         // Any interaction anywhere in the app unlocks sound, e.g. pressing Start in the
@@ -185,14 +186,14 @@ export class AlarmService {
     }
 
     /**
-     * Vibrates the phone, where supported (not iPhones). Vibration can't be scheduled ahead
+     * Vibrates the phone, where supported (in a browser, not iPhones; in the app, all). Vibration can't be scheduled ahead
      * like sound, so call this as each alarm comes due.
      */
     vibrate(kind: AlarmKind) {
         // Like sound, vibration needs an interaction first; Chrome logs an error otherwise
         const interacted = navigator.userActivation?.hasBeenActive ?? true;
         if (this.canVibrate && interacted && this.settings.vibration()) {
-            navigator.vibrate(VIBRATIONS[kind]);
+            vibrate(VIBRATIONS[kind]);
         }
     }
 

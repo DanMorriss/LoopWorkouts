@@ -14,6 +14,7 @@ import { ActiveRunService } from '../../shared/run/active-run.service';
 import { formatSeconds } from '../../shared/format-time';
 import { counted } from '../../shared/format-count';
 import { SideSwipe } from '../../shared/side-swipe';
+import { tick } from '../../shared/native/haptics';
 import { injectPrefersReducedMotion } from '../../shared/reduced-motion';
 import { criticallyDampedSpring } from '../../shared/spring';
 import { injectCurrentUrl, isOnPage } from '../../shared/navigation/current-url';
@@ -189,7 +190,7 @@ export class RunBarComponent {
             this.moveTo(offset);
             // A tick as it crosses the point where letting go would end the workout
             if (wasPast !== this.isPast(offset)) {
-                navigator.vibrate?.(8);
+                tick(8);
             }
         },
         released: (velocity, past) => void this.released(velocity, past),

@@ -32,7 +32,8 @@ export class YourDataComponent {
     protected readonly pasting = signal(false);
 
     protected async exportBackup() {
-        this.status.set(`Backup saved as ${await this.backup.export()}.`);
+        const name = await this.backup.export();
+        this.status.set(name === null ? 'Backup not saved.' : `Backup saved as ${name}.`);
     }
 
     protected async importBackup(input: HTMLInputElement) {

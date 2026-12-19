@@ -1,6 +1,7 @@
 import { isDevMode } from '@angular/core';
 import { inject as injectAnalytics } from '@vercel/analytics';
 import { injectSpeedInsights } from '@vercel/speed-insights';
+import { isNativeApp } from './shared/native/native-app';
 
 /** Query parameters that say where a visit came from (e.g. `?ref=reddit`), the only ones sent. */
 const SOURCE_PARAMS = /^(ref|utm_\w+)$/;
@@ -46,10 +47,11 @@ export function routeOf(url: string, paths: readonly string[]): string {
  * Counts page views with Vercel Web Analytics, and measures how fast pages load and respond on
  * visitors' phones with Speed Insights: both anonymous, with no cookies (see the privacy
  * notice). Their scripts come from our own site (`/_vercel/…`), and both follow the router's
- * page changes. Not in development builds, which would load Vercel's debug scripts (or none).
+ * page changes. Not in development builds, which would load Vercel's debug scripts (or none),
+ * nor in the iPhone and Android apps, which aren't served from our site.
  */
 export function startAnalytics(paths: readonly string[]) {
-    if (isDevMode()) {
+    if (isDevMode() || isNativeApp()) {
         return;
     }
     injectAnalytics({

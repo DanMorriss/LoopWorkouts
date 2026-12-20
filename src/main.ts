@@ -12,6 +12,7 @@ import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { AddressMove } from './app/nav/moved-banner/address-move.service';
 import { reloadOnStaleCode } from './app/nav/stale-code';
+import { onAppLink } from './app/shared/native/app-link';
 import { AlarmService } from './app/shared/alarms/alarm.service';
 import { ActiveRunService } from './app/shared/run/active-run.service';
 import { DeviceDataService } from './app/shared/state/device-data.service';
@@ -38,6 +39,13 @@ bootstrapApplication(AppComponent, {
 function startServices() {
     // A sign-in coming back to the wrong page goes on to the Account tab, which reads it
     sendSignInToAccount(location, history);
+    // In the iPhone and Android apps, it comes back by a link that opens the app
+    const injector = inject(EnvironmentInjector);
+    onAppLink((url) => {
+        void import('./app/account/app-sign-in').then(({ finishAppSignIn }) =>
+            runInInjectionContext(injector, () => finishAppSignIn(url))
+        );
+    });
     // Start listening for the first tap straight away, so sound is unlocked by the time a
     // workout starts (browsers only allow sound after an interaction)
     inject(AlarmService);

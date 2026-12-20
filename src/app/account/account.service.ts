@@ -3,7 +3,14 @@ import type { Session } from '@supabase/supabase-js';
 import { Router } from '@angular/router';
 import { SyncStarter } from '../sync/sync-starter.service';
 import { UndoService } from '../shared/undo/undo.service';
-import { AccountClient, ACCOUNT_CLIENT, SIGN_IN_PATH, SignInProvider } from './account-client';
+import {
+    AccountClient,
+    ACCOUNT_CLIENT,
+    APP_SIGN_IN_URL,
+    SIGN_IN_PATH,
+    SignInProvider,
+} from './account-client';
+import { SIGN_IN_SHEET } from '../shared/native/sign-in-sheet';
 import { AUTH_STORAGE_KEY } from '../shared/state/auth-storage-key';
 import { hasSignInTokens } from './sign-in-landing';
 import { ConsentService } from './consent.service';
@@ -38,6 +45,8 @@ export const SIGN_OUT_WAIT_MS = 5000;
  */
 export const SYNC_BEFORE_SIGN_OUT_MS = 10_000;
 
+const SIGN_IN_UNFINISHED = "Signing in didn't finish. Try again, or sign in another way.";
+
 /** What `promise` gives, or `otherwise` if it hasn't settled within `ms` or fails. */
 function within<T>(promise: Promise<T>, ms: number, otherwise: T): Promise<T> {
     return Promise.race([
@@ -60,6 +69,8 @@ export class AccountService {
     private readonly undo = inject(UndoService);
     private readonly consent = inject(ConsentService);
     private readonly settings = inject(SettingsStore);
+    /** Where Google and Apple open in the iPhone and Android apps; null in a browser. */
+    private readonly sheet = inject(SIGN_IN_SHEET);
     /** The account whose consent (SYN-10) has been saved or looked up, once signed in. */
     private consentChecked: string | null = null;
     private client: Promise<AccountClient> | null = null;
@@ -209,11 +220,24 @@ export class AccountService {
      * Goes to Google or Apple to sign in, which come back to the You tab signed in (the
      * account's tokens in the address). An account with the same
      * email, made by email or the other, is the same account. Gives false if it couldn't
-     * start (offline, say); otherwise the page is on its way there.
+     * start (offline, say); otherwise the page is on its way there. In the iPhone and Android
+     * apps, it opens in a sheet over the app and comes back through `finishSignIn()`;
+     * `closed` is called when the sheet goes, signed in or not.
      */
-    async signInWith(provider: SignInProvider): Promise<boolean> {
+    async signInWith(provider: SignInProvider, closed: () => void): Promise<boolean> {
         try {
             const client = await this.connect();
+            if (this.sheet) {
+                const { data, error } = await client.auth.signInWithOAuth({
+                    provider,
+                    options: { redirectTo: APP_SIGN_IN_URL, skipBrowserRedirect: true },
+                });
+                if (error || !data.url) {
+                    return false;
+                }
+                await this.sheet.open(data.url, closed);
+                return true;
+            }
             const { error } = await client.auth.signInWithOAuth({
                 provider,
                 options: { redirectTo: this.document.location.origin + SIGN_IN_PATH },
@@ -222,6 +246,29 @@ export class AccountService {
         } catch {
             return false;
         }
+    }
+
+    /**
+     * Finishes signing in with Google or Apple in the iPhone and Android apps, from the link
+     * that came back (APP_SIGN_IN_URL), giving whether it worked. If not, `signInProblem`
+     * says so.
+     */
+    async finishSignIn(url: string): Promise<boolean> {
+        await this.sheet?.close();
+        const code = new URL(url).searchParams.get('code');
+        try {
+            if (code) {
+                const client = await this.connect();
+                const { error } = await client.auth.exchangeCodeForSession(code);
+                if (!error) {
+                    return true;
+                }
+            }
+        } catch {
+            // Offline, say: as below
+        }
+        this.signInProblem.set(SIGN_IN_UNFINISHED);
+        return false;
     }
 
     /** Signs in with the code from the email, giving whether it worked. */
@@ -342,6 +389,6 @@ export class AccountService {
             return null;
         }
         this.document.defaultView?.history.replaceState(null, '', location.pathname);
-        return "Signing in didn't finish. Try again, or sign in another way.";
+        return SIGN_IN_UNFINISHED;
     }
 }

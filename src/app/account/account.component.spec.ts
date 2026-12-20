@@ -12,6 +12,7 @@ import {
     fakeSyncStarter,
     provideFakeSyncStarter,
 } from '../shared/testing/fake-sync';
+import { AccountService } from './account.service';
 import { AccountComponent } from './account.component';
 import { SettingsStore } from '../shared/state/settings-store.service';
 import { PRIVACY_NOTICE_DATE } from '../legal/notice-date';
@@ -194,6 +195,21 @@ describe('AccountComponent', () => {
             expect(status()).toBe('');
             expect(button('Continue with Google').disabled).toBe(false);
             expect(button('Email me a code').getAttribute('aria-disabled')).toBeNull();
+        });
+
+        it("is ready again when the app's sign-in sheet is closed", async () => {
+            const signInWith = vi
+                .spyOn(TestBed.inject(AccountService), 'signInWith')
+                .mockResolvedValue(true);
+            await press('Continue with Google');
+            expect(button('Continue with Google').disabled).toBe(true);
+
+            const [, closed] = signInWith.mock.calls[0];
+            closed();
+            await settle();
+
+            expect(status()).toBe('');
+            expect(button('Continue with Google').disabled).toBe(false);
         });
 
         it("says when Google can't be reached, and can be tried again", async () => {

@@ -133,9 +133,7 @@ export class SignInComponent {
         const view = this.document.defaultView;
         const shown = (event: PageTransitionEvent) => {
             if (event.persisted && this.leavingFor) {
-                this.leavingFor = null;
-                this.busy.set(false);
-                this.message.set('');
+                this.back();
             }
         };
         view?.addEventListener('pageshow', shown);
@@ -166,15 +164,20 @@ export class SignInComponent {
         this.problem.set(null);
         this.account.signInProblem.set(null);
         this.message.set(`Going to ${name}…`);
-        if (!(await this.account.signInWith(provider))) {
-            this.leavingFor = null;
-            this.busy.set(false);
-            this.message.set('');
+        if (!(await this.account.signInWith(provider, () => this.back()))) {
+            this.back();
             this.problem.set({
                 at: 'providers',
                 text: `Couldn't reach ${name}. Check your connection and try again.`,
             });
         }
+    }
+
+    /** Not going to Google or Apple any more: the buttons work again. */
+    private back() {
+        this.leavingFor = null;
+        this.busy.set(false);
+        this.message.set('');
     }
 
     /**

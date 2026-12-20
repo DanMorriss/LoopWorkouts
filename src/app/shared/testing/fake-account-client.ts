@@ -53,9 +53,14 @@ export function fakeAccountClient(
         })),
         // The browser would go to Google or Apple here, and come back signed in
         signInWithOAuth: vi.fn(async (_credentials: unknown) => ({
-            data: {},
+            data: { url: 'https://accounts.example.com/sign-in' } as { url?: string },
             error: null as unknown,
         })),
+        // What the iPhone and Android apps do with the code that comes back
+        exchangeCodeForSession: vi.fn(async (_code: string) => {
+            change(sessionFor('google@example.com'));
+            return { data: {}, error: null as unknown };
+        }),
         verifyOtp: vi.fn(async ({ email: address }: { email: string; token: string }) => {
             change(sessionFor(address));
             return { data: {}, error: null as unknown };

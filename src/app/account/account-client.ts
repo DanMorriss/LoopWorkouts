@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isNativeApp } from '../shared/native/native-app';
 import { AUTH_STORAGE_KEY } from '../shared/state/auth-storage-key';
 
 /**
@@ -12,6 +13,13 @@ export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YnL-skDr7iSBsqSqaIbWBg_v
 
 /** Where signing in with Google or Apple brings you back to: the You tab. */
 export const SIGN_IN_PATH = '/account';
+
+/**
+ * Where it brings you back to in the iPhone and Android apps: a link that opens the app. Its
+ * scheme is in `Info.plist` and `AndroidManifest.xml`, and the whole of it is in Supabase's
+ * Redirect URLs (Authentication → URL Configuration).
+ */
+export const APP_SIGN_IN_URL = 'com.loopworkouts.app://account';
 
 /** Who else can sign you in (SYN-7). */
 export type SignInProvider = 'google' | 'apple';
@@ -50,9 +58,11 @@ function makeClient(): Promise<AccountClient> {
                 storageKey: AUTH_STORAGE_KEY,
                 // The link's tokens come back in the address, so a link opened in another
                 // browser on the device signs that browser in (the code is for the Home
-                // Screen app, which keeps its storage apart from Safari's)
-                flowType: 'implicit',
-                detectSessionInUrl: true,
+                // Screen app, which keeps its storage apart from Safari's). In the iPhone and
+                // Android apps, where another app could claim the same link, what comes back is
+                // a code that only the app that asked can use (AccountService.finishSignIn())
+                flowType: isNativeApp() ? 'pkce' : 'implicit',
+                detectSessionInUrl: !isNativeApp(),
                 persistSession: true,
                 autoRefreshToken: true,
             },

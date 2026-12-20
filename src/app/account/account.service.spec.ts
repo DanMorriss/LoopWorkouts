@@ -13,6 +13,9 @@ import {
     fakeSyncStarter,
     provideFakeSyncStarter,
 } from '../shared/testing/fake-sync';
+import type { Mock } from 'vitest';
+import { SIGN_IN_SHEET, SignInSheet } from '../shared/native/sign-in-sheet';
+import { finishAppSignIn } from './app-sign-in';
 import { AUTH_STORAGE_KEY } from '../shared/state/auth-storage-key';
 import { AccountService, SIGN_OUT_WAIT_MS, SYNC_BEFORE_SIGN_OUT_MS } from './account.service';
 
@@ -123,8 +126,8 @@ describe('AccountService', () => {
         it('goes to Google or Apple, to come back to the Account tab', async () => {
             const account = start();
 
-            expect(await account.signInWith('google')).toBe(true);
-            expect(await account.signInWith('apple')).toBe(true);
+            expect(await account.signInWith('google', () => {})).toBe(true);
+            expect(await account.signInWith('apple', () => {})).toBe(true);
 
             expect(client.auth.signInWithOAuth).toHaveBeenCalledWith({
                 provider: 'google',
@@ -141,8 +144,84 @@ describe('AccountService', () => {
             client.auth.signInWithOAuth.mockResolvedValueOnce({ data: {}, error: { status: 400 } });
             client.auth.signInWithOAuth.mockRejectedValueOnce(new Error('network'));
 
-            expect(await account.signInWith('google')).toBe(false);
-            expect(await account.signInWith('apple')).toBe(false);
+            expect(await account.signInWith('google', () => {})).toBe(false);
+            expect(await account.signInWith('apple', () => {})).toBe(false);
+        });
+    });
+
+    describe('signing in with Google in the iPhone and Android apps', () => {
+        const back = 'com.loopworkouts.app://account';
+        let sheet: { open: Mock<SignInSheet['open']>; close: Mock<SignInSheet['close']> };
+
+        function startInApp() {
+            sheet = { open: vi.fn(async () => {}), close: vi.fn(async () => {}) };
+            TestBed.configureTestingModule({
+                providers: [{ provide: SIGN_IN_SHEET, useValue: sheet }],
+            });
+            const account = start();
+            const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
+            navigate.mockResolvedValue(true);
+            return { account, navigate };
+        }
+        const comeBack = (url: string) => TestBed.runInInjectionContext(() => finishAppSignIn(url));
+
+        it("opens Google in a sheet, to come back by the app's link", async () => {
+            const { account } = startInApp();
+            const closed = vi.fn();
+
+            expect(await account.signInWith('google', closed)).toBe(true);
+
+            expect(client.auth.signInWithOAuth).toHaveBeenCalledWith({
+                provider: 'google',
+                options: { redirectTo: back, skipBrowserRedirect: true },
+            });
+            expect(sheet.open).toHaveBeenCalledWith('https://accounts.example.com/sign-in', closed);
+        });
+
+        it("says when the sheet couldn't open", async () => {
+            const { account } = startInApp();
+            sheet.open.mockRejectedValueOnce(new Error('no browser'));
+
+            expect(await account.signInWith('google', () => {})).toBe(false);
+        });
+
+        it('closes the sheet, signs in with the code and goes Home', async () => {
+            const { account, navigate } = startInApp();
+
+            await comeBack(`${back}?code=abc`);
+
+            expect(sheet.close).toHaveBeenCalled();
+            expect(client.auth.exchangeCodeForSession).toHaveBeenCalledWith('abc');
+            expect(account.state()).toEqual({ status: 'signed-in', email: 'google@example.com' });
+            expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
+        });
+
+        it("says on the You tab when it didn't finish", async () => {
+            const { account, navigate } = startInApp();
+
+            await comeBack(`${back}?error=access_denied`);
+
+            expect(client.auth.exchangeCodeForSession).not.toHaveBeenCalled();
+            expect(account.signInProblem()).toContain("didn't finish");
+            expect(navigate).toHaveBeenCalledWith('/account');
+
+            account.signInProblem.set(null);
+            client.auth.exchangeCodeForSession.mockResolvedValueOnce({
+                data: {},
+                error: { status: 400 },
+            });
+            await comeBack(`${back}?code=used`);
+
+            expect(account.signInProblem()).toContain("didn't finish");
+        });
+
+        it('leaves any other link alone', async () => {
+            const { navigate } = startInApp();
+
+            await comeBack('com.loopworkouts.app://elsewhere?code=abc');
+
+            expect(sheet.close).not.toHaveBeenCalled();
+            expect(navigate).not.toHaveBeenCalled();
         });
     });
 

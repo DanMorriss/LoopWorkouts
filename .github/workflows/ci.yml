@@ -1,12 +1,13 @@
-# Checks every pull request (and every push to main): formatting, component size, unused code,
-# unit tests (including the axe accessibility checks) and the production build, whose budgets
-# and compiler options fail it too; and, alongside, the end-to-end tests (e2e/).
+# Checks every pull request: formatting, component size, unused code, unit tests (including the
+# axe accessibility checks) and the production build, whose budgets and compiler options fail it
+# too; and, alongside, the end-to-end tests (e2e/). Not again on main after a merge, which
+# repeated what the pull request had passed and used a third of the month's Actions minutes;
+# run it there by hand if two merges might clash (Actions → CI → Run workflow).
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read

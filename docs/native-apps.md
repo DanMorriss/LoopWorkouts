@@ -52,11 +52,11 @@ If the Android app goes quiet locked, the fallback is a local notification for e
 
 What's different in the app's WebView, to sort before the App Store and Google Play (each feature's **Native apps** platform note says more):
 
-- **Sign in with Apple:** the App Store asks for it beside Google's. It's offered (SYN-7), as the same web sign-in as Google's, in a sheet over the app; try it in the app once it's set up in Supabase (`TODO.md`).
+- **Sign in with Apple:** the App Store asks for it beside Google's. It's offered (SYN-7), as the same web sign-in as Google's, in a sheet over the app, and worked on Dan's iPhone on 2026-12-21 (TestFlight 1.0 (7.1)). Its secret in Supabase runs out every 6 months (`TODO.md`).
 - **Keep screen on**, a plugin if the WebView has no Wake Lock (try it on a phone).
 - **The icon and splash screen.**
 - **App Store review** turns down apps that are only a website in a wrapper (guideline 4.2). This one works offline, and with native alarms, vibration and Sign in with Apple it does more than the site; say so in the review notes.
 
-**Signing in with Google** comes back to the app (`finishAppSignIn()`; see [backup and sync](features/backup-and-sync.md#platform-notes)): it worked on Dan's iPhone on 2026-12-21, from TestFlight.
+**Signing in with Google or Apple** comes back to the app (`finishAppSignIn()`; see [backup and sync](features/backup-and-sync.md#platform-notes)): both worked on Dan's iPhone on 2026-12-21, from TestFlight.
 
 Done, but not yet tried on a phone: **Export** through the share sheet; **vibration** through `@capacitor/haptics`; **analytics** left out in the app (`startAnalytics()`), as Vercel's scripts come from the website; and **the run logged on going to the background** (`onAppPause()`), as `pagehide` may not come. The old address's move (`AddressMove`) does nothing there already, as the app isn't on that address.

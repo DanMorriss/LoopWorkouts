@@ -2,7 +2,7 @@ import {
     BUILT_IN_PLANS,
     builtInPlanEquipment,
     canDoPlanWith,
-    nextTraining,
+    workoutsInOrder,
     plansForYou,
     plansFor,
     planWorkouts,
@@ -133,19 +133,13 @@ describe('plansForYou (PLN-7)', () => {
     });
 });
 
-describe('nextTraining', () => {
-    const beginner = BUILT_IN_PLANS.find((plan) => plan.title === '3-day beginner gym')!;
-
-    it('finds the first training from a day on, past active rest and round the week', () => {
-        expect(nextTraining(beginner, 0)).toEqual({ id: 'builtin:gym-full-body', day: 0 });
-        // Tuesday is mobility, so Wednesday
-        expect(nextTraining(beginner, 1)).toEqual({ id: 'builtin:gym-full-body', day: 2 });
-        // Saturday's stretch and Sunday's rest, so Monday
-        expect(nextTraining(beginner, 5)).toEqual({ id: 'builtin:gym-full-body', day: 0 });
-    });
-
-    it('has none in a plan of only rest', () => {
-        expect(nextTraining({ days: beginner.days.map(() => []) }, 3)).toBeNull();
+describe('workoutsInOrder', () => {
+    it("gives each plan's workouts once, the first plan's first, in the order of its week", () => {
+        const first = {
+            days: [['builtin:a'], [], ['builtin:b', 'builtin:a'], [], [], [], []] as const,
+        };
+        const second = { days: [['builtin:c'], ['builtin:b'], [], [], [], [], []] as const };
+        expect(workoutsInOrder([first, second])).toEqual(['builtin:a', 'builtin:b', 'builtin:c']);
     });
 });
 

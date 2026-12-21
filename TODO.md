@@ -4,13 +4,6 @@ Open work, highest priority first. Delete items once they're done, rather than t
 
 ## 1. Features
 
-### Suggestions first
-
-Dan decided on 2026-12-21 that a weekly plan shouldn't be the default: Today now suggests what to do next (PRG-9), with Plan your week a quiet link under it, and plans kept for those who want one.
-
-- [ ] **The setup and the words:** the setup ends on a first workout picked for the goal and kit (Start now or Later), rather than its four plan questions (days a week, which days, stretch days, Here's your week); then the Help answers that send new users to plan a week, and the lines in docs/marketing.md about plans (flag them for Dan rather than rewriting).
-- [ ] **The goal in the suggestions:** they follow the equipment and the muscles least worked, not Training for, so a new user's three are the first ready-made workouts their kit allows, in the library's order.
-
 ### Launch
 
 Promoting the app: a free web beta for home kettlebell and circuit trainers now, for feedback and testimonials, then a paid app in the stores (about £2.99 a month or £24.99 a year). The strategy, the words to use, what's true to say and the plan are in [docs/marketing.md](docs/marketing.md). Shared links already show a description and `public/share.png`.

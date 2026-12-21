@@ -15,33 +15,24 @@ import {
 import { Router } from '@angular/router';
 import { AUTH_STORAGE_KEY } from '../../shared/state/auth-storage-key';
 import { ConsentService } from '../../account/consent.service';
-import { BuiltInPlan } from '../../models/built-in-plans';
 import { bodyWeightHint } from '../../models/calories';
 import { likelyWeightUnit, MAX_NAME_LENGTH } from '../../models/profile';
-import { Workout } from '../../models/workout';
 import { BodyMapComponent } from '../../shared/components/body-map/body-map.component';
-import { CanTrainOnComponent } from '../../shared/components/can-train-on/can-train-on.component';
 import { WeightFieldComponent } from '../../shared/components/weight-field/weight-field.component';
 import { injectStartWorkout } from '../../shared/run/start-workout';
-import { PlanStore } from '../../shared/state/plan-store.service';
-import { ReadyMadePlans } from '../../shared/state/ready-made-plans.service';
 import { SettingsStore } from '../../shared/state/settings-store.service';
-import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { SyncStarter } from '../../sync/sync-starter.service';
 import { SETUP_KEY } from '../welcome-first';
 import { UndoService } from '../../shared/undo/undo.service';
 import { TourService } from '../../tour/tour.service';
 import { EquipmentChipsComponent } from '../../shared/components/equipment-chips/equipment-chips.component';
-import { PlansForYouComponent } from '../../plan/plans-for-you/plans-for-you.component';
+import { WorkoutWatchComponent } from '../../shared/components/workout-watch/workout-watch.component';
 import {
-    choiceQuestions,
-    DEFAULT_DAYS_A_WEEK,
-    keepSuggested,
-    PLAN_QUESTIONS,
-    QUESTIONS,
-    Step,
-} from './setup-questions';
-import { allSet, allSetText, plannedWeek } from './setup-week';
+    injectSuggestedWorkouts,
+    WorkoutSuggestion,
+} from '../../history/suggested-workout/suggested-workouts';
+import { choiceQuestions, keepSuggested, QUESTIONS, Step } from './setup-questions';
+import { allSet, allSetText } from './all-set';
 
 /** The question being asked when the setup was left, kept in SETUP_KEY, or null for none. */
 function savedStep(): Step | null {
@@ -55,22 +46,20 @@ export const PROFILE_WAIT_MS = 8000;
 /**
  * The setup (NAV-4), once, after the welcome screen: your name, what you train for, where, the
  * equipment you have, the body the muscle maps show, the units you lift in, your kettlebell's
- * weight (with one), your body weight for calories (CAL-2) if you like, and then your week:
- * how many days, which, whether to stretch on rest days, and the ready-made plan that fits,
- * used in one tap (since 2026-12-03). One question at a time; then Today, or, with training
- * today, the offer to start it now. Each answer is saved as it's picked, and so is the question
- * it's on, so leaving part way keeps them and coming back picks up there. Signed in, it first
- * waits for the account's profile: one set up on another device is taken, and nothing's
- * asked; an account with a plan already isn't asked for a week.
+ * weight (with one), and your body weight for calories (CAL-2) if you like. One question at a
+ * time; then, answered to the end, a first workout for your goal and kit, the one Today
+ * suggests first (PRG-9), to start now or later (since 2026-12-21; from 2026-12-03 it planned
+ * a week). Each answer is saved as it's picked, and so is the question it's on, so leaving part
+ * way keeps them and coming back picks up there. Signed in, it first waits for the account's
+ * profile: one set up on another device is taken, and nothing's asked.
  */
 @Component({
     selector: 'app-setup',
     imports: [
         BodyMapComponent,
-        CanTrainOnComponent,
         EquipmentChipsComponent,
-        PlansForYouComponent,
         WeightFieldComponent,
+        WorkoutWatchComponent,
     ],
     templateUrl: './setup.component.html',
     styleUrl: './setup.component.scss',
@@ -84,10 +73,7 @@ export class SetupComponent {
     private readonly document = inject(DOCUMENT);
     private readonly injector = inject(Injector);
     private readonly consent = inject(ConsentService);
-    private readonly planStore = inject(PlanStore);
-    private readonly readyMade = inject(ReadyMadePlans);
-    private readonly workouts = inject(WorkoutStore);
-    /** Starts today's workout, from the setup's last screen. */
+    /** Starts the first workout, from the setup's last screen. */
     protected readonly startNow = injectStartWorkout();
 
     private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
@@ -98,17 +84,11 @@ export class SetupComponent {
     );
     protected readonly step = signal<Step>(savedStep() ?? 'name');
 
-    /** Whether to plan the week: not for an account with a plan already. Decided as it asks. */
-    private readonly planning = signal(true);
-    /**
-     * The questions to ask: your kettlebell's weight only with a kettlebell, and the week only
-     * with nothing planned.
-     */
+    /** The questions to ask: your kettlebell's weight only with a kettlebell. */
     private readonly questions = computed(() =>
         QUESTIONS.filter(
             (question) =>
-                (question !== 'kettlebell' || this.settings.myEquipment().includes('kettlebell')) &&
-                (this.planning() || !PLAN_QUESTIONS.includes(question))
+                question !== 'kettlebell' || this.settings.myEquipment().includes('kettlebell')
         )
     );
     protected readonly questionCount = computed(() => this.questions().length);
@@ -127,25 +107,17 @@ export class SetupComponent {
     /** Where the body weight's kept: on this device, unless the account has the consent. */
     protected readonly weightHint = computed(() => bodyWeightHint(!!this.consent.weightGiven()));
 
-    /** The days a week asked for, or those it starts on. */
-    protected readonly daysAWeek = computed(() => this.settings.daysAWeek() ?? DEFAULT_DAYS_A_WEEK);
-    /** Fewer days picked than that, but some: pressing Next then says so. */
-    private readonly tooFewDays = computed(() => {
-        const picked = this.settings.canTrainOn().length;
-        return picked > 0 && picked < this.daysAWeek();
+    /**
+     * The first workout to suggest, for the answers given: Today's first suggestion, so the
+     * two agree. Null if there's none, as with nothing your kit allows.
+     */
+    private readonly suggested = injectSuggestedWorkouts({
+        restDay: signal(false),
+        most: signal(1),
+        now: Date.now(),
     });
-    private readonly triedNext = signal(false);
-    protected readonly daysProblem = computed(() =>
-        this.triedNext() && this.tooFewDays()
-            ? `Pick at least ${this.daysAWeek()} days, or none.`
-            : ''
-    );
-
-    /** The plans for your answers, best first. */
-    protected readonly plans = this.readyMade.forYou;
-
-    /** Today's workout, once the week's planned with training today: offered to start now. */
-    protected readonly today = signal<Workout | null>(null);
+    /** Shown once every question's answered: the first workout, to start now or later. */
+    protected readonly first = signal<WorkoutSuggestion | null>(null);
     protected readonly allSet = computed(() => allSet(this.settings.name()));
 
     constructor() {
@@ -185,9 +157,6 @@ export class SetupComponent {
         } else if (step === 'equipment') {
             // Picked, the lists show what you can do with it; none, they show everything
             this.settings.update({ onlyMyEquipment: this.settings.myEquipment().length > 0 });
-        } else if (step === 'which-days' && this.tooFewDays()) {
-            this.triedNext.set(true);
-            return;
         }
         // The answer it shows to start with, as it's shown
         keepSuggested(step, this.settings);
@@ -196,7 +165,7 @@ export class SetupComponent {
         if (after) {
             this.go(after);
         } else {
-            void this.finish({ allSet: true });
+            this.offerFirst();
         }
     }
 
@@ -207,24 +176,18 @@ export class SetupComponent {
     }
 
     /**
-     * A plan picked on the last question: the week's planned with it, and the setup's done.
-     * With training today, it's offered to start now; else on to Today, saying what's first.
+     * Answered to the end: done, and a first workout offered to start now or later, with its
+     * heading focused. With none to offer, on to Today, saying all's set.
      */
-    protected usePlan(plan: BuiltInPlan) {
-        this.readyMade.use(plan);
-        this.done();
-        const { today, message } = plannedWeek(
-            plan,
-            this.settings.name(),
-            (id) => this.workouts.findAnyWorkout(id),
-            Date.now()
-        );
-        if (today) {
-            this.today.set(today);
-            this.focusHeading();
-        } else {
-            void this.toToday(message);
+    private offerFirst() {
+        const suggestion = this.suggested()[0];
+        if (!suggestion) {
+            void this.finish({ allSet: true });
+            return;
         }
+        this.done();
+        this.first.set(suggestion);
+        this.focusHeading();
     }
 
     protected later() {
@@ -234,7 +197,7 @@ export class SetupComponent {
     /**
      * Done (or skipped): not asked again, by this device or, signed in, any other, and on to
      * Today. Answered to the end, Today says so in the bar at the bottom, by name. Today
-     * doesn't offer the tour as well this time (NAV-8): its first ask is a week to start with.
+     * doesn't offer the tour as well this time (NAV-8): its first ask is a workout to start.
      */
     protected async finish({ allSet = false } = {}) {
         this.checking.set(false);
@@ -262,8 +225,6 @@ export class SetupComponent {
             const languages = this.document.defaultView?.navigator.languages ?? [];
             this.settings.update({ weightUnit: likelyWeightUnit(languages) });
         }
-        // An account with a plan already keeps it, unasked
-        this.planning.set(!this.planStore.hasPlan());
         const step = this.step();
         this.go(this.questions().includes(step) ? step : this.questions()[0]);
     }
@@ -271,7 +232,6 @@ export class SetupComponent {
     /** On to a question, kept so that coming back part way (after a call, say) opens it again. */
     private go(step: Step) {
         this.step.set(step);
-        this.triedNext.set(false);
         localStorage.setItem(SETUP_KEY, step);
         this.focusHeading();
     }

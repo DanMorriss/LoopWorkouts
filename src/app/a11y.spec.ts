@@ -953,25 +953,13 @@ for (const theme of ['dark', 'light'] as const) {
                 expect(fixture.nativeElement.querySelector('app-weight-field')).not.toBeNull();
                 await expectNoViolations();
 
-                // Days a week, which days, stretch days, then the week's plans
+                // Done: a first workout, to start now or later; then Today, with the notice
                 await next();
-                await next();
-                expect(fixture.nativeElement.querySelector('app-can-train-on')).not.toBeNull();
+                expect(fixture.nativeElement.querySelector('.setup__first')).not.toBeNull();
                 await expectNoViolations();
-                await next();
-                await next();
-                expect(fixture.nativeElement.querySelector('app-plans-for-you')).not.toBeNull();
-                await expectNoViolations();
-
-                // Used: start now or later (with training today), then Today, with the notice
-                click('.plan-card__use');
+                click('.setup__ready .btn-pill');
                 await settle();
-                if (fixture.nativeElement.querySelector('.setup__ready')) {
-                    await expectNoViolations();
-                    click('.setup__ready .btn-pill');
-                    await settle();
-                }
-                expect(fixture.nativeElement.querySelector('app-week-strip')).not.toBeNull();
+                expect(fixture.nativeElement.querySelector('.suggestion')).not.toBeNull();
                 expect(fixture.nativeElement.querySelector('.undo-bar')).not.toBeNull();
                 await expectNoViolations();
             });

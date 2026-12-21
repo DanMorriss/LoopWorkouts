@@ -129,13 +129,30 @@
     line-height: 1.4;
 }
 
-.setup__problem {
-    margin: 0.75rem 0 0;
-    color: var(--text-danger);
-    font-size: 0.85rem;
+// The first workout: its stopwatch beside its name and what it is
+.setup__first {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0.75rem 0 1.25rem;
+
+    p {
+        margin: 0;
+    }
 }
 
-// Start now and Later, once the week's planned with training today
+.setup__first-title {
+    color: var(--text-strong);
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.setup__first-reason {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+// Start now and Later, under the first workout
 .setup__ready {
     display: flex;
     flex-direction: column;

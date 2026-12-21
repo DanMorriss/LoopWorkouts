@@ -337,6 +337,16 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         title: 'Finding workouts',
         topics: [
             {
+                id: 'what-next',
+                question: 'How does Today pick what I do next?',
+                answer: [
+                    "By the muscles you've worked least in the last 7 days, against how many sets a week each aims at (your goal sets that). It picks from your workouts and the ready-made ones your equipment allows, and the best few are swiped between.",
+                    "Before you've done anything, it starts with the ready-made workouts for your goal and kit. Once you've trained today, it says so: rest is part of it, and more is there if you want it.",
+                    'Rather follow a set week? Press **Plan your week**, under the suggestions.',
+                ],
+                link: { label: 'Go to Today', url: '/home' },
+            },
+            {
                 id: 'ready-made-workouts',
                 question: 'Where can I find workouts to start with?',
                 answer: [
@@ -445,7 +455,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'where-today',
                 question: 'Today',
                 answer: [
-                    "Where the app opens: your week, what's due today, and how to plan your week if you haven't yet.",
+                    "Where the app opens: what to do next, picked for the muscles you've worked least, or your week, once you've planned one.",
                 ],
                 link: { label: 'Go to Today', url: '/home' },
             },

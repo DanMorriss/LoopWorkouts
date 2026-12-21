@@ -1,14 +1,13 @@
 import { equipmentAt, TRAIN_AT_CHOICES, TrainAt } from '../../models/exercise';
 import { DEFAULT_WEEKLY_SETS, TrainingGoal } from '../../models/muscle-balance';
-import { suggestedDays } from '../../models/fit-plan';
-import { PLAN_DAYS_A_WEEK } from '../../models/plan';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 
 /**
  * The setup's questions (NAV-4), in the order they're asked. The sets a week each muscle aims
  * at isn't one (until 2026-11-24 it was, third): the goal starts it at its usual number, and
- * it's on You, under Profile, for anyone who wants another. The last four (since 2026-12-03)
- * plan the week, so Today has one ready.
+ * it's on You, under Profile, for anyone who wants another. From 2026-12-03 to 2026-12-21, four
+ * more planned the week (days a week, which days, stretch days and the plan); now the setup
+ * ends on a first workout, and a plan is for those who go looking for one.
  */
 export const QUESTIONS = [
     'name',
@@ -19,18 +18,8 @@ export const QUESTIONS = [
     'units',
     'kettlebell',
     'weight',
-    'days',
-    'which-days',
-    'stretch',
-    'week',
 ] as const;
 export type Step = (typeof QUESTIONS)[number];
-
-/** The questions that plan the week: not asked when there's a plan already (from the account). */
-export const PLAN_QUESTIONS: readonly Step[] = ['days', 'which-days', 'stretch', 'week'];
-
-/** The days a week the setup starts on, until another's picked. */
-export const DEFAULT_DAYS_A_WEEK = PLAN_DAYS_A_WEEK[0];
 
 /** Where the setup starts you training, until another's picked. */
 const DEFAULT_TRAIN_AT: TrainAt = 'home';
@@ -38,8 +27,7 @@ const DEFAULT_TRAIN_AT: TrainAt = 'home';
 /**
  * Every question starts on an answer, suggested where nothing's been picked (since
  * 2026-12-03), so the setup can be gone through with Next. Most are settings with a default;
- * these are kept as Next is pressed on `step`: At home, if where you train isn't picked, and,
- * on the days a week, those days, and the days suggested for them unless others are picked.
+ * this is kept as Next is pressed on `step`: At home, if where you train isn't picked.
  */
 export function keepSuggested(step: Step, settings: SettingsStore) {
     if (step === 'where' && settings.trainAt() === null) {
@@ -47,15 +35,6 @@ export function keepSuggested(step: Step, settings: SettingsStore) {
         settings.update({
             trainAt: DEFAULT_TRAIN_AT,
             myEquipment: equipmentAt(DEFAULT_TRAIN_AT, null, mine),
-        });
-    } else if (step === 'days') {
-        const days = settings.daysAWeek() ?? DEFAULT_DAYS_A_WEEK;
-        const picked = settings.canTrainOn().join();
-        const suggested =
-            !picked || PLAN_DAYS_A_WEEK.some((count) => suggestedDays(count).join() === picked);
-        settings.update({
-            daysAWeek: days,
-            ...(suggested ? { canTrainOn: suggestedDays(days) } : {}),
         });
     }
 }
@@ -135,41 +114,6 @@ export function choiceQuestions(settings: SettingsStore): Partial<Record<Step, C
                 picked: () => settings.weightUnit() === unit,
                 pick: () => settings.update({ weightUnit: unit }),
             })),
-        },
-        days: {
-            heading: 'How many days a week would you like to train?',
-            hint: 'Your plan has this many days of training, and rest days between.',
-            row: true,
-            options: PLAN_DAYS_A_WEEK.map((days) => ({
-                id: String(days),
-                label: `${days} days`,
-                hint:
-                    days === 3
-                        ? 'A good start, with a rest day after each.'
-                        : 'More training, still with rest days.',
-                picked: () => (settings.daysAWeek() ?? DEFAULT_DAYS_A_WEEK) === days,
-                pick: () => settings.update({ daysAWeek: days }),
-            })),
-        },
-        stretch: {
-            heading: 'Add stretch days?',
-            hint: 'We suggest it: stretching helps you move better and recover between workouts.',
-            options: [
-                {
-                    id: 'yes',
-                    label: 'Yes, add stretch days',
-                    hint: 'A short stretch on 2 of your rest days. Optional: a stretch you skip is never missed.',
-                    picked: () => settings.includeActiveRest(),
-                    pick: () => settings.update({ includeActiveRest: true }),
-                },
-                {
-                    id: 'no',
-                    label: 'No, just rest',
-                    hint: 'Your rest days stay free. You can add a stretch to any day on Plan.',
-                    picked: () => !settings.includeActiveRest(),
-                    pick: () => settings.update({ includeActiveRest: false }),
-                },
-            ],
         },
     };
 }

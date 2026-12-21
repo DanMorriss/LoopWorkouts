@@ -418,10 +418,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
             },
             {
                 id: 'how-to-sign-in',
-                keywords: ['log in', 'login', 'code', 'email', 'google'],
+                keywords: ['log in', 'login', 'code', 'email', 'google', 'apple'],
                 question: 'How do I sign in?',
                 answer: [
-                    'On You, press **Continue with Google**, or type your email and press **Email me a code**.',
+                    'On You, press **Continue with Google** or **Continue with Apple**, or type your email and press **Email me a code**.',
                     "We'll email you a 6-digit code: type it in the app to sign in. There's no link to follow, so you never leave the app.",
                 ],
                 link: { label: 'Go to You', url: '/account' },
@@ -429,7 +429,11 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
             {
                 id: 'apple',
                 question: 'Can I sign in with Apple?',
-                answer: ["Not yet: it's coming. For now, use Google or your email."],
+                answer: [
+                    'Yes: on You, press **Continue with Apple**.',
+                    "Apple can hide your email address: then it gives us a private one that forwards to yours, and that's the address your account has.",
+                ],
+                link: { label: 'Go to You', url: '/account' },
             },
         ],
     },

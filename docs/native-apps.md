@@ -44,21 +44,15 @@ The main reason for an app. On the web, an iPhone stops the alarms when it's loc
 
 **It works (2026-12-21, TestFlight 1.0 (6.1)):** the alarms played with the phone locked. The first build of it (5.1) was silent throughout, as the page never reached the player: Capacitor's plugin answers to any name, `then()` included, so a promise resolved with it waits for ever (#456; keep a plugin in an object, as `native-alarms.ts` does). Help and Settings now say the beeps go on locked, in the iPhone app only.
 
-Still to try, from TestFlight, with Sound, Countdown beeps and Vibration on, and Keep screen on off:
+Then, on the same build, with Sound, Countdown beeps and Vibration on, and Keep screen on off: the beeps and vibrations went on with another app open; Pause stopped them (with the phone then locked, even just before a step's countdown), and Resume started them again, on time; after unlocking, the workout was on the right step with no "Sound off"; and a workout finished locked played its finish and then nothing. Still to try: music in another app alongside (Spotify made no difference to Web Audio, before), and the same on an Android phone.
 
-1. A workout of timed steps (20 seconds of work, 10 of rest, for 5 minutes or so). Start it, lock the phone with the side button, and listen: do the beeps and vibrations carry on, on time, to the finish?
-2. Again, letting the screen lock itself.
-3. Again with music in another app: does it keep playing, with the beeps over it?
-4. Unlock mid-workout: is it on the right step, with no "Sound off"? Does Pause stop the beeps, and Resume start them again?
-5. Mid-workout, go to another app for a minute: do the beeps carry on?
-
-If any of those fail, the fallback is a local notification for each alarm (`@capacitor/local-notifications`), as in the [alarms](features/alarms.md) platform notes.
+If the Android app goes quiet locked, the fallback is a local notification for each alarm (`@capacitor/local-notifications`), as in the [alarms](features/alarms.md) platform notes.
 
 ## Before the stores
 
 What's different in the app's WebView, to sort before the App Store and Google Play (each feature's **Native apps** platform note says more):
 
-- **Sign in with Apple:** the App Store asks for it beside Google's (SYN-7 in `TODO.md`).
+- **Sign in with Apple:** the App Store asks for it beside Google's. It's offered (SYN-7), as the same web sign-in as Google's, in a sheet over the app; try it in the app once it's set up in Supabase (`TODO.md`).
 - **Keep screen on**, a plugin if the WebView has no Wake Lock (try it on a phone).
 - **The icon and splash screen.**
 - **App Store review** turns down apps that are only a website in a wrapper (guideline 4.2). This one works offline, and with native alarms, vibration and Sign in with Apple it does more than the site; say so in the review notes.

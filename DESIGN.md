@@ -176,6 +176,7 @@ The palette is cool and night-time: navy and slate neutrals, sky and cyan for wh
 
 **Display Font:** Audiowide (falling back to the system face)
 **Body Font:** the system's own face (San Francisco on Apple devices, Segoe UI or Roboto elsewhere)
+**Icon Font:** Material Symbols Outlined, for icons only (`app-icon`), served from the app with just the icons it uses (`public/fonts`, `npm run icons`), never for text
 
 **Character:** a wide, rounded, slightly technical display face for the moments that matter, the workout's numbers and each page's title, over a system face tuned for reading at every size.
 

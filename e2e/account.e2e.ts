@@ -29,7 +29,7 @@ test.describe('signing in by email', () => {
             const form = signIn(page);
             await app.goto('/account');
             await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
-            await expect(page.getByRole('button', { name: 'Continue with Apple' })).toHaveCount(0);
+            await expect(page.getByRole('button', { name: 'Continue with Apple' })).toBeVisible();
 
             // No tick to agree to first: keeping notes is asked once signed in (SYN-10)
             await expect(page.getByRole('checkbox')).toHaveCount(0);
@@ -139,19 +139,20 @@ test.describe('signing in by email', () => {
     });
 });
 
-test.describe('Google, and links that come back with an error', () => {
-    test(
-        'REG-ACC-03 Continue with Google goes to Google',
-        { tag: '@p2' },
-        async ({ app, page }) => {
-            const supabase = new FakeSupabase(page);
-            await supabase.install();
-            await app.goto('/account');
-            const google = page.getByRole('button', { name: 'Continue with Google' });
-            await google.click();
-            await expect.poll(() => supabase.callsTo('auth/v1/authorize').length).toBe(1);
-        }
-    );
+test.describe('Google and Apple, and links that come back with an error', () => {
+    for (const name of ['Google', 'Apple']) {
+        test(
+            `REG-ACC-03 Continue with ${name} goes to ${name}`,
+            { tag: '@p2' },
+            async ({ app, page }) => {
+                const supabase = new FakeSupabase(page);
+                await supabase.install();
+                await app.goto('/account');
+                await page.getByRole('button', { name: `Continue with ${name}` }).click();
+                await expect.poll(() => supabase.callsTo('auth/v1/authorize').length).toBe(1);
+            }
+        );
+    }
 
     for (const [link, said] of [
         [
@@ -175,10 +176,10 @@ test.describe('Google, and links that come back with an error', () => {
         );
     }
 
-    test('REG-ACC-03 a real Google sign-in', { tag: '@p2' }, () => {
+    test('REG-ACC-03 a real Google or Apple sign-in', { tag: '@p2' }, () => {
         test.skip(
             true,
-            "Manual: sign in with Google on a Vercel preview, and in Safari on an iPhone, as it's Google's page and the real Content-Security-Policy."
+            "Manual: sign in with Google and with Apple on a Vercel preview, in Safari on an iPhone, and in the iPhone app, as they're Google's and Apple's pages and the real Content-Security-Policy."
         );
     });
 });

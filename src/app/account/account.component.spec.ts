@@ -161,11 +161,11 @@ describe('AccountComponent', () => {
             expect(client.auth.signInWithOtp).not.toHaveBeenCalled();
         });
 
-        it('offers Google first (Apple not yet), then the email', () => {
+        it('offers Google and Apple first, then the email', () => {
             const labels = [...element.querySelectorAll('.sign-in__provider')].map((b) =>
                 b.textContent!.trim()
             );
-            expect(labels).toEqual(['Continue with Google']);
+            expect(labels).toEqual(['Continue with Google', 'Continue with Apple']);
             const or = element.querySelector('.sign-in__or')!;
             expect(or.compareDocumentPosition(element.querySelector('#account-email')!)).toBe(
                 Node.DOCUMENT_POSITION_FOLLOWING
@@ -180,6 +180,16 @@ describe('AccountComponent', () => {
             );
             expect(status()).toBe('Going to Google…');
             // Off to Google, so nothing more to press here
+            expect(button('Continue with Google').disabled).toBe(true);
+        });
+
+        it('goes to Apple the same way', async () => {
+            await press('Continue with Apple');
+
+            expect(client.auth.signInWithOAuth).toHaveBeenCalledWith(
+                expect.objectContaining({ provider: 'apple' })
+            );
+            expect(status()).toBe('Going to Apple…');
             expect(button('Continue with Google').disabled).toBe(true);
         });
 

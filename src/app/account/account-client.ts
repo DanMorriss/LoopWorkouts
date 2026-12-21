@@ -26,9 +26,9 @@ export type SignInProvider = 'google' | 'apple';
 
 /**
  * Those offered on the You tab: each set up in Supabase (Authentication → Providers)
- * first. Apple waits on an Apple Developer account; add it here once it's set up.
+ * first. Apple's secret there lasts 6 months, so it's renewed (TODO.md).
  */
-export const SIGN_IN_PROVIDERS: readonly SignInProvider[] = ['google'];
+export const SIGN_IN_PROVIDERS: readonly SignInProvider[] = ['google', 'apple'];
 
 /** The parts of the Supabase client accounts use. */
 export type AccountClient = Pick<SupabaseClient, 'auth' | 'rpc'>;

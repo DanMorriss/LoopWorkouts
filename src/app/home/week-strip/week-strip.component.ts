@@ -6,10 +6,7 @@ import { PlanStore } from '../../shared/state/plan-store.service';
 import { UndoService } from '../../shared/undo/undo.service';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { missedToDoToday, weekdayOf } from '../../models/plan';
-import { ReadyMadePlans } from '../../shared/state/ready-made-plans.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
-import { PlansForYouComponent } from '../../plan/plans-for-you/plans-for-you.component';
-import { injectUsePlanOnToday, WEEK_EDIT_ID } from '../use-plan-on-today';
 import { DayPanelComponent, dayDoTodayId, dayStartId } from './day-panel.component';
 import { WeekDaysComponent } from '../../shared/components/week-days/week-days.component';
 import { WeekWorkout, weekDays, weekTally } from '../../shared/components/week-days/week-view';
@@ -19,27 +16,20 @@ import { WeekWorkout, weekDays, weekTally } from '../../shared/components/week-d
  * it and how it's going, with today picked to start with and what's on the picked day under them
  * (`DayPanelComponent`), Start on today's (PLN-2) and Do it today on another day's, this week
  * only (PLN-3); how many of the week's planned workouts are done and the next one to come; and
- * **Edit plan**, which slides the weekly plan in. With nothing planned, the ready-made weeks for your goal and equipment, swiped between and used in
- * one tap (PLN-6) as on Get started; or All plans, or Make your own plan (NAV-6).
+ * **Edit plan**, which slides the weekly plan in. Only on Today with a plan: without one, Today
+ * suggests what to do next instead.
  */
 @Component({
     selector: 'app-week-strip',
-    imports: [DayPanelComponent, IconComponent, PlansForYouComponent, WeekDaysComponent],
+    imports: [DayPanelComponent, IconComponent, WeekDaysComponent],
     template: `
         <section class="week" aria-labelledby="week-title">
             <div class="week__head">
                 <h3 class="week__label" id="week-title">This week</h3>
-                @if (planned()) {
-                    <a
-                        [id]="weekEditId"
-                        href="/plan"
-                        class="week__edit"
-                        (click)="slide.follow($event, '/plan', 'in')"
-                    >
-                        <app-icon class="icon-outline">edit</app-icon>
-                        Edit plan
-                    </a>
-                }
+                <a href="/plan" class="week__edit" (click)="slide.follow($event, '/plan', 'in')">
+                    <app-icon class="icon-outline">edit</app-icon>
+                    Edit plan
+                </a>
             </div>
             @if (planned()) {
                 <app-week-days
@@ -60,25 +50,20 @@ import { WeekWorkout, weekDays, weekTally } from '../../shared/components/week-d
                 }
                 <p class="week__so-far">{{ soFar() }}</p>
             } @else {
-                <!-- Weeks ready-made for your goal and equipment (PLN-6), used in one tap,
-                     as the main way; or the other plans, or planning your own workouts -->
-                <p class="week__empty">{{ emptyLead() }}</p>
-                <app-plans-for-you [plans]="suggestedPlans()" (used)="usePlan($event)" />
+                <!-- A plan whose days this week have all gone by before it was made -->
+                <p class="week__empty">Nothing planned for the rest of this week.</p>
             }
         </section>
     `,
     styleUrl: './week-strip.component.scss',
 })
 export class WeekStripComponent {
-    /** Uses a plan offered with nothing planned, with Undo; the week then takes its place. */
-    protected readonly usePlan = injectUsePlanOnToday();
     private readonly workouts = inject(WorkoutStore);
     protected readonly slide = inject(PageSlide);
     private readonly planStore = inject(PlanStore);
     private readonly undo = inject(UndoService);
     private readonly focusAfterRender = injectFocusAfterRender();
     private readonly thisWeek = injectThisWeek();
-    protected readonly weekEditId = WEEK_EDIT_ID;
     private readonly now = Date.now();
     protected readonly today = weekdayOf(this.now);
 
@@ -87,18 +72,6 @@ export class WeekStripComponent {
     }
 
     private readonly week = computed(() => this.thisWeek(this.now));
-
-    /** With nothing planned, the ready-made plans to suggest, for your goal and equipment. */
-    protected readonly suggestedPlans = inject(ReadyMadePlans).forYou;
-
-    protected readonly emptyLead = computed(
-        () =>
-            `Nothing planned yet. ${
-                this.suggestedPlans().length > 1
-                    ? 'Here are some weeks of ready-made workouts for your goal and equipment, best first'
-                    : "Here's a week of ready-made workouts for your goal and equipment"
-            }, or plan your own and Today shows what's due each day.`
-    );
 
     /** Whether anything's planned this week, of the workouts still in the library. */
     protected readonly planned = computed(() => this.week().some((day) => day.length > 0));

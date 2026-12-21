@@ -147,8 +147,8 @@ export interface SuggestionAvoid {
  */
 const MOST_OVERLAP = 1 / 3;
 
-/** How many workouts are suggested at most, to swipe between. */
-export const MOST_SUGGESTIONS = 4;
+/** How many workouts are suggested at most, to swipe between: a choice, not a list to read. */
+export const MOST_SUGGESTIONS = 3;
 
 /**
  * The saved workouts that work the muscles furthest short of their aims, best first, up to

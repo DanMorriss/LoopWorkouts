@@ -47,7 +47,7 @@ export type PlanWorkoutFrom = 'today' | 'plans' | 'plan';
  * rest out (the card then shows the plan without it; remembered, for every card), and Use this
  * plan, which gives the plan as the card shows it. With the days you can train picked (on the
  * Ready-made plans page), it's fitted to them, if it can be (`fitToDays`). On the
- * Ready-made plans page, and Today's This week and Get started (NAV-6). Each of its workouts
+ * Ready-made plans page, the empty Plan page and the setup. Each of its workouts
  * slides in its own page, to see what's in it, and back to where the card is. Its days can be
  * moved about the week, dragged or pressed (`PlanWeekComponent`), and the card, its list and
  * Use this plan then go by its days as moved.
@@ -162,7 +162,6 @@ export type PlanWorkoutFrom = 'today' | 'plans' | 'plan';
             <button
                 type="button"
                 [class]="main() ? 'btn-main plan-card__use' : 'btn-pill plan-card__use'"
-                data-tour="use-plan"
                 [attr.aria-label]="'Use ' + plan().title"
                 (click)="used.emit(shown())"
             >
@@ -174,20 +173,20 @@ export type PlanWorkoutFrom = 'today' | 'plans' | 'plan';
 })
 export class PlanCardComponent {
     readonly plan = input.required<BuiltInPlan>();
-    /** Whether its button is the page's main one, as on Today. */
+    /** Whether its button is the page's main one, as on the empty Plan page. */
     readonly main = input(false);
     /**
-     * Inside another card (Today's Get started, or This week with nothing planned): no card of
+     * Inside another card (the empty Plan page's Start with a ready-made week): no card of
      * its own, so the two read as one surface rather than a card in a card.
      */
     readonly flat = input(false);
     /**
      * Whether its week can be changed on the card: its days moved about, and its active rest
-     * left out, so listed too. Not on Today, where a new user is asked one thing, to use it:
-     * the list of its training says their days, and All plans has the rest, to change.
+     * left out, so listed too. Not on the empty Plan page or in the setup, which ask one
+     * thing, to use it: the list of its training says their days, and All plans has the rest.
      */
     readonly editable = input(true);
-    /** Its title's heading level: 3 on its own page, 4 inside a card (Today's Get started). */
+    /** Its title's heading level: 3 on its own page, 4 inside a card (the empty Plan page's). */
     readonly headingLevel = input<3 | 4>(4);
     /** Where its workouts' pages go back to: Today, or the Ready-made plans page. */
     readonly workoutsFrom = input<PlanWorkoutFrom>('today');

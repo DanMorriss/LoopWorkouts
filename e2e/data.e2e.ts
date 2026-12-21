@@ -270,7 +270,7 @@ test.describe('offline', () => {
             // Each page's code loaded first, by going to it in the app: there's no service worker,
             // so a page not yet opened can't load offline (nor can the app be opened offline)
             await app.goto('/home');
-            await page.getByRole('link', { name: 'Make your own plan' }).click();
+            await page.getByRole('link', { name: 'Plan your week' }).click();
             await app.backLink('Today').click();
             await app.tab('Workouts').click();
             await page.getByRole('button', { name: 'New workout' }).click();
@@ -304,7 +304,7 @@ test.describe('offline', () => {
             await page.getByRole('radio', { name: 'Light' }).check();
             await app.backLink('You').click();
             await app.tab('Today').click();
-            await page.getByRole('link', { name: /Make your own plan|Edit plan/ }).click();
+            await page.getByRole('link', { name: /Plan your week|Edit plan/ }).click();
             await page.getByRole('tab', { name: /^Thursday/ }).click();
             await page.getByRole('button', { name: 'Add a workout to Thursday' }).click();
             await page

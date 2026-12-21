@@ -151,10 +151,10 @@ test.describe('a device new to the app', () => {
             const settings = JSON.parse((await app.storageItem('settings'))!);
             expect(settings.bodyWeight).toBe(72.5);
             expect(settings.kettlebellWeight).toBe(16);
-            // Today has the week planned, not Get started, and that's all it asks: the tour
+            // Today has the week planned, not the way to plan one, and that's all it asks: the tour
             // waits till the app's next opened (NAV-8)
             await expect(page.getByRole('link', { name: 'Edit plan' })).toBeVisible();
-            await expect(page.getByRole('region', { name: 'Get started' })).toHaveCount(0);
+            await expect(page.getByRole('link', { name: 'Plan your week' })).toHaveCount(0);
             const tourOffer = page.getByRole('region', { name: 'New here? Take a 1-minute tour' });
             await expect(tourOffer).toHaveCount(0);
 

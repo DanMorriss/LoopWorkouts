@@ -115,8 +115,10 @@ for (const theme of ['dark', 'light'] as const) {
                 await expect(page.getByText('Question 1 of 11')).toBeVisible();
                 await noViolations(page, 'a setup question');
                 await page.getByRole('button', { name: 'Skip for now' }).click();
-                await expect(page.getByRole('region', { name: 'Get started' })).toBeVisible();
-                await noViolations(page, 'Today, Get started');
+                await expect(
+                    page.getByRole('region', { name: 'Suggested next workout' })
+                ).toBeVisible();
+                await noViolations(page, "Today, a new user's suggestions");
             }
         );
     });

@@ -168,33 +168,33 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 
 ## 2. Today and planning (`planning.md`)
 
-### REG-PLAN-01 · Get started: use a ready-made week, then Undo
+### REG-PLAN-01 · Today suggests workouts; Plan your week offers a ready-made week, with Undo
 
-- **Stories:** PLN-6, PLN-7, NAV-6 · **Priority:** P1
+- **Stories:** PRG-9, NAV-2, PLN-6, PLN-7 · **Priority:** P1
 - **Preconditions:** `guest()`, no workouts, default settings (Muscle, no equipment).
 - **Steps:**
-    1. Open Today.
-    2. Press **Use this plan**.
-    3. Press **Undo**.
+    1. Open Today. Press **Plan your week**.
+    2. Press **Use this plan**, then **Undo**.
+    3. Press **Use this plan** again, then ‹ Today.
 - **Expected:**
-    1. No This week card and no logo; **Get started** shows "No equipment, 3 days" with its days ("Mon Bodyweight basics", …), **Use this plan** (the main button), no dots (it's the only plan with no equipment), **All plans** and **Make your own plan** (to `/plan`), then "Not ready for a week? Try one first:" with Cardio intervals (the plan's for Wednesday) and **Start**.
-    2. Workouts now has Bodyweight basics, Cardio intervals, Core in 15 and Tabata; Get started is replaced by This week, its days screen readers hear as tabs ("Monday: Bodyweight basics, from next week", …), with today, Wednesday, picked and Cardio intervals under it with Start; the Undo bar says "Your week is planned: No equipment, 3 days"; focus is on **Edit plan**.
-    3. The four workouts are gone, `week-plan` is back to empty, and Get started is back.
-- **In the pack:** Use this plan plans the ready-made workouts **as they are** (nothing is copied into your workouts), and as it's planned on a Wednesday, Monday's says "from next week" (PLN-3) and Friday's "to come". Focus ends on Edit plan, with Undo still in the bar (B1, fixed 2026-11-10).
+    1. No This week card and no plan cards; **Suggested next workout** offers ready-made workouts, Bodyweight basics first with **Start**, and under the cards "Rather follow a set week? **Plan your week**". The Plan page opens at `/plan`, with "Start with a ready-made week": "No equipment, 3 days" with its days ("Mon Bodyweight basics", …), "3 days a week", "Plus 2 days of active rest", **Use this plan** and **All plans**.
+    2. The Undo bar says "Your week is planned: No equipment, 3 days", and nothing copied into `workouts`; Undo empties `week-plan` and the ready-made weeks are back.
+    3. Today shows This week, its days screen readers hear as tabs ("Monday: Bodyweight basics, from next week", …), today, Wednesday, picked and Cardio intervals under it with Start; no suggestions (today has training planned) and no Plan your week.
+- **In the pack:** Use this plan plans the ready-made workouts **as they are** (nothing is copied into your workouts), and as it's planned on a Wednesday, Monday's says "from next week" (PLN-3) and Friday's "to come". Until 2026-12-21, Today offered the ready-made weeks itself (Get started), and Use this plan there put focus on Edit plan (B1).
 
 ### REG-PLAN-02 · Plan the week by hand
 
 - **Stories:** PLN-1, PLN-4, PLN-5 · **Priority:** P1
 - **Preconditions:** `guest()`, workouts Legs and Push, nothing planned.
 - **Steps:**
-    1. Open Today. Press **Make your own plan**.
+    1. Open Today. Press **Plan your week**.
     2. Pick Thursday in the week, and press **Add a workout**. Press Escape.
     3. Press Add on Thursday again and pick **Push**.
     4. Press Add on Thursday again.
     5. Pick nothing: press ‹ Back. Then press the ✕ named "Take Push off Thursday".
     6. Press Add on Thursday, then **Make a new workout**.
 - **Expected:**
-    1. Today's This week says "Nothing planned yet." with a ready-made plan's **Use this plan** as the main button and **All plans** and **Make your own plan** under it. The Plan page slides in at `/plan` with ‹ Today, the title Plan, no moons in the week, and the open day saying "Nothing planned yet." (not "Rest day"); Today stays current in the tab bar.
+    1. Today has no This week, only the suggestions and **Plan your week** under them. The Plan page slides in at `/plan` with ‹ Today, the title Plan, no moons in the week, and the open day saying "Nothing planned yet." (not "Rest day"); Today stays current in the tab bar.
     2. A dialog "Plan on Thursday" opens with **Make a new workout** first, then Legs and Push; Escape closes it and focus is back on Thursday's Add.
     3. Thursday lists Push; focus is on Thursday's Add; a live region says "Push planned on Thursday".
     4. Push says "Planned" and can't be picked.
@@ -235,11 +235,11 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 - **Stories:** PLN-6, LIB-6 · **Priority:** P2
 - **Preconditions:** `guest()`, `settings({ trainingFor: 'fitness' })`, one saved workout, nothing planned.
 - **Steps:**
-    1. Today → **All plans**.
+    1. The Plan page → **All plans**.
     2. Turn **Only what I have** on (no equipment picked).
     3. On No equipment, 3 days' card, press the link for Tabata. Then an exercise in its What's in it. Then ‹ back twice.
 - **Expected:**
-    1. `/ready-made-plans`, with ‹ Today; Today stays current. The cards are in the order Fitness, 4 days, then Kettlebell, 3 days, Kettlebell AMRAPs, 4 days and No equipment, 3 days, then the three muscle-only plans.
+    1. `/ready-made-plans?from=plan`, with ‹ Plan; Today stays current. The cards are in the order Fitness, 4 days, then Kettlebell, 3 days, Kettlebell AMRAPs, 4 days and No equipment, 3 days, then the three muscle-only plans.
     2. Only No equipment, 3 days shows, with "6 more need equipment you haven't picked."
     3. `/ready-made-plans/tabata` shows the workout's page without **Add and start** or **Add to my workouts**; the exercise opens at `/ready-made-plans/tabata/<exercise>` with ‹ and Tabata at its top; the ‹ links go back to the workout, then to the plans page where the card was.
     4. **[Known issue]** "Focus isn't put back after a page slides back": focus should land back on the Tabata link on the card. Mark that one assertion `test.fixme`.
@@ -1602,14 +1602,14 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
     2. Thursday is Gym push, its link says "Thu"; `week-plan` has Gym push on Thursday.
     3. Gym push says "Thu", and the page didn't swipe back.
 
-### REG-GES-05 · Swipe Get started to the next plan
+### REG-GES-05 · Swipe the suggestions to the next workout
 
-- **Stories:** NAV-6, PLN-7 · **Priority:** P2 · **[Touch]**
+- **Stories:** PRG-9 · **Priority:** P2 · **[Touch]**
 - **Preconditions:** `guest()`, no workouts, Fitness with a kettlebell, reduced motion (the swipe is the browser's own scrolling either way).
 - **Steps:**
-    1. On Today, swipe Get started's first plan left by its title.
+    1. On Today, swipe the first suggested workout left by its reason.
     2. Press the third dot.
-- **Expected:** Four dots, "Plan 1 of 4" to "Plan 4 of 4", the first marked current. 1. The second is current and Kettlebell, 3 days is in view. 2. The third is current, the track scrolled to Kettlebell AMRAPs, 4 days; All plans is under the dots.
+- **Expected:** Three dots, "Suggestion 1 of 3" to "Suggestion 3 of 3", the first marked current. 1. The second is current, the track settled on it. 2. The third is current, the track scrolled to it, its Start in view. (Until 2026-12-21, this swiped Get started's plans.)
 
 ### REG-GES-06 · Drag a dialog sheet back down to close it
 
@@ -1692,7 +1692,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Area                      | Tests            | Stories covered                                                                                                                                        |
 | ------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Onboarding and navigation | REG-NAV-01 – 06  | NAV-1, NAV-2, NAV-3, NAV-4, NAV-5, NAV-6, NAV-7, CTL-4, RUN-4, SET-4, SET-5, SET-7, PRG-8, PLN-7                                                       |
-| Today and planning        | REG-PLAN-01 – 12 | PLN-1 – PLN-7, NAV-6, LIB-6                                                                                                                            |
+| Today and planning        | REG-PLAN-01 – 12 | PLN-1 – PLN-7, PRG-9, NAV-2, LIB-6                                                                                                                     |
 | Building a workout        | REG-BLD-01 – 10  | BLD-1, BLD-3 – BLD-17, EXR-2, EXR-11, LIB-1                                                                                                            |
 | Workouts and ready-made   | REG-LIB-01 – 12  | LIB-1 – LIB-8, LIB-10, CTL-4                                                                                                                           |
 | Running a workout         | REG-RUN-01 – 20  | RUN-1 – RUN-12, RUN-14 – RUN-16, CTL-1 – CTL-4, ALM-1, ALM-3, ALM-5, BLD-8 – BLD-10, BLD-13, PRG-1, PRG-2, PRG-5, PRG-10, PRG-11, PRG-16, HIS-3, SET-2 |

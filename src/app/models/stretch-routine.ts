@@ -208,6 +208,19 @@ export function stretchOffer(
  * since the last one of only stretches, such as the stretches themselves. Empty with nothing
  * done today, or once stretched after it. `entries` are the history's, newest first.
  */
+/**
+ * Whether you've trained today: a workout started today that wasn't only stretches. Then Today
+ * says rest is part of it, and offers more rather than pressing it.
+ */
+export function trainedToday(entries: readonly HistoryEntry[], now: number): boolean {
+    const today = startOfDay(now);
+    return entries.some(
+        (entry) =>
+            entry.startedAt >= today &&
+            !(entry.sets?.length && entry.sets.every((set) => isStretch(set.exerciseId)))
+    );
+}
+
 export function setsToStretchToday(entries: readonly HistoryEntry[], now: number): LoggedSet[] {
     const today = startOfDay(now);
     const sets: LoggedSet[] = [];

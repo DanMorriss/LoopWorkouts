@@ -454,10 +454,10 @@ test.describe('dragging the plan (PLN-1, PLN-6)', () => {
     );
 });
 
-test.describe('swiping between ready-made plans on Today (NAV-6)', () => {
+test.describe("swiping between Today's suggested workouts (PRG-9)", () => {
     test.use({
         // The swipe is the browser's own scrolling, motion or not; with reduced motion, a dot
-        // goes straight to its plan rather than gliding there
+        // goes straight to its workout rather than gliding there
         reducedMotion: 'reduce',
         storage: seed.settings({ trainingGoal: 'fitness', myEquipment: ['kettlebell'] }),
     });
@@ -465,47 +465,48 @@ test.describe('swiping between ready-made plans on Today (NAV-6)', () => {
         test.skip(!isMobile, 'touch, on the phone project');
     });
 
-    test('REG-GES-05 swipe Get started to the next plan', { tag: '@p2' }, async ({ app, page }) => {
-        const finger = await Finger.on(page);
-        await app.goto('/home');
-        const getStarted = page.getByRole('region', { name: 'Get started' });
-        const dots = getStarted.getByRole('button', { name: /^Plan \d of 4$/ });
-        await expect(dots).toHaveCount(4);
-        await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
+    test(
+        'REG-GES-05 swipe the suggestions to the next workout',
+        { tag: '@p2' },
+        async ({ app, page }) => {
+            const finger = await Finger.on(page);
+            await app.goto('/home');
+            const suggested = page.getByRole('region', { name: 'Suggested next workout' });
+            const dots = suggested.getByRole('button', { name: /^Suggestion \d of 3$/ });
+            await expect(dots).toHaveCount(3);
+            await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
 
-        // A swipe left on its title, not its week (whose days are dragged)
-        const card = getStarted.locator('.plan-card__intro').first();
-        await finger.drag(
-            await Finger.within(card, 0.9, 0.5),
-            await Finger.within(card, 0.1, 0.5),
-            {
-                ms: 300,
-            }
-        );
-        await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
-        await expect(
-            getStarted.getByRole('heading', { name: 'Kettlebell, 3 days' })
-        ).toBeInViewport();
-        // Settled on it: the dot is current from halfway, and a tap while the swipe still
-        // snaps would be pulled back by it, where a real finger would stop it
-        const track = getStarted.locator('.carousel__track');
-        const scrolledTo = (slide: number) =>
-            expect
-                .poll(() =>
-                    track.evaluate(
-                        (el, i) =>
-                            el.scrollLeft === (el.children[i] as HTMLElement).offsetLeft &&
-                            el.scrollLeft > 0,
-                        slide
+            // A swipe left on its reason
+            const card = suggested.locator('.suggestion__reason').first();
+            await finger.drag(
+                await Finger.within(card, 0.9, 0.5),
+                await Finger.within(card, 0.1, 0.5),
+                { ms: 300 }
+            );
+            await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
+            // Settled on it: the dot is current from halfway, and a tap while the swipe still
+            // snaps would be pulled back by it, where a real finger would stop it
+            const track = suggested.locator('.carousel__track');
+            const scrolledTo = (slide: number) =>
+                expect
+                    .poll(() =>
+                        track.evaluate(
+                            (el, i) =>
+                                el.scrollLeft === (el.children[i] as HTMLElement).offsetLeft &&
+                                el.scrollLeft > 0,
+                            slide
+                        )
                     )
-                )
-                .toBe(true);
-        await scrolledTo(1);
+                    .toBe(true);
+            await scrolledTo(1);
 
-        // And a dot goes straight to its plan, scrolled across to it
-        await dots.nth(2).click();
-        await expect(dots.nth(2)).toHaveAttribute('aria-current', 'true');
-        await scrolledTo(2);
-        await expect(getStarted.getByRole('link', { name: 'All plans' })).toBeVisible();
-    });
+            // And a dot goes straight to its workout, scrolled across to it
+            await dots.nth(2).click();
+            await expect(dots.nth(2)).toHaveAttribute('aria-current', 'true');
+            await scrolledTo(2);
+            await expect(
+                suggested.getByRole('button', { name: /^Start / }).nth(2)
+            ).toBeInViewport();
+        }
+    );
 });

@@ -7,7 +7,7 @@ import { PlansForYouComponent } from '../plans-for-you/plans-for-you.component';
 
 /**
  * The Plan page with nothing planned (PLN-6): the ready-made weeks for your goal and equipment,
- * best first, swiped between as on Today (`PlansForYouComponent`), each used in one tap, with
+ * best first, swiped between (`PlansForYouComponent`), each used in one tap, with
  * Undo; then All plans; then, under it, the week to add workouts to day by day. Once a plan's used, the page's week takes its place,
  * and focus goes to the page's title.
  */
@@ -21,7 +21,7 @@ import { PlansForYouComponent } from '../plans-for-you/plans-for-you.component';
                 For your goal and equipment, best first: swipe to compare them. You can change it
                 after.
             </p>
-            <app-plans-for-you [plans]="plans()" [onPlanPage]="true" (used)="use($event)" />
+            <app-plans-for-you [plans]="plans()" (used)="use($event)" />
         </section>
         <p class="start__own">Or add your own workouts day by day:</p>
     `,

@@ -114,7 +114,7 @@ Status: ✅ done, ◐ partly, — not started. The native apps run the same code
 | PRG-6  | See which muscles I've worked this week, on the body map                     | ✅  | [progress](progress.md)                       |
 | PRG-7  | Be told when I've done the most rounds yet in a time limit                   | ✅  | [progress](progress.md)                       |
 | PRG-8  | A bar per muscle group this week, showing what's short of its aim            | ✅  | [progress](progress.md)                       |
-| PRG-9  | A suggested next workout, for the muscles furthest short of their aims       | ✅  | [progress](progress.md)                       |
+| PRG-9  | Today suggests what to do next, for the muscles furthest short of their aims | ✅  | [progress](progress.md)                       |
 | PRG-10 | Be told what to step up next time, more weight, reps or time, on the summary | ✅  | [progress](progress.md)                       |
 | PRG-11 | See the muscles a workout worked, on its summary                             | ✅  | [progress](progress.md)                       |
 | PRG-12 | See the time I spend working out each week, on a chart                       | ✅  | [progress](progress.md)                       |
@@ -139,7 +139,7 @@ Status: ✅ done, ◐ partly, — not started. The native apps run the same code
 | PLN-4  | See my week at a glance on Today, and change the plan from there             | ✅  | [planning](planning.md)                       |
 | PLN-5  | Add new workouts from the plan, when the ones I have aren't enough           | ✅  | [planning](planning.md)                       |
 | PLN-6  | Start from a ready-made week: workouts and plan in one go                    | ✅  | [planning](planning.md)                       |
-| PLN-7  | Be offered a ready-made week on Today, for my goal and equipment             | ✅  | [planning](planning.md)                       |
+| PLN-7  | Be offered a ready-made week for my goal and equipment, when I want a plan   | ✅  | [planning](planning.md)                       |
 | PLN-8  | A tour of the Plan page, the first time I open it                            | ✅  | [planning](planning.md)                       |
 | CAL-1  | See about how many calories a workout burnt                                  | ✅  | [calories](calories.md)                       |
 | CAL-2  | Give my body weight once, for the calories                                   | ✅  | [calories](calories.md)                       |

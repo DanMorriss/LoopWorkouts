@@ -377,15 +377,17 @@ for (const theme of ['dark', 'light'] as const) {
             it('before any workout', async () => {
                 localStorage.setItem('welcomed', 'guest');
                 await open('/home');
-                expect(fixture.nativeElement.querySelector('app-get-started')).not.toBeNull();
+                // Ready-made workouts suggested, and the quiet way to plan a week
+                expect(fixture.nativeElement.querySelector('.suggestion')).not.toBeNull();
+                expect(fixture.nativeElement.querySelector('.home__plan-link')).not.toBeNull();
                 await expectNoViolations();
             });
 
             it('with the tour on (NAV-8)', async () => {
                 localStorage.setItem('welcomed', 'guest');
                 await open('/home');
-                click('.start__tour');
-                // Get started's link: the tour loads, opens Today and lights up its first plan
+                click('.offer__start');
+                // The tour loads, opens Today and lights up the suggestions
                 await settle(400);
                 expect(fixture.nativeElement.querySelector('.tour__light')).not.toBeNull();
                 await expectNoViolations();
@@ -463,9 +465,7 @@ for (const theme of ['dark', 'light'] as const) {
                 });
                 await open('/home');
                 expect(fixture.nativeElement.querySelector('.suggestion')).not.toBeNull();
-                expect(
-                    fixture.nativeElement.querySelector('app-week-strip app-plans-for-you')
-                ).not.toBeNull();
+                expect(fixture.nativeElement.querySelector('app-week-strip')).toBeNull();
                 await expectNoViolations();
             });
         });

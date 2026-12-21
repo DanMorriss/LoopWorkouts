@@ -72,14 +72,14 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 - **Expected:**
     1. `/` redirects to `/home`, which redirects to `/welcome`: the ∞ logo, the heading "Keep your workouts on every device" over the sign-in (Continue with Google, Email, Email me a code) and **Start without an account**, with no tab bar.
     2. localStorage has `setup = "due"` once the welcome screen is shown.
-    3. After Start without an account: `welcomed = "guest"`, and Today's guard sends it on to `/welcome/setup`, showing "Question 1 of 11" and "What should we call you?" with that heading focused, no Back button, Next, and Skip for now. No tab bar.
+    3. After Start without an account: `welcomed = "guest"`, and Today's guard sends it on to `/welcome/setup`, showing "Question 1 of 7" and "What should we call you?" with that heading focused, no Back button, Next, and Skip for now. No tab bar.
 - **Variants (same test file):**
     - A device with a saved workout but no `welcomed` key (in use before the welcome screen) opens `/home` straight away, and `welcomed` becomes `"guest"`.
     - A new device opening `/exercises/back-squat` directly gets that page, not the welcome screen.
 
 ### REG-NAV-02 · The setup, answered all the way through
 
-- **Stories:** NAV-4, NAV-6, SET-4, SET-5, SET-7, PRG-8, PRG-14, PLN-6, PLN-7, CAL-2 · **Priority:** P1
+- **Stories:** NAV-4, NAV-6, SET-4, SET-5, SET-7, PRG-8, PRG-9, PRG-14, CAL-2 · **Priority:** P1
 - **Preconditions:** as REG-NAV-01, on question 1. Clock at 09:00 on Wednesday 11 November 2026.
 - **Steps:**
     1. Type "Sam" and press Enter (Enter is Next).
@@ -89,14 +89,13 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     5. Pick **Female**, Next.
     6. Leave **Kilograms**, Next.
     7. Type **16** in Kettlebell and press Enter (Enter is Next).
-    8. Type **72.5** in Body weight and press Enter.
-    9. Leave **3 days**, Next; leave the days picked (Mon, Wed and Fri), Next; leave **Yes, add stretch days**, Next.
-    10. Press **Use this plan** on **Kettlebell, 3 days**, then **Later**.
-    11. Reload. Open You.
+    8. Type **72.5** in Body weight and press Enter (Enter is Done, on the last question).
+    9. Press **Later**.
+    10. Reload. Open You.
 - **Expected:**
-    1. Each question's heading takes focus as it shows, and "Question N of 11" counts up, "of 12" once the kettlebell's picked. Back, Next and Skip for now have the same bounding boxes on every question (they're fixed to the bottom). The week's question has no Next.
-    2. Every question starts with an answer picked (At home, 3 days, Mon, Wed and Fri, Yes). The plans for a fitness goal with a kettlebell, 3 days, are the 3-day ones, then Fitness, 4 days made 3 (**Fitness, 3 days**), starting with **Kettlebell, 3 days**. Used, "You're all set, Sam" takes focus, offering Kettlebell swing ladder (Wednesday's) with **Start now** and **Later**.
-    3. After Later, `/home` opens with "Good morning, Sam", the week planned (Edit plan, no Get started) and the Undo bar showing "You're all set, Sam. Change any of it on You, under Profile." with no Undo; the `setup` key is gone, and the settings have `kettlebellWeight` 16 and `bodyWeight` 72.5.
+    1. Each question's heading takes focus as it shows, and "Question N of 7" counts up, "of 8" once the kettlebell's picked. Back, Next and Skip for now have the same bounding boxes on every question (they're fixed to the bottom); the body weight's button is Done.
+    2. Every question starts with an answer picked (At home, Kilograms). After Done, "You're all set, Sam" takes focus, offering **Tabata** (the first workout of Fitness, 4 days, the best plan for a fitness goal with a kettlebell) with **Start Tabata now** and **Later**.
+    3. After Later, `/home` opens with "Good morning, Sam", nothing planned: Today suggests Tabata first, with Plan your week under the suggestions, and the Undo bar shows "You're all set, Sam. Change any of it on You, under Profile." with no Undo; the `setup` key is gone, and the settings have `kettlebellWeight` 16 and `bodyWeight` 72.5.
     4. After reload, Today opens again (not the setup). You → Profile shows Name "Sam", Sex Female, Training for Fitness, Sets a week per muscle 6 (from Fitness), Weight units kg, Body weight 72.5. The Exercises page has **Only what I have** on with "My equipment: 1 piece".
 
 ### REG-NAV-03 · Skipping the setup

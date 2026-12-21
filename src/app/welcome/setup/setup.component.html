@@ -2,17 +2,29 @@
     <div class="setup w-full max-w-md p-4">
         @if (checking()) {
             <p class="setup__checking" role="status">Getting your profile…</p>
-        } @else if (today(); as workout) {
-            <!-- The week's planned, with training today: start it now, or later from Today -->
+        } @else if (first(); as suggestion) {
+            <!-- Answered to the end: a first workout, to start now or later from Today -->
             <h2 #heading class="setup__question" tabindex="-1">
                 {{ allSet() }}
             </h2>
             <p class="setup__hint">
-                Your week is planned, and today's workout is {{ workout.title }}. Start it now, or
-                whenever you're ready from Today.
+                Here's a first workout, picked for your goal and kit. Start it now, or whenever
+                you're ready from Today, which suggests what to do next each time.
             </p>
+            <div class="setup__first">
+                <app-workout-watch [workout]="suggestion.workout" />
+                <div>
+                    <p class="setup__first-title">{{ suggestion.workout.title }}</p>
+                    <p class="setup__first-reason">{{ suggestion.reason }}</p>
+                </div>
+            </div>
             <div class="setup__ready">
-                <button type="button" class="btn-main" (click)="startNow(workout)">
+                <button
+                    type="button"
+                    class="btn-main"
+                    [attr.aria-label]="'Start ' + suggestion.workout.title + ' now'"
+                    (click)="startNow(suggestion.workout)"
+                >
                     Start now
                 </button>
                 <button type="button" class="btn-pill" (click)="later()">Later</button>
@@ -103,40 +115,6 @@
                     </form>
                 }
 
-                @case ('which-days') {
-                    <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
-                        Which days suit you?
-                    </h2>
-                    <p class="setup__hint" id="setup-days-hint">
-                        Days with rest between are picked to start with: change them to suit you.
-                        Pick at least {{ daysAWeek() }}, and your plan is spread across them.
-                    </p>
-                    <app-can-train-on labelledBy="setup-question" describedBy="setup-days-hint" />
-                    @if (daysProblem()) {
-                        <p class="setup__problem" role="alert">{{ daysProblem() }}</p>
-                    }
-                }
-
-                @case ('week') {
-                    <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
-                        Here's your week
-                    </h2>
-                    <p class="setup__hint">
-                        @if (plans().length > 1) {
-                            Picked for your answers, best first: swipe to compare.
-                        } @else {
-                            Picked for your answers.
-                        }
-                        Change any of it later on Plan.
-                    </p>
-                    <app-plans-for-you
-                        [plans]="plans()"
-                        [links]="false"
-                        [headingLevel]="3"
-                        (used)="usePlan($event)"
-                    />
-                }
-
                 @default {
                     <!-- A question of options, each a card -->
                     @if (choice(); as question) {
@@ -188,13 +166,10 @@
                         } @else {
                             <span></span>
                         }
-                        <!-- On the week, its plan's Use this plan is the way on; on the last
-                             question otherwise, it's Done, which goes on to Today -->
-                        @if (step() !== 'week') {
-                            <button type="button" class="btn-main btn-main--small" (click)="next()">
-                                {{ isLast() ? 'Done' : 'Next' }}
-                            </button>
-                        }
+                        <!-- On the last question, Done, which offers a first workout -->
+                        <button type="button" class="btn-main btn-main--small" (click)="next()">
+                            {{ isLast() ? 'Done' : 'Next' }}
+                        </button>
                     </div>
                     <button type="button" class="setup__skip" (click)="finish()">
                         Skip for now

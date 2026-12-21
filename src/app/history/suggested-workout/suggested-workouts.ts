@@ -8,7 +8,9 @@ import { nextPlannedDay, weekdayOf, WEEKDAYS } from '../../models/plan';
 import { isReadyMade, Workout } from '../../models/workout';
 import { canDoWorkoutWith } from '../../models/workout-filter';
 import { musclesWorked } from '../../models/workout-muscles';
+import { workoutsInOrder } from '../../models/built-in-plans';
 import { ExerciseStore } from '../../shared/state/exercise-store.service';
+import { ReadyMadePlans } from '../../shared/state/ready-made-plans.service';
 import { HistoryStore } from '../../shared/state/history-store.service';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
@@ -46,6 +48,7 @@ class SuggestedWorkouts {
     private readonly exercises = inject(ExerciseStore);
     private readonly workouts = inject(WorkoutStore);
     private readonly settings = inject(SettingsStore);
+    private readonly readyMadePlans = inject(ReadyMadePlans);
     private readonly thisWeek = injectThisWeek();
     constructor(private readonly options: SuggestionOptions) {}
 
@@ -108,15 +111,34 @@ class SuggestedWorkouts {
         });
     });
 
-    /** The workouts you can do with your equipment: all of them, with none picked yet. */
+    /**
+     * The workouts you can do with your equipment: all of them, with none picked yet. With
+     * nothing done yet, every one's as good for the muscles, so the order breaks the tie: your own
+     * first, then those of the ready-made plans for your goal and kit (PLN-7), the best plan's
+     * to start.
+     */
     private readonly doable = computed(() => {
         const kit = this.settings.myEquipment();
         const all = this.workouts.allWorkouts();
-        return kit.length === 0
-            ? all
-            : all.filter((workout) =>
-                  canDoWorkoutWith(workout, kit, (id) => this.exercises.byId(id))
-              );
+        const doable =
+            kit.length === 0
+                ? all
+                : all.filter((workout) =>
+                      canDoWorkoutWith(workout, kit, (id) => this.exercises.byId(id))
+                  );
+        if (this.history.entries().length) {
+            return doable;
+        }
+        const order = workoutsInOrder(this.readyMadePlans.forYou());
+        // Your own first, as you made them to do; then the ready-made, by the plans
+        const rank = (workout: Workout) => {
+            if (!isReadyMade(workout)) {
+                return -1;
+            }
+            const at = order.indexOf(workout.id);
+            return at < 0 ? order.length : at;
+        };
+        return [...doable].sort((a, b) => rank(a) - rank(b));
     });
 
     private readonly avoid = computed((): SuggestionAvoid | undefined => {

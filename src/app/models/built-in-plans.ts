@@ -172,26 +172,12 @@ export function trainingDays(plan: Pick<BuiltInPlan, 'days'>): number[] {
 }
 
 /**
- * A plan's next training from `weekday` (0 for Monday) on, round the week: the first workout
- * that isn't active rest, and its day; null if it has none.
+ * The ready-made workouts `plans` use, each once: the first plan's in the order of its week,
+ * then the next's. For a new user's suggestions (PRG-9), so with nothing done yet, the workouts
+ * of the plan that suits their goal and kit best come first.
  */
-export function nextTraining(
-    plan: Pick<BuiltInPlan, 'days'>,
-    weekday: number
-): { id: BuiltInWorkout['id']; day: number } | null {
-    const training = new Set(
-        planWorkouts(plan)
-            .filter((workout) => !isActiveRest(workout))
-            .map((workout) => workout.id)
-    );
-    for (let i = 0; i < 7; i++) {
-        const day = (weekday + i) % 7;
-        const id = plan.days[day].find((planned) => training.has(planned));
-        if (id) {
-            return { id, day };
-        }
-    }
-    return null;
+export function workoutsInOrder(plans: readonly Pick<BuiltInPlan, 'days'>[]): string[] {
+    return [...new Set(plans.flatMap((plan) => plan.days.flat()))];
 }
 
 /**

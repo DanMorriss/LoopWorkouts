@@ -1401,19 +1401,19 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
     5. The code is sent as 123456; Today opens with "Signed in as me@example.com." in the bar; `pull_records` then `push_records` are called, and the push includes Legs.
     6. "Signed in as me@example.com.", what syncs, and "Synced at <time>.", **Sign out** and **Delete account**.
 
-### REG-ACC-03 · Google, and links that come back with an error
+### REG-ACC-03 · Google and Apple, and links that come back with an error
 
 - **Stories:** SYN-7, SYN-3 · **Priority:** P2
 - **Preconditions:** `guest()`.
 - **Steps:**
-    1. Press **Continue with Google** with the authorize request aborted.
+    1. Press **Continue with Google**, then (on a new page) **Continue with Apple**, with the authorize request aborted.
     2. Open `/account#error=access_denied&error_description=cancelled`.
     3. Open `/home#error=access_denied&error_code=otp_expired` (landing on the wrong page; an old email's link).
 - **Expected:**
-    1. "Going to Google…", then the browser goes to the authorize URL; aborted, "Couldn't reach Google. Check your connection and try again."
+    1. "Going to Google…" (or "Going to Apple…"), then the browser goes to the authorize URL.
     2. "Signing in didn't finish. Try again, or sign in another way." above the buttons; the error is taken out of the address.
     3. It goes on to `/account` (`sendSignInToAccount()`) and shows the same message.
-- **Manual:** a real Google sign-in on the Vercel preview (TODO: CSP check on an iPhone).
+- **Manual:** a real Google and Apple sign-in on the Vercel preview, in Safari on an iPhone, and in the iPhone app.
 
 ### REG-ACC-04 · Signing in from the welcome screen, with and without a profile
 
@@ -1702,7 +1702,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Settings and profile      | REG-SET-01 – 04  | SET-1 – SET-7, ALM-3, PRG-8, BLD-7                                                                                                                     |
 | Your data and offline     | REG-DATA-01 – 06 | SYN-1, SYN-2, SYN-4, SYN-5, SYN-6, SYN-9, EXR-4                                                                                                        |
 | Calories                  | REG-CAL-01 – 03  | CAL-1, CAL-2, CAL-6                                                                                                                                    |
-| Account (stubbed)         | REG-ACC-01 – 07  | SYN-3, SYN-4, SYN-7 (Google only), SYN-8, SYN-10, NAV-3, NAV-4, SET-7                                                                                  |
+| Account (stubbed)         | REG-ACC-01 – 07  | SYN-3, SYN-4, SYN-7, SYN-8, SYN-10, NAV-3, NAV-4, SET-7                                                                                                |
 | Accessibility             | REG-A11Y-01 – 07 | A11Y-1, CTL-1, RUN-1, RUN-3, NAV-5, EXR-13                                                                                                             |
 | Gestures and dragging     | REG-GES-01 – 06  | NAV-1, NAV-6, CTL-2, LIB-2, LIB-3, BLD-5, BLD-12, PLN-1, PLN-6                                                                                         |
 
@@ -1752,7 +1752,6 @@ Tests per project (each runs on `phone` and `desktop`); some ids have more than 
 | BLD-2 (until stopped)                                       | Only in passing (REG-LIB-02's ∞ card). Its run never finishes, so its timing is a Vitest case (`workoutStateAt()`). Add an e2e test if until-stopped runs ever break end to end. |
 | ALM-2 (alarms with the phone locked)                        | Can't work on iPhone web (Known: Safari suspends audio when locked); nothing to automate. Manual on Android.                                                                     |
 | ALM-4 (choose the sound for each step)                      | Not built.                                                                                                                                                                       |
-| SYN-7, Apple                                                | The button is hidden until `'apple'` is in `SIGN_IN_PROVIDERS`. Add a case to REG-ACC-03 then.                                                                                   |
 | EXR-4 (carrying old data over)                              | Data migrations are pure and covered by `migrate.ts`'s Vitest specs; an e2e run would only repeat them.                                                                          |
 | EXR-5 ("Workouts", not "Timers")                            | Wording; covered by every test's labels, and `/timer` redirecting in REG-NAV-05.                                                                                                 |
 | Moving off loop-workouts.vercel.app (`AddressMove`)         | Depends on the page's host name; temporary, and due to be removed. Possible with a hosts mapping, but not worth it.                                                              |

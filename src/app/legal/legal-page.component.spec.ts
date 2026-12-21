@@ -48,7 +48,8 @@ describe('the Privacy notice and Terms of use', () => {
         expect(page.textContent).toContain('You can withdraw your consent at any time');
         expect(page.textContent).toContain('to have its use limited');
         expect(page.textContent).toContain("You don't have to give your email address");
-        expect(page.textContent).toContain('Last updated 13 December 2026');
+        expect(page.textContent).toContain('Last updated 21 December 2026');
+        expect(page.textContent).toContain('Signing in with Google or Apple, if you choose to.');
         expect(page.textContent).toContain("There are no backups of it, so once it's deleted");
         expect(page.querySelector('a[href="https://ico.org.uk/make-a-complaint/"]')).not.toBeNull();
         expect(page.textContent).toContain('Last updated');

@@ -5,6 +5,7 @@ import { SettingsStore } from '../shared/state/settings-store.service';
 import { FakeAudioContext, provideFakeAudioContext } from '../shared/testing/fake-audio-context';
 import { fakeReducedMotion } from '../shared/testing/fake-reduced-motion';
 import { SettingsComponent } from './settings.component';
+import { NATIVE_ALARMS } from '../shared/native/native-alarms';
 
 describe('SettingsComponent', () => {
     let fixture: ComponentFixture<SettingsComponent>;
@@ -296,6 +297,27 @@ describe('SettingsComponent', () => {
 
             expect(settings.keepScreenOn()).toBe(false);
             expect(isOn('screen')).toBe(false);
+        });
+
+        it('says the beeps keep going locked in the iPhone app', () => {
+            const player = {
+                schedule: async () => {},
+                cancel: async () => {},
+                play: async () => {},
+            };
+            TestBed.resetTestingModule();
+            TestBed.configureTestingModule({
+                providers: [
+                    provideFakeAudioContext(audio),
+                    { provide: NATIVE_ALARMS, useValue: player },
+                ],
+            });
+            supported(true);
+            create();
+
+            expect(fixture.nativeElement.textContent).toContain(
+                'So you can see the timer. The beeps keep going if the phone locks'
+            );
         });
 
         it("says so, and can't be turned on, where the browser can't keep the screen on", () => {

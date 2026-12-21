@@ -4,7 +4,9 @@ import { NATIVE_ALARMS } from './native-alarms';
 
 /**
  * Through Capacitor's own code, with the iPhone app's side faked as its shell sets it up: its
- * message handler on `window.webkit`, the plugin's header, and the call across.
+ * message handler on `window.webkit`, the plugin's header, and the call across. Capacitor keeps
+ * a plugin as first registered, so a test elsewhere that reaches the real player (rather than a
+ * fake NATIVE_ALARMS) without faking the app as here breaks this one.
  */
 describe('NATIVE_ALARMS in the iPhone app', () => {
     const calls: unknown[][] = [];

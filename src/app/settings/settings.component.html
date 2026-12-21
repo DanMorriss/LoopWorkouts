@@ -137,17 +137,13 @@
                 />
             </div>
 
-            <!-- Beeps stop when the phone locks, so by default it's kept awake mid-workout:
-                 next to Sound, as that's what it's for -->
+            <!-- On the web, beeps stop when the phone locks, so by default it's kept awake
+                 mid-workout: next to Sound, as that's what it's for -->
             <div class="setting">
                 <div class="setting__text">
                     <span class="setting__name" id="screen-label">Keep screen on</span>
                     <span class="setting__hint" id="screen-hint">
-                        {{
-                            keepAwake.supported
-                                ? 'So the beeps keep going: they stop if the phone locks'
-                                : "This browser can't keep the screen on, so the beeps stop if the phone locks"
-                        }}
+                        {{ screenHint }}
                     </span>
                 </div>
                 <app-toggle-switch

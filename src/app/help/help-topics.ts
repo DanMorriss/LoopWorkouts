@@ -1,3 +1,5 @@
+import { nativePlatform } from '../shared/native/native-app';
+
 /**
  * The Help page's questions and answers (NAV-7), in sections, most needed first. Each answer
  * is a few short paragraphs, using the app's own words for its buttons and pages, so it can
@@ -7,6 +9,9 @@
  * (`/help?q=<id>`), which the ? links beside the app's harder parts open; it never changes.
  * Keep these true to what the app does: change one in the same PR as the feature it explains.
  */
+/** In the iPhone app, which plays the alarms itself, so they go on with the phone locked (ALM-2). */
+const IN_IPHONE_APP = nativePlatform() === 'ios';
+
 export interface HelpTopic {
     id: string;
     question: string;
@@ -126,10 +131,15 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                     'alarm',
                 ],
                 question: 'Will the alarms play with my phone locked?',
-                answer: [
-                    'Not reliably: a locked phone can silence a website, iPhones especially. So while a workout runs, the screen is kept on (**Keep screen on**, in Settings).',
-                    'If it does lock, the timer still keeps the right time, and catches up as soon as you come back.',
-                ],
+                answer: IN_IPHONE_APP
+                    ? [
+                          'Yes: in this app the beeps and vibrations keep going with the phone locked, alongside your music.',
+                          'The screen is kept on while a workout runs, so you can see the timer. Turn **Keep screen on** off in Settings to let it lock.',
+                      ]
+                    : [
+                          'Not reliably: a locked phone can silence a website, iPhones especially. So while a workout runs, the screen is kept on (**Keep screen on**, in Settings).',
+                          'If it does lock, the timer still keeps the right time, and catches up as soon as you come back.',
+                      ],
             },
             {
                 id: 'sounds',

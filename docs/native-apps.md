@@ -8,7 +8,7 @@ The iPhone and Android apps are this web app in a native shell, with [Capacitor]
 - `ios/` is the Xcode project (Swift Package Manager, no CocoaPods) and `android/` the Android Studio one, both made by `cap add` and kept in git. The web app copied into them isn't (their `.gitignore`s).
 - `npm run native` builds the web app and copies it into both (`cap sync`). Then `npx cap open ios` (on a Mac, with Xcode) or `npx cap open android` (Android Studio) runs it on a phone or simulator. The Capacitor CLI needs Node 24, as `.nvmrc` says.
 - `src/app/shared/native/` is where the web and the apps differ: `isNativeApp()` (read from the bridge Capacitor's shell adds, so the web app doesn't load Capacitor to find out), and helpers that do the web's thing in a browser and the plugin's in the app. Plugins are loaded only when first used, so they're not in the web's first download. The plugins: `@capacitor/app`, `@capacitor/browser`, `@capacitor/filesystem`, `@capacitor/haptics` and `@capacitor/share`; after adding one, `npm run native` registers it in both projects.
-- Native changes so far, all in `ios/`: `audio` in `UIBackgroundModes` (`App/App/Info.plist`), and the audio session set to playback alongside other apps' music in `AppDelegate.swift`, for the alarms when locked (below).
+- Native changes so far, all in `ios/`: `audio` in `UIBackgroundModes` (`App/App/Info.plist`), the audio session set to playback alongside other apps' music in `AppDelegate.swift`, and the app's own alarm player (`App/App/AlarmPlayer.swift`, registered in `CapacitorView.swift`), for the alarms when locked (below).
 - The icon and splash screen are still Capacitor's placeholders.
 
 ## The iPhone app without Xcode
@@ -34,17 +34,23 @@ Set up once, by Dan (who joined the Apple Developer Program in December 2026):
 
 The app is built unsigned and signed as it's exported, so a capability that needs an entitlement, such as Sign in with Apple, will need the build signed too. `PrivacyInfo.xcprivacy` gives Apple the reason for each API it asks about: so far, file dates, for `@capacitor/filesystem`. Check a new plugin's README for its own. `ITSAppUsesNonExemptEncryption` in `Info.plist` says the app has no encryption of its own, only HTTPS.
 
-## The first test: alarms when locked (ALM-2)
+## Alarms when locked (ALM-2)
 
-The main reason for an app. On the web, an iPhone stops the alarms when it's locked by hand. In the app, with the `audio` background mode, iOS should keep the app running while its audio plays, so the same Web Audio alarms should keep sounding. On a real iPhone (a simulator doesn't lock the same way):
+The main reason for an app. On the web, an iPhone stops the alarms when it's locked.
 
-1. `npm run native`, then `npx cap open ios`, and run it on the phone from Xcode (a free Apple ID can sign it for a week).
-2. Start a workout of timed steps of 20 seconds or so, with Countdown beeps on, and lock the phone with its side button. Do the beeps carry on, on time, for a few minutes?
-3. Again with music playing in another app: does the music keep playing, with the beeps over it?
-4. Unlock: is the workout where it should be, and does Pause still stop the beeps?
-5. The same on an Android phone, from Android Studio.
+**The first try (2026-12-21, Dan's iPhone, TestFlight):** the app played the alarms with Web Audio, as the website does. With the screen dark, neither sound nor vibration came. Locked with the screen still lit, the vibrations came, but no sound. In the background with the phone unlocked, there was vibration and no sound. On coming back, the timer was right, but "Sound off · tap to turn on" showed. Spotify playing alongside made no difference. So iOS stops the WebView's sound, and soon its timers too, once the app's out of sight: the `audio` background mode only keeps an app running while the app itself is playing.
 
-If the beeps stop when locked, the fallback is a local notification with the alarm's sound for each one coming up (`@capacitor/local-notifications`), as in the [alarms](features/alarms.md) platform notes. Write down what happened there, and in `TODO.md`.
+**So the iPhone app plays them itself:** `AlarmService` hands each alarm, with its notes and vibration, to `AlarmPlayer.swift` (`NATIVE_ALARMS`, `src/app/shared/native/native-alarms.ts`), which plays each as it comes due. From the first booked to the last, it keeps playing silence between them, which keeps the app running locked. It makes the same triangle-wave beeps from the same notes, plays on silent and over other apps' music, and vibrates with `kSystemSoundID_Vibrate`. It's booked again whenever the page's alarms change (start, pause, Done, Skip, a setting), so a rep step or a wait for Start, which nothing after can be booked past, still needs the phone unlocked. A phone call or new headphones restart it. Android still uses Web Audio, untried.
+
+To try it, from TestFlight, with Sound, Countdown beeps and Vibration on, and Keep screen on off:
+
+1. A workout of timed steps (20 seconds of work, 10 of rest, for 5 minutes or so). Start it, lock the phone with the side button, and listen: do the beeps and vibrations carry on, on time, to the finish?
+2. Again, letting the screen lock itself.
+3. Again with music in another app: does it keep playing, with the beeps over it?
+4. Unlock mid-workout: is it on the right step, with no "Sound off"? Does Pause stop the beeps, and Resume start them again?
+5. Mid-workout, go to another app for a minute: do the beeps carry on?
+
+If they work, Help's Will the alarms play with my phone locked?, and Keep screen on's hint in Settings, can say so for the iPhone app. If not, the fallback is a local notification for each alarm (`@capacitor/local-notifications`), as in the [alarms](features/alarms.md) platform notes.
 
 ## Before the stores
 

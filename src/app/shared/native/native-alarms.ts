@@ -39,15 +39,17 @@ export const NATIVE_ALARMS = new InjectionToken<NativeAlarms | null>('NATIVE_ALA
         if (nativePlatform() !== 'ios') {
             return null;
         }
-        let plugin: Promise<AlarmPlayerPlugin> | undefined;
-        const player = () =>
-            (plugin ??= import('@capacitor/core').then(({ registerPlugin }) =>
-                registerPlugin<AlarmPlayerPlugin>('AlarmPlayer')
-            ));
+        // Kept in an object: Capacitor's plugin answers to any name, then() included, so a
+        // promise of the plugin itself would wait on it as if it were a promise, for ever
+        let plugin: Promise<{ player: AlarmPlayerPlugin }> | undefined;
+        const loaded = () =>
+            (plugin ??= import('@capacitor/core').then(({ registerPlugin }) => ({
+                player: registerPlugin<AlarmPlayerPlugin>('AlarmPlayer'),
+            })));
         return {
-            schedule: async (alarms) => (await player()).schedule({ alarms }),
-            cancel: async () => (await player()).cancel(),
-            play: async (alarm) => (await player()).play({ alarm }),
+            schedule: async (alarms) => (await loaded()).player.schedule({ alarms }),
+            cancel: async () => (await loaded()).player.cancel(),
+            play: async (alarm) => (await loaded()).player.play({ alarm }),
         };
     },
 });

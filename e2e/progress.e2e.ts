@@ -400,7 +400,7 @@ test.describe('stretches on Today', () => {
         { tag: '@p2' },
         async ({ app, page }) => {
             await app.goto('/home');
-            const card = page.getByRole('region', { name: "After today's training" });
+            const card = page.getByRole('region', { name: "You've trained today" });
             await expect(card.getByRole('group', { name: /^Suggestion 1 of/ })).toContainText(
                 'Stretch what you worked'
             );

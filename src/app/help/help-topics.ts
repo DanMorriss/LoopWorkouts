@@ -162,7 +162,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 question: "What's a ready-made plan?",
                 answer: [
                     'A week of ready-made workouts, the same every week, such as 3-day beginner gym or Fitness, 4 days.',
-                    '**Use this plan** puts its ready-made workouts on their days, as they are. Find the plans on Today, or on the Plan page under **Ready-made plans**.',
+                    '**Use this plan** puts its ready-made workouts on their days, as they are. Find them on the Plan page (**Plan your week** on Today, with nothing planned), under **Ready-made plans**.',
                 ],
                 link: { label: 'See the ready-made plans', url: '/ready-made-plans' },
             },
@@ -187,7 +187,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'own-plan',
                 question: 'How do I plan my own week?',
                 answer: [
-                    'On Today, press **Edit plan** (or **Make your own plan**). Press **Add a workout** on a day and pick one; take one off with its ✕.',
+                    'On Today, press **Edit plan** (or **Plan your week**, under the suggestions, with nothing planned). Press **Add a workout** on a day and pick one; take one off with its ✕.',
                     'The list has your workouts, then the ready-made ones. Need another? Make a new workout, at the top of the list, opens Create; once saved, it goes on that day and you come back to the plan.',
                     'Or plan a workout from Workouts: **Add to plan**, in its options (⋮) or on its page, picks as many days as you like at once.',
                 ],
@@ -485,7 +485,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'where-plan',
                 question: 'The plan',
                 answer: [
-                    "On Today: press **Edit plan**, or **Make your own plan** if nothing's planned yet.",
+                    "On Today: press **Edit plan**, or **Plan your week** under the suggestions if nothing's planned yet.",
                 ],
                 link: { label: 'Open the plan', url: '/plan' },
             },

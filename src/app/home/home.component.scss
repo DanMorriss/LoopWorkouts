@@ -1,4 +1,5 @@
 @use 'type' as *;
+@use 'interaction' as *;
 
 .home {
     display: flex;
@@ -21,4 +22,18 @@
 // A card that has nothing to show leaves no gap
 .home__card:empty {
     display: none;
+}
+
+// The way to a weekly plan, for those who'd like one: a line under the cards, not a card
+.home__plan {
+    @include small-type(0.9rem);
+    margin: 0;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.home__plan-link {
+    @include text-link;
+    @include hit-area(0.75rem);
+    font-weight: 600;
 }

@@ -8,7 +8,6 @@ import { PlanStore } from '../shared/state/plan-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
 import { WorkoutStore } from '../shared/state/workout-store.service';
 import { greetingFor, HomeComponent } from './home.component';
-import { TourService } from '../tour/tour.service';
 import { asOneGroup } from '../models/workout';
 import { markFor } from '../shared/components/week-days/week-view';
 import { PlannedStatus } from '../models/plan';
@@ -16,14 +15,6 @@ import { STRETCH_ROUTINE_ID } from '../models/built-in-stretches';
 
 const NOW = new Date(2026, 9, 18, 12, 0).getTime();
 const HOUR = 60 * 60 * 1000;
-/** The ready-made plans for Fitness with a kettlebell, best first. */
-const PLANS_FOR_KETTLEBELL = [
-    'Fitness, 4 days',
-    'Kettlebell, 3 days',
-    'Kettlebell AMRAPs, 4 days',
-    'No equipment, 3 days',
-];
-
 const squat: LoggedSet = {
     round: 0,
     step: 0,
@@ -67,6 +58,8 @@ describe('HomeComponent', () => {
         fixture?.destroy();
         vi.useRealTimers();
         localStorage.clear();
+        // A ready-made workout started is kept for the tab, and would be restored in later tests
+        sessionStorage.clear();
     });
 
     function create() {
@@ -108,200 +101,78 @@ describe('HomeComponent', () => {
         ]);
     });
 
-    /**
-     * Presses Use this plan, and waits for the card to change into the week: it's made inside
-     * a view transition, so the card can grow or shrink into it (morphHome).
-     */
-    async function useThePlan() {
-        // Its workouts are ready-made ones, which load on demand
-        await TestBed.inject(WorkoutStore).loadReadyMade();
-        const start = vi.spyOn(document, 'startViewTransition');
-        (element().querySelector('.plan-card__use') as HTMLButtonElement).click();
-        expect(document.documentElement.classList).toContain('home-morphing');
-        await start.mock.results[0].value.updateCallbackDone;
-        fixture.detectChanges();
-        await fixture.whenStable();
-        start.mockRestore();
-    }
-
-    describe('getting started, with no workouts (NAV-6, PLN-7)', () => {
-        it('offers the tour beside its label, until it is taken (NAV-8)', () => {
-            create();
-            const offer = () =>
-                element().querySelector<HTMLButtonElement>('app-get-started .start__tour');
-            expect(offer()!.textContent!.trim()).toBe('New here? Take the tourchevron_right');
-            // Not as a card of its own as well
-            expect(element().querySelector('app-tour-offer')).toBeNull();
-
-            offer()!.click();
-            fixture.detectChanges();
-            expect(TestBed.inject(TourService).stop()).toBe(0);
-            expect(offer()).toBeNull();
-        });
-
-        it('shows no logo, and offers a ready-made week for your goal and equipment', () => {
-            TestBed.inject(SettingsStore).update({
-                trainingGoal: 'fitness',
-                myEquipment: ['kettlebell'],
-            });
+    describe('what to do next, with no plan (NAV-2, PRG-9)', () => {
+        it('suggests ready-made workouts to a new user, each saying what it is, to swipe between', async () => {
+            await TestBed.inject(WorkoutStore).loadReadyMade();
             create();
 
-            expect(element().querySelector('app-loop-logo')).toBeNull();
-            expect(text('.start__label')).toEqual(['Get started']);
-            expect(text('.start__lead')).toEqual([
-                'Start with a week of workouts, planned for you. Here are some for your goal and equipment, best first:',
-            ]);
-            // Each your kit allows, to swipe between, the one for your goal first
-            expect(text('.plan-card__title')).toEqual(PLANS_FOR_KETTLEBELL);
-            const first = element().querySelector('app-plan-card')!;
-            const inFirst = (selector: string) =>
-                [...first.querySelectorAll(selector)].map((el) =>
-                    el.textContent!.replace(/\s+/g, ' ').trim()
-                );
-            expect(inFirst('.plan-card__workout-name')).toEqual([
-                'Tabata',
-                'Kettlebell AMRAP',
-                '20-minute AMRAP',
-                'Cardio intervals',
-            ]);
-            expect(inFirst('.plan-card__workout-days')).toEqual(['Mon', 'Tue', 'Thu', 'Sat']);
-            expect(inFirst('.plan-card__count')).toEqual(['4 days a week']);
-            expect(inFirst('.plan-card__rest-count')).toEqual(['Plus 2 days of active rest']);
-            // which the week shows once it's used
-            expect(inFirst('.plan-card__rest-label')).toEqual([]);
-            expect(element().querySelector('.plan-card__use')!.classList).toContain('btn-main');
-            for (const link of element().querySelectorAll('.plans__actions a')) {
-                expect(link.classList).toContain('btn-pill');
-            }
+            // The tour's offered first, then what to do (NAV-8)
+            expect(text('.offer__title')).toEqual(['New here? Take a 1-minute tour']);
+            expect(text('.suggestion__label')).toEqual(['Suggested next workout']);
+            expect(text('.suggestion__title')).toHaveLength(3);
+            expect(text('.suggestion__title')[0]).toBe('Bodyweight basics');
+            expect(text('.suggestion__reason')[0]).toBe(
+                'A full-body circuit to start with: legs, push, glutes and core, three times.'
+            );
             expect(
-                [...element().querySelectorAll('.plans__actions a')].map((link) => [
-                    link.textContent!.trim(),
-                    link.getAttribute('href'),
-                ])
-            ).toEqual([
-                ['All plans', '/ready-made-plans'],
-                ['Make your own plan', '/plan'],
-            ]);
+                [...element().querySelectorAll('app-suggested-workout .carousel__dot')].length
+            ).toBe(3);
+            expect(element().querySelector('.suggestion .btn-main')).not.toBeNull();
+            // No week, nor plans pressed on anyone
             expect(element().querySelector('app-week-strip')).toBeNull();
-            // It asks one thing: its days to move about, and its active rest to leave out, are
-            // on All plans
-            expect(first.querySelector('.plan-card__week')).toBeNull();
-            expect(first.querySelector('app-toggle-switch')).toBeNull();
-        });
+            expect(element().querySelector('app-plan-card')).toBeNull();
 
-        it('is planning your week, not getting started, once a workout has been done', () => {
-            TestBed.inject(HistoryStore).record(yesterday);
-            create();
-
-            expect(text('.start__label')).toEqual(['Plan your week']);
-            expect(text('.start__lead')).toEqual([
-                "A week of workouts, planned for you. Here's one that needs no equipment:",
-            ]);
-        });
-
-        it('offers a workout to try first, from the best plan, started there and then', async () => {
-            await TestBed.inject(WorkoutStore).loadReadyMade();
-            TestBed.inject(SettingsStore).update({ myEquipment: ['kettlebell'] });
-            create();
-            const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-
-            // NOW is a Sunday, with nothing on it in Kettlebell, 3 days: its first training
-            expect(text('.start__try-lead')).toEqual(['Not ready for a week? Try one first:']);
-            expect(text('.start__try-name')).toEqual(['Kettlebell full body']);
-            element().querySelector<HTMLButtonElement>('.start__try-start')!.click();
-
-            expect(TestBed.inject(WorkoutStore).activeWorkout()?.id).toBe(
-                'builtin:kettlebell-full-body'
-            );
-            expect(navigate).toHaveBeenCalledWith(['/workout']);
-        });
-
-        it('offers no workout to try once one has been done', async () => {
-            await TestBed.inject(WorkoutStore).loadReadyMade();
-            TestBed.inject(HistoryStore).record(yesterday);
-            create();
-
-            expect(element().querySelector('.start__try')).toBeNull();
-        });
-
-        it('has a dot for each plan, which shows it, and marks the one shown', async () => {
-            TestBed.inject(SettingsStore).update({
-                trainingGoal: 'fitness',
-                myEquipment: ['kettlebell'],
-            });
-            create();
-            document.body.appendChild(element());
-
-            const dots = () => [
-                ...element().querySelectorAll<HTMLButtonElement>('app-get-started .carousel__dot'),
-            ];
-            expect(dots().map((dot) => dot.getAttribute('aria-label'))).toEqual(
-                PLANS_FOR_KETTLEBELL.map(
-                    (_, i) => `Plan ${i + 1} of ${PLANS_FOR_KETTLEBELL.length}`
-                )
-            );
-            expect(dots().map((dot) => dot.getAttribute('aria-current'))).toEqual(
-                PLANS_FOR_KETTLEBELL.map((_, i) => (i === 0 ? 'true' : null))
-            );
-            // Over the slides, as they're too tall for dots under them to be seen, and above All
-            // plans and Make your own plan
-            const firstSlide = element().querySelector('app-get-started .carousel__slide')!;
-            expect(
-                dots()[0].compareDocumentPosition(firstSlide) & Node.DOCUMENT_POSITION_FOLLOWING
-            ).toBeTruthy();
-            const actions = element().querySelector('.plans__actions')!;
-            expect(
-                dots()[0].compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING
-            ).toBeTruthy();
-
-            dots()[1].click();
-            fixture.detectChanges();
-            expect(dots()[1].getAttribute('aria-current')).toBe('true');
-            const track = element().querySelector<HTMLElement>('app-get-started .carousel__track')!;
-            const second = element().querySelectorAll<HTMLElement>('.carousel__slide')[1];
-            await vi.waitFor(() => expect(track.scrollLeft).toBe(second.offsetLeft));
-            element().remove();
-        });
-
-        it('only offers plans for your equipment, with none picked those needing none', () => {
-            create();
-
-            expect(text('.plan-card__title')).toEqual(['No equipment, 3 days']);
-            // Not "for your goal and equipment", with no equipment given
-            expect(text('.start__lead')).toEqual([
-                "Start with a week of workouts, planned for you. Here's one that needs no equipment:",
-            ]);
-            // One alone: no dots
-            expect(element().querySelector('app-get-started .carousel__dot')).toBeNull();
-        });
-
-        it('uses it in one tap: the week planned with its workouts, with Undo', async () => {
-            create();
-            // On the page, so focus can move
-            document.body.appendChild(element());
-            expect(text('.plan-card__title')).toEqual(['No equipment, 3 days']);
-            await useThePlan();
-
-            // Its ready-made workouts are planned as they are, not copied
-            expect(TestBed.inject(WorkoutStore).workouts()).toEqual([]);
-            expect(TestBed.inject(PlanStore).plan().days.flat()).toContain(
+            const router = TestBed.inject(Router);
+            vi.spyOn(router, 'navigate').mockResolvedValue(true);
+            element()
+                .querySelector<HTMLButtonElement>('[aria-label="Start Bodyweight basics"]')!
+                .click();
+            expect(TestBed.inject(ActiveRunService).workout()?.id).toBe(
                 'builtin:bodyweight-basics'
             );
-            expect(TestBed.inject(UndoService).offer()?.message).toBe(
-                'Your week is planned: No equipment, 3 days'
-            );
-            expect(element().querySelector('app-get-started')).toBeNull();
-            expect(element().querySelector('app-week-days')).not.toBeNull();
-            // Used on a Sunday, its Mon, Wed and Fri have gone by: it starts next week
-            expect(text('.week__so-far')).toEqual(['Your plan starts next week']);
-            expect(document.activeElement).toBe(element().querySelector('.week__edit'));
+        });
 
-            TestBed.inject(UndoService).undo();
-            fixture.detectChanges();
-            expect(TestBed.inject(WorkoutStore).workouts()).toEqual([]);
-            expect(TestBed.inject(PlanStore).hasPlan()).toBe(false);
-            expect(element().querySelector('app-get-started')).not.toBeNull();
-            element().remove();
+        it('offers a weekly plan as a quiet link, until there is one', () => {
+            create();
+
+            const link = element().querySelector<HTMLAnchorElement>('.home__plan-link')!;
+            expect(text('.home__plan')).toEqual(['Rather follow a set week? Plan your week']);
+            expect(link.getAttribute('href')).toBe('/plan');
+            fixture.destroy();
+
+            const legs = TestBed.inject(WorkoutStore).addWorkout({
+                title: 'Legs',
+                repeats: 1,
+                blocks: asOneGroup([{ kind: 'reps', reps: 5, name: 'Back squat' }]),
+            });
+            TestBed.inject(PlanStore).add(2, legs.id);
+            create();
+            expect(element().querySelector('.home__plan')).toBeNull();
+            expect(element().querySelector('app-week-strip')).not.toBeNull();
+        });
+
+        it('says rest is part of it once you have trained today, and offers more, not presses it', () => {
+            TestBed.inject(WorkoutStore).addWorkout({
+                title: 'Push',
+                repeats: 3,
+                blocks: asOneGroup([
+                    {
+                        kind: 'reps',
+                        reps: 5,
+                        name: 'Bench press',
+                        exerciseId: 'builtin:bench-press',
+                    },
+                ]),
+            });
+            // Done today, with no sets to stretch for
+            TestBed.inject(HistoryStore).record({ ...entry, sets: [] });
+            create();
+
+            expect(text('.suggestion__label')).toEqual(["You've trained today"]);
+            expect(text('.suggestion__reason')[0]).toBe('Rest is part of it. Up for more?');
+            expect(text('.suggestion__title')).toEqual(['Push']);
+            expect(element().querySelector('.suggestion .btn-main')).toBeNull();
+            expect(element().querySelector('.suggestion .btn-pill')).not.toBeNull();
         });
     });
 
@@ -354,7 +225,6 @@ describe('HomeComponent', () => {
         expect(text('.suggestion__reason')).toEqual([
             "It works your Chest, which you haven't trained in the last 7 days.",
         ]);
-        expect(element().querySelector('app-get-started')).toBeNull();
 
         const router = TestBed.inject(Router);
         vi.spyOn(router, 'navigate').mockResolvedValue(true);
@@ -427,64 +297,15 @@ describe('HomeComponent', () => {
                 today: day.getAttribute('aria-current') === 'date',
             }));
 
-        it("isn't there before there's a workout to plan", () => {
+        it("isn't there with nothing planned", () => {
+            TestBed.inject(WorkoutStore).addWorkout({
+                title: 'Legs',
+                repeats: 1,
+                blocks: asOneGroup([{ kind: 'reps', reps: 5, name: 'Back squat' }]),
+            });
             create();
 
             expect(element().querySelector('app-week-strip')).toBeNull();
-        });
-
-        it('with nothing planned, offers the ready-made weeks, more plans, or planning your own', () => {
-            TestBed.inject(SettingsStore).update({
-                trainingGoal: 'fitness',
-                myEquipment: ['kettlebell'],
-            });
-            addWorkout('Legs');
-            create();
-
-            expect(text('.week__label')).toEqual(['This week']);
-            expect(text('.week__empty')).toEqual([
-                "Nothing planned yet. Here are some weeks of ready-made workouts for your goal and equipment, best first, or plan your own and Today shows what's due each day.",
-            ]);
-            // Each your kit allows, to swipe between, as on Get started
-            expect(text('app-week-strip .plan-card__title')).toEqual(PLANS_FOR_KETTLEBELL);
-            expect(element().querySelectorAll('app-week-strip .carousel__dot').length).toBe(
-                PLANS_FOR_KETTLEBELL.length
-            );
-            expect(element().querySelector('.plan-card__use')!.classList).toContain('btn-main');
-            expect(
-                [...element().querySelectorAll('.plans__actions a')].map((link) => [
-                    link.textContent!.trim(),
-                    link.getAttribute('href'),
-                    link.classList.contains('btn-pill'),
-                ])
-            ).toEqual([
-                ['All plans', '/ready-made-plans', true],
-                ['Make your own plan', '/plan', true],
-            ]);
-            expect(element().querySelector('app-week-days')).toBeNull();
-        });
-
-        it('uses the ready-made week in one tap, alongside your workouts, with Undo', async () => {
-            const legs = addWorkout('Legs');
-            create();
-            document.body.appendChild(element());
-            expect(text('.plan-card__title')).toEqual(['No equipment, 3 days']);
-            await useThePlan();
-
-            expect(TestBed.inject(WorkoutStore).workouts()).toEqual([legs]);
-            expect(TestBed.inject(PlanStore).plan().days.flat()).toContain(
-                'builtin:bodyweight-basics'
-            );
-            expect(TestBed.inject(UndoService).offer()?.message).toBe(
-                'Your week is planned: No equipment, 3 days'
-            );
-            expect(element().querySelector('app-week-days')).not.toBeNull();
-            expect(document.activeElement).toBe(element().querySelector('.week__edit'));
-
-            TestBed.inject(UndoService).undo();
-            fixture.detectChanges();
-            expect(TestBed.inject(WorkoutStore).workouts()).toEqual([legs]);
-            expect(element().querySelector('app-week-days')).toBeNull();
         });
 
         describe('on a day with nothing planned', () => {
@@ -975,7 +796,7 @@ describe('HomeComponent', () => {
             expect(tab('Sunday, today').querySelector('.week-day__badge--done')).not.toBeNull();
             // With a week planned, the week says what's next, not a suggestion: only the
             // stretches for what was done (PRG-16)
-            expect(text('.suggestion__label')).toEqual(["After today's training"]);
+            expect(text('.suggestion__label')).toEqual(["You've trained today"]);
             expect(text('.suggestion__title')).toEqual(['Stretch what you worked']);
         });
 
@@ -996,10 +817,13 @@ describe('HomeComponent', () => {
             history.record(entry);
             create();
 
-            // The stretches, then the workouts to swipe to
-            expect(text('.suggestion__label')).toEqual(["After today's training"]);
+            // That resting's fine, then the stretches, then the workouts to swipe to
+            expect(text('.suggestion__label')).toEqual(["You've trained today"]);
             expect(text('.suggestion__title')).toEqual(['Stretch what you worked', 'Push']);
-            expect(text('.suggestion__reason')[0]).toMatch(
+            expect(text('.suggestion__reason')[0]).toBe(
+                "Rest is part of it. Swipe if you're up for more."
+            );
+            expect(text('.suggestion__reason')[1]).toMatch(
                 /^About \d+ min for your .*Quads.*, each held 30 seconds\.$/
             );
             expect(
@@ -1014,7 +838,7 @@ describe('HomeComponent', () => {
             expect(TestBed.inject(ActiveRunService).workout()?.id).toBe(STRETCH_ROUTINE_ID);
             expect(router.navigate).toHaveBeenCalledWith(['/workout']);
 
-            // Stretched since: just the workout again
+            // Stretched since: just the workout again, offered
             history.record({
                 ...entry,
                 id: 'run-2',
@@ -1031,7 +855,8 @@ describe('HomeComponent', () => {
                 ],
             });
             fixture.detectChanges();
-            expect(text('.suggestion__label')).toEqual(['Suggested next workout']);
+            expect(text('.suggestion__label')).toEqual(["You've trained today"]);
+            expect(text('.suggestion__reason')[0]).toBe('Rest is part of it. Up for more?');
             expect(text('.suggestion__title')).toEqual(['Push']);
         });
 

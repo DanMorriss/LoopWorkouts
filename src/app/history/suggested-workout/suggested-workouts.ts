@@ -5,7 +5,7 @@ import { MUSCLE_LABELS } from '../../models/exercise';
 import { inLastSevenDays } from '../../models/history';
 import { setsByMuscle, SuggestionAvoid, suggestNextWorkouts } from '../../models/muscle-balance';
 import { nextPlannedDay, weekdayOf, WEEKDAYS } from '../../models/plan';
-import { Workout } from '../../models/workout';
+import { isReadyMade, Workout } from '../../models/workout';
 import { canDoWorkoutWith } from '../../models/workout-filter';
 import { musclesWorked } from '../../models/workout-muscles';
 import { ExerciseStore } from '../../shared/state/exercise-store.service';
@@ -27,7 +27,8 @@ export interface WorkoutSuggestion {
  * The workouts to suggest next (PRG-9), best first, up to `most`, each with why: for the
  * muscles furthest short of their aims in the last seven days, that you've the equipment
  * for. On a rest day in a planned week (`restDay`), steering clear of the next planned
- * workout and most of its muscles, and saying which it leaves fresh. Call it in an injection
+ * workout and most of its muscles, and saying which it leaves fresh. With nothing done yet,
+ * a ready-made workout says what it is instead, as no muscle's been trained. Call it in an injection
  * context; `now` is when the page opened.
  */
 export function injectSuggestedWorkouts(options: SuggestionOptions): Signal<WorkoutSuggestion[]> {
@@ -90,6 +91,10 @@ class SuggestedWorkouts {
             this.avoid(),
             this.options.most()
         ).map((suggested) => {
+            // With nothing done yet, every muscle's untrained, so what the workout is says more
+            if (!this.history.entries().length && isReadyMade(suggested.workout)) {
+                return { workout: suggested.workout, reason: suggested.workout.description };
+            }
             const muscles = suggested.muscles.slice(0, 3);
             const untrained = muscles.every((muscle) => !this.weekSets().get(muscle));
             const labels = muscles.map((muscle) => MUSCLE_LABELS[muscle]);

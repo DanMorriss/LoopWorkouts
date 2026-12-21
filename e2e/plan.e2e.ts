@@ -26,37 +26,41 @@ async function show(page: Page, name: string) {
 
 test.describe('a new guest', () => {
     test(
-        'REG-PLAN-01 Get started: use a ready-made week, then Undo',
+        'REG-PLAN-01 Today suggests workouts; Plan your week offers a ready-made week, with Undo',
         { tag: '@p1' },
         async ({ app, page }) => {
             await app.goto('/home');
-            const getStarted = page.getByRole('region', { name: 'Get started' });
+            // Ready-made workouts to start, and no week pressed on anyone
+            const suggested = page.getByRole('region', { name: 'Suggested next workout' });
+            await expect(
+                suggested.getByRole('button', { name: 'Start Bodyweight basics' })
+            ).toBeVisible();
             await expect(page.getByRole('region', { name: 'This week' })).toHaveCount(0);
-            await expect(getStarted.getByRole('article')).toHaveAccessibleName(
-                'No equipment, 3 days'
-            );
-            await expect(
-                getStarted.getByRole('link', { name: 'Bodyweight basics : Mon' })
-            ).toBeVisible();
-            // Three days of training, and two of active rest, which are optional
-            await expect(getStarted.getByRole('article')).toContainText('3 days a week');
-            await expect(getStarted.getByRole('article')).toContainText(
-                'Plus 2 days of active rest'
-            );
-            await expect(getStarted.getByRole('link', { name: 'All plans' })).toBeVisible();
-            await expect(
-                getStarted.getByRole('link', { name: 'Make your own plan' })
-            ).toBeVisible();
-            // Or a workout to try first: the plan's for today, a Wednesday
-            await expect(getStarted).toContainText('Not ready for a week? Try one first:');
-            await expect(
-                getStarted.getByRole('button', { name: 'Start Cardio intervals' })
-            ).toBeVisible();
 
-            await getStarted.getByRole('button', { name: 'Use No equipment, 3 days' }).click();
+            await page.getByRole('link', { name: 'Plan your week' }).click();
+            await expect(page).toHaveURL('/plan');
+            const start = page.getByRole('region', { name: 'Start with a ready-made week' });
+            const card = start.getByRole('article').first();
+            await expect(card).toHaveAccessibleName('No equipment, 3 days');
+            await expect(card.getByRole('link', { name: 'Bodyweight basics : Mon' })).toBeVisible();
+            // Three days of training, and two of active rest, which are optional
+            await expect(card).toContainText('3 days a week');
+            await expect(card).toContainText('Plus 2 days of active rest');
+            await expect(start.getByRole('link', { name: 'All plans' })).toBeVisible();
+
+            const use = start.getByRole('button', { name: 'Use No equipment, 3 days' });
+            await use.click();
+            await expect(app.undoBar).toContainText('Your week is planned: No equipment, 3 days');
+            // The ready-made workouts are planned as they are, not copied into my own
+            expect(await app.stored('workouts')).toBeNull();
+            await app.undo.click();
+            await expect(start).toBeVisible();
+            const plan = await app.stored<{ days: string[][] }>('week-plan');
+            expect(plan?.days.flat()).toEqual([]);
+
+            await use.click();
+            await app.backLink('Today').click();
             const week = page.getByRole('region', { name: 'This week' });
-            await expect(week).toBeVisible();
-            await expect(getStarted).toHaveCount(0);
             // Planned today, a Wednesday, so Monday's counts from next week (PLN-3)
             await expect(week.getByRole('tab')).toContainText([
                 'Monday: Bodyweight basics, from next week',
@@ -67,34 +71,14 @@ test.describe('a new guest', () => {
                 'Saturday: Full-body stretch, active rest, to come',
                 'Sunday: nothing planned',
             ]);
-            // Today's picked, with its workout to start
-            await expect(week.getByRole('tab', { selected: true })).toContainText(
-                'Wednesday, today'
-            );
             await expect(
                 week.getByRole('button', { name: 'Start Cardio intervals' })
             ).toBeVisible();
-            await expect(app.undoBar).toContainText('Your week is planned: No equipment, 3 days');
-            // The ready-made workouts are planned as they are, not copied into my own
-            expect(await app.stored('workouts')).toBeNull();
-
-            await app.undo.click();
-            await expect(getStarted).toBeVisible();
-            await expect(week).toHaveCount(0);
-            const plan = await app.stored<{ days: string[][] }>('week-plan');
-            expect(plan?.days.flat()).toEqual([]);
-        }
-    );
-});
-
-test.describe('a new guest, focus', () => {
-    test(
-        'REG-PLAN-01 focus moves to Edit plan once a plan is used',
-        { tag: '@p1' },
-        async ({ app, page }) => {
-            await app.goto('/home');
-            await page.getByRole('button', { name: 'Use No equipment, 3 days' }).click();
-            await expect(page.getByRole('link', { name: 'Edit plan' })).toBeFocused();
+            // With a week planned, it says what's next, so no suggestions nor link to plan
+            await expect(page.getByRole('region', { name: 'Suggested next workout' })).toHaveCount(
+                0
+            );
+            await expect(page.getByRole('link', { name: 'Plan your week' })).toHaveCount(0);
         }
     );
 });
@@ -104,12 +88,9 @@ test.describe('planning by hand', () => {
 
     test('REG-PLAN-02 plan the week by hand', { tag: '@p1' }, async ({ app, page }) => {
         await app.goto('/home');
-        const week = page.getByRole('region', { name: 'This week' });
-        await expect(week).toContainText('Nothing planned yet.');
-        await expect(week.getByRole('button', { name: /^Use / })).toBeVisible();
-        await expect(week.getByRole('link', { name: 'All plans' })).toBeVisible();
+        await expect(page.getByRole('region', { name: 'This week' })).toHaveCount(0);
 
-        await week.getByRole('link', { name: 'Make your own plan' }).click();
+        await page.getByRole('link', { name: 'Plan your week' }).click();
         await expect(page).toHaveURL('/plan');
         await expect(app.heading('Plan')).toBeVisible();
         await expect(app.backLink('Today')).toBeVisible();
@@ -383,10 +364,10 @@ test.describe('the ready-made plans', () => {
         "REG-PLAN-05 the ready-made plans page, and a plan's workouts",
         { tag: '@p2' },
         async ({ app, page }) => {
-            await app.goto('/home');
+            await app.goto('/plan');
             await page.getByRole('link', { name: 'All plans' }).click();
-            await expect(page).toHaveURL('/ready-made-plans');
-            await expect(app.backLink('Today')).toBeVisible();
+            await expect(page).toHaveURL('/ready-made-plans?from=plan');
+            await expect(app.backLink('Plan')).toBeVisible();
             await expect(app.tab('Today')).toHaveAttribute('aria-current', 'true');
             const plans = page.getByRole('main').getByRole('article');
             await expect(plans.first()).toHaveAccessibleName('Fitness, 4 days');
@@ -408,7 +389,7 @@ test.describe('the ready-made plans', () => {
 
             // Back to the plans, with focus on the link it came from
             await app.backLink(/Plans$/).click();
-            await expect(page).toHaveURL('/ready-made-plans');
+            await expect(page).toHaveURL('/ready-made-plans?from=plan');
             await expect(tabata).toBeFocused();
         }
     );

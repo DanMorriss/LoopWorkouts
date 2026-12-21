@@ -4,6 +4,7 @@ import {
     ROUTINE_HOLD_SECONDS,
     setsToStretchToday,
     stretchOffer,
+    trainedToday,
 } from '../../models/stretch-routine';
 import {
     CarouselComponent,
@@ -24,7 +25,8 @@ let nextId = 0;
  *
  * On Today (`stretchToday`), after training today, stretches for what it worked come first
  * (PRG-16), until they're done; on a planned day, where the plan says what's next
- * (`suggestWorkouts` off), they're all it shows.
+ * (`suggestWorkouts` off), they're all it shows. Once you've trained today, it says rest is
+ * part of it, and the workouts are offered, not pressed: Up for more?
  *
  * On a rest day in a planned week (`restDay`), it's offered, not pressed: resting is fine too.
  * It steers clear of the workout planned next this week and of most of its main muscles, and
@@ -41,10 +43,10 @@ let nextId = 0;
     imports: [CarouselComponent, SlideDirective],
     template: `
         @if (slideCount()) {
-            <section class="suggestion" [attr.aria-labelledby]="id">
+            <section class="suggestion" data-tour="suggestion" [attr.aria-labelledby]="id">
                 <h3 class="suggestion__label" [id]="id">{{ heading() }}</h3>
-                @if (restDay() && suggestions().length && !stretch()) {
-                    <p class="suggestion__reason">Resting is fine too. If you'd like to train:</p>
+                @if (lead(); as lead) {
+                    <p class="suggestion__reason">{{ lead }}</p>
                 }
                 <app-carousel class="suggestion__slides" label="Suggestions" itemName="Suggestion">
                     @if (stretch(); as offer) {
@@ -73,7 +75,8 @@ let nextId = 0;
                                 <p class="suggestion__reason">{{ suggested.reason }}</p>
                                 <button
                                     type="button"
-                                    [class]="restDay() ? 'btn-pill' : 'btn-main'"
+                                    [class]="offered() ? 'btn-pill' : 'btn-main'"
+                                    [attr.data-tour]="$first ? 'suggestion-start' : null"
                                     [attr.aria-label]="'Start ' + suggested.workout.title"
                                     (click)="start(suggested.workout)"
                                 >
@@ -136,11 +139,35 @@ export class SuggestedWorkoutComponent {
 
     protected readonly holdSeconds = ROUTINE_HOLD_SECONDS;
 
+    /** Whether a workout's been done today: then rest's as good, and more is offered. */
+    private readonly trained = computed(
+        () => this.stretchToday() && trainedToday(this.history.entries(), this.now)
+    );
+
+    /** On a rest day or after training, the workouts are offered, not pressed. */
+    protected readonly offered = computed(() => this.restDay() || this.trained());
+
     /** After training today, for the stretches and what follows them. */
     protected readonly heading = computed(() => {
-        if (this.stretch()) {
-            return "After today's training";
+        if (this.trained() || this.stretch()) {
+            return "You've trained today";
         }
         return this.restDay() ? 'Fancy a workout today?' : 'Suggested next workout';
+    });
+
+    /** That resting is fine, before workouts offered rather than pressed. */
+    protected readonly lead = computed(() => {
+        if (!this.suggestions().length) {
+            return null;
+        }
+        if (this.trained()) {
+            // Stretches come first, and more workouts are a swipe away
+            return this.stretch()
+                ? "Rest is part of it. Swipe if you're up for more."
+                : 'Rest is part of it. Up for more?';
+        }
+        return this.restDay() && !this.stretch()
+            ? "Resting is fine too. If you'd like to train:"
+            : null;
     });
 }

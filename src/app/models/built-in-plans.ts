@@ -172,15 +172,6 @@ export function trainingDays(plan: Pick<BuiltInPlan, 'days'>): number[] {
 }
 
 /**
- * A plan's workout to try on its own, before planning a week with it: its training on
- * `weekday` (0 for Monday), as that's the day it would be done, else its first training.
- */
-export function workoutToTry(plan: Pick<BuiltInPlan, 'days'>, weekday: number): BuiltInWorkout {
-    const training = planWorkouts(plan).filter((workout) => !isActiveRest(workout));
-    return training.find((workout) => plan.days[weekday].includes(workout.id)) ?? training[0];
-}
-
-/**
  * A plan's next training from `weekday` (0 for Monday) on, round the week: the first workout
  * that isn't active rest, and its day; null if it has none.
  */

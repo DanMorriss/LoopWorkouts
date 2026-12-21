@@ -13,8 +13,8 @@ import { fakeReducedMotion } from '../shared/testing/fake-reduced-motion';
         @if (planned) {
             <div data-tour="week">The week</div>
         } @else {
-            <div data-tour="plan-card">
-                A week <button type="button" data-tour="use-plan">Use this plan</button>
+            <div data-tour="suggestion">
+                A workout <button type="button" data-tour="suggestion-start">Start</button>
             </div>
         }`,
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -148,19 +148,19 @@ describe('TourComponent (NAV-8)', () => {
         await settle();
     }
 
-    it("starts on Today, lighting up a plan to use, with focus on the stop's title", async () => {
+    it("starts on Today, lighting up the suggested workouts, with focus on the stop's title", async () => {
         await start();
 
         expect(router.url).toBe('/home');
         expect(text('.tour__count')).toBe('1 of 7');
         expect(text('.tour__title')).toBe('Today');
         expect(text('.tour__text')).toContain(
-            'Start here: a ready-made week for your goal and kit'
+            "Start here: workouts for the muscles you've worked least this week"
         );
-        // The plan, and Today's tab, the way back to it
+        // The suggestions, and Today's tab, the way back to it
         expect(lit()).toEqual([
             Math.round(
-                el().querySelector('[data-tour="plan-card"]')!.getBoundingClientRect().top - 6
+                el().querySelector('[data-tour="suggestion"]')!.getBoundingClientRect().top - 6
             ),
             tabTop('/home'),
         ]);
@@ -229,7 +229,7 @@ describe('TourComponent (NAV-8)', () => {
         expect(text('.tour__title')).toBe('Today');
     });
 
-    it('ends back on Today, lighting up the whole tab bar and Use this plan, which Done puts focus on', async () => {
+    it('ends back on Today, lighting up the whole tab bar and the first Start, which Done puts focus on', async () => {
         await start();
         for (let i = 0; i < 6; i++) {
             button('Next')!.click();
@@ -238,13 +238,13 @@ describe('TourComponent (NAV-8)', () => {
 
         expect(router.url).toBe('/home');
         expect(text('.tour__title')).toBe("That's it");
-        const use = el().querySelector<HTMLElement>('[data-tour="use-plan"]')!;
+        const use = el().querySelector<HTMLElement>('[data-tour="suggestion-start"]')!;
         expect(lit()).toEqual([
             Math.round(use.getBoundingClientRect().top - 6),
             Math.round(el().querySelector('nav')!.getBoundingClientRect().top - 3),
         ]);
         expect(text('.tour__text')).toBe(
-            'The tabs take you to each part, wherever you are. Ready? Use this plan starts your week.'
+            'The tabs take you to each part, wherever you are. Ready? Start your first workout.'
         );
         expect(button('Skip tour')).toBeUndefined();
 
@@ -264,7 +264,7 @@ describe('TourComponent (NAV-8)', () => {
         }
 
         expect(text('.tour__text')).toBe(
-            'The tabs take you to each part, wherever you are. Start with a workout, or plan your week.'
+            'The tabs take you to each part, wherever you are. Start with a workout.'
         );
         button('Done')!.click();
         await settle();

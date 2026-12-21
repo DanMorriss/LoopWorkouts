@@ -2,7 +2,7 @@ import { TourName } from './tour.service';
 
 /** A part of a page the tour can light up, found by its `data-tour` attribute. */
 export interface TourPart {
-    /** The `data-tour` value on it, e.g. "plan-card": the first on the page is lit up. */
+    /** The `data-tour` value on it, e.g. "suggestion": the first on the page is lit up. */
     part: string;
     text: string;
 }
@@ -45,12 +45,12 @@ const APP_STOPS: readonly TourStop[] = [
         title: 'Today',
         parts: [
             {
-                part: 'plan-card',
-                text: "Start here: a ready-made week for your goal and kit, swiped between. Use this plan puts it on your week, and Today then shows what's due.",
-            },
-            {
                 part: 'week',
                 text: "Your week: what's planned and what's done. Edit plan changes it.",
+            },
+            {
+                part: 'suggestion',
+                text: "Start here: workouts for the muscles you've worked least this week, yours or ready-made. Swipe for another.",
             },
         ],
         text: "What to do today, and how your week's going.",
@@ -119,11 +119,11 @@ const APP_STOPS: readonly TourStop[] = [
         title: "That's it",
         parts: [
             {
-                part: 'use-plan',
-                text: 'The tabs take you to each part, wherever you are. Ready? Use this plan starts your week.',
+                part: 'suggestion-start',
+                text: 'The tabs take you to each part, wherever you are. Ready? Start your first workout.',
             },
         ],
-        text: 'The tabs take you to each part, wherever you are. Start with a workout, or plan your week.',
+        text: 'The tabs take you to each part, wherever you are. Start with a workout.',
         tab: 'all',
     },
 ];

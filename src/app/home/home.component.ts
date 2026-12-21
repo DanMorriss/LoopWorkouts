@@ -1,30 +1,29 @@
 import { Component, computed, inject } from '@angular/core';
 import { injectThisWeek } from '../shared/state/this-week';
-import { GetStartedComponent } from './get-started/get-started.component';
 import { WeekStripComponent } from './week-strip/week-strip.component';
 import { TourOfferComponent } from './tour-offer/tour-offer.component';
 import { MusclesThisWeekComponent } from '../history/muscles-this-week/muscles-this-week.component';
 import { SuggestedWorkoutComponent } from '../history/suggested-workout/suggested-workout.component';
-import { HistoryStore } from '../shared/state/history-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
 import { PlanStore } from '../shared/state/plan-store.service';
 import { WorkoutStore } from '../shared/state/workout-store.service';
 import { missedToDoToday, thisWeek, weekdayOf } from '../models/plan';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
+import { PageSlide } from '../shared/navigation/page-slide';
 
 /**
- * Today, where the app opens, greeting you by name (NAV-4) for the time of day: the week's plan
- * (PLN-4), the way in to changing it, with the weekly plan's workouts due today (PLN-2); and the
- * workouts to do next (PRG-9) with nothing planned: with a week planned, the plan says what's
- * next; and after training today, stretches for what it worked (PRG-16). How the week's going for each muscle is on Progress.
- * With no workouts yet, a way to add some first (NAV-6), as there's nothing to plan without them;
- * with some but nothing planned, the week asks to be planned.
+ * Today, where the app opens, greeting you by name (NAV-4) for the time of day, then what to do
+ * next (NAV-2): a few workouts for the muscles least worked in the last 7 days (PRG-9), yours or
+ * ready-made, so there's no plan to follow unless you want one; after training today, stretches
+ * for what it worked (PRG-16) and a word that rest is part of it. Planning a week is a quiet link
+ * under them. With a week planned (PLN-4), it comes first, with its workouts due today (PLN-2),
+ * and the suggestions only on a day with nothing planned. How the week's going for each muscle
+ * is on Progress.
  */
 @Component({
     selector: 'app-home',
     imports: [
         TopBarComponent,
-        GetStartedComponent,
         MusclesThisWeekComponent,
         SuggestedWorkoutComponent,
         TourOfferComponent,
@@ -34,7 +33,6 @@ import { TopBarComponent } from '../nav/top-bar/top-bar.component';
     styleUrl: './home.component.scss',
 })
 export class HomeComponent {
-    private readonly history = inject(HistoryStore);
     private readonly settings = inject(SettingsStore);
     /** When Home opened: the greeting's for then, not changing under you. */
     private readonly openedAt = new Date();
@@ -43,9 +41,7 @@ export class HomeComponent {
     private readonly planStore = inject(PlanStore);
     private readonly thisWeek = injectThisWeek();
 
-    protected readonly hasHistory = computed(() => this.history.entries().length > 0);
-    /** Whether you've workouts of your own; until then, or a plan, Today offers one to start. */
-    protected readonly hasWorkouts = computed(() => this.workouts.workouts().length > 0);
+    protected readonly slide = inject(PageSlide);
     /** Whether anything's planned, of the workouts still there: then the plan says what's next. */
     protected readonly hasPlan = computed(() =>
         this.planStore

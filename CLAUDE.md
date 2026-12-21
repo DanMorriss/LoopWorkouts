@@ -6,7 +6,7 @@ These rules apply wherever Claude runs: on any machine, in the cloud or on a pho
 
 ## Commands
 
-Node is pinned in `.nvmrc`. CI (`.github/workflows/ci.yml`) runs these, and all must pass before a PR can merge:
+Node is pinned in `.nvmrc`. CI (`.github/workflows/ci.yml`) runs these on every PR, and all must pass before it can merge:
 
 ```sh
 npm ci
@@ -87,6 +87,8 @@ Check the diff, not only that it works:
 - `main` is protected. Watch `gh pr checks <n> --watch` and fix what fails. If CI hasn't started after a few minutes, closing and reopening the PR starts it.
 
 ## Things that have caught us out
+
+- **GitHub Actions minutes run out:** the repository is private, with a monthly allowance, and CI uses up to 30 minutes for each push to a PR (in December 2026 it ran out on the 20th). Each push to a PR runs all of CI, so run the checks locally and push once, rather than pushing to see what fails. A Mac counts ten times over, so the iPhone workflows (`ios.yml`, `testflight.yml`) run only when they have to: don't add triggers to them, or push branches just to run them.
 
 - **Zoneless tests:** a wheel's first jump to its value fires its scroll a frame later, so wait two `requestAnimationFrame`s before pressing a freshly shown wheel. A smooth glide can be cut short in the test browser, so use `fakeReducedMotion(true)` when a test changes a wheel from code and then saves.
 - **Signal Forms:** array rows are tracked by a hidden symbol on each object, which spreading copies, so a new row made with `{...otherRow}` shares its identity (NG01904): copy named fields instead. Closing a form inside its submission action leaves it stuck submitting.

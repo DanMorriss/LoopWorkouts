@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SettingsStore } from '../state/settings-store.service';
 import { FakeAudioContext, provideFakeAudioContext } from '../testing/fake-audio-context';
+import { NATIVE_ALARMS, NativeAlarm, NativeAlarms } from '../native/native-alarms';
 import { AlarmService, AUDIO_CONTEXT_FACTORY } from './alarm.service';
 
 const WORK = ['880@0', '880@0.25'];
@@ -42,6 +43,17 @@ describe('AlarmService', () => {
 
             context.allowResume = true;
             alarms.unlock();
+
+            expect(alarms.unlocked()).toBe(true);
+        });
+
+        it('turns sound back on by itself when the page is shown again', async () => {
+            alarms.unlock();
+            context.suspend();
+            expect(alarms.unlocked()).toBe(false);
+
+            document.dispatchEvent(new Event('visibilitychange'));
+            await Promise.resolve();
 
             expect(alarms.unlocked()).toBe(true);
         });
@@ -222,6 +234,95 @@ describe('AlarmService', () => {
             expect(await alarms.preview('work')).toBe(0);
 
             expect(context.scheduledNotes()).toEqual([]);
+        });
+    });
+
+    describe('in the iPhone app', () => {
+        let native: { [K in keyof NativeAlarms]: ReturnType<typeof vi.fn> };
+        let settings: SettingsStore;
+
+        beforeEach(() => {
+            TestBed.resetTestingModule();
+            native = {
+                schedule: vi.fn(async () => {}),
+                cancel: vi.fn(async () => {}),
+                play: vi.fn(async () => {}),
+            };
+            TestBed.configureTestingModule({
+                providers: [
+                    provideFakeAudioContext(context),
+                    { provide: NATIVE_ALARMS, useValue: native },
+                ],
+            });
+            alarms = TestBed.inject(AlarmService);
+            settings = TestBed.inject(SettingsStore);
+        });
+
+        /** What the last booking handed to the app's player, as "when: notes, vibration". */
+        const booked = () =>
+            (native.schedule.mock.lastCall![0] as NativeAlarm[]).map(
+                (alarm) =>
+                    `${alarm.at - Date.now()}: ${alarm.notes.map((n) => n.frequency).join(' ')}, ${alarm.vibration.join(' ')}`
+            );
+
+        it('needs no tap to allow sound, so nothing asks for one', () => {
+            expect(alarms.supported).toBe(true);
+            expect(alarms.unlocked()).toBe(true);
+        });
+
+        it("hands each alarm to the app's player, with its sound and vibration", () => {
+            alarms.schedule([
+                { kind: 'work', at: Date.now() + 1000 },
+                { kind: 'rest', at: Date.now() + 5000 },
+            ]);
+
+            expect(booked()).toEqual(['1000: 880 880, 150 100 150', '5000: 440, 500']);
+            expect(context.oscillators).toEqual([]);
+        });
+
+        it('leaves out the sound or vibration turned off, and books nothing with both off', () => {
+            settings.update({ sound: false });
+            alarms.schedule([{ kind: 'rest', at: Date.now() + 1000 }]);
+            expect(booked()).toEqual(['1000: , 500']);
+
+            settings.update({ sound: true, vibration: false });
+            alarms.schedule([{ kind: 'rest', at: Date.now() + 1000 }]);
+            expect(booked()).toEqual(['1000: 440, ']);
+
+            settings.update({ sound: false });
+            alarms.schedule([{ kind: 'rest', at: Date.now() + 1000 }]);
+            expect(native.cancel).toHaveBeenCalled();
+        });
+
+        it('skips alarms already past, or played before being booked again', () => {
+            alarms.schedule([{ kind: 'work', at: Date.now() + 100 }]);
+            vi.advanceTimersByTime(200);
+
+            alarms.schedule([
+                { kind: 'work', at: Date.now() - 100 },
+                { kind: 'countdown', at: Date.now() - 5000 },
+                { kind: 'rest', at: Date.now() + 1000 },
+            ]);
+
+            expect(booked()).toEqual(['1000: 440, 500']);
+        });
+
+        it("silences the app's player when cancelled, and leaves vibrating to it", () => {
+            const buzz = vi.spyOn(navigator, 'vibrate').mockReturnValue(true);
+
+            alarms.cancel();
+            alarms.vibrate('work');
+
+            expect(native.cancel).toHaveBeenCalled();
+            expect(buzz).not.toHaveBeenCalled();
+        });
+
+        it("plays a preview on the app's player, without vibrating", async () => {
+            expect(await alarms.preview('finish')).toBeCloseTo(1);
+
+            const alarm = native.play.mock.lastCall![0] as NativeAlarm;
+            expect(alarm.notes.map((note) => note.frequency)).toEqual([523.25, 659.25, 783.99]);
+            expect(alarm.vibration).toEqual([]);
         });
     });
 });

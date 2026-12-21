@@ -1,12 +1,12 @@
 import { onAppPause } from './app-pause';
 import { canVibrate, tick, vibrate } from './haptics';
-import { isNativeApp } from './native-app';
+import { isNativeApp, nativePlatform } from './native-app';
 
 /** Pretends to be in the app, as Capacitor's shell says it is, until the test ends. */
-function inTheApp() {
+function inTheApp(platform = 'ios') {
     const holder = globalThis as { Capacitor?: unknown };
     const before = holder.Capacitor;
-    holder.Capacitor = { isNativePlatform: () => true };
+    holder.Capacitor = { isNativePlatform: () => true, getPlatform: () => platform };
     onTestFinished(() => {
         holder.Capacitor = before;
     });
@@ -21,6 +21,12 @@ describe('isNativeApp', () => {
         inTheApp();
 
         expect(isNativeApp()).toBe(true);
+    });
+
+    it('says which app, and none in a browser', () => {
+        expect(nativePlatform()).toBeNull();
+        inTheApp('android');
+        expect(nativePlatform()).toBe('android');
     });
 });
 

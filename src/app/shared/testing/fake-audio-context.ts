@@ -56,6 +56,11 @@ export class FakeAudioContext {
         return Promise.resolve();
     }
 
+    /** As a phone does to the page's sound when it's put away. */
+    suspend() {
+        this.setState('suspended');
+    }
+
     close() {
         this.setState('closed');
         return Promise.resolve();

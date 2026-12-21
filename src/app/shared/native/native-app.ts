@@ -1,7 +1,10 @@
 /** What Capacitor's native shell puts on `window` before the page loads. */
 interface CapacitorBridge {
     isNativePlatform?: () => boolean;
+    getPlatform?: () => string;
 }
+
+const bridge = () => (globalThis as { Capacitor?: CapacitorBridge }).Capacitor;
 
 /**
  * Running in the iPhone or Android app (this app in Capacitor's native shell; see
@@ -9,6 +12,14 @@ interface CapacitorBridge {
  * web app's first download doesn't take Capacitor's code to find out.
  */
 export function isNativeApp(): boolean {
-    const bridge = (globalThis as { Capacitor?: CapacitorBridge }).Capacitor;
-    return bridge?.isNativePlatform?.() === true;
+    return bridge()?.isNativePlatform?.() === true;
+}
+
+/** Which app this is running in: the iPhone's, Android's, or none (a browser). */
+export function nativePlatform(): 'ios' | 'android' | null {
+    if (!isNativeApp()) {
+        return null;
+    }
+    const platform = bridge()?.getPlatform?.();
+    return platform === 'ios' || platform === 'android' ? platform : null;
 }

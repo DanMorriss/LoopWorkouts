@@ -2,6 +2,7 @@ import { DestroyRef, inject, InjectionToken, Service, signal } from '@angular/co
 import { AlarmEvent, AlarmKind } from '../../models/alarm-schedule';
 import { SettingsStore } from '../state/settings-store.service';
 import { canVibrate, vibrate } from '../native/haptics';
+import { NATIVE_ALARMS, NativeAlarm } from '../native/native-alarms';
 
 /** Makes the audio context, or returns null where the browser has no Web Audio. */
 export const AUDIO_CONTEXT_FACTORY = new InjectionToken<() => AudioContext | null>(
@@ -64,11 +65,17 @@ const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchend', 'click'] as const;
  *
  * Alarms are scheduled ahead on the audio clock rather than played from a JS timer,
  * because browsers slow JS timers right down in background tabs but keep audio on time.
+ *
+ * In the iPhone app, they're handed to the app's own player instead (NATIVE_ALARMS), with
+ * their vibration, as iOS stops a web page's sound and timers once the screen goes dark.
+ * There, sound needs no tap to allow it.
  */
 @Service()
 export class AlarmService {
     private readonly createContext = inject(AUDIO_CONTEXT_FACTORY);
     private readonly settings = inject(SettingsStore);
+    /** The iPhone app's player, or null. */
+    private readonly native = inject(NATIVE_ALARMS);
     private context: AudioContext | null = null;
     /** Everything scheduled goes through this, so it can all be silenced at once. */
     private output: GainNode | null = null;
@@ -76,10 +83,10 @@ export class AlarmService {
     /** The alarms from the last `schedule()` call. */
     private lastEvents: AlarmEvent[] = [];
 
-    private readonly _unlocked = signal(false);
+    private readonly _unlocked = signal(this.native !== null);
     /** Whether the browser is allowing sound yet. */
     readonly unlocked = this._unlocked.asReadonly();
-    readonly supported = typeof AudioContext !== 'undefined';
+    readonly supported = this.native !== null || typeof AudioContext !== 'undefined';
     readonly canVibrate = canVibrate();
 
     constructor() {
@@ -89,7 +96,16 @@ export class AlarmService {
         for (const type of UNLOCK_EVENTS) {
             document.addEventListener(type, unlock, { capture: true, passive: true });
         }
+        // A phone stops the page's sound when it's put away, or another app's opened; once it's
+        // back, sound that was allowed before starts again, rather than waiting for a tap
+        const shown = () => {
+            if (document.visibilityState === 'visible' && this.context?.state === 'suspended') {
+                this.context.resume().catch(() => undefined);
+            }
+        };
+        document.addEventListener('visibilitychange', shown);
         inject(DestroyRef).onDestroy(() => {
+            document.removeEventListener('visibilitychange', shown);
             for (const type of UNLOCK_EVENTS) {
                 document.removeEventListener(type, unlock, { capture: true });
             }
@@ -100,7 +116,7 @@ export class AlarmService {
 
     /** Asks the browser to allow sound. Must be called from a click, tap or key press. */
     unlock() {
-        if (this.context?.state === 'running') {
+        if (this.native || this.context?.state === 'running') {
             return;
         }
         if (!this.context) {
@@ -125,6 +141,10 @@ export class AlarmService {
      * turned off in settings.
      */
     schedule(events: AlarmEvent[]) {
+        if (this.native) {
+            this.scheduleNative(events);
+            return;
+        }
         const context = this.context;
         if (context?.state !== 'running' || !this.settings.sound()) {
             this.cancel();
@@ -134,20 +154,13 @@ export class AlarmService {
         this.stopNotes((note) => note.alarmStart > context.currentTime);
 
         const now = Date.now();
-        const key = (event: AlarmEvent) => `${event.kind}@${event.at}`;
-        const alreadyPlayed = new Set(this.lastEvents.filter((e) => e.at <= now).map(key));
-        this.lastEvents = events;
-
         if (!this.output) {
             this.output = context.createGain();
             this.output.connect(context.destination);
         }
 
-        for (const event of events) {
+        for (const event of this.toPlay(events, now)) {
             const delayMs = event.at - now;
-            if (delayMs < -LATE_LIMIT_MS || alreadyPlayed.has(key(event))) {
-                continue;
-            }
             const start = context.currentTime + Math.max(0, delayMs) / 1000;
             for (const note of SOUNDS[event.kind]) {
                 this.scheduled.push(this.playNote(context, this.output, note, start));
@@ -155,8 +168,39 @@ export class AlarmService {
         }
     }
 
+    /**
+     * The alarms to book: not those already past, nor any the last call already played. Then
+     * these are the last call's.
+     */
+    private toPlay(events: AlarmEvent[], now: number): AlarmEvent[] {
+        const key = (event: AlarmEvent) => `${event.kind}@${event.at}`;
+        const alreadyPlayed = new Set(this.lastEvents.filter((e) => e.at <= now).map(key));
+        this.lastEvents = events;
+        return events.filter(
+            (event) => event.at - now >= -LATE_LIMIT_MS && !alreadyPlayed.has(key(event))
+        );
+    }
+
+    /**
+     * Hands the alarms to the iPhone app's player, each with its sound and vibration as set,
+     * as the page may be stopped by the time they're due. With both off, there's nothing to book.
+     */
+    private scheduleNative(events: AlarmEvent[]) {
+        const sound = this.settings.sound();
+        const vibration = this.canVibrate && this.settings.vibration();
+        if (!sound && !vibration) {
+            this.cancel();
+            return;
+        }
+        const alarms = this.toPlay(events, Date.now()).map((event) =>
+            nativeAlarm(event, sound, vibration)
+        );
+        this.native?.schedule(alarms).catch(() => undefined);
+    }
+
     /** Silences everything scheduled, even a beep that's sounding, e.g. on stop. */
     cancel() {
+        this.native?.cancel().catch(() => undefined);
         this.stopNotes(() => true);
         this.lastEvents = [];
         this.output?.disconnect();
@@ -169,6 +213,13 @@ export class AlarmService {
      * Says how long it lasts, in seconds, or 0 if this browser couldn't play it.
      */
     async preview(kind: AlarmKind): Promise<number> {
+        if (this.native) {
+            const alarm = nativeAlarm({ kind, at: Date.now() }, true, false);
+            return this.native.play(alarm).then(
+                () => alarmSeconds(kind),
+                () => 0
+            );
+        }
         this.unlock();
         const context = this.context;
         if (!context) {
@@ -182,14 +233,19 @@ export class AlarmService {
         for (const note of notes) {
             this.playNote(context, context.destination, note, context.currentTime);
         }
-        return Math.max(...notes.map((note) => note.offset + note.length));
+        return alarmSeconds(kind);
     }
 
     /**
-     * Vibrates the phone, where supported (in a browser, not iPhones; in the app, all). Vibration can't be scheduled ahead
-     * like sound, so call this as each alarm comes due.
+     * Vibrates the phone, where supported (in a browser, not iPhones; in the app, all).
+     * Vibration can't be scheduled ahead like sound, so call this as each alarm comes due;
+     * in the iPhone app, its player does, so this does nothing there.
      */
     vibrate(kind: AlarmKind) {
+        // The iPhone app's player vibrates with each alarm itself
+        if (this.native) {
+            return;
+        }
         // Like sound, vibration needs an interaction first; Chrome logs an error otherwise
         const interacted = navigator.userActivation?.hasBeenActive ?? true;
         if (this.canVibrate && interacted && this.settings.vibration()) {
@@ -234,4 +290,19 @@ export class AlarmService {
         oscillator.stop(end);
         return { oscillator, alarmStart, end };
     }
+}
+
+/** How long an alarm's notes take, in seconds. */
+function alarmSeconds(kind: AlarmKind): number {
+    return Math.max(...SOUNDS[kind].map((note) => note.offset + note.length));
+}
+
+/** An alarm as the iPhone app's player takes it, with its sound and vibration if they're on. */
+function nativeAlarm(event: AlarmEvent, sound: boolean, vibration: boolean): NativeAlarm {
+    return {
+        at: event.at,
+        notes: sound ? SOUNDS[event.kind] : [],
+        volume: VOLUME,
+        vibration: vibration ? VIBRATIONS[event.kind] : [],
+    };
 }

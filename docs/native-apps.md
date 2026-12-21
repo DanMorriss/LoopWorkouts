@@ -42,7 +42,9 @@ The main reason for an app. On the web, an iPhone stops the alarms when it's loc
 
 **So the iPhone app plays them itself:** `AlarmService` hands each alarm, with its notes and vibration, to `AlarmPlayer.swift` (`NATIVE_ALARMS`, `src/app/shared/native/native-alarms.ts`), which plays each as it comes due. From the first booked to the last, it keeps playing silence between them, which keeps the app running locked. It makes the same triangle-wave beeps from the same notes, plays on silent and over other apps' music, and vibrates with `kSystemSoundID_Vibrate`. It's booked again whenever the page's alarms change (start, pause, Done, Skip, a setting), so a rep step or a wait for Start, which nothing after can be booked past, still needs the phone unlocked. A phone call or new headphones restart it. Android still uses Web Audio, untried.
 
-To try it, from TestFlight, with Sound, Countdown beeps and Vibration on, and Keep screen on off:
+**It works (2026-12-21, TestFlight 1.0 (6.1)):** the alarms played with the phone locked. The first build of it (5.1) was silent throughout, as the page never reached the player: Capacitor's plugin answers to any name, `then()` included, so a promise resolved with it waits for ever (#456; keep a plugin in an object, as `native-alarms.ts` does). Help and Settings now say the beeps go on locked, in the iPhone app only.
+
+Still to try, from TestFlight, with Sound, Countdown beeps and Vibration on, and Keep screen on off:
 
 1. A workout of timed steps (20 seconds of work, 10 of rest, for 5 minutes or so). Start it, lock the phone with the side button, and listen: do the beeps and vibrations carry on, on time, to the finish?
 2. Again, letting the screen lock itself.
@@ -50,7 +52,7 @@ To try it, from TestFlight, with Sound, Countdown beeps and Vibration on, and Ke
 4. Unlock mid-workout: is it on the right step, with no "Sound off"? Does Pause stop the beeps, and Resume start them again?
 5. Mid-workout, go to another app for a minute: do the beeps carry on?
 
-If they work, Help's Will the alarms play with my phone locked?, and Keep screen on's hint in Settings, can say so for the iPhone app. If not, the fallback is a local notification for each alarm (`@capacitor/local-notifications`), as in the [alarms](features/alarms.md) platform notes.
+If any of those fail, the fallback is a local notification for each alarm (`@capacitor/local-notifications`), as in the [alarms](features/alarms.md) platform notes.
 
 ## Before the stores
 

@@ -11,6 +11,7 @@ import {
 import { MAX_SWITCH_SECONDS, Side } from '../models/workout';
 import { injectPrefersReducedMotion } from '../shared/reduced-motion';
 import { KeepAwakeService } from '../shared/run/keep-awake.service';
+import { NATIVE_ALARMS } from '../shared/native/native-alarms';
 import { SettingsStore, Theme } from '../shared/state/settings-store.service';
 import { AlarmKind } from '../models/alarm-schedule';
 import { AlarmPreviewComponent } from './alarm-preview/alarm-preview.component';
@@ -46,6 +47,13 @@ export class SettingsComponent {
     protected readonly settings = inject(SettingsStore);
     protected readonly alarms = inject(AlarmService);
     protected readonly keepAwake = inject(KeepAwakeService);
+    /** Why it's kept on: the iPhone app's player goes on beeping locked (ALM-2), a browser doesn't. */
+    protected readonly screenHint =
+        inject(NATIVE_ALARMS) !== null
+            ? 'So you can see the timer. The beeps keep going if the phone locks'
+            : this.keepAwake.supported
+              ? 'So the beeps keep going: they stop if the phone locks'
+              : "This browser can't keep the screen on, so the beeps stop if the phone locks";
     private readonly appRef = inject(ApplicationRef);
     private readonly document = inject(DOCUMENT);
     private readonly reducedMotion = injectPrefersReducedMotion();

@@ -18,5 +18,7 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- Android 12 and later show the icon on this, the dark theme's page, as the splash -->
+        <item name="windowSplashScreenBackground">#070B12</item>
     </style>
 </resources>

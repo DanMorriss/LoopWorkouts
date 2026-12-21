@@ -9,7 +9,7 @@ The iPhone and Android apps are this web app in a native shell, with [Capacitor]
 - `npm run native` builds the web app and copies it into both (`cap sync`). Then `npx cap open ios` (on a Mac, with Xcode) or `npx cap open android` (Android Studio) runs it on a phone or simulator. The Capacitor CLI needs Node 24, as `.nvmrc` says.
 - `src/app/shared/native/` is where the web and the apps differ: `isNativeApp()` (read from the bridge Capacitor's shell adds, so the web app doesn't load Capacitor to find out), and helpers that do the web's thing in a browser and the plugin's in the app. Plugins are loaded only when first used, so they're not in the web's first download. The plugins: `@capacitor/app`, `@capacitor/browser`, `@capacitor/filesystem`, `@capacitor/haptics` and `@capacitor/share`; after adding one, `npm run native` registers it in both projects.
 - Native changes so far, all in `ios/`: `audio` in `UIBackgroundModes` (`App/App/Info.plist`), the audio session set to playback alongside other apps' music in `AppDelegate.swift`, and the app's own alarm player (`App/App/AlarmPlayer.swift`, registered in `CapacitorView.swift`), for the alarms when locked (below).
-- The icon and splash screen are still Capacitor's placeholders.
+- The icon and splash screen are the ∞ logo, drawn by `node tools/build-favicon.mjs public --app` (the same drawing as the favicon) over the files in `ios/` and `android/`: the iPhone's icon square and opaque, as the App Store asks, and Android's an adaptive icon on the logo's cyan (`drawable/ic_launcher_background.xml`), with square and round ones for older phones; each splash the rounded icon on the dark theme's page (`#070b12`), as is Android 12's (`windowSplashScreenBackground`) and the WebView's background before the page draws (`backgroundColor` in `capacitor.config.ts`). Run it again if the logo changes.
 
 ## The iPhone app without Xcode
 
@@ -54,7 +54,6 @@ What's different in the app's WebView, to sort before the App Store and Google P
 
 - **Sign in with Apple:** the App Store asks for it beside Google's. It's offered (SYN-7), as the same web sign-in as Google's, in a sheet over the app, and worked on Dan's iPhone on 2026-12-21 (TestFlight 1.0 (7.1)). Its secret in Supabase runs out every 6 months (`TODO.md`).
 - **Keep screen on**, a plugin if the WebView has no Wake Lock (try it on a phone).
-- **The icon and splash screen.**
 - **App Store review** turns down apps that are only a website in a wrapper (guideline 4.2). This one works offline, and with native alarms, vibration and Sign in with Apple it does more than the site; say so in the review notes.
 
 **Signing in with Google or Apple** comes back to the app (`finishAppSignIn()`; see [backup and sync](features/backup-and-sync.md#platform-notes)): both worked on Dan's iPhone on 2026-12-21, from TestFlight.

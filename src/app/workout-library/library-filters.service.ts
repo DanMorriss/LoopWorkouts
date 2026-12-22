@@ -1,9 +1,10 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { isActiveRest } from '../models/active-rest';
-import { MUSCLE_LABELS, MuscleGroup } from '../models/exercise';
+import { MuscleGroup } from '../models/exercise';
 import { aToZ, Workout } from '../models/workout';
 import { canDoWorkoutWith, filterWorkouts, WorkoutFilters } from '../models/workout-filter';
 import { WorkoutKind } from '../models/workout-kind';
+import { FilterOn, kitOn, musclesOn } from '../shared/components/filter-bar/filter-on';
 import { counted } from '../shared/format-count';
 import { ExerciseStore } from '../shared/state/exercise-store.service';
 import { Favourites } from '../shared/state/favourites.service';
@@ -19,13 +20,6 @@ export interface LibrarySection {
     id: 'yours' | 'for-you' | 'training' | 'stretches';
     heading: string | null;
     workouts: Workout[];
-}
-
-/** A filter that's on, as the page shows it: what it's called, and how to take it off. */
-export interface FilterOn {
-    id: string;
-    label: string;
-    off: () => void;
 }
 
 export const WORKOUT_KIND_CHOICES: readonly { value: WorkoutKind; label: string }[] = [
@@ -208,13 +202,9 @@ export class LibraryFilters {
         if (this.mine()) {
             on.push({ id: 'mine', label: 'My own', off: () => this.mine.set(false) });
         }
-        for (const muscle of this.muscles()) {
-            const off = () => this.muscles.update((picked) => picked.filter((m) => m !== muscle));
-            on.push({ id: muscle, label: MUSCLE_LABELS[muscle], off });
-        }
+        on.push(...musclesOn(this.muscles(), (left) => this.muscles.set(left)));
         if (this.settings.onlyMyEquipment()) {
-            const off = () => this.settings.update({ onlyMyEquipment: false });
-            on.push({ id: 'kit', label: 'What I have', off });
+            on.push(kitOn(() => this.settings.update({ onlyMyEquipment: false })));
         }
         return on;
     });

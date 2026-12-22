@@ -40,8 +40,14 @@ describe('ExerciseListComponent', () => {
             (b) => b.textContent!.replace(/check|expand_more|expand_less|add/g, '').trim() === text
         )!;
 
-    // The body map is folded away under the chips until opened
+    async function openFilters() {
+        el().querySelector<HTMLButtonElement>('#exercise-filters-open')!.click();
+        await render();
+    }
+
+    // The body map is folded away under the sheet's chips until opened
     async function openMap() {
+        await openFilters();
         button('Pick on the body map').click();
         await render();
     }
@@ -97,6 +103,7 @@ describe('ExerciseListComponent', () => {
 
     it('cuts the list down to any picked main muscle, toggling each chip', async () => {
         await create();
+        await openFilters();
 
         button('Calves').click();
         button('Forearms').click();
@@ -131,10 +138,12 @@ describe('ExerciseListComponent', () => {
 
     it('folds the body map away until asked, with its toggle saying so', async () => {
         await create();
+        await openFilters();
         expect(el().querySelector('app-body-map')).toBeNull();
         expect(button('Pick on the body map').getAttribute('aria-expanded')).toBe('false');
 
-        await openMap();
+        button('Pick on the body map').click();
+        await render();
         expect(el().querySelector('#exercise-list-map app-body-map')).not.toBeNull();
         expect(button('Hide the body map').getAttribute('aria-expanded')).toBe('true');
 
@@ -201,6 +210,7 @@ describe('ExerciseListComponent', () => {
 
     it('shows only what you can do with your equipment once some is picked, remembered', async () => {
         await create();
+        await openFilters();
         const onlyMine = () => el().querySelector<HTMLButtonElement>('[role="switch"]')!;
         expect(onlyMine().getAttribute('aria-checked')).toBe('false');
         el().querySelector<HTMLButtonElement>('.kit__edit')!.click();
@@ -228,6 +238,7 @@ describe('ExerciseListComponent', () => {
 
     it('shows only what needs nothing with No equipment, which a piece takes off', async () => {
         await create();
+        await openFilters();
         el().querySelector<HTMLButtonElement>('.kit__edit')!.click();
         await render();
         const kit = () => el().querySelector('.kit__edit')!.textContent!.replace(/\s+/g, ' ');
@@ -260,10 +271,51 @@ describe('ExerciseListComponent', () => {
         await search('zzz');
 
         expect(el().textContent).toContain('No exercises match.');
-        button('Clear search and filters').click();
+        button('Clear all').click();
         await render();
 
         expect(names()).toHaveLength(BUILT_IN_EXERCISES.length);
+        expect(document.activeElement?.id).toBe('exercise-filters-open');
+        // With nothing on, there's nothing to clear
+        expect(button('Clear all')).toBeUndefined();
+    });
+
+    it('counts what the filters leave, and shows each that is on as a chip to take off', async () => {
+        await create();
+        await search('squat');
+        await openFilters();
+        const show = () => el().querySelector('app-filter-sheet .btn-main');
+        button('Glutes').click();
+        button('Quads').click();
+        await render();
+        expect(show()?.textContent?.trim()).toBe(`Show ${names().length} exercises`);
+
+        (show() as HTMLButtonElement).click();
+        await render();
+        await vi.waitFor(() => expect(el().querySelector('app-filter-sheet')).toBeNull());
+        expect(document.activeElement?.id).toBe('exercise-filters-open');
+
+        // Focus goes to the next chip, then back to Filters; the search stays
+        el().querySelector<HTMLButtonElement>('#exercise-filter-glutes')!.click();
+        await render();
+        expect(document.activeElement?.id).toBe('exercise-filter-quads');
+        el().querySelector<HTMLButtonElement>('#exercise-filter-quads')!.click();
+        await render();
+        expect(document.activeElement?.id).toBe('exercise-filters-open');
+        expect(el().querySelector('.filter-bar__chip')).toBeNull();
+        expect(el().querySelector<HTMLInputElement>('#exercise-search')!.value).toBe('squat');
+    });
+
+    it('says in the sheet when the filters leave none', async () => {
+        await create();
+        await search('back squat');
+        await openFilters();
+        button('Calves').click();
+        await render();
+
+        const sheet = el().querySelector('app-filter-sheet')!;
+        expect(sheet.querySelector('.btn-main')).toBeNull();
+        expect(sheet.querySelector('[role="status"]')!.textContent).toBe('No exercises match');
     });
 
     it('keeps hidden exercises apart, at the end', async () => {

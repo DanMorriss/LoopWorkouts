@@ -17,15 +17,8 @@
     margin: 0;
 }
 
-.exercises__search {
-    margin-bottom: 0.9rem;
-}
-
-.exercises__kit {
-    margin-bottom: 0.9rem;
-}
-
-.exercises__chips {
+.exercises__filters {
+    display: block;
     margin-bottom: 0.25rem;
 }
 
@@ -35,12 +28,7 @@
     @include link-button;
 }
 
-.exercises__map-toggle {
-    margin-bottom: 0.5rem;
-}
-
 .exercises__map {
-    margin-bottom: 0.75rem;
     padding: 0.75rem;
     border: 1px solid var(--border-soft);
     border-radius: 0.75rem;

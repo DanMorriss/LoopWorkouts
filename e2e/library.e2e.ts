@@ -262,11 +262,7 @@ test.describe('the plan page suggests a workout', () => {
 
             await missing.getByRole('link', { name: 'Calves' }).click();
             await expect(page).toHaveURL(/\/exercises\?muscles=calves(&|$)/);
-            await expect(
-                page
-                    .getByRole('group', { name: 'Main muscle' })
-                    .getByRole('button', { name: 'Calves' })
-            ).toHaveAttribute('aria-pressed', 'true');
+            await expect(page.getByRole('button', { name: 'Remove filter: Calves' })).toBeVisible();
         }
     );
 

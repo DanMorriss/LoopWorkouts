@@ -85,7 +85,7 @@ const APP_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'exercise',
-                text: 'Tap one for a 3D demo, how to do it and the muscles it works. Above the list, pick a muscle, or show only what you have the kit for.',
+                text: 'Tap one for a 3D demo, how to do it and the muscles it works. Filters, above the list, cuts it down to a muscle or the kit you have.',
             },
         ],
         text: "Tap an exercise to see how it's done and the muscles it works.",

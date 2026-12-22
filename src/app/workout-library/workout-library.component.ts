@@ -7,13 +7,15 @@ import {
     inject,
     Injector,
     signal,
+    viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Workout } from '../models/workout';
 import { WorkoutCardComponent } from './workout-card/workout-card.component';
 import { FavouriteChange } from './favourite-button/favourite-change';
 import { LibraryFilters } from './library-filters.service';
-import { LibraryFiltersComponent } from './library-filters/library-filters.component';
+import { LibraryFiltersSheetComponent } from './library-filters/library-filters-sheet.component';
+import { FilterBarComponent } from '../shared/components/filter-bar/filter-bar.component';
 import { AddToPlanDialogComponent } from '../shared/components/add-to-plan-dialog/add-to-plan-dialog.component';
 import { changeSmoothly } from '../shared/layout-change';
 import { injectPlanOnDays } from '../shared/plan-on-days';
@@ -38,7 +40,8 @@ import { IconComponent } from '../shared/components/icon/icon.component';
     imports: [
         TopBarComponent,
         AddToPlanDialogComponent,
-        LibraryFiltersComponent,
+        FilterBarComponent,
+        LibraryFiltersSheetComponent,
         IconComponent,
         WorkoutCardComponent,
     ],
@@ -54,6 +57,9 @@ export class WorkoutLibraryComponent implements FavouriteChange {
     private readonly favourites = inject(Favourites);
     protected readonly slide = inject(PageSlide);
     protected readonly filters = inject(LibraryFilters);
+    /** Whether the Filters sheet is open. */
+    protected readonly filtersOpen = signal(false);
+    protected readonly filterBar = viewChild.required(FilterBarComponent);
     protected openWorkoutMenuId = signal<string | null>(null);
     /** What screen readers hear once a workout's saved. */
     protected readonly announcement = signal('');
@@ -155,7 +161,7 @@ export class WorkoutLibraryComponent implements FavouriteChange {
     /** Clears the search and filters; focus goes to Filters, as Clear all goes with them. */
     protected clearFilters() {
         this.filters.clear();
-        this.focusAfterRender('#library-filters-open');
+        this.filterBar().focusFilters();
     }
 
     /** A click anywhere else on the page closes an open card's options. */

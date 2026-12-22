@@ -1,9 +1,30 @@
+@use 'interaction' as *;
+
 :host {
     display: block;
 }
 
+.exercise-cards__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    margin-bottom: 0.6rem;
+}
+
+// Room for Clear all, so the list doesn't move as it comes and goes
+.exercise-cards__top--page {
+    min-height: 44px;
+    margin-bottom: 0.25rem;
+}
+
+.exercise-cards__clear {
+    @include link-button;
+}
+
 .exercise-cards__count {
-    margin: 0 0 0.6rem;
+    margin: 0;
     color: var(--text-muted);
     font-size: 0.8rem;
 }

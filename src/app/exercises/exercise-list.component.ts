@@ -1,7 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ExerciseEditorComponent } from '../shared/components/exercise-editor/exercise-editor.component';
-import { EquipmentFilterComponent } from '../shared/components/equipment-filter/equipment-filter.component';
+import { FilterBarComponent } from '../shared/components/filter-bar/filter-bar.component';
+import { kitOn, musclesOn } from '../shared/components/filter-bar/filter-on';
+import { FilterSheetComponent } from '../shared/components/filter-sheet/filter-sheet.component';
 import { BodyMapComponent } from '../shared/components/body-map/body-map.component';
 import { Exercise, exercisePath, MuscleGroup } from '../models/exercise';
 import { sessionsByExercise } from '../models/progress';
@@ -16,8 +18,6 @@ import { SwipeBackDirective } from '../nav/swipe-back.directive';
 import { exerciseCard } from './exercise-card/exercise-card.component';
 import { ExerciseCardsComponent } from './exercise-cards/exercise-cards.component';
 import { filterExercises } from './exercise-filter';
-import { MuscleChipsComponent } from '../shared/components/muscle-chips/muscle-chips.component';
-import { SearchFieldComponent } from '../shared/components/search-field/search-field.component';
 import { IconComponent } from '../shared/components/icon/icon.component';
 
 /**
@@ -29,12 +29,11 @@ import { IconComponent } from '../shared/components/icon/icon.component';
     selector: 'app-exercise-list',
     imports: [
         IconComponent,
-        SearchFieldComponent,
-        EquipmentFilterComponent,
+        FilterBarComponent,
+        FilterSheetComponent,
         BodyMapComponent,
         ExerciseEditorComponent,
         ExerciseCardsComponent,
-        MuscleChipsComponent,
         TopBarComponent,
         SwipeBackDirective,
     ],
@@ -69,7 +68,10 @@ export class ExerciseListComponent {
         };
     });
     protected readonly hiddenOpen = signal(false);
-    /** Whether the body map is open to pick muscles on; the chips do the same, folded or not. */
+    /** Whether the Filters sheet is open. */
+    protected readonly filtersOpen = signal(false);
+    protected readonly filterBar = viewChild.required(FilterBarComponent);
+    /** Whether the body map is open in it to pick muscles on; the chips do the same. */
     protected readonly mapOpen = signal(false);
     /** A blank exercise of your own in the editor, made when it's saved. */
     protected readonly drafting = signal(false);
@@ -111,11 +113,13 @@ export class ExerciseListComponent {
     protected readonly hidden = computed(() =>
         this.found().filter((c) => this.exercises.isHidden(c.exercise.id))
     );
+    /** Each filter that's on; the search isn't one. */
+    protected readonly filtersOn = computed(() => [
+        ...musclesOn(this.selectedMuscles(), (left) => this.setMuscles(left)),
+        ...(this.onlyMyEquipment() ? [kitOn(() => this.setOnlyMine(false))] : []),
+    ]);
     protected readonly filtered = computed(
-        () =>
-            this.query().trim() !== '' ||
-            this.selectedMuscles().length > 0 ||
-            this.onlyMyEquipment()
+        () => this.query().trim() !== '' || this.filtersOn().length > 0
     );
 
     protected pickMuscle(muscle: MuscleGroup) {
@@ -123,10 +127,6 @@ export class ExerciseListComponent {
             ? this.selectedMuscles().filter((picked) => picked !== muscle)
             : [...this.selectedMuscles(), muscle];
         this.setMuscles(next);
-    }
-
-    protected clearMuscles() {
-        this.setMuscles([]);
     }
 
     protected setQuery(next: string) {
@@ -149,14 +149,21 @@ export class ExerciseListComponent {
         });
     }
 
-    protected setOnlyMine(only: boolean) {
+    private setOnlyMine(only: boolean) {
         this.settings.update({ onlyMyEquipment: only });
     }
 
+    /** Takes every filter off, leaving the search. */
     protected clearFilters() {
-        this.setQuery('');
-        this.clearMuscles();
+        this.setMuscles([]);
         this.setOnlyMine(false);
+    }
+
+    /** The search too; focus goes to Filters, as Clear all goes with them. */
+    protected clearAll() {
+        this.setQuery('');
+        this.clearFilters();
+        this.filterBar().focusFilters();
     }
 
     protected made(exercise: Exercise) {

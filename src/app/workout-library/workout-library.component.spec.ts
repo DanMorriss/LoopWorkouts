@@ -81,7 +81,7 @@ describe('WorkoutLibraryComponent', () => {
 
     /** The chips under the search, one for each filter that's on. */
     function filtersOn(): string[] {
-        return all('.library-filters__chip').map((chip) =>
+        return all('.filter-bar__chip').map((chip) =>
             chip.textContent!.replace(/\s+/g, ' ').trim()
         );
     }
@@ -415,7 +415,7 @@ describe('WorkoutLibraryComponent', () => {
             it("clears the filters from the sheet, leaving the search, and all from the page's", async () => {
                 search('sprint');
                 click(filterChip('My own'));
-                click(el('.filters-sheet__clear'));
+                click(el('.filter-sheet__clear'));
                 await settle();
                 expect(filtersOn()).toEqual([]);
                 expect(titles()).toEqual(['Sprints']);

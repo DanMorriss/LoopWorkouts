@@ -96,7 +96,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     1. Each question's heading takes focus as it shows, and "Question N of 7" counts up, "of 8" once the kettlebell's picked. Back, Next and Skip for now have the same bounding boxes on every question (they're fixed to the bottom); the body weight's button is Done.
     2. Every question starts with an answer picked (At home, Kilograms). After Done, "You're all set, Sam" takes focus, offering **Tabata** (the first workout of Fitness, 4 days, the best plan for a fitness goal with a kettlebell) with **Start Tabata now** and **Later**.
     3. After Later, `/home` opens with "Good morning, Sam", nothing planned: Today suggests Tabata first, with Plan your week under the suggestions, and the Undo bar shows "You're all set, Sam. Change any of it on You, under Profile." with no Undo; the `setup` key is gone, and the settings have `kettlebellWeight` 16 and `bodyWeight` 72.5.
-    4. After reload, Today opens again (not the setup). You → Profile shows Name "Sam", Sex Female, Training for Fitness, Sets a week per muscle 6 (from Fitness), Weight units kg, Body weight 72.5. The Exercises page has **Only what I have** on with "My equipment: 1 piece".
+    4. After reload, Today opens again (not the setup). You → Profile shows Name "Sam", Sex Female, Training for Fitness, Sets a week per muscle 6 (from Fitness), Weight units kg, Body weight 72.5. The Exercises page's **Filters** has **Only what I have** on with "My equipment: 1 piece".
 
 ### REG-NAV-03 · Skipping the setup
 
@@ -583,7 +583,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 - **Stories:** LIB-5, LIB-7 · **Priority:** P2
 - **Preconditions:** `guest()`, workouts "Squat day" (Back squat) and "Bench day" (Bench press), planned Monday and Thursday.
 - **Steps:** Open the Plan page; press the Calves link.
-- **Expected:** Missing muscle groups lists Biceps, Forearms, Abs, Obliques, Traps, Upper back, Abductors and Calves; What your plan works lists Shoulders, Triceps, Lower back, Adductors and Hamstrings as Supporting; Band full body is suggested, "Adds Shoulders, Biceps, Triceps and 7 more."; Calves opens `/exercises?muscles=calves` (with `&from=plan`) with the Calves chip pressed.
+- **Expected:** Missing muscle groups lists Biceps, Forearms, Abs, Obliques, Traps, Upper back, Abductors and Calves; What your plan works lists Shoulders, Triceps, Lower back, Adductors and Hamstrings as Supporting; Band full body is suggested, "Adds Shoulders, Biceps, Triceps and 7 more."; Calves opens `/exercises?muscles=calves` (with `&from=plan`) with a Calves chip under the search.
 - **In the pack:** moved from Workouts to the Plan page on 2026-11-06, and it counts only planned workouts. Adding the suggestion to days is REG-LIB-09.
 
 ### REG-LIB-07 · Ready-made workouts: filter, look, copy, start as they are
@@ -1140,16 +1140,16 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     1. Open Exercises.
     2. Search "press-up".
     3. Search "squat"; scroll to the last card and open it; press ‹ Exercises.
-    4. Clear the search; press the **Quads** chip, then Glutes on the body map.
+    4. Clear the search; under **Filters** press the **Quads** chip, then Glutes on the body map; press **Show … exercises**.
     5. Open a card; press ‹ Exercises; press the browser's Back and Forward.
-    6. Turn **Only what I have** on with nothing picked; then pick Barbell and Rack.
-    7. Search "zzzz"; press **Clear search and filters**.
+    6. Under **Filters** press **All muscles**, and turn **Only what I have** on with nothing picked; then pick Barbell and Rack, and press Escape.
+    7. Search "zzzz"; press **Clear all**.
     8. Open `/exercises?muscles=quads,notamuscle`.
 - **Expected:**
     1. "Exercises" with **New**; "126 exercises" (read the number from `BUILT_IN_EXERCISES` rather than hard-coding it), A to Z.
     2. Push-up first, saying "Also called Press-up".
     3. The exercise's address keeps `?q=squat`; back, the list is at `/exercises?q=squat`, with "squat" still in the box, scrolled where it was.
-    4. The address is `/exercises?muscles=quads,glutes`; both chips pressed, both shaded on the map and listed with × buttons; the count drops and is read out.
+    4. The address is `/exercises?muscles=quads,glutes`; both chips pressed, both shaded on the map and listed with × buttons; the count drops and is read out; the sheet closes with focus on **Filters**, which says 2 are on.
     5. The exercise page keeps the muscles for its ‹ link: the list comes back still filtered.
     6. Only no-equipment exercises; then barbell-and-rack ones too ("My equipment: 2 pieces").
     7. "No exercises match." then everything back.

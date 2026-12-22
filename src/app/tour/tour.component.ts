@@ -72,8 +72,9 @@ export class TourComponent {
     protected readonly last = computed(() => this.index() === this.count() - 1);
 
     /** The part lit up, once found, and what's said about it. */
-    private readonly part = signal<{ element: Element; text: string } | null>(null);
+    private readonly part = signal<{ element: Element; text: string; note?: string } | null>(null);
     protected readonly text = computed(() => this.part()?.text ?? this.stop().text);
+    protected readonly note = computed(() => this.part()?.note);
     protected readonly lights = signal<Light[]>([]);
 
     /** What had focus as the tour opened, for a tour that puts it back (`returnFocus`). */
@@ -209,11 +210,12 @@ export class TourComponent {
                 .map((part) => ({
                     element: this.document.querySelector(`main [data-tour="${part.part}"]`),
                     text: part.text,
+                    note: part.note,
                 }))
                 .find((part) => part.element);
             if (found?.element) {
                 const element = found.element;
-                this.part.set({ element, text: found.text });
+                this.part.set({ element, text: found.text, note: found.note });
                 // Once the card has its words, as their length moves its top
                 afterNextRender(
                     () => {

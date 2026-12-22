@@ -26,6 +26,7 @@ test('a new device is welcomed, goes on as a guest and can skip the setup', asyn
 
     await expect(page).toHaveURL('/home');
     await expect(app.tab('Today')).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('dialog', { name: 'Today' })).toBeVisible();
     expect(await app.storageItem('welcomed')).toBe('guest');
 
     // Not asked again

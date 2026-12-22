@@ -39,7 +39,7 @@ class ExercisesPage {}
 
 @Component({
     template: `<h2>Progress</h2>
-        <p data-tour="progress-empty">Nothing yet</p>`,
+        <p data-tour="progress-sample">Squats, an example</p>`,
 })
 class ProgressPage {}
 
@@ -192,10 +192,13 @@ describe('TourComponent (NAV-8)', () => {
             expect(tour.sampleHistory()).toBe(router.url === '/history');
         }
         expect(text('.tour__title')).toBe('Progress');
+        // Said on a line of its own, under the words, only where there's an example
+        expect(text('.tour__note')).toBe('These are examples.');
 
         button('Next')!.click();
         await settle();
         expect(tour.sampleHistory()).toBe(false);
+        expect(el().querySelector('.tour__note')).toBeNull();
     });
 
     it('lights up the week on Today once there are workouts or a plan', async () => {

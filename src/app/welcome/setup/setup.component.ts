@@ -194,12 +194,18 @@ export class SetupComponent {
         void this.toToday(allSetText(this.settings.name()));
     }
 
+    /** Skipped: on to Today, which the tour of the app opens on, if this device hasn't had it. */
+    protected async skip() {
+        await this.finish();
+        this.tour.startOnce('app');
+    }
+
     /**
      * Done (or skipped): not asked again, by this device or, signed in, any other, and on to
-     * Today. Answered to the end, Today says so in the bar at the bottom, by name. Today
-     * doesn't offer the tour as well this time (NAV-8): its first ask is a workout to start.
+     * Today. Answered to the end, Today says so in the bar at the bottom, by name, and doesn't
+     * offer the tour as well this time (NAV-8): its first ask is a workout to start.
      */
-    protected async finish({ allSet = false } = {}) {
+    private async finish({ allSet = false } = {}) {
         this.checking.set(false);
         this.done();
         await this.toToday(allSet ? allSetText(this.settings.name()) : '');

@@ -102,8 +102,8 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 
 - **Stories:** NAV-4 · **Priority:** P2
 - **Preconditions:** as REG-NAV-01, on question 1.
-- **Steps:** Press **Skip for now**. Reload `/home`.
-- **Expected:** Today opens with no "all set" notice; the `setup` key is gone; the reload opens Today, not the setup. The profile's defaults are unchanged (Male, Muscle, kg, no name: greeting is just "Good morning").
+- **Steps:** Press **Skip for now**, then **Skip tour**. Reload `/home`.
+- **Expected:** Today opens with no "all set" notice, and the tour of the app on it, "1 of 7", its heading focused; the `setup` key is gone; Skip tour closes it, focus on the greeting; the reload opens Today, with neither the setup nor the tour. The profile's defaults are unchanged (Male, Muscle, kg, no name: greeting is just "Good morning").
 
 ### REG-NAV-04 · Tabs, where pages open, and coming back
 

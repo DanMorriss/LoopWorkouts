@@ -138,8 +138,9 @@ const APP_STOPS: readonly TourStop[] = [
 ];
 
 /**
- * The tour of Create (BLD-17), the first time it opens for a new workout: the parts of a new
- * workout's form, top to bottom, on the page as it is.
+ * The tour of Create (BLD-17), the first time it opens for a new workout: the parts of its
+ * form, top to bottom, with an example workout in it (`SetupExample`), so each has something
+ * to show.
  */
 const CREATE_STOPS: readonly TourStop[] = [
     {
@@ -147,7 +148,7 @@ const CREATE_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'workout-title',
-                text: "A quick look at what's here, top to bottom. First, a name for it, e.g. Leg day.",
+                text: "A quick look at what's here, top to bottom, on an example. First, a name for it.",
             },
         ],
         text: "A quick look at what's here, top to bottom.",
@@ -177,7 +178,7 @@ const CREATE_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'step-sets',
-                text: 'With more than one set, you choose the rest after each, and Vary each set gives each its own reps and weight, e.g. for a pyramid. Each side does one side, then the other.',
+                text: 'How many sets, and the rest after each. Vary each set gives each its own reps and weight, e.g. for a pyramid. Each side does one side, then the other.',
             },
         ],
         text: 'Each step can have sets, with a rest after each.',
@@ -193,14 +194,11 @@ const CREATE_STOPS: readonly TourStop[] = [
         text: '+ Step adds another step, and + Heading a title, e.g. Warmup.',
     },
     {
-        // Join with next only shows once a step has one after it, which a new workout's
-        // doesn't, so this lights up + Step, the first of the two taps; a tip shows Join with
-        // next itself, the first time one appears (JOIN_STOPS)
         title: 'Supersets',
         parts: [
             {
-                part: 'add-step',
-                text: 'To do exercises back to back, e.g. bench press then rows, then one rest: add the second with + Step, open the first again, and tap Join with next. Join a third for a giant set.',
+                part: 'join',
+                text: 'To do exercises back to back, then one rest, e.g. bench press then rows here: open the first, and tap Join with next. Join a third for a giant set.',
             },
         ],
         text: 'To do exercises back to back, add the second with + Step, open the first again, and tap Join with next.',
@@ -220,7 +218,7 @@ const CREATE_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'save',
-                text: 'Save keeps it in Workouts for another day, and Start workout saves it and starts it now.',
+                text: 'Save keeps a workout in Workouts for another day, and Start workout saves it and starts it now. That was an example: now make your own.',
             },
         ],
         text: 'Save keeps it in Workouts; Start workout starts it now.',
@@ -291,9 +289,16 @@ const WORKOUT_STOPS: readonly TourStop[] = [
     },
 ];
 
+/** The reps on a practice run, with an example last time under them. */
+const EXAMPLE_LAST_TIME: TourPart = {
+    part: 'reps-example',
+    text: 'On a rep step the clock waits for you. Tap the reps or weight to change them to what you did, then press Done. Under them is last time to beat: here, an example.',
+};
+
 /**
  * The same tour on a practice run of Bodyweight basics, started from Help with no workout
- * going: its first and last stops say so, and Done goes back to Help.
+ * going: its first and last stops say so, and Done goes back to Help. With nothing done
+ * before, its rep step shows an example last time.
  */
 const WORKOUT_PRACTICE_STOPS: readonly TourStop[] = [
     {
@@ -306,7 +311,9 @@ const WORKOUT_PRACTICE_STOPS: readonly TourStop[] = [
         ],
         text: "Bodyweight basics, just for the tour: the clock waits, and nothing's logged.",
     },
-    ...WORKOUT_STOPS.slice(1, -1),
+    ...WORKOUT_STOPS.slice(1, -1).map((stop) =>
+        stop.title === 'Rep steps' ? { ...stop, parts: [EXAMPLE_LAST_TIME, ...stop.parts] } : stop
+    ),
     {
         title: 'End of the practice',
         parts: [],
@@ -316,16 +323,17 @@ const WORKOUT_PRACTICE_STOPS: readonly TourStop[] = [
 
 /**
  * The tour of the Plan page (PLN-8), on its first visit: the week, where each planned workout
- * is this week, the ready-made plans, and what the plan works and misses, at the bottom.
+ * is this week, the ready-made plans, and what the plan works and misses, at the bottom. With
+ * nothing planned, the page shows an example week (`ShownPlan`).
  */
 const PLAN_STOPS: readonly TourStop[] = [
     {
         title: 'Your week',
         parts: [
-            // With nothing planned, the ready-made weeks at the top come first
+            // With nothing planned, an example week
             {
-                part: 'plan-start',
-                text: 'Start here: a ready-made week for your goal and kit, its workouts planned in one tap. You can change it after.',
+                part: 'plan-today-sample',
+                text: "Your week, the same every week, as Today shows it. This one's an example. Pick a day to see what's on it, add a workout, yours or ready-made, or swap it with another day.",
             },
             {
                 part: 'plan-today',
@@ -351,17 +359,16 @@ const PLAN_STOPS: readonly TourStop[] = [
                 part: 'plan-ready-made',
                 text: 'Or start from a ready-made week for your goal and kit, which sets up its workouts and plan in one go.',
             },
-            // With nothing planned, where the ready-made weeks were the first stop
-            {
-                part: 'plan-today',
-                text: 'Or plan your own, a day at a time: pick a day, then Add a workout, of yours or a ready-made one.',
-            },
         ],
         text: 'Or start from a ready-made week for your goal and kit.',
     },
     {
         title: 'What your plan works',
         parts: [
+            {
+                part: 'plan-works-sample',
+                text: 'The muscles your plan works, and under it, any it misses, with a workout to plan for them. That was an example week: now plan your own, or start from a ready-made one.',
+            },
             {
                 part: 'plan-works',
                 text: 'The muscles your plan works. Under it, any it misses, with a ready-made workout to plan for them. Pick a muscle to find exercises for it.',
@@ -373,7 +380,7 @@ const PLAN_STOPS: readonly TourStop[] = [
 
 /**
  * A tip, the first time a Join with next shows in Create (BLD-12), as a second step's added:
- * the tour of Create can only point at + Step for it, as a new workout has one step.
+ * the tour of Create showed it on an example, and this is where it is on the user's own.
  */
 const JOIN_STOPS: readonly TourStop[] = [
     {

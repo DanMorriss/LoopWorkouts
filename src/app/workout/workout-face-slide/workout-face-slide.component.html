@@ -45,8 +45,8 @@
                                              thing. It and the weight are wheels: tap one to
                                              change it, for this set, the rest of the workout
                                              and next time. -->
-        <!-- Round both, for the tour of the page (RUN-13) to light up -->
-        <div data-tour="reps">
+        <!-- Round both, and last time, for the tour of the page (RUN-13) to light up -->
+        <div [attr.data-tour]="exampleLast() ? 'reps-example' : 'reps'">
             <div class="workout-face__amount">
                 <app-wheel-picker
                     class="workout-face__count"
@@ -73,10 +73,10 @@
                     >
                 </div>
             }
+            @if (lastTime()) {
+                <p class="workout-face__last-time">{{ lastTime() }}</p>
+            }
         </div>
-        @if (lastTime()) {
-            <p class="workout-face__last-time">{{ lastTime() }}</p>
-        }
         @if (nextWeight(); as next) {
             <!-- Every set hit the reps last time, so a step
                                                  up; a tap puts it on the wheel (PRG-5) -->

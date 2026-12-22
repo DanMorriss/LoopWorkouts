@@ -27,6 +27,8 @@ describe('PlanComponent', () => {
     beforeEach(() => {
         vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
         localStorage.clear();
+        // Its tour shows an example week in an empty one
+        localStorage.setItem(PLAN_TOUR_KEY, 'seen');
         TestBed.configureTestingModule({
             providers: [
                 provideRouter([
@@ -184,7 +186,7 @@ describe('PlanComponent', () => {
         expect(el().querySelectorAll('app-plan-day-summary')).toHaveLength(0);
         expect(text(el().querySelector('.plan__rest')!)).toBe('Nothing planned yet.');
         expect(el().querySelectorAll('.week-day__icon app-icon')).toHaveLength(0);
-        expect(el().querySelector('[data-tour="plan-start"]')).not.toBeNull();
+        expect(el().querySelector('app-plan-start')).not.toBeNull();
         expect(el().querySelector('#plan-add-2')).not.toBeNull();
     });
 
@@ -210,6 +212,32 @@ describe('PlanComponent', () => {
     });
 
     describe('the tour of the page (PLN-8)', () => {
+        beforeEach(() => localStorage.removeItem(PLAN_TOUR_KEY));
+
+        it('shows an example week with nothing planned, never saved, till it ends', async () => {
+            await open();
+
+            expect(text(el().querySelector('.plan__sample')!)).toContain('An example week');
+            expect(el().querySelector('app-plan-start')).toBeNull();
+            const parts = ['plan-today-sample', 'plan-workout', 'plan-ready-made'];
+            expect(parts.filter((part) => !el().querySelector(`[data-tour="${part}"]`))).toEqual(
+                []
+            );
+            expect(el().querySelector('[data-tour="plan-works-sample"]')).not.toBeNull();
+            expect(text(el().querySelector('[data-tour="plan-workout"]')!)).toContain('Pull');
+            expect(text(el().querySelector('.plan__days')!)).toMatch(
+                /Monday Legs, Missed.*Push, Done/
+            );
+            expect(TestBed.inject(PlanStore).hasPlan()).toBe(false);
+            expect(localStorage.getItem('week-plan')).toBeNull();
+
+            TestBed.inject(TourService).end();
+            await render();
+            expect(el().querySelector('.plan__sample')).toBeNull();
+            expect(text(el().querySelector('.plan__rest')!)).toBe('Nothing planned yet.');
+            expect(el().querySelector('app-plan-start')).not.toBeNull();
+        });
+
         it('starts the first time the page opens', async () => {
             const tour = TestBed.inject(TourService);
             await open();
@@ -238,7 +266,7 @@ describe('PlanComponent', () => {
             expect(text(el().querySelector('.plan__day-name')!)).toBe('Wednesday · today');
             expect(text(el().querySelector('[data-tour="plan-workout"]')!)).toContain('Legs');
             expect(el().querySelector('[data-tour="plan-ready-made"]')).not.toBeNull();
-            expect(el().querySelector('[data-tour="plan-start"]')).toBeNull();
+            expect(el().querySelector('.plan__sample')).toBeNull();
             // Where focus goes as it ends
             expect(el().querySelector('#plan-title')!.getAttribute('tabindex')).toBe('-1');
         });

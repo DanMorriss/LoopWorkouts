@@ -14,6 +14,10 @@
     text-wrap: pretty;
 }
 
+.plan__sample {
+    @include sample-note;
+}
+
 // How the week's going, as Today says it
 .plan__so-far {
     margin: 0 0 1rem;

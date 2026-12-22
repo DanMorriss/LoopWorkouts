@@ -231,6 +231,21 @@ describe('The tour of the workout page, from Help (RUN-13)', () => {
         expect(document.activeElement?.id).toBe('workout-resume');
     });
 
+    it('shows an example last time on a practice run, but not on a first workout', async () => {
+        const squats = makeWorkout({ steps: [reps(15, 'Bodyweight squat')] });
+        run.start(squats);
+        await open('/workout?tour=practice');
+        const last = () => harness.routeNativeElement!.querySelector('[data-tour="reps-example"]');
+        expect(last()?.textContent).toContain('Last time: 14, 13, 12');
+
+        tour.end();
+        tour.start('workout');
+        harness.fixture.detectChanges();
+        expect(last()).toBeNull();
+        expect(harness.routeNativeElement!.textContent).not.toContain('Last time');
+        tour.end();
+    });
+
     it('ends a practice run as it ends, logging nothing, back on Help', async () => {
         run.start(makeWorkout());
         await open('/workout?tour=practice');

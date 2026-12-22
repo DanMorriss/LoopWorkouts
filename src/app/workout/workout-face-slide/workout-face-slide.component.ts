@@ -3,6 +3,7 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { describeSets } from '../../history/history-format';
 import { lastRepSets } from '../../history/last-sets';
 import { Exercise } from '../../models/exercise';
+import { RepSet } from '../../models/history';
 import { isStretch } from '../../models/built-in-stretches';
 import { kettlebellSteps } from '../../models/kettlebell';
 import { canStepUpEachSet, steppedUp, suggestedWeight } from '../../models/progress';
@@ -13,10 +14,20 @@ import { ActiveRunService } from '../../shared/run/active-run.service';
 import { ExerciseStore } from '../../shared/state/exercise-store.service';
 import { HistoryStore } from '../../shared/state/history-store.service';
 import { SettingsStore } from '../../shared/state/settings-store.service';
+import { TourService } from '../../tour/tour.service';
 import { ClockDigitsComponent } from '../clock-digits/clock-digits.component';
 import { placeAt } from '../../models/workout-state';
 import { FaceSlide, WorkoutView } from '../workout-view';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+
+/** What an example last time was, a little short of the practice run's 15 reps. */
+const EXAMPLE_LAST_SETS: readonly RepSet[] = [14, 13, 12].map((reps, set) => ({
+    round: 0,
+    step: 0,
+    set,
+    name: '',
+    reps,
+}));
 
 /**
  * A step's text on the workout's face: its name, the time or the reps and weight, which can be
@@ -38,6 +49,7 @@ export class WorkoutFaceSlideComponent {
     private readonly settings = inject(SettingsStore);
     private readonly exercises = inject(ExerciseStore);
     private readonly view = inject(WorkoutView);
+    private readonly tour = inject(TourService);
     protected readonly weightUnit = this.view.weightUnit;
     /** Whether the step is a stretch, which has no weight to set or step up. */
     protected readonly stretch = computed(() => isStretch(this.view.state()?.step?.exerciseId));
@@ -124,12 +136,22 @@ export class WorkoutFaceSlideComponent {
             : null;
     });
     /** The rep sets of the rep step's exercise from the most recent workout with any. */
-    private readonly lastSets = computed(() => {
+    private readonly ownLastSets = computed(() => {
         const step = this.view.state()?.step;
         return step?.kind === 'reps' && step.exerciseId !== undefined
             ? lastRepSets(this.history.entries(), step.exerciseId, this.run.runId())
             : [];
     });
+    /** On Help's practice run (RUN-13), with none of your own, an example, never logged. */
+    protected readonly exampleLast = computed(
+        () =>
+            this.tour.isOn('workout-practice') &&
+            this.view.state()?.step?.kind === 'reps' &&
+            this.ownLastSets().length === 0
+    );
+    private readonly lastSets = computed(() =>
+        this.exampleLast() ? EXAMPLE_LAST_SETS : this.ownLastSets()
+    );
     protected readonly repOptions = Array.from({ length: MAX_REPS }, (_, i) => ({
         value: i + 1,
         label: String(i + 1),

@@ -116,12 +116,12 @@ At the bottom of the Plan page (since 2026-11-06; under the cards on Workouts un
 ### The tour of the Plan page (PLN-8)
 
 - **Shown once, the first time the Plan page opens** on this device, from Edit plan or Plan your week on Today, and not while another tour is on. Devices already in use get it once too, on their next visit. It's kept on the device only (`tour-plan`, see [data](data.md)). **Planning your week**, in Help's Tours, takes it again any time: it opens the Plan page, then the tour.
+- **With nothing planned, it shows an example week** (since 2026-12-22): Push, Pull and Legs round today, with one done yesterday, one missed the day before, one due today and two to come, as far as the week goes (on a Monday, none is done or missed yet). A line at the top says it's an example. It's never saved or synced, and goes as the tour ends, however it ends, leaving Start with a ready-made week at the top.
 - It's the tour of the app's overlay and card (see [home and navigation](home-and-navigation.md#the-tour-nav-8)), staying on the Plan page and lighting up no tab: **four stops**:
-    1. **Your week**: the week, saying the plan's the same every week, picking a day, Add a workout, and Swap (since 2026-11-25; with nothing planned it no longer explains ✕, handles and ⇄, which aren't there). With nothing planned (since 2026-12-02), it lights up **Start with a ready-made week** instead: "Start here: a ready-made week for your goal and kit, its workouts planned in one tap. You can change it after.", as Swap isn't there and the week's empty.
+    1. **Your week**: the week, saying the plan's the same every week, picking a day, Add a workout, and Swap, and, on the example, that it's one.
     2. **This week**: the first planned workout on the day shown, saying what Done, Missed and Due mean (PLN-3), and that its handle drags it onto another day, × takes it off, and its name has more. It replaced the ? beside From next week, whose question stays in Help.
-    3. **Two ways to plan** (Another way until 2026-12-22): Ready-made plans (PLN-6); with nothing planned, as the ready-made weeks were the first stop, the week: "Or plan your own, a day at a time: pick a day, then Add a workout, of yours or a ready-made one."
-    4. **What your plan works**: the body map, saying Missing muscle groups is under it, with a ready-made workout for them (LIB-5, LIB-7).
-- With nothing planned, stops 2 and 4 say what will be there, and light up nothing.
+    3. **Two ways to plan** (Another way until 2026-12-22): Ready-made plans (PLN-6).
+    4. **What your plan works**: the body map, saying Missing muscle groups is under it, with a ready-made workout for them (LIB-5, LIB-7). On the example, it ends by saying to plan your own, or start from a ready-made week.
 - **Done and Skip tour both leave focus on the page's title**, Plan.
 
 ### Due today (PLN-2)
@@ -147,7 +147,7 @@ At the bottom of the Plan page (since 2026-11-06; under the cards on Workouts un
 - Given no workouts, when I open Plan, then it says to make one first, with Go to your workouts, and no Add.
 - Given Legs planned on Saturday, when I press its ✕, then Saturday says "Nothing planned", and Undo puts it back.
 - Given a device that's never opened the Plan page, with Gym full body planned today, when I press Edit plan, then the Plan page opens with its tour, "1 of 4", lighting up today; Next lights up Gym full body, saying what Done, Missed, Due and From next week mean; when I press Done on the fourth, then focus is on the title, Plan, and opening the page again shows no tour.
-- Given nothing planned, when the Plan page's tour reaches This week or What your plan works, then it says what will be there and lights up nothing.
+- Given nothing planned, when the Plan page's tour starts, then an example week shows, saying so, and all four stops light up their part; when the tour ends, then nothing's planned, and Start with a ready-made week is at the top.
 - Given today is Wednesday and Legs on Monday (run Monday evening), Push on Tuesday (run on Wednesday instead), and Legs and Push today, when I open Plan, then Monday's Legs is Done, Tuesday's Push is Missed, today's Legs is Due, and it says "1 of 4 done this week", as Today does.
 - Given Legs planned on Friday and then deleted, then Friday says "Nothing planned".
 - Given Push and Legs planned today, when I open Today, then today is picked in the week, with Push then Legs under it, each with Start (Push's the main button), and there's no suggested workout; when I've run Legs, then Legs says Done and only Push has Start; when I've run both, then each says Done, with no Start, and only the stretches for what was done are suggested.

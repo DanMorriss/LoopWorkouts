@@ -176,11 +176,16 @@ export class WorkoutSetupForm {
     /** Fills the form from a saved workout, or empties it for a new one. */
     load(workoutToEdit: Workout | null) {
         this.editingWorkoutId.set(workoutToEdit?.id ?? null);
-        this.model.set(workoutToEdit ? this.rows.fromWorkout(workoutToEdit) : this.rows.empty());
+        this.fill(workoutToEdit ? this.rows.fromWorkout(workoutToEdit) : this.rows.empty());
         this.view.reset(!workoutToEdit);
-        // As it's saved, so nothing loaded counts as a weight just turned to
-        this.stepsBefore = this.model().steps;
         this.savedState.set(JSON.stringify(this.model()));
+    }
+
+    /** Puts a whole workout's rows in the form, as they are. */
+    fill(model: WorkoutSetupModel) {
+        this.model.set(model);
+        // As it's saved, so nothing loaded counts as a weight just turned to
+        this.stepsBefore = model.steps;
     }
 
     setRepeatMode(repeatMode: RepeatMode) {

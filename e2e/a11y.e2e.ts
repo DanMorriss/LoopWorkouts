@@ -638,6 +638,28 @@ test.describe('phone widths', () => {
             }
         );
 
+        test.describe('with a long name after a rest', () => {
+            const long = workout('Long name', {
+                steps: [reps(10, 'Single-leg Romanian deadlift'), rest(5)],
+                repeats: 2,
+            });
+            test.use({ storage: seed.workouts([long]) });
+
+            test(
+                'REG-A11Y-07 the workout page: Up next clear of the controls',
+                { tag: '@p2' },
+                async ({ app, page }) => {
+                    await app.goto('/library');
+                    await new WorkoutPage(page).startFromLibrary('Long name');
+                    const card = page.locator('app-up-next-card');
+                    await expect(card).toContainText('Then Single-leg Romanian deadlift');
+                    const { y, height } = (await card.boundingBox())!;
+                    const controls = await page.locator('app-workout-controls').boundingBox();
+                    expect(y + height).toBeLessThanOrEqual(controls!.y);
+                }
+            );
+        });
+
         test(
             "REG-A11Y-07 the tour's card leaves what it's about in sight",
             { tag: '@p2' },

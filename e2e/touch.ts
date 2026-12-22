@@ -69,7 +69,10 @@ export class Finger {
             };
             await this.touch('touchMove', at, start + hold + (ms * i) / steps);
         }
-        await this.touch('touchEnd', null, start + hold + ms + Math.max(settle, 16));
+        // Settled from when the last move got there, not when it was due: on a busy machine it
+        // can be later than the whole of `settle`, which would then hold still for no time
+        const settled = settle ? Date.now() + settle : 0;
+        await this.touch('touchEnd', null, Math.max(start + hold + ms + 16, settled));
     }
 
     /** Holds still on `at` for `ms` on the page's clock, then lets go without moving. */

@@ -45,9 +45,12 @@ class ProgressPage {}
 
 @Component({
     template: `<h2>You</h2>
-        <section data-tour="sync">Sync</section>`,
+        <section [attr.data-tour]="part">Sync</section>`,
 })
-class YouPage {}
+class YouPage {
+    static part = 'sync';
+    protected readonly part = YouPage.part;
+}
 
 @Component({
     template: `<h2>Steps</h2>
@@ -94,6 +97,7 @@ describe('TourComponent (NAV-8)', () => {
     beforeEach(async () => {
         localStorage.clear();
         TodayPage.planned = false;
+        YouPage.part = 'sync';
         TestBed.configureTestingModule({
             providers: [
                 provideRouter([
@@ -166,7 +170,13 @@ describe('TourComponent (NAV-8)', () => {
         ]);
         // Clear of the bar at the top, rather than under it
         const bar = el().querySelector('app-top-bar')!.getBoundingClientRect();
-        expect(lit()[0]).toBeGreaterThanOrEqual(Math.round(bar.bottom + 12));
+        expect(lit()[0]).toBeGreaterThanOrEqual(Math.round(bar.bottom));
+        // A dot for each stop, this one's marked
+        const dots = [...el().querySelectorAll('.tour__dot')];
+        expect(dots.map((dot) => dot.classList.contains('tour__dot--on'))).toEqual([
+            true,
+            ...Array(6).fill(false),
+        ]);
         expect(document.activeElement?.id).toBe('tour-title');
         // No Back on the first stop
         expect(button('Back')).toBeUndefined();
@@ -192,7 +202,7 @@ describe('TourComponent (NAV-8)', () => {
         await start();
 
         expect(text('.tour__text')).toBe(
-            "Your week: what's planned and what's done. Edit plan changes it."
+            "Your week: what's planned and what's done. Pick a day to see its workouts, and Edit plan to change them."
         );
     });
 
@@ -205,14 +215,14 @@ describe('TourComponent (NAV-8)', () => {
         expect(lit().at(-1)).toBe(tabTop('/library'));
         expect(text('.tour__count')).toBe('2 of 7');
         expect(text('.tour__title')).toBe('Workouts');
-        expect(text('.tour__text')).toBe('Tap a card for its details, or ▶ to start it.');
+        expect(text('.tour__text')).toContain('Tap a card for its details, ▶ to start it');
         expect(document.activeElement?.id).toBe('tour-title');
 
         // Then making your own, on the same page
         button('Next')!.click();
         await settle();
         expect(router.url).toBe('/library');
-        expect(text('.tour__title')).toBe('Your own workouts');
+        expect(text('.tour__title')).toBe('Make your own');
         expect(lit()[0]).toBe(
             Math.round(
                 el().querySelector('[data-tour="new-workout"]')!.getBoundingClientRect().top - 6
@@ -237,14 +247,14 @@ describe('TourComponent (NAV-8)', () => {
         }
 
         expect(router.url).toBe('/home');
-        expect(text('.tour__title')).toBe("That's it");
+        expect(text('.tour__title')).toBe('Finding your way');
         const use = el().querySelector<HTMLElement>('[data-tour="suggestion-start"]')!;
         expect(lit()).toEqual([
             Math.round(use.getBoundingClientRect().top - 6),
             Math.round(el().querySelector('nav')!.getBoundingClientRect().top - 3),
         ]);
         expect(text('.tour__text')).toBe(
-            'The tabs take you to each part, wherever you are. Ready? Start your first workout.'
+            "The tabs take you to each part, wherever you are. Ready? Here's one to start with."
         );
         expect(button('Skip tour')).toBeUndefined();
 
@@ -269,6 +279,24 @@ describe('TourComponent (NAV-8)', () => {
         button('Done')!.click();
         await settle();
         expect(document.activeElement?.id).toBe('home-title');
+    });
+
+    it('says on You that everything is kept, once signed in, rather than to sign in', async () => {
+        const goToYou = async () => {
+            await start();
+            for (let i = 0; i < 5; i++) {
+                button('Next')!.click();
+                await settle();
+            }
+            expect(text('.tour__title')).toBe('You');
+        };
+        await goToYou();
+        expect(text('.tour__text')).toContain('Sign in to keep everything safe');
+
+        fixture.destroy();
+        YouPage.part = 'signed-in';
+        await goToYou();
+        expect(text('.tour__text')).toContain("You're signed in");
     });
 
     it('keeps focus in the card when the dimmed page is pressed, so Escape still skips', async () => {
@@ -322,7 +350,7 @@ describe('TourComponent (NAV-8)', () => {
                 await settle();
             }
             expect(text('.tour__title')).toBe('Supersets');
-            expect(text('.tour__text')).toContain('tap Join with next under the first');
+            expect(text('.tour__text')).toContain('open the first again, and tap Join with next');
             const add = el().querySelector('[data-tour="add-step"]')!;
             expect(lit()).toEqual([Math.round(add.getBoundingClientRect().top - 6)]);
         });

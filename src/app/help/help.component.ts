@@ -102,7 +102,8 @@ export class HelpComponent {
                             const summary = topic.querySelector<HTMLElement>('summary')!;
                             summary.scrollIntoView({ block: 'start' });
                             summary.focus();
-                        } else {
+                        } else if (!this.host.nativeElement.contains(document.activeElement)) {
+                            // Unless something here has it, e.g. the tour just come back from
                             this.host.nativeElement
                                 .querySelector<HTMLElement>('#help-title')
                                 ?.focus({ preventScroll: true });

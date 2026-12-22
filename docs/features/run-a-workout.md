@@ -191,17 +191,17 @@
 - **Shown once, on the first workout run on a device**: one with nothing in its history, so a device already in use, or one signed in with its history synced, doesn't get it. Only as a workout starts (from any Start button), not for a run picked up after a reload or opened from the run bar, and not while another tour is on. It's kept on the device only (`tour-workout`, see [data](data.md)).
 - **The clock waits for it.** The page shows the first step as it looks running, with Pause and Skip, not Resume and End workout, but its time stands still and no alarm sounds till the tour ends, however it ends (Done, Skip tour or Escape). A reload while it's on carries on paused.
 - It's the tour of the app's overlay and card (see [home and navigation](home-and-navigation.md#the-tour-nav-8)), staying on the workout and lighting up no tab: **six stops**:
-    1. **The workout**: the bubble, saying the clock waits till you're done, and that its ring fills as a timed step's time goes.
-    2. **What's next**: the line under the bubble, and that it pulses as the step nears its end.
-    3. **Rep steps**: the reps and weight, to change to what you did, then the line under the bubble to press when done (RUN-3, RUN-6).
+    1. **The workout**: the ring, saying the clock waits till you're done, and that it fills as a timed step's time goes.
+    2. **What's next**: the Up next card, which opens an exercise's details, and that a timed exercise waits for Start after a long rest, which Settings can change (RUN-14).
+    3. **Rep steps**: the reps and weight, to change to what you did, then Done (RUN-3, RUN-6), and that they're there to beat next time.
     4. **How it's done**: tapping the exercise's name, with Swap exercise there (RUN-9, RUN-11).
-    5. **Pause and skip**: Pause, with End workout behind it, and Skip (RUN-12).
+    5. **Pause and skip**: Pause, with End workout behind it, and Skip, which keeps an exercise under Later (RUN-12, RUN-16).
     6. **Off you go**: the workout carries on on other pages, with the run bar to come back (CTL-4); Done carries on.
 - A stop whose part isn't on the step it's on, e.g. the reps on a timed step or the exercise's name on an unnamed one, says it in words and lights up nothing.
 - **Done and Skip tour both leave focus on Pause**, ready for the clock that's just started.
 - **Running a workout, in Help's Tours** (since 2026-11-09), takes it again any time:
     - **With a workout going**, it opens the workout page on it with the tour, holding its clock the same way. As the tour ends, the run carries on as it was: running, or still paused, with focus on Resume. With End workout pressed and the summary open, it opens the summary, with no tour.
-    - **With none**, it starts a **practice run of Bodyweight basics** (no kit, and a rep step first, so every stop has its part), whose first stop is **A practice run** ("just for the tour: the clock waits, and nothing's logged") and last **That's it** ("Done ends this practice run and goes back to Help"). As the tour ends, however it ends, the run's stopped, logging nothing (a run stopped before any step is done leaves no trace), and Help is back with focus on Running a workout.
+    - **With none**, it starts a **practice run of Bodyweight basics** (no kit, and a rep step first, so every stop has its part), whose first stop is **A practice run** ("just for the tour: the clock waits, and nothing's logged") and last **End of the practice** ("Done ends this practice run and goes back to Help"). As the tour ends, however it ends, the run's stopped, logging nothing (a run stopped before any step is done leaves no trace), and Help is back with focus on Running a workout.
     - Either way it counts as seen, so a first workout after it shows no tour.
 - The ? beside Sound off · tap to turn on stays: it's about sound after a reload, which the tour doesn't cover.
 
@@ -289,11 +289,11 @@
 - Given work 0:03, rest 0:02 and a time limit of 0:20, when I skip the work 1s in and then the rest, then "00:19 left" shows, and time's up at "4 rounds + 1".
 - Given work 0:12 with countdown beeps, when I press Skip 2s in, then the rest's alarm sounds at once and none of the work's countdown ticks do.
 - Given work 0:03, push-ups, then rest, when I press Skip 8s into the push-ups, then the rest starts from its full time, no push-ups are logged, and the time spent counts the 8s.
-- Given a device with nothing in its history, when I start Gym push, then the workout page opens with its tour, "1 of 6", lighting up the bubble, with Pause and Skip showing and the clock standing still; Next three times lights up the (i); when I press Done on "Off you go", the clock starts and focus is on Pause.
+- Given a device with nothing in its history, when I start Gym push, then the workout page opens with its tour, "1 of 6", lighting up the ring, with Pause and Skip showing and the clock standing still; Next three times lights up the exercise's name; when I press Done on "Off you go", the clock starts and focus is on Pause.
 - Given the tour of the workout page on a timed first step, when it's on "Rep steps", then it says what a rep step does and lights up nothing.
 - Given the tour of the workout page, when I press Skip tour (or Escape), then the clock starts, and when I start another workout there's no tour.
 - Given a device with workouts in its history, or a run picked up after a reload, then there's no tour.
-- Given no workout going, when I press Running a workout in Help, then Bodyweight basics opens with its tour, "A practice run", 1 of 6, the clock standing still; when I press Done on "That's it", then Help is back with focus on Running a workout, no workout's going, and Progress has nothing new.
+- Given no workout going, when I press Running a workout in Help, then Bodyweight basics opens with its tour, "A practice run", 1 of 6, the clock standing still; when I press Done on "End of the practice", then Help is back with focus on Running a workout, no workout's going, and Progress has nothing new.
 - Given Tabata going, paused, when I press Running a workout in Help, then the workout page opens on Tabata with its tour, showing Pause and Skip; when I press Skip tour, then Tabata is paused as it was, with focus on Resume.
 
 - Given Plank 0:20, rest 0:30, Plank 0:20, when the rest runs out, then the second plank waits at 00:20 with Start for Pause, however long; Start (or Space) starts it, its alarm sounding at once, and the history leaves the wait out of the time spent.

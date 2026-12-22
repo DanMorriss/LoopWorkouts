@@ -170,9 +170,9 @@
     1. **Make a workout**: the title. "A quick look at what's here, top to bottom. First, a name for it, e.g. Leg day."
     2. **Steps**: the first step's top row. "A workout is steps, done in order. Tap Reps to make one timed or a rest, and drag its handle, or use its ⋮ menu, to move it."
     3. **Exercises**: its Exercise box. "Type to find an exercise, or make your own. The button beside it lists them all, by muscle and the kit you have."
-    4. **Sets**: its Sets and Each side. "With more than one set, you choose the rest after each, and Vary each set gives each its own reps and weight, e.g. for a pyramid. Each side does the left, then the right."
+    4. **Sets**: its Sets and Each side. "With more than one set, you choose the rest after each, and Vary each set gives each its own reps and weight, e.g. for a pyramid. Each side does one side, then the other."
     5. **More steps**: + Step and + Heading. "+ Step adds an exercise or a rest, and + Heading a title, e.g. Warmup, to split a long workout into parts."
-    6. **Supersets**: + Step on its own, the first of the two taps, as Join with next only shows on a step with one after it, which a new workout hasn't. "To do exercises back to back, e.g. bench press then rows, then one rest: add the second with + Step, then tap Join with next under the first. Join a third for a giant set."
+    6. **Supersets**: + Step on its own, the first of the two taps, as Join with next only shows on a step with one after it, which a new workout hasn't. "To do exercises back to back, e.g. bench press then rows, then one rest: add the second with + Step, open the first again, and tap Join with next. Join a third for a giant set."
     7. **Rounds**: Rounds or Time limit, and the wheels and Until stopped under it (since 2026-11-11; until then only the switch). "Repeat the whole workout a number of rounds, until you stop, or as many rounds as fit in a time limit."
     8. **Save or start**: Save and Start workout. "Save keeps it in Workouts for another day, and Start workout saves it and starts it now."
 - Back, Skip tour, Next and Done, Escape and focus are as on the tour of the app, but **Done and Skip tour both leave focus on the workout's title**, ready to type.

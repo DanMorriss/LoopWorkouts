@@ -1,9 +1,10 @@
 import { computed, inject, Signal } from '@angular/core';
 import { injectThisWeek } from '../../shared/state/this-week';
 import { isStretch } from '../../models/built-in-stretches';
-import { MUSCLE_LABELS } from '../../models/exercise';
+import { muscleList } from '../../models/exercise';
 import { inLastSevenDays } from '../../models/history';
 import { setsByMuscle, SuggestionAvoid, suggestNextWorkouts } from '../../models/muscle-balance';
+import { suggestionReasons } from '../../models/suggestion-reasons';
 import { nextPlannedDay, weekdayOf, WEEKDAYS } from '../../models/plan';
 import { isReadyMade, Workout } from '../../models/workout';
 import { canDoWorkoutWith } from '../../models/workout-filter';
@@ -14,9 +15,6 @@ import { ReadyMadePlans } from '../../shared/state/ready-made-plans.service';
 import { HistoryStore } from '../../shared/state/history-store.service';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
-
-/** "Glutes, Quads and Calves". */
-const LIST = new Intl.ListFormat('en-GB');
 
 /** A workout to do next, and why, as the suggestion card says it. */
 export interface WorkoutSuggestion {
@@ -85,7 +83,7 @@ class SuggestedWorkouts {
 
     /** The workouts to suggest, best first, each with why. */
     readonly suggestions = computed((): WorkoutSuggestion[] => {
-        return suggestNextWorkouts(
+        const suggestions = suggestNextWorkouts(
             this.doable(),
             this.weekSets(),
             (id) => this.exercises.byId(id),
@@ -93,22 +91,19 @@ class SuggestedWorkouts {
             this.settings.weeklySets(),
             this.avoid(),
             this.options.most()
-        ).map((suggested) => {
+        );
+        const reasons = suggestionReasons(
+            suggestions.map(({ workout, muscles }) => ({ title: workout.title, muscles })),
+            (muscle) => !!this.weekSets().get(muscle)
+        );
+        return suggestions.map(({ workout }, i) => ({
+            workout,
             // With nothing done yet, every muscle's untrained, so what the workout is says more
-            if (!this.history.entries().length && isReadyMade(suggested.workout)) {
-                return { workout: suggested.workout, reason: suggested.workout.description };
-            }
-            const muscles = suggested.muscles.slice(0, 3);
-            const untrained = muscles.every((muscle) => !this.weekSets().get(muscle));
-            const labels = muscles.map((muscle) => MUSCLE_LABELS[muscle]);
-            const which = untrained
-                ? `which you haven't trained in the last 7 days`
-                : `which you've trained least in the last 7 days`;
-            return {
-                workout: suggested.workout,
-                reason: `It works your ${LIST.format(labels)}, ${which}${this.leavesFresh(suggested.workout)}.`,
-            };
-        });
+            reason:
+                !this.history.entries().length && isReadyMade(workout)
+                    ? workout.description
+                    : `${reasons[i]}${this.leavesFresh(workout)}.`,
+        }));
     });
 
     /**
@@ -164,6 +159,6 @@ class SuggestedWorkouts {
             return '';
         }
         const name = next.workouts[0].title.trim() || 'your next workout';
-        return `, and leaves your ${LIST.format(fresh.map((m) => MUSCLE_LABELS[m]))} fresh for ${name} on ${WEEKDAYS[next.day]}`;
+        return `, and leaves your ${muscleList(fresh)} fresh for ${name} on ${WEEKDAYS[next.day]}`;
     }
 }

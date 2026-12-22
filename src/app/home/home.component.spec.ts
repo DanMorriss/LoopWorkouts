@@ -234,6 +234,32 @@ describe('HomeComponent', () => {
         expect(router.navigate).toHaveBeenCalledWith(['/workout']);
     });
 
+    it('says how a suggestion differs from one it would only repeat', () => {
+        const workouts = TestBed.inject(WorkoutStore);
+        for (const title of ['Push', 'Bench']) {
+            workouts.addWorkout({
+                title,
+                repeats: 3,
+                blocks: asOneGroup([
+                    {
+                        kind: 'reps',
+                        reps: 5,
+                        name: 'Bench press',
+                        exerciseId: 'builtin:bench-press',
+                    },
+                ]),
+            });
+        }
+        TestBed.inject(HistoryStore).record(yesterday);
+        create();
+
+        expect(text('.suggestion__title')).toEqual(['Push', 'Bench']);
+        expect(text('.suggestion__reason')).toEqual([
+            "It works your Chest, which you haven't trained in the last 7 days.",
+            'It works the same main muscles as Push.',
+        ]);
+    });
+
     it('says when the muscles it works have had some sets, but the least', () => {
         TestBed.inject(WorkoutStore).addWorkout({
             title: 'Squats',

@@ -42,7 +42,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     - `navigator.wakeLock.request`: records requests and releases; delete it to test "This browser can't keep the screen on".
     - Clipboard: `context.grantPermissions(['clipboard-read', 'clipboard-write'])`.
 - **Seeding helpers** (write them once, in a `seed.ts` fixture, applied by `addInitScript` so they're there before the app's first read):
-    - `guest()`: `welcomed = "guest"`, no `setup` key, `data-version = "5"`. Every test that isn't about onboarding starts here.
+    - `guest()`: `welcomed = "guest"`, no `setup` key, `name-asked = "asked"` (so Today doesn't ask for a name), `data-version = "5"`. Every test that isn't about onboarding starts here.
     - `workouts([...])`: `workouts` in the `blocks` shape in `docs/features/data.md` (groups of steps, headings, `repeats` 0 for until stopped, `timeLimitSeconds`, `exerciseId` such as `builtin:back-squat`, `weight` in kg).
     - `history([...])`: write entries to `history-pending` in localStorage. The history store saves anything there to IndexedDB on load (`history-store.service.ts`), which is simpler than writing IndexedDB from the test. An entry's `id` is `<startedAt>-<workoutId>`; sets are `RepSet` or `TimedSet` (`models/history.ts`).
     - `settings({...})`: `settings` as in data.md (theme, sound, weightUnit, bodyFigure, myEquipment, onlyMyEquipment, eachSideFirst, switchSidesSeconds, name, trainingFor).

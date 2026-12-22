@@ -22,7 +22,7 @@ import { WeightFieldComponent } from '../../shared/components/weight-field/weigh
 import { injectStartWorkout } from '../../shared/run/start-workout';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 import { SyncStarter } from '../../sync/sync-starter.service';
-import { SETUP_KEY } from '../welcome-first';
+import { NAME_ASKED_KEY, SETUP_KEY } from '../welcome-first';
 import { UndoService } from '../../shared/undo/undo.service';
 import { TourService } from '../../tour/tour.service';
 import { EquipmentChipsComponent } from '../../shared/components/equipment-chips/equipment-chips.component';
@@ -209,6 +209,7 @@ export class SetupComponent {
         this.settings.keepProfile();
         this.tour.holdOffer();
         localStorage.removeItem(SETUP_KEY);
+        localStorage.setItem(NAME_ASKED_KEY, 'asked');
     }
 
     private async toToday(message: string) {

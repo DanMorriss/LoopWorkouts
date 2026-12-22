@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { injectThisWeek } from '../shared/state/this-week';
 import { WeekStripComponent } from './week-strip/week-strip.component';
+import { NameOfferComponent } from './name-offer/name-offer.component';
 import { TourOfferComponent } from './tour-offer/tour-offer.component';
 import { MusclesThisWeekComponent } from '../history/muscles-this-week/muscles-this-week.component';
 import { SuggestedWorkoutComponent } from '../history/suggested-workout/suggested-workout.component';
@@ -25,6 +26,7 @@ import { PageSlide } from '../shared/navigation/page-slide';
     imports: [
         TopBarComponent,
         MusclesThisWeekComponent,
+        NameOfferComponent,
         SuggestedWorkoutComponent,
         TourOfferComponent,
         WeekStripComponent,

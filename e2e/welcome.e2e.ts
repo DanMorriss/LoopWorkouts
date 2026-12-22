@@ -35,3 +35,23 @@ test('a new device is welcomed, goes on as a guest and can skip the setup', asyn
     // A guest never talks to Supabase
     expect(network.supabase).toEqual([]);
 });
+
+test.describe('a device in use before the setup came in', () => {
+    // Welcomed and past the tour, but never asked for a name
+    test.use({ storage: { welcomed: 'guest', tour: 'seen' } });
+
+    test('Today asks for a name, greets you by it and stops asking', async ({ app, page }) => {
+        await app.goto('/home');
+        const card = page.getByRole('region', { name: 'What should we call you?' });
+        await card.getByRole('textbox', { name: 'Your name' }).fill('Sam');
+        await card.getByRole('button', { name: 'Save' }).click();
+
+        const greeting = page.getByRole('heading', { name: /^Good \w+, Sam$/ });
+        await expect(greeting).toBeFocused();
+        await expect(card).toBeHidden();
+
+        await app.reload();
+        await expect(greeting).toBeVisible();
+        await expect(card).toBeHidden();
+    });
+});

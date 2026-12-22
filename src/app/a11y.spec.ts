@@ -25,6 +25,7 @@ import {
     EXERCISE_TOUR_KEY,
     JOIN_TIP_KEY,
     PLAN_TOUR_KEY,
+    TourService,
     WORKOUT_TOUR_KEY,
 } from './tour/tour.service';
 import { asOneGroup } from './models/workout';
@@ -383,10 +384,18 @@ for (const theme of ['dark', 'light'] as const) {
                 await expectNoViolations();
             });
 
+            it('asking for a name (NAV-4)', async () => {
+                localStorage.setItem('welcomed', 'guest');
+                TestBed.inject(TourService).stopOffering();
+                await open('/home');
+                expect(fixture.nativeElement.querySelector('app-name-offer input')).not.toBeNull();
+                await expectNoViolations();
+            });
+
             it('with the tour on (NAV-8)', async () => {
                 localStorage.setItem('welcomed', 'guest');
                 await open('/home');
-                click('.offer__start');
+                click('app-tour-offer button:last-of-type');
                 // The tour loads, opens Today and lights up the suggestions
                 await settle(400);
                 expect(fixture.nativeElement.querySelector('.tour__light')).not.toBeNull();

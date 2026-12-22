@@ -182,6 +182,7 @@ describe('SetupComponent (NAV-4)', () => {
 
         expect(settings().hasProfile()).toBe(true);
         expect(localStorage.getItem('setup')).toBeNull();
+        expect(localStorage.getItem('name-asked')).toBe('asked');
         // and not the tour as well, this time (NAV-8)
         expect(TestBed.inject(TourService).offered()).toBe(false);
         expect(TestBed.inject(PlanStore).hasPlan()).toBe(false);
@@ -289,6 +290,7 @@ describe('SetupComponent (NAV-4)', () => {
         await fixture.whenStable();
 
         expect(localStorage.getItem('setup')).toBeNull();
+        expect(localStorage.getItem('name-asked')).toBe('asked');
         expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
     });
 

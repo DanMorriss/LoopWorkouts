@@ -29,6 +29,8 @@
 
 .offer__actions {
     display: flex;
+    // Large text can leave no room for them side by side
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.5rem;
     margin-top: 0.4rem;

@@ -12,6 +12,8 @@ const ONBOARDED: Record<string, string> = {
     // The welcome screen's answer (NAV-3): going on as a guest. With no `setup` key, Home
     // doesn't open the setup (NAV-4) either.
     welcomed: 'guest',
+    // Asked for a name, so Today doesn't
+    'name-asked': 'asked',
     // The tours of the app (NAV-8), of Create (BLD-17), of the workout page (RUN-13), of the
     // Plan page (PLN-8) and of an exercise's page, and the tip on Join with next, counted as
     // seen

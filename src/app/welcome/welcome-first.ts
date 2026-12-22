@@ -18,6 +18,12 @@ export const WELCOMED_KEY = 'welcomed';
  */
 export const SETUP_KEY = 'setup';
 
+/**
+ * Set once this device has been asked your name: by the setup, answered or skipped, or by
+ * Today's card, for a device in use before the setup came in. Then Today doesn't ask (NAV-4).
+ */
+export const NAME_ASKED_KEY = 'name-asked';
+
 /** SETUP_KEY's value for a setup not started yet. */
 export const SETUP_DUE = 'due';
 

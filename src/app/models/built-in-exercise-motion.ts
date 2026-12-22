@@ -16,6 +16,12 @@ const touch = (forward: number, up: number, bend: Bend): Limb => ({ touch: [forw
 const angles = (upper: number, lower: number, scale?: readonly [number, number]): Limb =>
     scale ? { angles: [upper, lower], scale } : { angles: [upper, lower] };
 const both = (limb: Limb): readonly [Limb, Limb] => [limb, limb];
+/**
+ * A foot off the floor, relaxed, for a shin at this angle: the toes turned up from it, a little
+ * short of a right angle, as an ankle rests. Left out, a foot is flat, as if on the floor, so a
+ * level shin's toes point straight on along it.
+ */
+const relaxed = (shin: number) => shin + 70;
 /** Both hands on the barbell across the back, wider than the shoulders, the elbows down and out. */
 const ON_BAR = {
     arms: both({ reach: 'bar', bend: 'ccw' }),
@@ -1440,7 +1446,12 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 label: 'Hanging',
                 hold: 300,
                 ms: 1300,
-                pose: { ...HANGING, arms: both(reach(8, -226, 'cw')), legs: both(angles(4, -4)) },
+                pose: {
+                    ...HANGING,
+                    arms: both(reach(8, -226, 'cw')),
+                    legs: both(angles(4, -4)),
+                    feet: [90, 90],
+                },
             },
             {
                 label: 'Legs up',
@@ -1451,6 +1462,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 186,
                     arms: both(reach(8, -226, 'cw')),
                     legs: both(angles(92, 92)),
+                    feet: [relaxed(92), relaxed(92)],
                 },
             },
         ],
@@ -1483,6 +1495,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     ...ON_FLOOR,
                     arms: [angles(265, 265), angles(180, 180)],
                     legs: [angles(180, 90), angles(95, 95)],
+                    feet: [relaxed(90), relaxed(95)],
                 },
             },
             {
@@ -1493,6 +1506,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     ...ON_FLOOR,
                     arms: [angles(180, 180), angles(265, 265)],
                     legs: [angles(95, 95), angles(180, 90)],
+                    feet: [relaxed(95), relaxed(90)],
                 },
             },
         ],
@@ -2212,6 +2226,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     twist: -35,
                     arms: both(touch(2, 18, 'cw')),
                     legs: [angles(200, 90), angles(100, 100)],
+                    feet: [relaxed(90), relaxed(100)],
                 },
             },
             {
@@ -2225,6 +2240,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     twist: 35,
                     arms: both(touch(2, 18, 'cw')),
                     legs: [angles(100, 100), angles(200, 90)],
+                    feet: [relaxed(100), relaxed(90)],
                 },
             },
         ],
@@ -2488,6 +2504,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 175,
                     arms: both(angles(10, 60)),
                     legs: both(angles(90, 5)),
+                    feet: [90, 90],
                 },
             },
             {
@@ -2499,6 +2516,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 175,
                     arms: both(angles(10, 60)),
                     legs: both(angles(90, 82)),
+                    feet: [relaxed(82), relaxed(82)],
                 },
             },
         ],
@@ -2924,6 +2942,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 180,
                     arms: both(touch(14, -12, 'cw')),
                     legs: [reach(0, -4, 'ccw'), angles(30, 20)],
+                    feet: [90, 90],
                 },
             },
             {
@@ -2935,6 +2954,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 145,
                     arms: both(touch(14, -12, 'cw')),
                     legs: [reach(0, -4, 'ccw'), angles(82, 86)],
+                    feet: [90, relaxed(86)],
                 },
             },
         ],
@@ -3108,6 +3128,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     handsApart: 8,
                     heldBy: 0.5,
                     legs: both(angles(180, 90)),
+                    feet: [relaxed(90), relaxed(90)],
                 },
             },
             {
@@ -3122,6 +3143,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     handsApart: 8,
                     heldBy: 0.5,
                     legs: both(angles(215, 130)),
+                    feet: [relaxed(130), relaxed(130)],
                 },
             },
         ],

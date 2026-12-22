@@ -29,6 +29,17 @@
     font-size: 0.8rem;
 }
 
+// With the captions beside it (workout-controls)
+@container workout-controls (max-width: 12rem) {
+    .later {
+        grid-template-rows: 80px;
+    }
+
+    .later__caption {
+        display: none;
+    }
+}
+
 // The copy that flies in from the ring as an exercise is put aside, over the button
 .later__copy {
     position: absolute;

@@ -4,8 +4,10 @@
     gap: 0.25rem;
 }
 
+// Turn goes above Pause where they don't fit side by side (large text)
 .demo__controls {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.5rem;
 }

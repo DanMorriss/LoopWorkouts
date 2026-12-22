@@ -45,41 +45,44 @@
         <span class="sr-only">{{ setup.text.stepTitle(i) }}</span>
     </span>
 }
-<!-- Opens and closes the step; closed, it shows the step in one line -->
-<button
-    type="button"
-    class="step__toggle"
-    [id]="'step-' + key + '-toggle'"
-    [attr.aria-label]="setup.text.toggleLabel(i)"
-    [attr.aria-expanded]="expanded"
-    [attr.aria-controls]="expanded ? 'step-' + key + '-body' : null"
-    (click)="setup.view.toggleStep(key)"
->
-    @if (!expanded && kind === 'heading') {
-        <!-- As a section title, so a collapsed workout reads as its plan -->
-        <span class="step__summary step__summary--heading">{{
-            step().value().name.trim() || 'Heading'
-        }}</span>
-    } @else if (!expanded) {
-        <span class="step__summary">
-            <span
-                class="step__summary-name"
-                [class.step__summary-name--superset]="kind === 'superset'"
-                >{{ setup.text.summaryName(i) }}</span
-            >
-            <span class="step__summary-amount">
-                <span class="step__summary-time">{{ time }}</span>
-                <!-- At 0 reps or 00:00 it's left out of the workout, so it says so -->
-                @if (skipped) {
-                    <span class="step__summary-skipped">· skipped</span>
-                }
+<!-- Together, so at large text they go onto a line of their own together -->
+<div class="step__end">
+    <!-- Opens and closes the step; closed, it shows the step in one line -->
+    <button
+        type="button"
+        class="step__toggle"
+        [id]="'step-' + key + '-toggle'"
+        [attr.aria-label]="setup.text.toggleLabel(i)"
+        [attr.aria-expanded]="expanded"
+        [attr.aria-controls]="expanded ? 'step-' + key + '-body' : null"
+        (click)="setup.view.toggleStep(key)"
+    >
+        @if (!expanded && kind === 'heading') {
+            <!-- As a section title, so a collapsed workout reads as its plan -->
+            <span class="step__summary step__summary--heading">{{
+                step().value().name.trim() || 'Heading'
+            }}</span>
+        } @else if (!expanded) {
+            <span class="step__summary">
+                <span
+                    class="step__summary-name"
+                    [class.step__summary-name--superset]="kind === 'superset'"
+                    >{{ setup.text.summaryName(i) }}</span
+                >
+                <span class="step__summary-amount">
+                    <span class="step__summary-time">{{ time }}</span>
+                    <!-- At 0 reps or 00:00 it's left out of the workout, so it says so -->
+                    @if (skipped) {
+                        <span class="step__summary-skipped">· skipped</span>
+                    }
+                </span>
             </span>
-        </span>
+        }
+        <app-icon class="step__chevron">expand_more</app-icon>
+    </button>
+    <!-- Only on an open step, so a closed one fits on one line on a phone: its exercise's
+         details, swap and note, moving it and deleting it -->
+    @if (expanded) {
+        <app-step-menu [field]="step" [index]="i" />
     }
-    <app-icon class="step__chevron">expand_more</app-icon>
-</button>
-<!-- Only on an open step, so a closed one fits on one line on a phone: its exercise's
-     details, swap and note, moving it and deleting it -->
-@if (expanded) {
-    <app-step-menu [field]="step" [index]="i" />
-}
+</div>

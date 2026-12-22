@@ -1538,10 +1538,10 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 
 ### REG-A11Y-07 · Rows that run out of room at 200% text
 
-- **Stories:** A11Y-1, PLN-4, LIB-1 · **Priority:** P2
+- **Stories:** A11Y-1, PLN-4, LIB-1, BLD-1, RUN-1, NAV-8 · **Priority:** P2
 - **Preconditions:** `guest()` with seeded data and a plan with a workout today. Viewport 360 × 780, the page's text at 200% (`html`'s font size, as `rem` follows it).
-- **Steps:** Open Today, then Workouts, then the Privacy notice.
-- **Expected:** Today's days' dates and rings don't overlap each other (the week is two rows) and Start is on the screen (under its workout); Workouts' All, Training and Stretches don't overlap (a list, one under another); the Privacy notice's On this page links don't overlap or leave the screen (one column).
+- **Steps:** Open Today, then Workouts, then the Privacy notice; Create on a saved workout, opening its first step; an exercise's page with motion on; start a workout done before; and start the tour of the app from Help.
+- **Expected:** Today's days' dates and rings don't overlap each other (the week is two rows) and Start is on the screen (under its workout); Workouts' All, Training and Stretches don't overlap (a list, one under another); the Privacy notice's On this page links don't overlap or leave the screen (one column). In Create, a step's amount, chevron and ⋮ stay inside its card, and Reps' and Weight's boxes are level; the demo's Turn and Pause are both on the screen; on the workout page Up next is clear of the controls and last time is on the ring; and the tour's card leaves the part it lights up in sight above it, with a few lines of its words.
 - **In the pack:** on the phone project only.
 
 ---

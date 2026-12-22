@@ -240,9 +240,7 @@ test.describe('getting about', () => {
             await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrolled);
             await expect(last).toBeFocused();
 
-            // Another tab opens at its top
-            await app.tab('Progress').click();
-            await page.mouse.wheel(0, 2000);
+            // Another tab opens at its top, from this list part-way down
             await app.tab('Workouts').click();
             await expect(page).toHaveURL('/library');
             await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);

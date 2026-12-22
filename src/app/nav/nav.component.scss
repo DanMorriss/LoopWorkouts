@@ -9,12 +9,19 @@
 
 // The sides only ever hold the workout page's 44px back link, so a long title gets the middle
 .nav {
+    // Not growing with the text: the workout under it needs the room
+    padding-block: 16px;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
 }
 
 // On the workout page, the workout's title in place of the app's name, which the page doesn't
 // repeat (at every width since 2026-11-23; until then only on a phone)
 .site-title--workout {
+    // At large text, more of a long title fits, and more of the workout under it
+    margin-bottom: min(0.75rem, 12px);
+    padding-top: min(0.5rem, 8px);
+    font-size: min(1.5rem, 36px);
+
     .site-title__app {
         display: none;
     }

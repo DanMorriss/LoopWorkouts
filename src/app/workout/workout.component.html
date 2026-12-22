@@ -9,20 +9,22 @@
         <!-- The part of the workout it's in, and which exercise of how many (RUN-10). Its
              room is kept for the whole run, so the ring doesn't move when it changes. -->
         @if (view.showSection()) {
-            <p class="workout-section">
-                @if (view.section(); as section) {
-                    @if (section.heading) {
-                        <span class="workout-section__heading">{{ section.heading }}</span>
+            <div class="workout-section-slot">
+                <p class="workout-section">
+                    @if (view.section(); as section) {
+                        @if (section.heading) {
+                            <span class="workout-section__heading">{{ section.heading }}</span>
+                        }
+                        @if (section.heading && section.count) {
+                            <span aria-hidden="true"> · </span><span class="sr-only">, </span>
+                        }
+                        @if (section.count; as count) {
+                            <!-- Said, rather than a bare "2 of 6" that could be anything -->
+                            Exercise {{ count.exercise }} of {{ count.of }}
+                        }
                     }
-                    @if (section.heading && section.count) {
-                        <span aria-hidden="true"> · </span><span class="sr-only">, </span>
-                    }
-                    @if (section.count; as count) {
-                        <!-- Said, rather than a bare "2 of 6" that could be anything -->
-                        Exercise {{ count.exercise }} of {{ count.of }}
-                    }
-                }
-            </p>
+                </p>
+            </div>
         }
         <div
             class="workout-status text-(--text-strong)"

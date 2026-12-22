@@ -71,12 +71,18 @@
 
 .workout-page {
     position: relative;
-    gap: 0.25rem;
+    gap: 4px;
     // No room kept at the foot: Pause and Skip have their own, and the ring is sized to fit.
     // The header shows the workout's title (see the nav), leaving about 28rem above and below
     // the ring (see workout-ring).
     padding: 0 1rem 0.5rem;
-    --ring-room: 28rem;
+    // At large text it needs less than that, as much of the page stops growing before the text.
+    --ring-room: min(28rem, 5rem + 455px);
+    // 320px at the standard text size, down to 240px at 150% and over, where the rest of the
+    // page needs the room; its words shrink with it
+    --ring-min: clamp(240px, 480px - 10rem, 320px);
+    // Between its parts, which doesn't grow with the text
+    --part-gap: 16px;
 
     // A tablet upright has the height for a bigger ring than a phone's 380px
     @media (min-width: 640px) {
@@ -87,7 +93,7 @@
     // shrinking with it, so Up next and the controls fit under it rather than the controls,
     // held at the foot, covering Up next (2026-11-24)
     @media (max-height: 740px) and (max-width: 639px) {
-        --ring-min: 15rem;
+        --ring-min: 240px;
     }
 }
 
@@ -122,7 +128,7 @@
     // summary and the dialogs over the page too, shrinking them to a band (fixed 2026-11-24)
     .workout-page
         > :is(
-            .workout-section,
+            .workout-section-slot,
             .workout-status,
             app-workout-note,
             app-up-next-card,
@@ -132,7 +138,7 @@
         justify-self: center;
     }
 
-    .workout-section {
+    .workout-section-slot {
         grid-row: 2;
     }
 
@@ -150,6 +156,19 @@
 
     app-workout-controls {
         grid-row: 6;
+    }
+}
+
+// The width the section line has, which at large text (as on a short phone) is too little for it
+// and the rest of the page both
+.workout-section-slot {
+    width: 100%;
+    container: workout-section / inline-size;
+}
+
+@container workout-section (max-width: 12rem) {
+    .workout-section {
+        display: none;
     }
 }
 
@@ -180,7 +199,9 @@
 
 // Tall enough for the round line and its dots, so the ring stays put when they go at the end
 .workout-status {
-    min-height: 3.5rem;
+    min-height: min(3.5rem, 25vw);
+    // What the round line's words are sized against at large text
+    container-type: inline-size;
     display: grid;
     place-items: center;
     width: 100%;
@@ -210,7 +231,7 @@
 // The ring and what sits over it while paused
 .workout-stage {
     position: relative;
-    margin-top: 1rem;
+    margin-top: var(--part-gap);
 }
 
 // The label and End workout grow into place: scale only, as fading would leave them faint for

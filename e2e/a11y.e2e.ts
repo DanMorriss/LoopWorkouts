@@ -515,37 +515,40 @@ test.describe('phone widths', () => {
     test.describe('at 200% text', () => {
         test.use({ viewport: { width: 360, height: 780 }, storage: data });
 
+        test.beforeEach(async ({ page, isMobile }) => {
+            test.skip(!isMobile, 'phone widths, on the phone project');
+            // The browser's text size at 200%, as rem follows it
+            await page.addInitScript(() =>
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.documentElement.style.fontSize = '200%';
+                })
+            );
+        });
+
+        /** Each one's box, which none of the others' may overlap or leave the screen. */
+        const apart = (items: Locator) =>
+            items.evaluateAll((els) => {
+                const boxes = els.map((el) => el.getBoundingClientRect());
+                const overlapping = boxes.some((a, i) =>
+                    boxes.some(
+                        (b, j) =>
+                            i < j &&
+                            a.left < b.right - 1 &&
+                            b.left < a.right - 1 &&
+                            a.top < b.bottom - 1 &&
+                            b.top < a.bottom - 1
+                    )
+                );
+                const offScreen = boxes.some(
+                    (box) => box.left < 0 || box.right > window.innerWidth
+                );
+                return !overlapping && !offScreen;
+            });
+
         test(
             'REG-A11Y-07 rows that run out of room change shape, rather than overlap',
             { tag: '@p2' },
-            async ({ app, page, isMobile }) => {
-                test.skip(!isMobile, 'phone widths, on the phone project');
-                // The browser's text size at 200%, as rem follows it
-                await page.addInitScript(() =>
-                    document.addEventListener('DOMContentLoaded', () => {
-                        document.documentElement.style.fontSize = '200%';
-                    })
-                );
-                /** Each one's box, which none of the others' may overlap or leave the screen. */
-                const apart = (items: Locator) =>
-                    items.evaluateAll((els) => {
-                        const boxes = els.map((el) => el.getBoundingClientRect());
-                        const overlapping = boxes.some((a, i) =>
-                            boxes.some(
-                                (b, j) =>
-                                    i < j &&
-                                    a.left < b.right - 1 &&
-                                    b.left < a.right - 1 &&
-                                    a.top < b.bottom - 1 &&
-                                    b.top < a.bottom - 1
-                            )
-                        );
-                        const offScreen = boxes.some(
-                            (box) => box.left < 0 || box.right > window.innerWidth
-                        );
-                        return !overlapping && !offScreen;
-                    });
-
+            async ({ app, page }) => {
                 // Today's week, in two rows (each day's date and ring, which spill out of a day
                 // too narrow for them), and Start under its workout, on the screen
                 await app.goto('/home');
@@ -564,6 +567,96 @@ test.describe('phone widths', () => {
                 await app.goto('/privacy');
                 const contents = page.getByRole('navigation', { name: 'On this page' });
                 expect(await apart(contents.getByRole('link')), 'On this page').toBe(true);
+            }
+        );
+
+        test(
+            "REG-A11Y-07 Create's steps stay inside their cards",
+            { tag: '@p2' },
+            async ({ app, page }) => {
+                // A closed step's amount, and an open one's chevron and ⋮, inside its card
+                await app.goto('/setup?editId=legs');
+                const create = new CreatePage(page);
+                const inside = (n: number) =>
+                    create.stepRow(n).evaluate((row) => {
+                        const card = row.getBoundingClientRect();
+                        return [...row.querySelectorAll('.step__header *')].every(
+                            (el) => el.getBoundingClientRect().right <= card.right
+                        );
+                    });
+                expect(await inside(1), "a closed step's amount").toBe(true);
+                expect(await inside(2), "a closed rest's time").toBe(true);
+                await create.stepRow(1).locator('.step__toggle').click();
+                await expect(create.field(1, 'Reps')).toBeVisible();
+                expect(await inside(1), "an open step's buttons").toBe(true);
+
+                // Reps and Weight's boxes level, though Weight (kg) takes two lines
+                const tops = await create
+                    .stepRow(1)
+                    .locator('.picker-row')
+                    .first()
+                    .locator('app-wheel-picker')
+                    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+                expect(tops).toHaveLength(2);
+                expect(Math.abs(tops[0] - tops[1]), 'Reps and Weight').toBeLessThanOrEqual(1);
+            }
+        );
+
+        test.describe('with motion', () => {
+            test.use({ reducedMotion: 'no-preference' });
+
+            test("REG-A11Y-07 the demo's Turn and Pause", { tag: '@p2' }, async ({ app, page }) => {
+                await app.goto('/exercises/push-up');
+                await expect(page.getByRole('button', { name: 'Turn the figure' })).toBeVisible({
+                    timeout: 15_000,
+                });
+                const controls = page.locator('.demo__controls button');
+                await expect(controls).toHaveCount(2);
+                expect(await apart(controls), 'Turn and Pause').toBe(true);
+            });
+        });
+
+        test(
+            'REG-A11Y-07 the workout page: Up next clear of the controls, the words on the face',
+            { tag: '@p2' },
+            async ({ app, page }) => {
+                const run = new WorkoutPage(page);
+                await app.goto('/library');
+                await run.startFromLibrary('Legs');
+                const box = async (selector: string) =>
+                    (await page.locator(selector).first().boundingBox())!;
+                const card = await box('app-up-next-card');
+                const controls = await box('app-workout-controls');
+                expect(card.y + card.height, 'Up next over the controls').toBeLessThanOrEqual(
+                    controls.y
+                );
+                // Last time, the lowest thing on the face, still on it
+                const ring = await box('.workout-ring');
+                await expect(page.locator('.workout-face__last-time')).toBeVisible();
+                const last = await box('.workout-face__last-time');
+                expect(last.y + last.height, 'last time').toBeLessThanOrEqual(ring.y + ring.height);
+            }
+        );
+
+        test(
+            "REG-A11Y-07 the tour's card leaves what it's about in sight",
+            { tag: '@p2' },
+            async ({ app, page }) => {
+                await app.goto('/help');
+                await page.getByRole('button', { name: 'Tour of the app' }).click();
+                const card = page.getByRole('dialog');
+                await expect(card).toContainText('1 of 7');
+                // The stop's part and its tab, the first over the card
+                const lights = page.locator('.tour__light');
+                await expect(lights).toHaveCount(2);
+                const part = (await lights.first().boundingBox())!;
+                expect(part.y + part.height).toBeLessThanOrEqual((await card.boundingBox())!.y);
+                // With room for a few of its words
+                const words = (await card.locator('.tour__text').boundingBox())!;
+                expect(words.height).toBeGreaterThan(130);
+                await card.getByRole('button', { name: 'Next' }).click();
+                await expect(card).toContainText('2 of 7');
+                expect(await apart(card.getByRole('button')), 'Skip, Back and Next').toBe(true);
             }
         );
     });

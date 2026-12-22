@@ -25,6 +25,8 @@ const FOLLOW_MS = 900;
 /** Room round the part lit up, and between it and the screen's edges or the card. */
 const PADDING = 6;
 const MARGIN = 12;
+/** The least between a light and the bar kept at a page's top, or the screen's top. */
+const EDGE = 2;
 
 /** Where a light is, on the screen: on the stop's part, or its tab. */
 interface Light {
@@ -63,7 +65,7 @@ export class TourComponent {
     private readonly card = viewChild.required<ElementRef<HTMLElement>>('card');
     private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
 
-    private readonly stops = computed(() => TOURS[this.tour.tour()].stops);
+    protected readonly stops = computed(() => TOURS[this.tour.tour()].stops);
     protected readonly count = computed(() => this.stops().length);
     protected readonly index = computed(() => this.tour.stop() ?? 0);
     protected readonly stop = computed(() => this.stops()[this.index()]);
@@ -132,7 +134,7 @@ export class TourComponent {
         if (part) {
             // Above the card, and on the screen
             const floor = this.card().nativeElement.getBoundingClientRect().top - MARGIN;
-            const top = Math.max(this.ceiling(), part.top - PADDING);
+            const top = Math.max(this.barBottom() + EDGE, part.top - PADDING);
             const bottom = Math.min(floor, part.bottom + PADDING);
             if (bottom - top >= 24) {
                 lights.push({
@@ -237,7 +239,7 @@ export class TourComponent {
     private bringIntoView(element: Element) {
         const box = element.getBoundingClientRect();
         const room = this.card().nativeElement.getBoundingClientRect().top;
-        const at = Math.max(this.ceiling() + MARGIN, (room - box.height) / 2);
+        const at = Math.max(this.barBottom() + MARGIN * 2, (room - box.height) / 2);
         const top = Math.max(0, box.top + window.scrollY - at);
         this.makeRoom(top);
         window.scrollTo({
@@ -280,12 +282,12 @@ export class TourComponent {
     }
 
     /**
-     * How high a light may go: under the bar kept at the top of the page, if it has one, as
-     * the part's own heading would be hidden behind it, or else near the screen's top.
+     * The foot of the bar kept at the top of the page, if it has one, as what's behind it is
+     * hidden; or else the screen's top.
      */
-    private ceiling(): number {
+    private barBottom(): number {
         const bar = this.document.querySelector('main app-top-bar')?.getBoundingClientRect();
-        return Math.max(0, bar?.bottom ?? 0) + MARGIN;
+        return Math.max(0, bar?.bottom ?? 0);
     }
 
     /** The new stop's title takes focus, so a screen reader reads it and its line. */

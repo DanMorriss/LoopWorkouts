@@ -428,6 +428,8 @@ describe('AccountComponent', () => {
             expect(leaving.contains(button('Sign out')!)).toBe(true);
             expect(leaving.contains(button('Delete account')!)).toBe(true);
             expect(text()).toContain('Signed in as me@example.com.');
+            // So the tour doesn't say to sign in (NAV-8)
+            expect(element.querySelector('[data-tour="signed-in"]')).not.toBeNull();
             expect(text()).toContain('Other settings stay a choice for each device.');
             expect(text()).toContain('That signs this device out too');
             expect(element.querySelector('#account-email')).toBeNull();

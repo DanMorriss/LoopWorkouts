@@ -3,7 +3,11 @@
         <app-top-bar />
         <h2 class="account__title" id="account-title" tabindex="-1">You</h2>
 
-        <section class="account__section" aria-labelledby="sync-heading" data-tour="sync">
+        <section
+            class="account__section"
+            aria-labelledby="sync-heading"
+            [attr.data-tour]="account.state().status === 'signed-in' ? 'signed-in' : 'sync'"
+        >
             <h3 class="account__heading" id="sync-heading">Sync</h3>
 
             @switch (account.state().status) {

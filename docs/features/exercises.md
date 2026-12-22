@@ -109,7 +109,7 @@ A link to an exercise that isn't there (deleted, or mistyped) says "Exercise not
     1. **How to do it**: the demo. "The figure shows the move. Drag it sideways to turn it round, or press Turn, to see it from any side." Your own exercise has no demo, so this stop says it in words and lights up nothing.
     2. **Add to workout**: "Put it at the end of one of your workouts, or start a new one with it, with 3 sets to change before you save."
     3. **Your note**: Add note (or Edit, on your own). "Keep a note of your own on it, e.g. a machine setting or a cue. It shows here, and under the ring as you do it."
-    4. **Muscles worked**: the list of muscles. "What it works, main and supporting. Once you've done it, your bests and a chart show at the bottom of the page."
+    4. **Muscles worked**: the list of muscles. "What it works, main and supporting. Once you've done it, your last time and best show under its name, and a chart at the bottom of the page."
 - **Done and Skip tour both leave focus on the exercise's name**, at the top.
 
 ### The animated demo (EXR-13)

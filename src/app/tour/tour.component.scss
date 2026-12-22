@@ -1,3 +1,4 @@
+@use 'interaction' as *;
 @use 'type' as *;
 
 :host {
@@ -68,11 +69,45 @@
     box-shadow: 0 18px 40px var(--shadow);
 }
 
+// How far through it is, with Skip at the far end
+.tour__head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    // As tall as Skip, on the last stop too, which has none
+    min-height: 44px;
+    margin-block: -0.6rem -0.4rem;
+}
+
 .tour__count {
     margin: 0;
-    color: var(--text-muted);
-    @include small-type(0.75rem);
+    color: var(--text-strong);
+    font-size: 0.9rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
+}
+
+.tour__dots {
+    display: flex;
+    gap: 5px;
+}
+
+.tour__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--text-muted);
+}
+
+.tour__dot--on {
+    width: 16px;
+    background: var(--accent);
+}
+
+.tour__skip {
+    @include link-button;
+    margin-left: auto;
+    font-size: 0.9rem;
 }
 
 .tour__title {
@@ -90,30 +125,29 @@
     line-height: 1.45;
 }
 
-// Skip at the left, Back and Next at the right; at large text, Back and Next on a row of
-// their own under Skip
 .tour__actions {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 0.5rem;
     margin-top: 0.5rem;
 }
 
-.tour__steps {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    margin-left: auto;
-}
-
-// Too narrow for the buttons side by side (large text): Skip has the first row, and Back and
-// Next share the one under it, so the words above keep as much of the card as they can
+// Large text: the count and Skip fill the top row, without the dots, and Back and Next share the
+// foot, so the words keep as much of the card as they can
 @container tour-card (max-width: 13rem) {
-    .tour__count {
-        line-height: 1.2;
+    .tour__head {
+        gap: 8px;
+        margin-block: -8px;
+    }
+
+    .tour__dots {
+        display: none;
+    }
+
+    .tour__count,
+    .tour__skip {
+        font-size: min(0.9rem, 8cqi);
+        white-space: nowrap;
     }
 
     .tour__title {
@@ -125,12 +159,6 @@
     .tour__actions {
         gap: 8px;
         margin-top: 0;
-    }
-
-    .tour__steps {
-        flex: 1 1 100%;
-        flex-wrap: nowrap;
-        gap: 8px;
     }
 
     .tour__back,

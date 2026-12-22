@@ -358,6 +358,19 @@ test.describe('the run bar', () => {
 });
 
 test.describe('help', () => {
+    test("Help's practice run comes back to its button as its tour ends", async ({ app, page }) => {
+        await app.goto('/help');
+        const button = page.getByRole('button', { name: 'Running a workout' });
+        await button.click();
+        const card = page.getByRole('dialog', { name: 'A practice run' });
+        await expect(card).toContainText('1 of 6');
+
+        await card.getByRole('button', { name: 'Skip tour' }).click();
+
+        await expect(page).toHaveURL('/help');
+        await expect(button).toBeFocused();
+    });
+
     test(
         'REG-NAV-06 Help, its search, and a link to an answer',
         { tag: '@p2' },

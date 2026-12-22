@@ -46,11 +46,11 @@ const APP_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'week',
-                text: "Your week: what's planned and what's done. Edit plan changes it.",
+                text: "Your week: what's planned and what's done. Pick a day to see its workouts, and Edit plan to change them.",
             },
             {
                 part: 'suggestion',
-                text: "Start here: workouts for the muscles you've worked least this week, yours or ready-made. Swipe for another.",
+                text: "Start here: workouts for the muscles you've worked least this week. Swipe for another, or follow a set week with Plan your week, under them.",
             },
         ],
         text: "What to do today, and how your week's going.",
@@ -58,12 +58,17 @@ const APP_STOPS: readonly TourStop[] = [
     {
         path: '/library',
         title: 'Workouts',
-        parts: [{ part: 'workout', text: 'Tap a card for its details, or ▶ to start it.' }],
+        parts: [
+            {
+                part: 'workout',
+                text: 'Tap a card for its details, ▶ to start it, or ♡ to keep it in Favourites. Search and Filters, above, find one to suit you, stretches too.',
+            },
+        ],
         text: 'Your workouts, and ready-made ones to use as they are.',
     },
     {
         path: '/library',
-        title: 'Your own workouts',
+        title: 'Make your own',
         parts: [
             {
                 part: 'new-workout',
@@ -78,7 +83,7 @@ const APP_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'exercise',
-                text: "Tap an exercise to see how it's done, a 3D demo and the muscles it works.",
+                text: 'Tap one for a 3D demo, how to do it and the muscles it works. Above the list, pick a muscle, or show only what you have the kit for.',
             },
         ],
         text: "Tap an exercise to see how it's done and the muscles it works.",
@@ -109,18 +114,22 @@ const APP_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'sync',
-                text: 'Sign in to keep everything safe and on all your devices. Settings and Help are here too.',
+                text: 'Sign in to keep everything safe and on all your devices. Your profile, Settings and Help are here too, and Bring in a plan, for one you already follow.',
+            },
+            {
+                part: 'signed-in',
+                text: "You're signed in, so everything's kept with your account. Your profile, Settings and Help are here too, and Bring in a plan, for one you already follow.",
             },
         ],
         text: 'Signing in, your profile, Settings and Help.',
     },
     {
         path: '/home',
-        title: "That's it",
+        title: 'Finding your way',
         parts: [
             {
                 part: 'suggestion-start',
-                text: 'The tabs take you to each part, wherever you are. Ready? Start your first workout.',
+                text: "The tabs take you to each part, wherever you are. Ready? Here's one to start with.",
             },
         ],
         text: 'The tabs take you to each part, wherever you are. Start with a workout.',
@@ -168,7 +177,7 @@ const CREATE_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'step-sets',
-                text: 'With more than one set, you choose the rest after each, and Vary each set gives each its own reps and weight, e.g. for a pyramid. Each side does the left, then the right.',
+                text: 'With more than one set, you choose the rest after each, and Vary each set gives each its own reps and weight, e.g. for a pyramid. Each side does one side, then the other.',
             },
         ],
         text: 'Each step can have sets, with a rest after each.',
@@ -191,10 +200,10 @@ const CREATE_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'add-step',
-                text: 'To do exercises back to back, e.g. bench press then rows, then one rest: add the second with + Step, then tap Join with next under the first. Join a third for a giant set.',
+                text: 'To do exercises back to back, e.g. bench press then rows, then one rest: add the second with + Step, open the first again, and tap Join with next. Join a third for a giant set.',
             },
         ],
-        text: 'To do exercises back to back, add the second with + Step, then tap Join with next under the first.',
+        text: 'To do exercises back to back, add the second with + Step, open the first again, and tap Join with next.',
     },
     {
         title: 'Rounds',
@@ -220,7 +229,7 @@ const CREATE_STOPS: readonly TourStop[] = [
 
 /**
  * The tour of the workout page (RUN-13), on the first workout run on a device, or from Help on
- * a run going, with its clock held till the tour ends: the bubble, what's next, rep steps, how
+ * a run going, with its clock held till the tour ends: the ring, what's next, rep steps, how
  * it's done and swapping, Pause and Skip, and that it carries on on other pages. A part that
  * isn't there for the step it's on, e.g. the reps on a timed step, is said in words instead.
  */
@@ -230,7 +239,7 @@ const WORKOUT_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'stage',
-                text: "A quick look round: the clock waits till you're done. The bubble is the step you're on, its ring filling as a timed step's time goes.",
+                text: "A quick look round: the clock waits till you're done. The ring is the step you're on, filling as a timed step's time goes.",
             },
         ],
         text: "A quick look round: the clock waits till you're done.",
@@ -240,20 +249,20 @@ const WORKOUT_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'next',
-                text: "What comes after this step, with ⓘ to see how it's done. It pulses in its colour as this one nears its end, to get ready.",
+                text: "What comes after this step: tap an exercise here to see how it's done. After a long rest, a timed exercise waits for you to press Start, which Settings can change.",
             },
         ],
-        text: "Under the bubble is what comes next, to get ready for, with ⓘ to see how it's done.",
+        text: "Under the ring is what comes next: tap an exercise there to see how it's done. After a long rest, a timed exercise waits for you to press Start, which Settings can change.",
     },
     {
         title: 'Rep steps',
         parts: [
             {
                 part: 'reps',
-                text: "On a rep step the clock waits for you. Tap the reps or weight to change them to what you did, then, when you're done, press Done, under the bubble.",
+                text: "On a rep step the clock waits for you. Tap the reps or weight to change them to what you did, then press Done. Next time, they're shown here for you to beat.",
             },
         ],
-        text: "On a rep step the clock waits for you. Tap the reps or weight on the bubble to change them to what you did, then, when you're done, press Done, under it.",
+        text: "On a rep step the clock waits for you. Tap the reps or weight in the ring to change them to what you did, then press Done. Next time, they're shown there for you to beat.",
     },
     {
         title: "How it's done",
@@ -270,10 +279,10 @@ const WORKOUT_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'controls',
-                text: 'Pause stops the clock, with End workout there when you want to finish early. Skip moves on without logging this step.',
+                text: 'Pause stops the clock, with End workout there to finish early. Skip moves on to the next step, and keeps an exercise under Later, beside Pause, to do once you can.',
             },
         ],
-        text: 'Pause stops the clock, and Skip moves on without logging the step.',
+        text: 'Pause stops the clock. Skip moves on, and keeps an exercise under Later, to do once you can.',
     },
     {
         title: 'Off you go',
@@ -292,14 +301,14 @@ const WORKOUT_PRACTICE_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'stage',
-                text: "Bodyweight basics, just for the tour: the clock waits, and nothing's logged. The bubble is the step you're on, its ring filling as a timed step's time goes.",
+                text: "Bodyweight basics, just for the tour: the clock waits, and nothing's logged. The ring is the step you're on, filling as a timed step's time goes.",
             },
         ],
         text: "Bodyweight basics, just for the tour: the clock waits, and nothing's logged.",
     },
     ...WORKOUT_STOPS.slice(1, -1),
     {
-        title: "That's it",
+        title: 'End of the practice',
         parts: [],
         text: 'A workout carries on if you look at another page, with a bar at the bottom to come back. Done ends this practice run and goes back to Help.',
     },
@@ -320,7 +329,7 @@ const PLAN_STOPS: readonly TourStop[] = [
             },
             {
                 part: 'plan-today',
-                text: "Your week, the same every week, as Today shows it. Pick a day to see what's on it, and Add a workout at its foot, of yours or a ready-made one. Swap swaps it with another day.",
+                text: "Your week, the same every week, as Today shows it. Pick a day to see what's on it, add a workout, yours or ready-made, or swap it with another day.",
             },
         ],
         text: 'Your week, the same every week. Pick a day, and Add a workout to plan one.',
@@ -330,13 +339,13 @@ const PLAN_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'plan-workout',
-                text: "Each planned workout says how it's going this week: Done, Missed if its day went by, or Due today. Drag its handle onto another day in the week to move it, or × to take it off. Its name has more, like Do it today instead.",
+                text: "Each workout says how it's going this week: Done, Missed if its day went by, or Due if it's today's. Drag its handle onto another day to move it, or press × to take it off. Tap its name for more, e.g. Do it today instead, for one you missed.",
             },
         ],
-        text: "Once a workout's planned, it says how it's going this week: Done, Missed if its day went by, or Due today. From next week means it was planned after its day had gone.",
+        text: "Once a workout's planned, it says how it's going this week: Done, Missed if its day went by, or Due if it's today's. From next week means it was planned after its day had gone.",
     },
     {
-        title: 'Another way',
+        title: 'Two ways to plan',
         parts: [
             {
                 part: 'plan-ready-made',
@@ -419,10 +428,10 @@ const EXERCISE_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'exercise-muscles',
-                text: 'What it works, main and supporting. Once you’ve done it, your bests and a chart show at the bottom of the page.',
+                text: 'What it works, main and supporting. Once you’ve done it, your last time and best show under its name, and a chart at the bottom of the page.',
             },
         ],
-        text: 'What it works, and once you’ve done it, your bests and a chart.',
+        text: 'What it works, and once you’ve done it, your last time, your best and a chart.',
     },
 ];
 

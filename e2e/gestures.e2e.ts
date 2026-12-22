@@ -213,7 +213,7 @@ test.describe('swiping', () => {
                     )
                 )
                 .toBe(height);
-            const top = (await dialog.boundingBox())!.y;
+            const sheet = (await dialog.boundingBox())!;
 
             // A little way down by its grabber, slowly: it springs back up and stays open
             const from = await Finger.within(grabber, 0.5);
@@ -221,15 +221,20 @@ test.describe('swiping', () => {
             await expect(dialog).toBeVisible();
             await expect
                 .poll(async () => Math.round((await dialog.boundingBox())!.y))
-                .toBe(Math.round(top));
+                .toBe(Math.round(sheet.y));
 
             // Down past halfway from its content, scrolled to the top: it closes, picking no
-            // day, and focus is back on Add to plan
+            // day, and focus is back on Add to plan. Past halfway by itself, by the sheet's own
+            // height: any shorter, it closes only if let go at speed, which a busy machine loses
             const monday = await Finger.within(
                 dialog.getByRole('button', { name: /^Monday/ }),
                 0.5
             );
-            await finger.drag(monday, { x: monday.x, y: monday.y + 300 }, { ms: 500 });
+            await finger.drag(
+                monday,
+                { x: monday.x, y: monday.y + sheet.height * 0.6 },
+                { ms: 500 }
+            );
             await expect(dialog).toHaveCount(0);
             await expect(addToPlan).toBeFocused();
             await expect(app.undoBar).toHaveCount(0);

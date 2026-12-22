@@ -106,7 +106,8 @@ export class TourService {
 
     /**
      * The setup's just ended: Today doesn't offer the tour as well this time, so the first
-     * thing it asks is to plan the week. It's offered from the next time the app's opened.
+     * thing it asks is to start a workout. It's offered from the next time the app's opened.
+     * Skipping the setup starts the tour instead.
      */
     holdOffer() {
         this.held.set(true);

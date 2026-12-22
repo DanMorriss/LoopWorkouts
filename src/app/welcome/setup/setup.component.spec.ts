@@ -7,7 +7,7 @@ import { ActiveRunService } from '../../shared/run/active-run.service';
 import { PlanStore } from '../../shared/state/plan-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { EQUIPMENT_CHOICES } from '../../models/exercise';
-import { TourService } from '../../tour/tour.service';
+import { TOUR_KEY, TourService } from '../../tour/tour.service';
 import { UndoService } from '../../shared/undo/undo.service';
 import {
     FakeSyncStarter,
@@ -184,6 +184,7 @@ describe('SetupComponent (NAV-4)', () => {
         expect(localStorage.getItem('setup')).toBeNull();
         expect(localStorage.getItem('name-asked')).toBe('asked');
         // and not the tour as well, this time (NAV-8)
+        expect(TestBed.inject(TourService).stop()).toBeNull();
         expect(TestBed.inject(TourService).offered()).toBe(false);
         expect(TestBed.inject(PlanStore).hasPlan()).toBe(false);
 
@@ -248,7 +249,7 @@ describe('SetupComponent (NAV-4)', () => {
         expect(element.querySelector<HTMLInputElement>('input:checked')!.value).toBe('fitness');
     });
 
-    it("isn't asked again once skipped, and opens Today, saying nothing", async () => {
+    it("isn't asked again once skipped, and opens Today with the tour, saying nothing", async () => {
         await create();
         await press('Skip for now');
 
@@ -256,7 +257,17 @@ describe('SetupComponent (NAV-4)', () => {
         expect(settings().hasProfile()).toBe(true);
         expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
         expect(TestBed.inject(UndoService).offer()).toBeNull();
+        expect(TestBed.inject(TourService).isOn('app')).toBe(true);
         expect(TestBed.inject(TourService).offered()).toBe(false);
+    });
+
+    it('starts no tour once skipped where it has been taken or turned down', async () => {
+        localStorage.setItem(TOUR_KEY, 'seen');
+        await create();
+        await press('Skip for now');
+
+        expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
+        expect(TestBed.inject(TourService).stop()).toBeNull();
     });
 
     it('leaves the weights unset when their questions are left empty', async () => {

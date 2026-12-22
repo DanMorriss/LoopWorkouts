@@ -125,6 +125,13 @@
     line-height: 1.45;
 }
 
+// Scrolls with the text at large text sizes
+.tour__note {
+    display: block;
+    margin-top: 0.4rem;
+    font-style: italic;
+}
+
 .tour__actions {
     display: flex;
     justify-content: flex-end;

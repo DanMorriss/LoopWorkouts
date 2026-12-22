@@ -5,6 +5,8 @@ export interface TourPart {
     /** The `data-tour` value on it, e.g. "suggestion": the first on the page is lit up. */
     part: string;
     text: string;
+    /** That what's shown is an example, on a line of its own under the text. */
+    note?: string;
 }
 
 /** One stop on a tour: a page, and what's said about it. */
@@ -94,7 +96,8 @@ const APP_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'progress-sample',
-                text: "Once you've done a few workouts, this shows the bests you've beaten, your time each week, the muscles you've worked and every workout. These are examples.",
+                text: "Once you've done a few workouts, this shows the bests you've beaten, your time each week, the muscles you've worked and every workout.",
+                note: 'These are examples.',
             },
             {
                 part: 'week-bests',
@@ -218,7 +221,8 @@ const CREATE_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'save',
-                text: 'Save keeps a workout in Workouts for another day, and Start workout saves it and starts it now. That was an example: now make your own.',
+                text: 'Save keeps a workout in Workouts for another day, and Start workout saves it and starts it now.',
+                note: 'That was an example: now make your own.',
             },
         ],
         text: 'Save keeps it in Workouts; Start workout starts it now.',
@@ -292,7 +296,8 @@ const WORKOUT_STOPS: readonly TourStop[] = [
 /** The reps on a practice run, with an example last time under them. */
 const EXAMPLE_LAST_TIME: TourPart = {
     part: 'reps-example',
-    text: 'On a rep step the clock waits for you. Tap the reps or weight to change them to what you did, then press Done. Under them is last time to beat: here, an example.',
+    text: 'On a rep step the clock waits for you. Tap the reps or weight to change them to what you did, then press Done. Under them is what you did last time, to beat.',
+    note: "This one's an example.",
 };
 
 /**
@@ -333,7 +338,8 @@ const PLAN_STOPS: readonly TourStop[] = [
             // With nothing planned, an example week
             {
                 part: 'plan-today-sample',
-                text: "Your week, the same every week, as Today shows it. This one's an example. Pick a day to see what's on it, add a workout, yours or ready-made, or swap it with another day.",
+                text: "Your week, the same every week, as Today shows it. Pick a day to see what's on it, add a workout, yours or ready-made, or swap it with another day.",
+                note: "This one's an example.",
             },
             {
                 part: 'plan-today',
@@ -367,7 +373,8 @@ const PLAN_STOPS: readonly TourStop[] = [
         parts: [
             {
                 part: 'plan-works-sample',
-                text: 'The muscles your plan works, and under it, any it misses, with a workout to plan for them. That was an example week: now plan your own, or start from a ready-made one.',
+                text: 'The muscles your plan works, and under it, any it misses, with a workout to plan for them.',
+                note: 'That was an example week: now plan your own, or start from a ready-made one.',
             },
             {
                 part: 'plan-works',

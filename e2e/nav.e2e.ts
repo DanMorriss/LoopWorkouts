@@ -169,8 +169,18 @@ test.describe('a device new to the app', () => {
         await expect(app.undoBar).toBeHidden();
         expect(await app.storageItem('setup')).toBeNull();
 
+        // The tour of the app starts by itself, once
+        const tour = page.getByRole('dialog', { name: 'Today' });
+        await expect(tour).toContainText('1 of 7');
+        await expect(tour.getByRole('heading', { name: 'Today' })).toBeFocused();
+        await tour.getByRole('button', { name: 'Skip tour' }).click();
+        await expect(tour).toHaveCount(0);
+        await expect(app.heading('Good morning')).toBeFocused();
+
         await app.reload();
         await expect(page).toHaveURL('/home');
+        await expect(app.heading('Good morning')).toBeVisible();
+        await expect(tour).toHaveCount(0);
         await app.tab('You').click();
         const profile = page.getByRole('region', { name: 'Profile' });
         await expect(profile.getByRole('textbox', { name: 'Name' })).toHaveValue('');

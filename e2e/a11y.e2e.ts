@@ -115,6 +115,7 @@ for (const theme of ['dark', 'light'] as const) {
                 await expect(page.getByText('Question 1 of 7')).toBeVisible();
                 await noViolations(page, 'a setup question');
                 await page.getByRole('button', { name: 'Skip for now' }).click();
+                await page.getByRole('button', { name: 'Skip tour' }).click();
                 await expect(
                     page.getByRole('region', { name: 'Suggested next workout' })
                 ).toBeVisible();

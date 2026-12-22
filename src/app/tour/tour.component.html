@@ -63,7 +63,12 @@
         </div>
     }
     <h2 #title class="tour__title" id="tour-title" tabindex="-1">{{ stop().title }}</h2>
-    <p class="tour__text" id="tour-text">{{ text() }}</p>
+    <p class="tour__text" id="tour-text">
+        {{ text() }}
+        @if (note(); as note) {
+            <em class="tour__note">{{ note }}</em>
+        }
+    </p>
     <div class="tour__actions">
         @if (index() > 0) {
             <button type="button" class="btn-pill tour__back" (click)="back()">Back</button>

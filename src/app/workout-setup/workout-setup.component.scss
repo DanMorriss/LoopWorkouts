@@ -31,6 +31,10 @@
     color: var(--text-muted);
 }
 
+.setup-example {
+    @include sample-note;
+}
+
 // Steps: one card each, edged in the phase colour, like the workout itself
 .steps {
     display: flex;

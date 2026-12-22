@@ -2,6 +2,10 @@
     <div class="w-full max-w-md p-4">
         <app-top-bar [url]="back().url" [label]="back().label" />
         <h2 class="setup-title">{{ pageTitle() }}</h2>
+        @if (example.shown()) {
+            <!-- While the tour of the page is on (BLD-17) -->
+            <p class="setup-example">An example, to show what's here. It goes as the tour ends.</p>
+        }
         <!-- Start is its submit: checked, then saved. Only by its button, as Enter (a phone's
              return key) in a box is done typing, rather than starting a half-built workout -->
         <form
@@ -147,7 +151,6 @@
                 <button
                     type="button"
                     id="add-step"
-                    data-tour="add-step"
                     class="btn-add btn-add--reps add-step"
                     [disabled]="setup.stepCount() >= setup.maxSteps"
                     aria-label="Add step"

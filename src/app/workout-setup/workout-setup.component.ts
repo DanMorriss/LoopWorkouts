@@ -15,6 +15,7 @@ import { WorkoutStore } from '../shared/state/workout-store.service';
 import { TourService } from '../tour/tour.service';
 import { BrowseExercisesDialogComponent } from './browse-exercises-dialog/browse-exercises-dialog.component';
 import { SetupDrag } from './setup-drag';
+import { SetupExample } from './setup-example';
 import { SetupExercises } from './setup-exercises';
 import { SetupSave } from './setup-save';
 import { SetupSteps } from './setup-steps';
@@ -37,7 +38,15 @@ import { IconComponent } from '../shared/components/icon/icon.component';
     selector: 'app-workout-setup',
     templateUrl: './workout-setup.component.html',
     styleUrls: ['./workout-setup.component.scss', './workout-setup-supersets.scss'],
-    providers: [WorkoutSetupForm, SetupSteps, SetupSave, SetupExercises, SetupDrag, SetupSupersets],
+    providers: [
+        WorkoutSetupForm,
+        SetupSteps,
+        SetupSave,
+        SetupExercises,
+        SetupDrag,
+        SetupSupersets,
+        SetupExample,
+    ],
     host: {
         '(window:beforeunload)': 'warnBeforeUnload($event)',
         '(document:click)': 'setup.view.closePopups($event)',
@@ -74,6 +83,7 @@ export class WorkoutSetupComponent {
     protected readonly drag = inject(SetupDrag);
     protected readonly steps = inject(SetupSteps);
     protected readonly save = inject(SetupSave);
+    protected readonly example = inject(SetupExample);
 
     protected readonly back = signal({ url: '/library', label: 'Workouts' });
     /** The page's title: a workout already saved is being changed, else it's a new one. */

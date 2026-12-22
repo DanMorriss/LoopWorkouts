@@ -7,13 +7,13 @@ import { listMuscles, workoutToFillGaps } from '../../models/fill-gaps';
 import { Workout } from '../../models/workout';
 import { musclesMissed, musclesWorked } from '../../models/workout-muscles';
 import { ExerciseStore } from '../../shared/state/exercise-store.service';
-import { PlanStore } from '../../shared/state/plan-store.service';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { AddToPlanDialogComponent } from '../../shared/components/add-to-plan-dialog/add-to-plan-dialog.component';
 import { injectFocusAfterRender } from '../../shared/focus-after-render';
 import { injectPlanOnDays } from '../../shared/plan-on-days';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { ShownPlan } from '../shown-plan';
 
 /**
  * At the foot of the Plan page: what the week's planned workouts work, on the body map; then
@@ -29,7 +29,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
     styleUrl: './plan-muscles.component.scss',
 })
 export class PlanMusclesComponent {
-    private readonly plan = inject(PlanStore);
+    protected readonly shown = inject(ShownPlan);
     private readonly workouts = inject(WorkoutStore);
     private readonly exercises = inject(ExerciseStore);
     private readonly settings = inject(SettingsStore);
@@ -47,9 +47,9 @@ export class PlanMusclesComponent {
 
     /** The workouts on any day of the plan, each once. */
     private readonly planned = computed(() =>
-        [...new Set(this.plan.plan().days.flat())]
-            .map((id) => this.workouts.findAnyWorkout(id))
-            .filter((workout): workout is Workout => workout !== null)
+        [...new Set(this.shown.plan().days.flat())]
+            .map((id) => this.shown.allWorkouts().find((workout) => workout.id === id))
+            .filter((workout): workout is Workout => workout !== undefined)
     );
 
     private readonly worked = computed(() =>
@@ -76,7 +76,7 @@ export class PlanMusclesComponent {
         if (!worked.hasExercises) {
             return null;
         }
-        const planned = new Set(this.plan.plan().days.flat());
+        const planned = new Set(this.shown.plan().days.flat());
         const kit = this.settings.myEquipment();
         const onlyMine = this.settings.onlyMyEquipment();
         const candidates = this.workouts

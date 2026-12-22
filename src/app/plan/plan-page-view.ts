@@ -18,9 +18,8 @@ import { musclesWorked } from '../models/workout-muscles';
 import { ExerciseStore } from '../shared/state/exercise-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
 import { WorkoutChoice } from '../shared/components/workout-choice-dialog/workout-choice-dialog.component';
-import { HistoryStore } from '../shared/state/history-store.service';
-import { PlanStore } from '../shared/state/plan-store.service';
 import { WorkoutStore } from '../shared/state/workout-store.service';
+import { ShownPlan } from './shown-plan';
 
 /** A planned workout as a row of the Plan page shows it. */
 export interface PlanRow extends PlannedWorkout {
@@ -41,9 +40,8 @@ export interface PlanRow extends PlannedWorkout {
 /** What the Plan page shows, worked out from the plan and the history. One for each page. */
 @Injectable()
 export class PlanPageView {
-    private readonly planStore = inject(PlanStore);
+    private readonly shown = inject(ShownPlan);
     private readonly workouts = inject(WorkoutStore);
-    private readonly history = inject(HistoryStore);
     private readonly exercises = inject(ExerciseStore);
     private readonly settings = inject(SettingsStore);
     private readonly now = Date.now();
@@ -52,7 +50,7 @@ export class PlanPageView {
     readonly names = computed(
         () =>
             new Map(
-                this.workouts
+                this.shown
                     .allWorkouts()
                     .map((workout) => [workout.id, workout.title.trim() || 'Untitled workout'])
             )
@@ -61,8 +59,8 @@ export class PlanPageView {
     /** This week's plan, each day's workouts with where each is this week. */
     private readonly week = computed(() =>
         thisWeek(
-            this.planStore.plan(),
-            this.history.entries(),
+            this.shown.plan(),
+            this.shown.entries(),
             this.now,
             (id) => this.names().has(id),
             (id) => this.workouts.isActiveRest(id)
@@ -115,7 +113,7 @@ export class PlanPageView {
      * mainly works, to choose by; one already planned that day says so, and can't be picked.
      */
     choicesFor(day: number | null): WorkoutChoice[] {
-        const planned = day === null ? [] : this.planStore.plan().days[day];
+        const planned = day === null ? [] : this.shown.plan().days[day];
         const kit = this.settings.myEquipment();
         const canDo = (workout: Workout) =>
             canDoWith(

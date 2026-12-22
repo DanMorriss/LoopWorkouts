@@ -358,6 +358,37 @@ test.describe('the run bar', () => {
 });
 
 test.describe('help', () => {
+    test('the tours of the Plan page and Create show examples, gone as they end', async ({
+        app,
+        page,
+    }) => {
+        await app.goto('/help');
+        await page.getByRole('button', { name: 'Planning your week' }).click();
+        await expect(page.getByText('An example week, to show')).toBeVisible();
+        const card = page.getByRole('dialog');
+        for (const stop of ['1 of 4', '2 of 4', '3 of 4', '4 of 4']) {
+            await expect(card).toContainText(stop);
+            await expect(page.locator('.tour__light')).toHaveCount(1);
+            await card.getByRole('button', { name: /^(Next|Done)$/ }).click();
+        }
+        await expect(page.getByText('An example week, to show')).toBeHidden();
+        await expect(page.getByText('Nothing planned yet.')).toBeVisible();
+        expect(await app.storageItem('week-plan')).toBeNull();
+
+        await app.goto('/help');
+        await page.getByRole('button', { name: 'Making a workout' }).click();
+        const title = page.getByLabel('Workout Title');
+        await expect(title).toHaveValue('Upper body');
+        // Escape is heard by the card, which takes focus a moment after it shows
+        await expect(card.getByRole('heading', { name: 'Make a workout' })).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(title).toHaveValue('');
+        await expect(title).toBeFocused();
+        // Nothing to lose, so it leaves without asking
+        await app.tab('Today').click();
+        await expect(page).toHaveURL('/home');
+    });
+
     test("Help's practice run comes back to its button as its tour ends", async ({ app, page }) => {
         await app.goto('/help');
         const button = page.getByRole('button', { name: 'Running a workout' });

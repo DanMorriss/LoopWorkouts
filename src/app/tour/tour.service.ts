@@ -85,6 +85,11 @@ export class TourService {
         }
     }
 
+    /** Whether `tour` is on now, e.g. for its page to show its examples. */
+    isOn(tour: TourName): boolean {
+        return this._stop() !== null && this._tour() === tour;
+    }
+
     /** On to the next stop; the tour knows which is its last, and ends there instead. */
     next() {
         this._stop.update((stop) => (stop === null ? null : stop + 1));

@@ -104,3 +104,13 @@
         letter-spacing: 0.05em;
     }
 }
+
+/** Says what's on the page is an example, while a tour shows it in place of nothing. */
+@mixin sample-note {
+    margin: 0 0 0.5rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px dashed var(--accent-line);
+    border-radius: 0.5rem;
+    color: var(--text);
+    font-size: 0.85rem;
+}

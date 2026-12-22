@@ -68,6 +68,8 @@ describe('WorkoutSetupComponent', () => {
             () => `workout-${++made}` as ReturnType<typeof crypto.randomUUID>
         );
         localStorage.clear();
+        // Its tour puts an example in the form
+        localStorage.setItem(CREATE_TOUR_KEY, 'seen');
         queryParamMap = new BehaviorSubject(convertToParamMap(queryParams));
         await TestBed.configureTestingModule({
             imports: [WorkoutSetupComponent],
@@ -276,8 +278,14 @@ describe('WorkoutSetupComponent', () => {
     afterEach(() => localStorage.clear());
 
     describe('the tour of Create (BLD-17)', () => {
-        it('starts the first time it opens for a new workout, and not again', async () => {
+        /** On a device that hasn't had the tour. */
+        const setupUnseen = async () => {
             await setup();
+            localStorage.removeItem(CREATE_TOUR_KEY);
+        };
+
+        it('starts the first time it opens for a new workout, and not again', async () => {
+            await setupUnseen();
             const tour = TestBed.inject(TourService);
             await create({ empty: true });
 
@@ -291,8 +299,49 @@ describe('WorkoutSetupComponent', () => {
             expect(tour.stop()).toBeNull();
         });
 
+        it('has an example in the form, to join and to vary, till it ends', async () => {
+            await setupUnseen();
+            const tour = TestBed.inject(TourService);
+            await create({ empty: true });
+
+            expect(el<HTMLInputElement>('#title').value).toBe('Upper body');
+            expect(steps()).toHaveLength(2);
+            expect(el('[data-tour="step-sets"]').textContent).toContain('Vary each set');
+            expect(el('[data-tour="join"]')).not.toBeNull();
+            expect(el('.setup-example')).not.toBeNull();
+
+            tour.end();
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(el<HTMLInputElement>('#title').value).toBe('');
+            expect(steps()).toHaveLength(1);
+            expect(collapsed()).toEqual([false]);
+            expect(el('.setup-example')).toBeNull();
+            // Nor is the tip on Join with next used up, or anything saved
+            expect(localStorage.getItem(JOIN_TIP_KEY)).toBeNull();
+            expect(store.workouts()).toEqual([]);
+            // As it opened, so leaving asks nothing
+            const event = new Event('beforeunload', { cancelable: true });
+            window.dispatchEvent(event);
+            expect(event.defaultPrevented).toBe(false);
+        });
+
+        it('keeps an exercise being added to a new workout, for after it', async () => {
+            await setupUnseen();
+            queryParamMap.next(convertToParamMap({ add: 'builtin:back-squat' }));
+            await create({ empty: true });
+            expect(el<HTMLInputElement>('#title').value).toBe('Upper body');
+
+            TestBed.inject(TourService).end();
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(steps()).toHaveLength(1);
+            expect(steps()[0].textContent).toContain('Back squat');
+            expect(collapsed()).toEqual([false]);
+        });
+
         it('is not shown for a workout being changed', async () => {
-            await setup();
+            await setupUnseen();
             const legs = store.addWorkout({ ...savedWorkout, title: 'Legs' });
             queryParamMap.next(convertToParamMap({ editId: legs.id }));
             await create({ empty: true });
@@ -301,7 +350,7 @@ describe('WorkoutSetupComponent', () => {
         });
 
         it('waits for a tour already on', async () => {
-            await setup();
+            await setupUnseen();
             const tour = TestBed.inject(TourService);
             tour.start('app');
             await create({ empty: true });

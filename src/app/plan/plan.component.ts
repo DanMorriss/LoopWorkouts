@@ -26,6 +26,7 @@ import { PlanDaySwap, planSwapId } from './plan-day-swap';
 import { PlanDrag, PlannedDrag } from './plan-drag';
 import { planMoveId, PlanMoves } from './plan-moves';
 import { PlanPageView, PlanRow } from './plan-page-view';
+import { ShownPlan } from './shown-plan';
 import { PlanStartComponent } from './plan-start/plan-start.component';
 import { PlanDaySummaryComponent } from './plan-day-summary/plan-day-summary.component';
 import {
@@ -74,12 +75,13 @@ export class PlanComponent {
     private readonly workouts = inject(WorkoutStore);
     private readonly undo = inject(UndoService);
     protected readonly view = inject(PlanPageView);
+    protected readonly shown = inject(ShownPlan);
     private readonly focusAfterRender = injectFocusAfterRender();
     protected readonly slide = inject(PageSlide);
     private readonly planOnDays = injectPlanOnDays();
     private readonly start = injectStartWorkout();
     protected readonly drag = new PlanDrag(this.planStore.plan);
-    protected readonly hasPlan = this.planStore.hasPlan;
+    protected readonly hasPlan = this.shown.hasPlan;
     protected readonly panelId = WEEK_PANEL_ID;
     protected readonly weekdays = WEEKDAYS;
     protected readonly swapId = planSwapId;

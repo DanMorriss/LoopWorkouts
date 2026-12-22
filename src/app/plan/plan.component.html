@@ -11,6 +11,10 @@
             The workouts on each day, the same every week. Pick a day to change it.
         </p>
 
+        @if (shown.sample()) {
+            <!-- While the tour of the page is on with nothing planned (PLN-8) -->
+            <p class="plan__sample">An example week, to show what's here. Yours will replace it.</p>
+        }
         @if (hasPlan()) {
             <p class="plan__so-far">{{ view.tally() }}</p>
         } @else {
@@ -22,7 +26,7 @@
              workout dragged by its handle onto a day goes there -->
         <app-week-days
             class="plan__week"
-            data-tour="plan-today"
+            [attr.data-tour]="shown.sample() ? 'plan-today-sample' : 'plan-today'"
             [days]="view.weekDays()"
             [unplanned]="!hasPlan()"
             [picked]="picked()"

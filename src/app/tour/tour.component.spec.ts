@@ -58,7 +58,8 @@ class YouPage {
         <div data-tour="step-header">Reps</div>
         <div data-tour="step-exercise">Exercise</div>
         <div data-tour="step-sets">Sets</div>
-        <div data-tour="add-steps"><button data-tour="add-step">+ Step</button></div>
+        <div data-tour="add-steps"><button>+ Step</button></div>
+        <button data-tour="join">Join with next</button>
         <div data-tour="repeat">Rounds</div>
         <div data-tour="save">Save</div>`,
 })
@@ -344,15 +345,15 @@ describe('TourComponent (NAV-8)', () => {
             expect(lit()).toHaveLength(1);
         });
 
-        it('explains supersets on + Step, as Join with next needs a second step', async () => {
+        it('explains supersets on Join with next, which the example has', async () => {
             for (let i = 0; i < 5; i++) {
                 button('Next')!.click();
                 await settle();
             }
             expect(text('.tour__title')).toBe('Supersets');
-            expect(text('.tour__text')).toContain('open the first again, and tap Join with next');
-            const add = el().querySelector('[data-tour="add-step"]')!;
-            expect(lit()).toEqual([Math.round(add.getBoundingClientRect().top - 6)]);
+            expect(text('.tour__text')).toContain('open the first, and tap Join with next');
+            const join = el().querySelector('[data-tour="join"]')!;
+            expect(lit()).toEqual([Math.round(join.getBoundingClientRect().top - 6)]);
         });
 
         it('Done leaves focus on the workout title', async () => {

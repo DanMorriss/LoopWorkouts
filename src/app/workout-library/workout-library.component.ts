@@ -152,6 +152,12 @@ export class WorkoutLibraryComponent implements FavouriteChange {
         );
     }
 
+    /** Clears the search and filters; focus goes to Filters, as Clear all goes with them. */
+    protected clearFilters() {
+        this.filters.clear();
+        this.focusAfterRender('#library-filters-open');
+    }
+
     /** A click anywhere else on the page closes an open card's options. */
     closeWorkoutMenus() {
         this.openWorkoutMenuId.set(null);

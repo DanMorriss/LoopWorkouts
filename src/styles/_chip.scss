@@ -42,11 +42,17 @@
     }
 
     &[aria-pressed='true'] {
-        border-color: var(--glow-text);
-        background: var(--accent-soft);
-        color: var(--text-strong);
-        box-shadow: inset 0 0 0 1px var(--glow-text);
+        @include chip-picked;
     }
+}
+
+// The look of a picked one, for what's on without being a toggle: a chip that takes its filter
+// off, or the button with filters behind it
+@mixin chip-picked {
+    border-color: var(--glow-text);
+    background: var(--accent-soft);
+    color: var(--text-strong);
+    box-shadow: inset 0 0 0 1px var(--glow-text);
 }
 
 // The ✓ on a picked chip

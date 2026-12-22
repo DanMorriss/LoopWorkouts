@@ -6,10 +6,15 @@ import { MuscleChipsComponent } from './muscle-chips.component';
 
 @Component({
     imports: [MuscleChipsComponent],
-    template: `<app-muscle-chips [style.width]="width()" [(selected)]="picked" />`,
+    template: `<app-muscle-chips
+        [style.width]="width()"
+        [wraps]="wraps()"
+        [(selected)]="picked"
+    />`,
 })
 class HostComponent {
     width = signal('240px');
+    wraps = signal(false);
     picked = signal<MuscleGroup[]>([]);
 }
 
@@ -54,6 +59,17 @@ describe('MuscleChipsComponent', () => {
         row().dispatchEvent(new Event('scroll'));
         await fixture.whenStable();
         expect(fades()).toEqual({ before: true, after: false });
+    });
+
+    it('wraps with every chip in sight, neither end fading', async () => {
+        fixture.componentInstance.wraps.set(true);
+        await fixture.whenStable();
+
+        await vi.waitFor(() => expect(fades()).toEqual({ before: false, after: false }));
+        const right = row().getBoundingClientRect().right;
+        for (const chip of row().querySelectorAll('button')) {
+            expect(chip.getBoundingClientRect().right).toBeLessThanOrEqual(right);
+        }
     });
 
     it('fades neither end once every chip fits', async () => {

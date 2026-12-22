@@ -11,7 +11,12 @@ import { IconComponent } from '../icon/icon.component';
     host: { class: 'block' },
     template: `
         <div class="picker-field">
-            <label class="picker-field__label" [attr.for]="inputId()">{{ label() }}</label>
+            <label
+                class="picker-field__label"
+                [class.sr-only]="labelHidden()"
+                [attr.for]="inputId()"
+                >{{ label() }}</label
+            >
             <span class="search-field">
                 <app-icon class="search-field__icon">search</app-icon>
                 <input
@@ -58,6 +63,12 @@ import { IconComponent } from '../icon/icon.component';
             padding-left: 2.6rem;
             padding-right: 2.75rem;
 
+            // No × yet, so its room is the placeholder's, cut short with … where it's narrow
+            &:placeholder-shown {
+                padding-right: 0.8rem;
+                text-overflow: ellipsis;
+            }
+
             // The browser's own ×, which this one replaces
             &::-webkit-search-cancel-button {
                 appearance: none;
@@ -96,6 +107,8 @@ export class SearchFieldComponent {
     /** Its input's id, which must be unique on the page. */
     readonly inputId = input.required<string>();
     readonly label = input('Search');
+    /** Whether only screen readers have the label, where its placeholder and glass say enough. */
+    readonly labelHidden = input(false);
     readonly placeholder = input('Name, e.g. squat');
     readonly value = model('');
 

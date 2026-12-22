@@ -505,7 +505,7 @@ for (const theme of ['dark', 'light'] as const) {
                 expect(
                     fixture.nativeElement.querySelector('.workout-card app-ready-made-badge')
                 ).not.toBeNull();
-                click('[aria-controls="library-more-filters"]');
+                click('#library-filters-open');
                 await settle();
                 click('.kit__edit');
                 await settle();

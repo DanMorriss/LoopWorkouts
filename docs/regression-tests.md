@@ -592,11 +592,11 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 - **Preconditions:** `guest()`, one workout of your own.
 - **Steps:**
     1. On Workouts, under **Filters** turn **Only what I have** on and pick only Kettlebell.
-    2. Turn it off; open **Gym legs**; press **Make a copy**.
+    2. Close the sheet with Escape; press the **What I have** chip; open **Gym legs**; press **Make a copy**.
     3. Back on Workouts, press **Start Tabata**.
     4. Open `/ready-made/gym-legs`, `/ready-made` and `/library/builtin:nope`.
 - **Expected:**
-    1. The 27 ready-made and your own; then only those needing nothing or a kettlebell (Kettlebell AMRAP, Tabata, not Gym legs).
+    1. The 27 ready-made and your own; then only those needing nothing or a kettlebell (Kettlebell AMRAP, Tabata, not Gym legs), focus back on **Filters**, which says 1 is on.
     2. `/library/builtin:gym-legs` with its badge, "Back squat 3 sets: 12, 10, 8, rest 2:30", Muscles it works, and Make a copy where Edit would be; the copy is "Gym legs (copy)", saved and open in Create.
     3. Tabata starts as it is: no copy in your workouts.
     4. The old addresses go to `/library/builtin:gym-legs` and `/library`; the last says "Workout not found".
@@ -640,7 +640,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 
 - **Stories:** LIB-8 · **Priority:** P1
 - **Preconditions:** `guest()`, data version 5: "Legs" saved with `favourite: true` on it, "Arms" without, and Gym legs in `ready-made-favourites`.
-- **Steps:** Open Workouts; press **Favourites**.
+- **Steps:** Open Workouts; under **Filters** press **Favourites**, then **Show 2 workouts**.
 - **Expected:** Only Gym legs and Legs show, Legs's heart pressed. `favourites` holds both, Legs's dated as the workout; the saved workouts have no `favourite`, and `ready-made-favourites` is gone.
 - **In the pack:** since 2026-11-15, when favourites became records of their own. That a heart and an edit made on two devices both survive the sync is a Vitest case (`favourites.service.spec.ts`).
 
@@ -650,12 +650,12 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 - **Preconditions:** `guest()`, one workout of your own, "Legs".
 - **Steps:**
     1. Open Workouts.
-    2. Pick **Stretches**, then **Training**.
-    3. Reload; press **Clear search and filters**.
+    2. Under **Filters** pick **Stretches**, then **Training**.
+    3. Reload; press **Clear all**.
 - **Expected:**
     1. The last four cards, under a **Stretches** heading, are Full-body stretch, Lower-body stretch, Mobility flow and Upper-body stretch.
     2. Only those four, with no heading; then the other 24 and "24 of 28 workouts", no Mobility flow.
-    3. Training is still picked, with 20 cards; Clear goes back to All, with all 24.
+    3. Training is still on, its chip under the search, with 24 cards; Clear all goes back to All, with all 28.
 - **In the pack:** since 2026-11-19. Which workouts count as stretches (`isActiveRest()`) is Vitest's (`workout-filter.spec.ts`).
 
 ---

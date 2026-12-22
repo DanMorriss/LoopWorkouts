@@ -44,6 +44,13 @@ export const MUSCLE_LABELS: Record<MuscleGroup, string> = {
     calves: 'Calves',
 };
 
+const LIST = new Intl.ListFormat('en-GB');
+
+/** Muscles in words, e.g. "Glutes, Quads and Calves". */
+export function muscleList(muscles: readonly MuscleGroup[]): string {
+    return LIST.format(muscles.map((muscle) => MUSCLE_LABELS[muscle]));
+}
+
 export type Equipment =
     | 'barbell'
     | 'dumbbells'

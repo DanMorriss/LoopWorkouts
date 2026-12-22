@@ -1,5 +1,5 @@
 import { isStretch, STRETCH_ROUTINE_ID } from './built-in-stretches';
-import { Exercise, MUSCLE_LABELS, MuscleGroup } from './exercise';
+import { Exercise, MuscleGroup, muscleList } from './exercise';
 import { HistoryEntry, LoggedSet } from './history';
 import { startOfDay } from './plan';
 import { EstimateText, estimateText, estimateWorkout } from './workout-estimate';
@@ -164,9 +164,6 @@ export function stretchRoutine(stretches: readonly Exercise[]): Workout | null {
     };
 }
 
-/** "Glutes, Quads and Calves". */
-const LIST = new Intl.ListFormat('en-GB');
-
 /** Stretches offered after some training: the routine, and what to say about it. */
 export interface StretchOffer {
     workout: Workout;
@@ -195,9 +192,7 @@ export function stretchOffer(
     const worked = musclesInSets(sets, byId).main;
     return {
         workout,
-        muscles: LIST.format(
-            worked.filter((muscle) => stretched.has(muscle)).map((muscle) => MUSCLE_LABELS[muscle])
-        ),
+        muscles: muscleList(worked.filter((muscle) => stretched.has(muscle))),
         // Never null: a routine has neither a time limit nor endless rounds
         time: estimateText(estimateWorkout({ ...workout, sides }, [])!),
     };

@@ -21,6 +21,12 @@ export class LibraryPage {
         });
     }
 
+    /** Opens the Filters sheet, and gives it. */
+    async openFilters(): Promise<Locator> {
+        await this.page.getByRole('button', { name: /^Filters/ }).click();
+        return this.page.getByRole('dialog', { name: 'Filters' });
+    }
+
     /** The titles of the cards showing, in order. */
     async titles(): Promise<string[]> {
         const names = await this.cards

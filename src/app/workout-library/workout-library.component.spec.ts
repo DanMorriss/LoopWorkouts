@@ -69,6 +69,23 @@ describe('WorkoutLibraryComponent', () => {
         fixture.detectChanges();
     }
 
+    /** Opens the Filters sheet, and gives its chip of that name. */
+    function filterChip(name: string): HTMLElement {
+        if (!el('app-library-filters-sheet')) {
+            click(el('#library-filters-open'));
+        }
+        return all('app-library-filters-sheet button').find((chip) =>
+            chip.textContent!.trim().endsWith(name)
+        )!;
+    }
+
+    /** The chips under the search, one for each filter that's on. */
+    function filtersOn(): string[] {
+        return all('.library-filters__chip').map((chip) =>
+            chip.textContent!.replace(/\s+/g, ' ').trim()
+        );
+    }
+
     function click(element: HTMLElement | null) {
         expect(element, 'element to click').not.toBeNull();
         element!.click();
@@ -127,16 +144,13 @@ describe('WorkoutLibraryComponent', () => {
         });
 
         it('says how to have some with My own or Favourites, rather than a search to change', () => {
-            const chip = (name: string) =>
-                all('.library-filters__chip').find((c) => c.textContent!.includes(name))!;
-
-            click(chip('My own'));
+            click(filterChip('My own'));
             expect(el('.library__count')?.textContent).toContain('None of your own yet');
             expect(el('.library__none')?.textContent).toContain('Make one with New');
             expect(text()).not.toContain('Start any of these');
 
-            click(chip('My own'));
-            click(chip('Favourites'));
+            click(filterChip('My own'));
+            click(filterChip('Favourites'));
             expect(el('.library__count')?.textContent).toContain('No favourites yet');
             expect(el('.library__none')?.textContent).toContain('Tap the heart on a workout');
 
@@ -283,10 +297,6 @@ describe('WorkoutLibraryComponent', () => {
         });
 
         describe('searching and filtering', () => {
-            const favouritesChip = () =>
-                all('.library-filters__chip').find((chip) =>
-                    chip.textContent?.includes('Favourites')
-                )!;
             const titles = () => all('.workout-card__title').map((t) => t.textContent?.trim());
 
             it('shows every workout, with no count, until something is chosen', () => {
@@ -328,9 +338,9 @@ describe('WorkoutLibraryComponent', () => {
                     card(1).querySelector('.favourite-button')?.getAttribute('aria-pressed')
                 ).toBe('true');
 
-                click(favouritesChip());
+                click(filterChip('Favourites'));
 
-                expect(favouritesChip().getAttribute('aria-pressed')).toBe('true');
+                expect(filterChip('Favourites').getAttribute('aria-pressed')).toBe('true');
                 expect(all('.workout-card')).toHaveLength(1);
                 expect(card(0).textContent).toContain('Untitled workout');
             });
@@ -343,18 +353,77 @@ describe('WorkoutLibraryComponent', () => {
                 expect(navigate).not.toHaveBeenCalled();
             });
 
-            it('opens the muscles and Only what I have under Filters', () => {
-                const more = all('.library-filters__chip').find((chip) =>
-                    chip.textContent?.includes('Filters')
-                )!;
-                expect(more.getAttribute('aria-expanded')).toBe('false');
+            it('opens every filter in a sheet, counting the workouts as they are picked', async () => {
+                const total = 2 + BUILT_IN_WORKOUTS.length;
                 expect(el('app-muscle-chips')).toBeNull();
+                click(el('#library-filters-open'));
+                await settle();
 
-                click(more);
+                const sheet = el('app-library-filters-sheet')!;
+                expect(document.activeElement?.id).toBe('library-filters-title');
+                expect(sheet.querySelector('app-equipment-filter')).not.toBeNull();
+                const show = () => sheet.querySelector('.btn-main');
+                expect(show()?.textContent?.trim()).toBe(`Show ${total} workouts`);
 
-                expect(more.getAttribute('aria-expanded')).toBe('true');
-                expect(el('#library-more-filters app-muscle-chips')).not.toBeNull();
-                expect(el('#library-more-filters app-equipment-filter')).not.toBeNull();
+                click(filterChip('Glutes'));
+                const left = all('.workout-card').length;
+                expect(left).toBeLessThan(total);
+                expect(show()?.textContent?.trim()).toBe(`Show ${left} workouts`);
+
+                // With none left there's nothing to show, and it says so
+                click(filterChip('Favourites'));
+                expect(show()).toBeNull();
+                expect(sheet.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+                    'No workouts match'
+                );
+            });
+
+            it('keeps what was picked as Show closes the sheet, with focus back on Filters', async () => {
+                click(filterChip('Glutes'));
+                click(el('app-library-filters-sheet .btn-main'));
+                await settle();
+
+                await vi.waitFor(() => expect(el('app-library-filters-sheet')).toBeNull());
+                expect(document.activeElement?.id).toBe('library-filters-open');
+                expect(el('#library-filters-open')?.textContent).toContain('1 on');
+                expect(filtersOn()).toEqual(['Remove filter: Glutes close']);
+            });
+
+            it('takes a filter off with its chip, focus going to the next, then to Filters', async () => {
+                TestBed.inject(SettingsStore).update({
+                    workoutKind: 'training',
+                    onlyMyEquipment: true,
+                });
+                await settle();
+                expect(filtersOn()).toEqual([
+                    'Remove filter: Training close',
+                    'Remove filter: What I have close',
+                ]);
+
+                click(el('#library-filter-kind'));
+                await settle();
+                expect(TestBed.inject(SettingsStore).workoutKind()).toBe('all');
+                expect(document.activeElement?.id).toBe('library-filter-kit');
+
+                click(el('#library-filter-kit'));
+                await settle();
+                expect(filtersOn()).toEqual([]);
+                expect(document.activeElement?.id).toBe('library-filters-open');
+                expect(all('.workout-card')).toHaveLength(2 + BUILT_IN_WORKOUTS.length);
+            });
+
+            it("clears the filters from the sheet, leaving the search, and all from the page's", async () => {
+                search('sprint');
+                click(filterChip('My own'));
+                click(el('.filters-sheet__clear'));
+                await settle();
+                expect(filtersOn()).toEqual([]);
+                expect(titles()).toEqual(['Sprints']);
+                expect(document.activeElement?.id).toBe('library-filters-title');
+
+                click(el('.library__clear'));
+                await settle();
+                expect(all('.workout-card')).toHaveLength(2 + BUILT_IN_WORKOUTS.length);
             });
 
             it('shows a workout just saved, whatever the list was cut down to', async () => {
@@ -633,9 +702,7 @@ describe('WorkoutLibraryComponent', () => {
         it('makes one a favourite with its heart, shown with Favourites', () => {
             create();
             click(readyCard('builtin:gym-legs').querySelector('.favourite-button'));
-            click(
-                all('.library-filters__chip').find((c) => c.textContent!.includes('Favourites'))!
-            );
+            click(filterChip('Favourites'));
 
             expect(titles()).toEqual(['Gym legs']);
             expect(store.workouts()).toEqual([]);
@@ -716,9 +783,7 @@ describe('WorkoutLibraryComponent', () => {
         it('shows only your own with My own', () => {
             store.addWorkout(makeWorkout({ title: 'Sprints' }));
             create();
-            const mine = all('.library-filters__chip').find((chip) =>
-                chip.textContent?.includes('My own')
-            )!;
+            const mine = filterChip('My own');
 
             click(mine);
             expect(mine.getAttribute('aria-pressed')).toBe('true');
@@ -749,6 +814,7 @@ describe('WorkoutLibraryComponent', () => {
 
             it('shows only stretches, or none, remembering the choice', () => {
                 create();
+                click(el('#library-filters-open'));
 
                 choose('Stretches');
                 expect([...titles()].sort()).toEqual([...stretchTitles].sort());
@@ -771,6 +837,7 @@ describe('WorkoutLibraryComponent', () => {
             it('starts with the kind of workout picked last time', () => {
                 TestBed.inject(SettingsStore).update({ workoutKind: 'training' });
                 create();
+                click(el('#library-filters-open'));
 
                 expect(
                     el<HTMLInputElement>('input[name="libraryKind"][value="training"]')!.checked

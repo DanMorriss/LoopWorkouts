@@ -1,6 +1,6 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { isActiveRest } from '../models/active-rest';
-import { MuscleGroup } from '../models/exercise';
+import { MUSCLE_LABELS, MuscleGroup } from '../models/exercise';
 import { aToZ, Workout } from '../models/workout';
 import { canDoWorkoutWith, filterWorkouts, WorkoutFilters } from '../models/workout-filter';
 import { WorkoutKind } from '../models/workout-kind';
@@ -19,6 +19,13 @@ export interface LibrarySection {
     id: 'yours' | 'for-you' | 'training' | 'stretches';
     heading: string | null;
     workouts: Workout[];
+}
+
+/** A filter that's on, as the page shows it: what it's called, and how to take it off. */
+export interface FilterOn {
+    id: string;
+    label: string;
+    off: () => void;
 }
 
 export const WORKOUT_KIND_CHOICES: readonly { value: WorkoutKind; label: string }[] = [
@@ -49,8 +56,6 @@ export class LibraryFilters {
     readonly query = signal('');
     readonly favourites = signal(false);
     readonly muscles = signal<MuscleGroup[]>([]);
-    /** Whether the muscles and equipment are showing, under Favourites. */
-    readonly moreOpen = signal(false);
 
     private readonly filters = computed<WorkoutFilters>(() => ({
         kind: this.kind(),
@@ -187,32 +192,46 @@ export class LibraryFilters {
     });
 
     /** Whether any search or filter is on, for Clear to take off. */
-    readonly active = computed(
-        () =>
-            this.kind() !== 'all' ||
-            this.mine() ||
-            this.query().trim() !== '' ||
-            this.favourites() ||
-            this.muscles().length > 0 ||
-            this.settings.onlyMyEquipment()
-    );
+    readonly active = computed(() => this.query().trim() !== '' || this.on().length > 0);
 
-    /** How many of the muscles and Only what I have are on, for the Filters chip. */
-    readonly moreCount = computed(
-        () => this.muscles().length + (this.settings.onlyMyEquipment() ? 1 : 0)
-    );
+    /** Each filter that's on, in the order the sheet has them; the search isn't one. */
+    readonly on = computed((): FilterOn[] => {
+        const kind = WORKOUT_KIND_CHOICES.find(({ value }) => value === this.kind());
+        const on: FilterOn[] = [];
+        if (kind && kind.value !== 'all') {
+            on.push({ id: 'kind', label: kind.label, off: () => this.setKind('all') });
+        }
+        if (this.favourites()) {
+            const off = () => this.favourites.set(false);
+            on.push({ id: 'favourites', label: 'Favourites', off });
+        }
+        if (this.mine()) {
+            on.push({ id: 'mine', label: 'My own', off: () => this.mine.set(false) });
+        }
+        for (const muscle of this.muscles()) {
+            const off = () => this.muscles.update((picked) => picked.filter((m) => m !== muscle));
+            on.push({ id: muscle, label: MUSCLE_LABELS[muscle], off });
+        }
+        if (this.settings.onlyMyEquipment()) {
+            const off = () => this.settings.update({ onlyMyEquipment: false });
+            on.push({ id: 'kit', label: 'What I have', off });
+        }
+        return on;
+    });
 
     setKind(kind: WorkoutKind) {
         this.settings.update({ workoutKind: kind });
     }
 
-    /**
-     * Shows everything again: All, and no search, My own, Favourites, muscles or Only what I
-     * have.
-     */
+    /** Shows everything again: no search, and no filters. */
     clear() {
-        this.mine.set(false);
         this.query.set('');
+        this.clearFilters();
+    }
+
+    /** Takes every filter off, leaving the search. */
+    clearFilters() {
+        this.mine.set(false);
         this.favourites.set(false);
         this.muscles.set([]);
         if (this.kind() !== 'all' || this.settings.onlyMyEquipment()) {

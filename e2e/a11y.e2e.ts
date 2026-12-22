@@ -13,6 +13,7 @@ import {
     type Settings,
 } from './fixtures';
 import { CreatePage } from './create-page';
+import { LibraryPage } from './library-page';
 import { WorkoutPage } from './workout-page';
 
 // Accessibility at the level of whole journeys (accessibility.md): REG-A11Y in
@@ -561,7 +562,8 @@ test.describe('phone widths', () => {
 
                 // Workouts' All, Training and Stretches, in a list
                 await app.goto('/library');
-                const kinds = page.locator('.library-filters__kind .segmented__label');
+                await new LibraryPage(page).openFilters();
+                const kinds = page.locator('app-library-filters-sheet .segmented__label');
                 expect(await apart(kinds), 'All, Training and Stretches').toBe(true);
 
                 // The Privacy notice's On this page, in one column

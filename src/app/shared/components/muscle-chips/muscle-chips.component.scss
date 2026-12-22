@@ -33,6 +33,12 @@
     --fade-end: 2rem;
 }
 
+// Every one in sight, with room between the rows for each chip's 44px to a finger
+.muscle-chips--wraps {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+}
+
 // A toggle: picked ones are outlined in the accent and filled, so it isn't colour alone
 .muscle-chips__chip {
     @include chip;

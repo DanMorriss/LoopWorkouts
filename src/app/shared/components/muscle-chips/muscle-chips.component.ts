@@ -4,6 +4,7 @@ import {
     DestroyRef,
     ElementRef,
     inject,
+    input,
     model,
     signal,
 } from '@angular/core';
@@ -16,13 +17,15 @@ const MUSCLES = Object.keys(MUSCLE_LABELS) as MuscleGroup[];
  * by: All muscles, then one toggle per muscle, in one row that scrolls sideways so the list
  * starts high on a phone. Bind the picked ones with `[(selected)]`. Opened with muscles picked
  * (from the address), the row starts scrolled to the first of them, so they're in sight. Where
- * there are more chips off either end, that end fades out, to say the row scrolls.
+ * there are more chips off either end, that end fades out, to say the row scrolls. With `wraps`,
+ * they take as many rows as they need instead.
  */
 @Component({
     selector: 'app-muscle-chips',
     template: `
         <div
             class="muscle-chips"
+            [class.muscle-chips--wraps]="wraps()"
             [class.muscle-chips--more-before]="moreBefore()"
             [class.muscle-chips--more-after]="moreAfter()"
             role="group"
@@ -54,6 +57,8 @@ const MUSCLES = Object.keys(MUSCLE_LABELS) as MuscleGroup[];
 export class MuscleChipsComponent {
     /** The main muscles picked, or empty for all. */
     readonly selected = model<MuscleGroup[]>([]);
+    /** Whether they wrap, all in sight at once, where there's room (the Workouts filters). */
+    readonly wraps = input(false);
 
     protected readonly muscles = MUSCLES;
     protected readonly labels = MUSCLE_LABELS;

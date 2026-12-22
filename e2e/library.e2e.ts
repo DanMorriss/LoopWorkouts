@@ -210,7 +210,10 @@ test.describe('the order', () => {
         async ({ app, page }) => {
             const library = new LibraryPage(page);
             await app.goto('/library');
-            await page.getByRole('button', { name: 'My own' }).click();
+            const filters = await library.openFilters();
+            await filters.getByRole('button', { name: 'My own' }).click();
+            await filters.getByRole('button', { name: 'Show 3 workouts' }).click();
+            await expect(filters).toBeHidden();
             // Polled, as the list can still be filtering just after the choice
             await expect.poll(() => library.titles()).toEqual(['arms', 'Bench', 'Zone 2']);
             const options = await library.options('Bench');
@@ -332,15 +335,17 @@ test.describe('ready-made workouts', () => {
             await expect(library.cards).toHaveCount(1 + 27);
 
             // Only what I have, with a kettlebell: those needing nothing or a kettlebell
-            await page.getByRole('button', { name: /^Filters/ }).click();
-            await page.getByRole('switch', { name: 'Only what I have' }).click();
-            await page.getByRole('button', { name: /^My equipment/ }).click();
-            await page.getByRole('button', { name: 'Kettlebell', exact: true }).click();
+            const filters = await library.openFilters();
+            await filters.getByRole('switch', { name: 'Only what I have' }).click();
+            await filters.getByRole('button', { name: /^My equipment/ }).click();
+            await filters.getByRole('button', { name: 'Kettlebell', exact: true }).click();
             await page.keyboard.press('Escape');
+            await expect(filters).toBeHidden();
+            await expect(page.getByRole('button', { name: 'Filters 1 on' })).toBeFocused();
             await expect(library.card('Kettlebell AMRAP')).toHaveCount(1);
             await expect(library.card('Tabata')).toHaveCount(1);
             await expect(library.card('Gym legs')).toHaveCount(0);
-            await page.getByRole('switch', { name: 'Only what I have' }).click();
+            await page.getByRole('button', { name: 'Remove filter: What I have' }).click();
 
             await page.getByRole('link', { name: 'Details of Gym legs' }).click();
             await expect(page).toHaveURL('/library/builtin:gym-legs');
@@ -486,7 +491,10 @@ test.describe('favourites saved by an older version', () => {
         async ({ app, page }) => {
             const library = new LibraryPage(page);
             await app.goto('/library');
-            await page.getByRole('button', { name: 'Favourites' }).click();
+            const filters = await library.openFilters();
+            await filters.getByRole('button', { name: 'Favourites' }).click();
+            await filters.getByRole('button', { name: 'Show 2 workouts' }).click();
+            await expect(filters).toBeHidden();
 
             await expect.poll(() => library.titles()).toEqual(['Gym legs', 'Legs']);
             await expect(page.getByRole('button', { name: 'Favourite Legs' })).toHaveAttribute(
@@ -523,21 +531,25 @@ test.describe('stretches', () => {
             await expect(section).toBeVisible();
             await expect.poll(async () => (await library.titles()).slice(-4)).toEqual(stretches);
 
-            await page.getByRole('radio', { name: 'Stretches' }).check();
+            let filters = await library.openFilters();
+            await filters.getByRole('radio', { name: 'Stretches' }).check();
             await expect.poll(() => library.titles()).toEqual(stretches);
             await expect(section).toHaveCount(0);
 
-            await page.getByRole('radio', { name: 'Training' }).check();
+            await filters.getByRole('radio', { name: 'Training' }).check();
             await expect(library.cards).toHaveCount(1 + 27 - 4);
             await expect(library.card('Mobility flow')).toHaveCount(0);
             await expect(page.getByText('24 of 28 workouts')).toBeVisible();
 
             await app.reload();
-            await expect(page.getByRole('radio', { name: 'Training' })).toBeChecked();
+            await expect(
+                page.getByRole('button', { name: 'Remove filter: Training' })
+            ).toBeVisible();
             await expect(library.cards).toHaveCount(24);
 
-            await page.getByRole('button', { name: 'Clear search and filters' }).click();
-            await expect(page.getByRole('radio', { name: 'All', exact: true })).toBeChecked();
+            await page.getByRole('button', { name: 'Clear all' }).click();
+            filters = await library.openFilters();
+            await expect(filters.getByRole('radio', { name: 'All', exact: true })).toBeChecked();
             await expect(library.cards).toHaveCount(28);
         }
     );

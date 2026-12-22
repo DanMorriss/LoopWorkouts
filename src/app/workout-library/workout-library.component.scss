@@ -54,7 +54,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.25rem 0.75rem;
-    margin-top: 0.75rem;
+    // Clear all's 44px has room of its own
+    margin-top: 0.25rem;
     color: var(--text-muted);
     font-size: 0.85rem;
 

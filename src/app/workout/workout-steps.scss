@@ -21,7 +21,7 @@
 
 // Room for the step strip under the round line, so the ring doesn't jump
 .workout-status--steps {
-    min-height: 4.5rem;
+    min-height: min(4.5rem, 112px);
 }
 
 @media (prefers-reduced-motion: no-preference) {

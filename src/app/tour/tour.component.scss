@@ -38,8 +38,10 @@
     transition-property: top, left, width, height, border-radius;
 }
 
-// Just above the tab bar, which stays in view to show the way to each page. At large text,
-// no taller than the screen above it, its words scrolling between the title and the buttons
+// Just above the tab bar, which stays in view to show the way to each page. Its words
+// scroll between the title and the buttons where it would be too tall: no taller than the screen
+// above the tab bar, and at large text shorter still, leaving room above it for what it lights up
+// (none at the standard size, 224px at 200%), though never under 340px, room for a few lines
 .tour__card {
     --tour-card-bottom: calc(var(--bars-bottom) + var(--tab-bar-height) + var(--bar-gap) + 0.25rem);
     position: fixed;
@@ -48,14 +50,21 @@
     left: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: min(0.4rem, 8px);
     width: min(26rem, calc(100% - 2rem));
     margin-inline: auto;
-    padding: 1rem 1rem 0.85rem;
+    padding: min(1rem, 16px) 1rem min(0.85rem, 14px);
     border: 1px solid var(--border);
     border-radius: 1rem;
     background: var(--raised);
-    max-height: calc(100dvh - var(--tour-card-bottom) - env(safe-area-inset-top) - 0.75rem);
+    --tour-room: calc(
+        100dvh - var(--tour-card-bottom) - env(safe-area-inset-top) - min(0.75rem, 12px)
+    );
+    max-height: min(
+        var(--tour-room),
+        max(340px, var(--tour-room) - clamp(0px, 14rem - 224px, 224px))
+    );
+    container: tour-card / inline-size;
     box-shadow: 0 18px 40px var(--shadow);
 }
 
@@ -98,6 +107,37 @@
     justify-content: flex-end;
     gap: 0.5rem;
     margin-left: auto;
+}
+
+// Too narrow for the buttons side by side (large text): Skip has the first row, and Back and
+// Next share the one under it, so the words above keep as much of the card as they can
+@container tour-card (max-width: 13rem) {
+    .tour__count {
+        line-height: 1.2;
+    }
+
+    .tour__title {
+        margin: 0;
+        font-size: min(1.3rem, 12cqi);
+        line-height: 1.15;
+    }
+
+    .tour__actions {
+        gap: 8px;
+        margin-top: 0;
+    }
+
+    .tour__steps {
+        flex: 1 1 100%;
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    .tour__back,
+    .tour__next {
+        flex: 1;
+        padding-inline: 0.25rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

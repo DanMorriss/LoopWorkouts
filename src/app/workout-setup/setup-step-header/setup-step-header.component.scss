@@ -2,9 +2,10 @@
 @use 'interaction' as *;
 
 // One line: the handle, kind and number, the summary (which opens it) with its chevron, and on
-// an open step its ⋮ menu
+// an open step its ⋮ menu. At large text the last two go on a line of their own under the rest.
 :host {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem;
 }
@@ -19,6 +20,16 @@
 .step__number {
     color: var(--text-muted);
     font-size: 0.9rem;
+}
+
+// What opens the step, and ⋮. The room it asks for grows faster than the text: 80px at the
+// standard size, and by about 150% more than a phone has left beside the number, so it wraps.
+.step__end {
+    display: flex;
+    flex: 1 1 min(100%, max(80px, 14rem - 185px));
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
 }
 
 // Fills the space between the step number and its buttons, so it's an easy target

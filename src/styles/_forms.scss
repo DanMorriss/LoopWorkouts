@@ -13,7 +13,10 @@
     gap: 0.4rem;
 }
 
+// Takes up what's spare, so side by side the controls line up under a label of one line and one
+// of two (large text)
 .picker-field__label {
+    flex-grow: 1;
     font-size: 0.9rem;
     color: var(--text-muted);
 }

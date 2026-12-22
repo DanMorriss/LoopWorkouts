@@ -15,12 +15,18 @@ p {
     @include display-tracking;
 }
 
+// Growing with the text size only as far as the page has room for (cqi: hundredths of its
+// width), so "Round 1 of 3" stays on one line, with Up next in sight under the ring
+.text-2xl {
+    font-size: min(1.5rem, 10cqi);
+}
+
 .workout-status__last {
     color: var(--glow-text);
 }
 
 .workout-status__time-left {
-    font-size: 1.1rem;
+    font-size: min(1.1rem, 8cqi);
     font-variant-numeric: tabular-nums;
 
     &--nearly-up {

@@ -179,6 +179,24 @@
                     describedBy="vibration-hint"
                 />
             </div>
+
+            <!-- Only the apps have it -->
+            @if (hapticFeedback.supported) {
+                <div class="setting">
+                    <div class="setting__text">
+                        <span class="setting__name" id="haptics-label">Haptics</span>
+                        <span class="setting__hint" id="haptics-hint">
+                            Light taps as you turn a wheel, flip a switch or change tab
+                        </span>
+                    </div>
+                    <app-toggle-switch
+                        [checked]="settings.haptics()"
+                        (checkedChange)="settings.update({ haptics: $event })"
+                        labelledBy="haptics-label"
+                        describedBy="haptics-hint"
+                    />
+                </div>
+            }
         </section>
 
         <section class="settings__section" aria-labelledby="sounds-heading">

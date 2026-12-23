@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { injectCurrentUrl, isOnPage, pathOf } from '../../shared/navigation/current-url';
 import { isPlainClick } from '../../shared/navigation/go-to-section';
 import { prefersReducedMotion } from '../../shared/reduced-motion';
+import { HapticFeedback } from '../../shared/native/haptic-feedback.service';
 import { StretchSlideDirective } from '../../shared/stretch-slide.directive';
 import { TABS, tabBarShown } from './tabs';
 import { IconComponent } from '../../shared/components/icon/icon.component';
@@ -24,6 +25,7 @@ export class TabBarComponent {
     private readonly url = injectCurrentUrl();
 
     private readonly router = inject(Router);
+    private readonly haptics = inject(HapticFeedback);
 
     protected readonly shown = computed(() => tabBarShown(this.url()));
     /** The chosen tab's index, or -1 when the page isn't one of theirs. */
@@ -55,6 +57,7 @@ export class TabBarComponent {
         if (pathOf(this.url()) === path) {
             scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
         } else {
+            this.haptics.tap();
             void this.router.navigateByUrl(path);
         }
     }

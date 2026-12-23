@@ -203,8 +203,12 @@ test.describe('the suggested next workout', () => {
             await expect(suggested).toContainText(
                 "It works your Chest, which you haven't trained in the last 7 days."
             );
-            // Start is its only way on: Progress is linked from the muscles under it
-            await expect(suggested.getByRole('link')).toHaveCount(0);
+            // Its title opens its details, to look at first, and back here
+            await suggested.getByRole('link', { name: /^Push/ }).click();
+            await expect(page).toHaveURL(/\/library\/.+\?from=home$/);
+            await expect(page.getByRole('heading', { name: 'Push' }).first()).toBeVisible();
+            await page.getByRole('link', { name: 'Today' }).first().click();
+            await expect(page).toHaveURL('/home');
             await expect(
                 page
                     .getByRole('region', { name: 'Muscles worked this week' })
@@ -378,8 +382,8 @@ test.describe('my kettlebell, across workouts', () => {
             // And it's on Profile, to see or change
             await app.goto('/account');
             await expect(
-                page.getByRole('textbox', { name: 'My kettlebell in kilograms' })
-            ).toHaveValue('20');
+                page.getByRole('spinbutton', { name: 'My kettlebell in kilograms' })
+            ).toHaveAttribute('aria-valuenow', '20');
         }
     );
 });

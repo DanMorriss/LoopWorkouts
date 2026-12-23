@@ -12,6 +12,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
+import { HapticFeedback } from '../../native/haptic-feedback.service';
 import { injectPrefersReducedMotion } from '../../reduced-motion';
 import { WheelDrag } from './wheel-drag';
 
@@ -53,6 +54,8 @@ export class WheelPickerComponent implements FormValueControl<number> {
     readonly options = input.required<readonly WheelPickerOption[]>();
     /** id of the element that labels this picker. */
     readonly labelledBy = input<string>();
+    /** id of an element with more detail, read after the label. */
+    readonly describedBy = input<string>();
 
     private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
     private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');
@@ -94,6 +97,9 @@ export class WheelPickerComponent implements FormValueControl<number> {
     /** The first scroll to the value jumps there; after that the wheel glides. */
     private shown = false;
     private settleTimer: ReturnType<typeof setTimeout> | undefined;
+    private readonly haptics = inject(HapticFeedback);
+    /** The row last in the middle while it's open, for a tick as another comes to it. */
+    private passed = 0;
     /** Digits typed so far, and when the last one was typed. */
     private typed = { text: '', at: 0 };
 
@@ -147,12 +153,25 @@ export class WheelPickerComponent implements FormValueControl<number> {
         // Still turning, so not idle yet
         if (this.open()) {
             this.turned = true;
+            this.tickPast();
         }
         this.scheduleClose();
         // Browsers without the scrollend event: settle once scrolling has paused
         if (!('onscrollend' in window)) {
             clearTimeout(this.settleTimer);
             this.settleTimer = setTimeout(() => this.settle(), 120);
+        }
+    }
+
+    /** A tick for each number turned past, as an iPhone's wheels give. */
+    private tickPast() {
+        if (!this.haptics.on) {
+            return;
+        }
+        const index = this.indexAtScroll();
+        if (index !== this.passed) {
+            this.passed = index;
+            this.haptics.turn();
         }
     }
 
@@ -265,6 +284,7 @@ export class WheelPickerComponent implements FormValueControl<number> {
     private openWheel() {
         if (!this.open()) {
             this.turned = false;
+            this.passed = this.selectedIndex();
         }
         this.open.set(true);
         this.scheduleClose();
@@ -287,7 +307,8 @@ export class WheelPickerComponent implements FormValueControl<number> {
     /**
      * Jump to a typed number. Quick digits (and a decimal point) build one number; if that
      * number isn't on the wheel (e.g. 75 on a 0-59 wheel), start again from the digit just
-     * typed.
+     * typed. One that only starts a number on the wheel (e.g. 16 of 160, on one from 20) waits
+     * for the rest.
      */
     private typeDigit(digit: string) {
         const now = Date.now();
@@ -297,7 +318,8 @@ export class WheelPickerComponent implements FormValueControl<number> {
 
         let text = continuing ? this.typed.text + digit : digit;
         let index = indexOf(text);
-        if (index === -1 && continuing) {
+        const starts = () => this.options().some((option) => String(option.value).startsWith(text));
+        if (index === -1 && continuing && !starts()) {
             text = digit;
             index = indexOf(text);
         }

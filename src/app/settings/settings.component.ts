@@ -19,6 +19,7 @@ import {
 import { MAX_SWITCH_SECONDS, Side } from '../models/workout';
 import { injectPrefersReducedMotion } from '../shared/reduced-motion';
 import { KeepAwakeService } from '../shared/run/keep-awake.service';
+import { HapticFeedback } from '../shared/native/haptic-feedback.service';
 import { NATIVE_ALARMS } from '../shared/native/native-alarms';
 import { SettingsStore, Theme } from '../shared/state/settings-store.service';
 import { AlarmKind } from '../models/alarm-schedule';
@@ -56,6 +57,7 @@ const SWITCHING_CLASS = 'theme-switching';
 })
 export class SettingsComponent {
     protected readonly settings = inject(SettingsStore);
+    protected readonly hapticFeedback = inject(HapticFeedback);
     protected readonly alarms = inject(AlarmService);
     protected readonly keepAwake = inject(KeepAwakeService);
     /** Why it's kept on: the iPhone app's player goes on beeping locked (ALM-2), a browser doesn't. */

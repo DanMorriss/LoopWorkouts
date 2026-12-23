@@ -1,7 +1,7 @@
 import { Signal, signal } from '@angular/core';
 import { project, rubberband, VelocityTracker } from '../../shared/gesture';
 import { criticallyDampedSpring } from '../../shared/spring';
-import { tick } from '../../shared/native/haptics';
+import { HapticFeedback } from '../../shared/native/haptic-feedback.service';
 
 /** How long a press is held, still, before the card lifts, to open its options. */
 const HOLD_MS = 500;
@@ -19,6 +19,7 @@ export interface CardGesturesOptions {
     face(): HTMLElement;
     host: HTMLElement;
     reducedMotion: Signal<boolean>;
+    haptics: HapticFeedback;
     menuOpen(): boolean;
     /** Whether a swipe can delete it: not a ready-made workout, which resists both ways. */
     canDelete(): boolean;
@@ -108,7 +109,7 @@ export class CardGestures {
                 this.gesture = null;
                 this.swallowClick = true;
                 this.lifted.set(true);
-                tick(10);
+                this.options.haptics.crossed(10);
             }
         }, HOLD_MS);
     }
@@ -154,7 +155,7 @@ export class CardGestures {
         this.moveTo(offset);
         // A tick as it crosses the point where letting go would delete it
         if (canDelete && wasPast !== offset < -width / 2) {
-            tick(8);
+            this.options.haptics.crossed(8);
         }
     }
 

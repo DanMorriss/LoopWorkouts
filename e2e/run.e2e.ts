@@ -1209,3 +1209,37 @@ test.describe('on a short phone', () => {
         }
     );
 });
+
+test.describe('on an iPhone 13', () => {
+    const squats = workout('Squats', { steps: [reps(10, 'Squats'), rest(30)], repeats: 3 });
+    test.use({ storage: seed.workouts([squats]) });
+
+    // Safari's page, between its bars, and the app's whole screen, under the notch and home bar
+    for (const { where, height, top, bottom } of [
+        { where: 'Safari', height: 664, top: 0, bottom: 0 },
+        { where: 'the app', height: 844, top: 47, bottom: 34 },
+    ]) {
+        test(
+            `REG-RUN-23 the page fits the screen, with nothing to scroll, in ${where}`,
+            { tag: '@p1' },
+            async ({ app, page }, testInfo) => {
+                test.skip(testInfo.project.name !== 'phone', 'The size of an iPhone 13');
+                await page.setViewportSize({ width: 390, height });
+                const devtools = await page.context().newCDPSession(page);
+                await devtools.send('Emulation.setSafeAreaInsetsOverride', {
+                    insets: { top, topMax: top, bottom, bottomMax: bottom },
+                });
+                const run = new WorkoutPage(page);
+                await app.goto('/library');
+                await run.startFromLibrary('Squats');
+
+                const over = () =>
+                    page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+                expect(await over()).toBe(0);
+                await run.pressDone();
+                await expect(run.next).toContainText('Squats');
+                expect(await over()).toBe(0);
+            }
+        );
+    }
+});

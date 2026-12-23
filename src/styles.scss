@@ -290,6 +290,12 @@
         var(--bars-base) + var(--tab-bar-space) + var(--run-bar-space) + var(--undo-bar-space)
     );
 
+    // The workout's Pause and Skip, at the foot of its page, keep clear of the home bar
+    // themselves: counted here too, an iPhone's page was 34px taller than its screen
+    &:has(app-workout-controls) {
+        --bars-base: 0px;
+    }
+
     &:has(.bottom-bars :is(.tab-bar, .run-bar, .undo-bar)) {
         --bars-base: var(--bars-bottom);
     }
@@ -328,6 +334,12 @@ body {
 // (styles/_bottom-actions.scss), so what's focused stays clear of them
 html:has(.setup__footer, .welcome__footer) {
     scroll-padding-bottom: calc(8rem + var(--undo-bar-space));
+}
+
+// The workout page fits the screen, so it stays put under a finger rather than bouncing, as an
+// iPhone's pages do even with nothing to scroll. At large text it's taller, and still scrolls.
+html:has(.workout-page) {
+    overscroll-behavior: none;
 }
 
 // And clear of the bar kept at the top of a page (TopBarComponent)

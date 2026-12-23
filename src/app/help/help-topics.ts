@@ -503,7 +503,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'where-settings',
                 question: 'Settings',
                 answer: [
-                    'On You: the theme, which side to start with, sound, countdown beeps, vibration and keeping the screen on. Your units are under Profile, on You.',
+                    'On You: the theme, which side to start with, sound, countdown beeps, vibration, haptics (in the apps) and keeping the screen on. Your units are under Profile, on You.',
                 ],
                 link: { label: 'Open Settings', url: '/settings' },
             },

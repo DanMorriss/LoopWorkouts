@@ -9,16 +9,19 @@ import { isStaleCode, reloadForNewCode } from './nav/stale-code';
 import { TOUR_LOADER } from './tour/tour-loader';
 import { TourService } from './tour/tour.service';
 import { lazyComponent } from './shared/lazy-component';
+import { HapticFeedback } from './shared/native/haptic-feedback.service';
 import { SyncStarter } from './sync/sync-starter.service';
 import { WorkoutStore } from './shared/state/workout-store.service';
 
 @Component({
+    host: { '(document:change)': 'onChange($event)' },
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss',
     imports: [RouterOutlet, MovedBannerComponent, NavComponent, TabBarComponent, UndoBarComponent],
 })
 export class AppComponent {
+    private readonly haptics = inject(HapticFeedback);
     title = 'loop-workouts';
     private readonly tour = inject(TourService);
     private readonly loadTour = inject(TOUR_LOADER);
@@ -58,6 +61,13 @@ export class AppComponent {
                 slot?.clear();
             }
         });
+    }
+
+    /** Every picker's options are radios of the shared style (styles/_segmented.scss). */
+    protected onChange(event: Event) {
+        if (event.target instanceof Element && event.target.matches('.segmented__input')) {
+            this.haptics.tap();
+        }
     }
 
     private async openTour(slot: ViewContainerRef) {

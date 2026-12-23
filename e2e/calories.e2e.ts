@@ -1,7 +1,7 @@
 import { expect, NOW, seed, test, timed, workout } from './fixtures';
 import { FakeSupabase, signedIn } from './supabase';
 import { HistoryPage } from './history-page';
-import { WorkoutPage } from './workout-page';
+import { setWheel, WorkoutPage } from './workout-page';
 import { PRIVACY_NOTICE_DATE } from '../src/app/legal/notice-date';
 
 // Calories (calories.md): REG-CAL in docs/regression-tests.md. The run works from the page's
@@ -54,19 +54,17 @@ test.describe('with no body weight', () => {
             await expect(run.summary).toHaveAccessibleName('Workout finished');
             await expect(run.stat('Time')).toHaveText('10:00');
             await expect(run.stat('Calories')).toHaveCount(0);
-            // Asked for here, not in the setup: the box opens on the summary, which stays
+            // Asked for here, not in the setup: the wheel opens on the summary, which stays
             await run.summary
                 .getByRole('button', { name: 'Add your weight to see calories' })
                 .click();
-            const box = run.summary.getByRole('textbox', { name: 'Body weight in kilograms' });
-            await expect(box).toBeFocused();
+            const wheel = run.summary.getByRole('spinbutton', { name: 'Body weight in kilograms' });
+            await expect(wheel).toBeFocused();
             await expect(run.summary).toContainText('Kept on this device only');
-            await box.fill('75');
-            await box.press('Enter');
+            await setWheel(wheel, 75, 0.5);
             await expect(run.stat('Calories')).toHaveText('About 50 kcalabout 50 calories');
-            await expect(box).toHaveCount(0);
-            // Focus goes to the figures, now with the calories
-            await expect(run.summary.locator('.summary__stats')).toBeFocused();
+            // It stays, to turn on to the right weight
+            await expect(wheel).toBeFocused();
             await run.summaryDone.click();
             await expect(new HistoryPage(page).entry('Planks')).toContainText('about 50 kcal');
         }
@@ -134,8 +132,8 @@ test.describe('signed in, keeping the body weight with the account', () => {
             expect(supabase.callsTo('rpc/withdraw_body_weight_consent')).toHaveLength(1);
             // It stays on this device
             await expect(
-                page.getByRole('textbox', { name: 'Body weight in kilograms' })
-            ).toHaveValue('80');
+                page.getByRole('spinbutton', { name: 'Body weight in kilograms' })
+            ).toHaveAttribute('aria-valuenow', '80');
         }
     );
 });

@@ -49,3 +49,16 @@ export function tick(ms: number) {
         .then(({ Haptics, ImpactStyle }) => Haptics.impact({ style: ImpactStyle.Light }))
         .catch(() => undefined);
 }
+
+/** The phone's readied for a wheel's ticks, once: an iPhone's only tick after that. */
+let readied: Promise<void> | undefined;
+
+/** The phone's lightest tick, as a wheel turns past a number, in the app only. */
+export function turnTick() {
+    void haptics()
+        .then(async ({ Haptics }) => {
+            await (readied ??= Haptics.selectionStart());
+            await Haptics.selectionChanged();
+        })
+        .catch(() => undefined);
+}

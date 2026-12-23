@@ -1,3 +1,4 @@
+import { typeOnWheel } from '../../shared/testing/turn-wheel';
 import { userEvent } from 'vitest/browser';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -161,21 +162,18 @@ describe('SetupComponent (NAV-4)', () => {
         await press('Next');
 
         expect(heading()).toBe('What does your kettlebell weigh?');
-        const kettlebell = element.querySelector<HTMLInputElement>('#kettlebell-weight')!;
-        kettlebell.value = '35';
-        kettlebell.dispatchEvent(new Event('change'));
+        typeOnWheel(element.querySelector('app-weight-field')!, 35);
         expect(settings().kettlebellWeight()).toBeCloseTo(16, 0);
         await press('Next');
 
         // Optional, in the unit just picked, and kept on this device
         expect(heading()).toBe('What do you weigh?');
         expect(element.textContent).toContain(
-            "For calories burnt. Kept on this device only. Leave it empty if you'd rather not say."
+            "For calories burnt. Kept on this device only. Leave it at – if you'd rather not say."
         );
-        const weight = element.querySelector<HTMLInputElement>('#body-weight')!;
-        expect(element.textContent).toContain('lb');
-        weight.value = '160';
-        weight.dispatchEvent(new Event('change'));
+        const weight = element.querySelector('app-weight-field')!;
+        expect(weight.textContent).toContain('160 lb');
+        typeOnWheel(weight, 160);
         expect(settings().bodyWeight()).toBeCloseTo(72.6, 1);
         // The last question: no week to plan after it (until 2026-12-21, four more did)
         await press('Done');

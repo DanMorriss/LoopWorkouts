@@ -10,10 +10,13 @@ import {
     CarouselComponent,
     SlideDirective,
 } from '../../shared/components/carousel/carousel.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
+import { PageSlide } from '../../shared/navigation/page-slide';
 import { injectStartWorkout } from '../../shared/run/start-workout';
 import { ExerciseStore } from '../../shared/state/exercise-store.service';
 import { HistoryStore } from '../../shared/state/history-store.service';
 import { SettingsStore } from '../../shared/state/settings-store.service';
+import { Workout } from '../../models/workout';
 import { injectSuggestedWorkouts } from './suggested-workouts';
 
 let nextId = 0;
@@ -32,6 +35,8 @@ let nextId = 0;
  * It steers clear of the workout planned next this week and of most of its main muscles, and
  * says so, e.g. "and leaves your Quads and Glutes fresh for Legs day on Thursday".
  *
+ * Its title and why open its details, to look at before starting.
+ *
  * It's only ever a workout you can do with the equipment you've said you have; with none
  * picked yet, any.
  *
@@ -40,7 +45,7 @@ let nextId = 0;
  */
 @Component({
     selector: 'app-suggested-workout',
-    imports: [CarouselComponent, SlideDirective],
+    imports: [CarouselComponent, IconComponent, SlideDirective],
     template: `
         @if (slideCount()) {
             <section class="suggestion" data-tour="suggestion" [attr.aria-labelledby]="id">
@@ -71,8 +76,25 @@ let nextId = 0;
                     @for (suggested of suggestions(); track suggested.workout.id) {
                         <ng-template appSlide>
                             <div class="suggestion__slide">
-                                <p class="suggestion__title">{{ suggested.workout.title }}</p>
-                                <p class="suggestion__reason">{{ suggested.reason }}</p>
+                                <!-- To look at it first, coming back here -->
+                                <a
+                                    class="suggestion__open"
+                                    draggable="false"
+                                    [href]="detailsUrl(suggested.workout)"
+                                    (click)="
+                                        slide.follow($event, detailsUrl(suggested.workout), 'in')
+                                    "
+                                >
+                                    <span class="suggestion__heading">
+                                        <span class="suggestion__title">{{
+                                            suggested.workout.title
+                                        }}</span>
+                                        <app-icon class="suggestion__chevron"
+                                            >chevron_right</app-icon
+                                        >
+                                    </span>
+                                    <span class="suggestion__reason">{{ suggested.reason }}</span>
+                                </a>
                                 <button
                                     type="button"
                                     [class]="offered() ? 'btn-pill' : 'btn-main'"
@@ -105,6 +127,7 @@ export class SuggestedWorkoutComponent {
     private readonly history = inject(HistoryStore);
     private readonly exercises = inject(ExerciseStore);
     private readonly settings = inject(SettingsStore);
+    protected readonly slide = inject(PageSlide);
     protected readonly start = injectStartWorkout();
     private readonly now = Date.now();
     protected readonly id = `suggestion-title-${nextId++}`;
@@ -118,6 +141,11 @@ export class SuggestedWorkoutComponent {
     protected readonly suggestions = computed(() =>
         this.suggestWorkouts() ? this.suggested() : []
     );
+
+    /** Its details, coming back to Today. */
+    protected detailsUrl(workout: Workout): string {
+        return `/library/${workout.id}?from=home`;
+    }
 
     /** On Today, stretches for what today's training worked, until they're done. */
     protected readonly stretch = computed(() =>

@@ -14,7 +14,7 @@ import { ActiveRunService } from '../../shared/run/active-run.service';
 import { formatSeconds } from '../../shared/format-time';
 import { counted } from '../../shared/format-count';
 import { SideSwipe } from '../../shared/side-swipe';
-import { tick } from '../../shared/native/haptics';
+import { HapticFeedback } from '../../shared/native/haptic-feedback.service';
 import { injectPrefersReducedMotion } from '../../shared/reduced-motion';
 import { criticallyDampedSpring } from '../../shared/spring';
 import { injectCurrentUrl, isOnPage } from '../../shared/navigation/current-url';
@@ -173,6 +173,7 @@ export class RunBarComponent {
     private readonly reducedMotion = injectPrefersReducedMotion();
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly bar = viewChild<ElementRef<HTMLElement>>('bar');
+    private readonly haptics = inject(HapticFeedback);
     /** The bar's move with the finger (px). */
     private offset = 0;
     protected readonly swipe = new SideSwipe({
@@ -190,7 +191,7 @@ export class RunBarComponent {
             this.moveTo(offset);
             // A tick as it crosses the point where letting go would end the workout
             if (wasPast !== this.isPast(offset)) {
-                tick(8);
+                this.haptics.crossed(8);
             }
         },
         released: (velocity, past) => void this.released(velocity, past),

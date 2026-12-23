@@ -9,6 +9,7 @@ const SETTINGS: Omit<Settings, 'profileUpdatedAt' | 'bodyWeightUpdatedAt'> = {
     theme: 'dark',
     sound: true,
     vibration: true,
+    haptics: true,
     countdownBeeps: true,
     keepScreenOn: true,
     waitToStart: false,

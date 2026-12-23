@@ -85,6 +85,7 @@ Status: ✅ done, ◐ partly, — not started. The native apps run the same code
 | SET-5  | Choose a male or female figure for the body map                              | ✅  | [settings](settings.md)                       |
 | SET-6  | Read the privacy notice and terms of use                                     | ✅  | [settings](settings.md)                       |
 | SET-7  | Give my name, and have my profile on every device I sign in on               | ✅  | [settings](settings.md)                       |
+| SET-9  | Feel wheels, switches and tabs move, in the apps, or turn that off           | ◐   | [settings](settings.md)                       |
 | NAV-1  | Get to any page from anywhere, and back to a workout in progress             | ✅  | [home-and-navigation](home-and-navigation.md) |
 | NAV-2  | Open on what to do next and how my week is going                             | ✅  | [home-and-navigation](home-and-navigation.md) |
 | NAV-3  | Choose to sign in or carry on as a guest, the first time                     | ✅  | [home-and-navigation](home-and-navigation.md) |

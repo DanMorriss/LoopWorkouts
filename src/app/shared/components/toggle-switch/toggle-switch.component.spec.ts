@@ -1,3 +1,4 @@
+import { HapticFeedback } from '../../native/haptic-feedback.service';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToggleSwitchComponent } from './toggle-switch.component';
@@ -37,6 +38,14 @@ describe('ToggleSwitchComponent', () => {
         button().click();
         fixture.detectChanges();
     }
+
+    it('gives a tap as it changes (SET-9)', () => {
+        const tap = vi.spyOn(TestBed.inject(HapticFeedback), 'tap');
+        fixture.nativeElement.querySelector('button').click();
+
+        expect(host.on()).toBe(true);
+        expect(tap).toHaveBeenCalledTimes(1);
+    });
 
     it('is a labelled, described switch button', () => {
         expect(button().getAttribute('role')).toBe('switch');

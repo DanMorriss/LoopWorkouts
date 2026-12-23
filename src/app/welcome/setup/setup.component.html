@@ -92,7 +92,7 @@
                             What does your kettlebell weigh?
                         </h2>
                         <p class="setup__hint" id="setup-kettlebell-hint">
-                            Kettlebell workouts start at it. Leave it empty if you're not sure.
+                            Kettlebell workouts start at it. Leave it at – if you're not sure.
                         </p>
                         <app-weight-field kind="kettlebell" describedBy="setup-kettlebell-hint">
                             Kettlebell
@@ -101,13 +101,13 @@
                 }
 
                 @case ('weight') {
-                    <!-- Optional, in the unit just picked. Enter is Next, as the box saves first -->
+                    <!-- Optional, in the unit just picked. Enter is Next, as the wheel's saved as it turns -->
                     <form class="setup__form" (submit)="next($event)">
                         <h2 #heading class="setup__question" tabindex="-1" id="setup-question">
                             What do you weigh?
                         </h2>
                         <p class="setup__hint" id="setup-weight-hint">
-                            {{ weightHint() }}. Leave it empty if you'd rather not say.
+                            {{ weightHint() }}. Leave it at – if you'd rather not say.
                         </p>
                         <app-weight-field kind="body" describedBy="setup-weight-hint">
                             Body weight

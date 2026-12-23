@@ -60,6 +60,54 @@ test.describe('swiping', () => {
     });
 
     test(
+        "REG-GES-07 You's pages slide in over it, and swipe back from anywhere on them",
+        { tag: '@p2' },
+        async ({ app, page }) => {
+            const finger = await Finger.on(page);
+            const { width, height } = page.viewportSize()!;
+            await app.goto('/account');
+            // Notes the size of the page sliding in, as it's pictured
+            await page.evaluate(() => {
+                const start = document.startViewTransition.bind(document);
+                document.startViewTransition = (update) => {
+                    const transition = start(update);
+                    void transition.ready.then(() => {
+                        const over = '::view-transition-group(slide-over)';
+                        const { height } = getComputedStyle(document.documentElement, over);
+                        document.body.dataset['slid'] = height;
+                    });
+                    return transition;
+                };
+            });
+            for (const [name, path] of [
+                ['Profile', '/account/profile'],
+                ['Weights', '/account/weights'],
+                ['Settings', '/settings'],
+                ['Backup and import', '/account/backup'],
+                ['Clear this device', '/account/leaving'],
+                ['About and legal', '/account/about'],
+            ]) {
+                await page.evaluate(() => delete document.body.dataset['slid']);
+                const row = page.getByRole('main').getByRole('link', { name });
+                await row.click();
+                await expect(page).toHaveURL(path);
+                await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
+                // The whole screen slid, however short the page
+                const slid = () => page.evaluate(() => parseFloat(document.body.dataset['slid']!));
+                await expect.poll(slid).toBeGreaterThanOrEqual(height);
+                await expect(page.locator('html')).not.toHaveClass(/page-sliding/);
+
+                // Low down, under what's on a short page
+                const y = height - 130;
+                await finger.drag({ x: width * 0.1, y }, { x: width * 0.8, y });
+                await expect(page).toHaveURL('/account');
+                await expect(row).toBeFocused();
+                await expect(page.locator('html')).not.toHaveClass(/page-sliding/);
+            }
+        }
+    );
+
+    test(
         'REG-GES-01 swiping the run bar to end the workout',
         { tag: '@p3' },
         async ({ app, page }) => {

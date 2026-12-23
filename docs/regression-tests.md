@@ -1603,6 +1603,13 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
     3. The bar says "1 skipped exercise left", with no button. Swiped, the summary is Workout ended, with the squats and no push-ups, and no "Do Push-up before you finish?" over it; the history says "ended in round 1 of 1", not finished (it was logged as finished until 2026-12-03).
 - **Manual (Known issues):** "Try a tap and a swipe mid page-slide on an iPhone" and "Try the summary's drag from its content on an iPhone": both tested only in Chromium; keep them as manual Safari checks.
 
+### REG-GES-07 · You's pages slide in, and swipe back
+
+- **Stories:** NAV-1 · **Priority:** P2 · **[Gesture]**
+- **Preconditions:** `guest()`, `hasTouch: true`, reduced motion off.
+- **Steps:** On You, open each row's page (Profile, Weights, Settings, Backup and import, Clear this device, About and legal), then swipe right low on the screen, just over the tab bar.
+- **Expected:** Each slides in as a whole screen, however short it is, and the swipe goes back to You, its row focused.
+
 ### REG-GES-02 · Library cards: swipe to delete, hold for options
 
 - **Stories:** LIB-2, LIB-3 · **Priority:** P3 · **[Gesture]**
@@ -1744,7 +1751,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Calories                  | REG-CAL-01 – 03  | CAL-1, CAL-2, CAL-6                                                                                                                                    |
 | Account (stubbed)         | REG-ACC-01 – 07  | SYN-3, SYN-4, SYN-7, SYN-8, SYN-10, NAV-3, NAV-4, SET-7                                                                                                |
 | Accessibility             | REG-A11Y-01 – 07 | A11Y-1, CTL-1, RUN-1, RUN-3, NAV-5, EXR-13                                                                                                             |
-| Gestures and dragging     | REG-GES-01 – 06  | NAV-1, NAV-6, CTL-2, LIB-2, LIB-3, BLD-5, BLD-12, PLN-1, PLN-6                                                                                         |
+| Gestures and dragging     | REG-GES-01 – 07  | NAV-1, NAV-6, CTL-2, LIB-2, LIB-3, BLD-5, BLD-12, PLN-1, PLN-6                                                                                         |
 
 **Count:** 90 tests: 40 P1, 41 P2, 9 P3.
 

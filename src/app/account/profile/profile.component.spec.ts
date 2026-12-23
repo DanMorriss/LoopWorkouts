@@ -1,3 +1,4 @@
+import { typeOnWheel } from '../../shared/testing/turn-wheel';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 import { ProfileComponent } from './profile.component';
@@ -158,83 +159,102 @@ describe('ProfileComponent', () => {
         });
     });
 
-    describe('my kettlebell (PRG-14)', () => {
-        const box = () =>
-            fixture.nativeElement.querySelector(
-                'app-weight-field[kind="kettlebell"] input'
-            ) as HTMLInputElement | null;
+    const field = (kind: string) =>
+        fixture.nativeElement.querySelector(
+            `app-weight-field[kind="${kind}"]`
+        ) as HTMLElement | null;
+    const wheelOf = (kind: string) => field(kind)!.querySelector('[role="spinbutton"]')!;
+    const pressOn = (kind: string, key: string) =>
+        wheelOf(kind).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    const says = (kind: string) => wheelOf(kind).getAttribute('aria-valuetext');
+    const textOf = (id: string | null) =>
+        (fixture.nativeElement.querySelector(`#${id}`) as HTMLElement).textContent!.replace(
+            /\s+/g,
+            ' '
+        );
+    const type = (kind: string, value: number | string) => {
+        typeOnWheel(field(kind)!, value);
+        fixture.detectChanges();
+    };
 
+    describe('my kettlebell (PRG-14)', () => {
         it('is only there for someone with a kettlebell, or its weight known', () => {
             create();
-            expect(box()).toBeNull();
+            expect(field('kettlebell')).toBeNull();
 
             settings.update({ myEquipment: ['kettlebell'] });
             fixture.detectChanges();
-            expect(box()!.closest('label')!.textContent).toContain('My kettlebell in kilograms');
-            expect(
-                fixture.nativeElement.querySelector(`#${box()!.getAttribute('aria-describedby')}`)
-                    .textContent
-            ).toContain('Kettlebell workouts start at this');
+            const wheel = wheelOf('kettlebell');
+            expect(textOf(wheel.getAttribute('aria-labelledby'))).toContain(
+                'My kettlebell in kilograms'
+            );
+            expect(textOf(wheel.getAttribute('aria-describedby'))).toContain(
+                'Kettlebell workouts start at this'
+            );
         });
 
-        it('saves it in kg, to the nearest half, shown in the unit chosen', () => {
+        it('starts by a usual weight, with none until turned, saved in kg', () => {
             settings.update({ myEquipment: ['kettlebell'] });
             create();
+            expect(says('kettlebell')).toBe('none');
 
-            box()!.value = '16.2';
-            box()!.dispatchEvent(new Event('change'));
+            pressOn('kettlebell', 'ArrowUp');
             fixture.detectChanges();
             expect(settings.kettlebellWeight()).toBe(16);
-            expect(box()!.value).toBe('16');
+            expect(says('kettlebell')).toBe('16 kg');
 
             settings.update({ weightUnit: 'lb' });
             fixture.detectChanges();
-            expect(box()!.value).toBe('35.5');
+            expect(says('kettlebell')).toBe('35.5 lb');
         });
     });
 
     describe('body weight (CAL-2)', () => {
-        const box = () =>
-            fixture.nativeElement.querySelector(
-                'app-weight-field[kind="body"] input'
-            ) as HTMLInputElement;
-        const type = (value: string) => {
-            box().value = value;
-            box().dispatchEvent(new Event('change'));
-            fixture.detectChanges();
-        };
-
-        it('saves it in kg as it is left, shown in the unit chosen, on this device only', () => {
+        it('saves it in kg as it turns, shown in the unit chosen, on this device only', () => {
             create();
-            expect(box().closest('label')!.textContent).toContain('Body weight in kilograms');
-            expect(
-                fixture.nativeElement.querySelector(`#${box().getAttribute('aria-describedby')}`)
-                    .textContent
-            ).toContain('Kept on this device only');
+            const wheel = wheelOf('body');
+            expect(textOf(wheel.getAttribute('aria-labelledby'))).toContain(
+                'Body weight in kilograms'
+            );
+            expect(textOf(wheel.getAttribute('aria-describedby'))).toContain(
+                'Kept on this device only'
+            );
+            expect(says('body')).toBe('none');
 
-            type('72.54');
+            type('body', 72.5);
             expect(settings.bodyWeight()).toBe(72.5);
-            expect(box().value).toBe('72.5');
+            expect(says('body')).toBe('72.5 kg');
             expect(settings.hasProfile()).toBe(false);
 
+            // Between the wheel's halves, and there all the same
             settings.update({ weightUnit: 'lb' });
             fixture.detectChanges();
-            expect(box().value).toBe('159.8');
+            expect(says('body')).toBe('159.8 lb');
+            expect(settings.bodyWeight()).toBe(72.5);
         });
 
-        it('takes an empty box, or one out of range, as none', () => {
-            settings.update({ bodyWeight: 80 });
+        it('has none at the top once there is a weight, and in place while it is first set', () => {
             create();
-            expect(box().value).toBe('80');
-
-            type('500');
+            pressOn('body', 'ArrowDown');
+            expect(settings.bodyWeight()).toBe(69.5);
+            pressOn('body', 'ArrowUp');
             expect(settings.bodyWeight()).toBeNull();
-            expect(box().value).toBe('');
+            pressOn('body', 'ArrowUp');
+            expect(settings.bodyWeight()).toBe(70);
 
-            type('80,5');
-            expect(settings.bodyWeight()).toBe(80.5);
-            type('');
+            fixture.destroy();
+            create();
+            pressOn('body', 'Home');
             expect(settings.bodyWeight()).toBeNull();
+        });
+
+        it('keeps a weight typed before it was a wheel, between its halves', () => {
+            settings.update({ bodyWeight: 72.3 });
+            create();
+            expect(says('body')).toBe('72.3 kg');
+
+            pressOn('body', 'ArrowUp');
+            expect(settings.bodyWeight()).toBe(72.5);
         });
     });
 });

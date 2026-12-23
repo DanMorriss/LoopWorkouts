@@ -72,32 +72,15 @@
 .workout-page {
     position: relative;
     gap: 4px;
-    // No room kept at the foot: Pause and Skip have their own, and the ring is sized to fit.
-    // The header shows the workout's title (see the nav), leaving about 28rem above and below
-    // the ring (see workout-ring).
+    // No room kept at the foot: Pause and Skip have their own, and the ring is sized to fit
+    // (workout-size.scss).
     padding: 0 1rem 0.5rem;
-    // At large text it needs less than that, as much of the page stops growing before the text.
-    --ring-room: min(28rem, 5rem + 455px);
-    // 320px at the standard text size, down to 240px at 150% and over, where the rest of the
-    // page needs the room; its words shrink with it
-    --ring-min: clamp(240px, 480px - 10rem, 320px);
     // Between its parts, which doesn't grow with the text
     --part-gap: 16px;
-
-    // A tablet upright has the height for a bigger ring than a phone's 380px
-    @media (min-width: 640px) {
-        --ring-max: 30rem;
-    }
-
-    // A short phone (an iPhone SE or 8 is 667px): the ring can go under 320px, its words
-    // shrinking with it, so Up next and the controls fit under it rather than the controls,
-    // held at the foot, covering Up next (2026-11-24)
-    @media (max-height: 740px) and (max-width: 639px) {
-        --ring-min: 240px;
-    }
 }
 
-// There, the section line ("Exercise 2 of 6") goes too: the round line says where you are
+// On a short phone (an iPhone SE or 8 is 667px) the section line ("Exercise 2 of 6") goes: the
+// round line says where you are
 @media (max-height: 740px) and (max-width: 639px) {
     .workout-section {
         display: none;
@@ -115,8 +98,6 @@
         column-gap: 3rem;
         justify-content: center;
         min-height: calc(100svh - 6rem);
-        --ring-room: 8rem;
-        --ring-max: 36rem;
     }
 
     .workout-stage {

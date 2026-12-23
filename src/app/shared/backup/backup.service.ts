@@ -98,6 +98,7 @@ export class BackupService {
                     theme: this.settings.theme(),
                     sound: this.settings.sound(),
                     vibration: this.settings.vibration(),
+                    haptics: this.settings.haptics(),
                     countdownBeeps: this.settings.countdownBeeps(),
                     keepScreenOn: this.settings.keepScreenOn(),
                     waitToStart: this.settings.waitToStart(),

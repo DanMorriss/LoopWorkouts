@@ -9,6 +9,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { project, VelocityTracker } from '../../gesture';
+import { HapticFeedback } from '../../native/haptic-feedback.service';
 import { StretchSlideDirective } from '../../stretch-slide.directive';
 
 /** How far (px) a press moves sideways before it's dragging the knob rather than a tap. */
@@ -64,6 +65,7 @@ export class ToggleSwitchComponent {
     private readonly knob = viewChild.required<ElementRef<HTMLElement>>('knob');
     private readonly slide = viewChild.required(StretchSlideDirective);
     private readonly injector = inject(Injector);
+    private readonly haptics = inject(HapticFeedback);
     private dragging: {
         pointerId: number;
         startX: number;
@@ -81,7 +83,15 @@ export class ToggleSwitchComponent {
         if (this.dragged) {
             return;
         }
-        this.checked.set(!this.checked());
+        this.flip(!this.checked());
+    }
+
+    private flip(on: boolean) {
+        const changed = on !== this.checked();
+        this.checked.set(on);
+        if (changed) {
+            this.haptics.tap();
+        }
     }
 
     protected press(event: PointerEvent) {
@@ -162,7 +172,7 @@ export class ToggleSwitchComponent {
         // Where a flick would carry it decides, not just where it was let go
         const velocity = dragging.tracker.velocity(event.timeStamp);
         const on = dragging.x + project(velocity, 0.99) > dragging.travel / 2;
-        this.checked.set(on);
+        this.flip(on);
         // Once the switch shows its new state, the knob slides there from where it was let go,
         // carrying on at the finger's speed so there's no seam where the drag ends
         afterNextRender(() => this.slide().release(velocity), { injector: this.injector });

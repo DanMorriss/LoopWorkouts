@@ -11,6 +11,8 @@
 .nav {
     // Not growing with the text: the workout under it needs the room
     padding-block: 16px;
+    // Clear of the notch in the iPhone app, whose page reaches the top of the screen
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
     grid-template-columns: 44px minmax(0, 1fr) 44px;
 }
 

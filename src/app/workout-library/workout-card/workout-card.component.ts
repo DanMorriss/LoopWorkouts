@@ -22,6 +22,7 @@ import {
 } from '../../models/workout';
 import { PageSlide } from '../../shared/navigation/page-slide';
 import { formatSeconds } from '../../shared/format-time';
+import { HapticFeedback } from '../../shared/native/haptic-feedback.service';
 import { injectPrefersReducedMotion } from '../../shared/reduced-motion';
 import { ExerciseStore } from '../../shared/state/exercise-store.service';
 import { WorkoutEstimates } from '../../shared/state/workout-estimates.service';
@@ -243,6 +244,7 @@ export class WorkoutCardComponent {
         face: () => this.face().nativeElement,
         host: this.host.nativeElement,
         reducedMotion: injectPrefersReducedMotion(),
+        haptics: inject(HapticFeedback),
         menuOpen: () => this.menuOpen(),
         canDelete: () => !this.readyMade(),
         toggleMenu: () => this.menuToggled.emit(),

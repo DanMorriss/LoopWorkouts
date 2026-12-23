@@ -1,3 +1,4 @@
+import { typeOnWheel } from '../shared/testing/turn-wheel';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import {
@@ -4197,13 +4198,12 @@ describe('WorkoutComponent', () => {
 
             pressInSummary('Add your weight to see calories');
             await fixture.whenStable();
-            const box = summary()!.querySelector<HTMLInputElement>('#body-weight')!;
-            expect(document.activeElement).toBe(box);
+            const field = summary()!.querySelector('app-weight-field')!;
+            const wheel = field.querySelector('[role="spinbutton"]');
+            expect(document.activeElement).toBe(wheel);
             expect(summaryText()).toContain('For calories burnt. Kept on this device only');
 
-            box.value = '300';
-            box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-            box.blur();
+            typeOnWheel(field, 300);
             fixture.detectChanges();
             await fixture.whenStable();
 
@@ -4211,9 +4211,9 @@ describe('WorkoutComponent', () => {
             expect(store.activeWorkout()).not.toBeNull();
             expect(TestBed.inject(SettingsStore).bodyWeight()).toBe(300);
             expect(stats().at(-1)).toContain('Calories: About 15 kcal');
-            expect(summary()!.querySelector('#body-weight')).toBeNull();
+            // The wheel stays, with focus, to turn on to the right weight
             expect(summaryButton('Add your weight to see calories')).toBeUndefined();
-            expect(document.activeElement).toBe(summary()!.querySelector('.summary__stats'));
+            expect(document.activeElement).toBe(wheel);
             fixture.destroy();
         });
 

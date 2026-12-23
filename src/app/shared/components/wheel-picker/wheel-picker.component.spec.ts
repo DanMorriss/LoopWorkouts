@@ -1,3 +1,4 @@
+import { HapticFeedback } from '../../native/haptic-feedback.service';
 import { withTimeStamp } from '../../testing/gesture-clock';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -426,6 +427,25 @@ describe('WheelPickerComponent', () => {
         });
     });
 
+    describe('haptics (SET-9)', () => {
+        it('ticks for each number turned past while open, not as it is set from outside', async () => {
+            const haptics = TestBed.inject(HapticFeedback);
+            vi.spyOn(haptics, 'on', 'get').mockReturnValue(true);
+            const turn = vi.spyOn(haptics, 'turn').mockReturnValue();
+            await create(true);
+            host.value.set(5);
+            await scrolled();
+            expect(turn).not.toHaveBeenCalled();
+
+            press('ArrowUp');
+            await scrolled();
+            expect(turn).toHaveBeenCalledTimes(1);
+            press('ArrowUp');
+            await scrolled();
+            expect(turn).toHaveBeenCalledTimes(2);
+        });
+    });
+
     describe('typing a number', () => {
         const type = (...keys: string[]) => keys.forEach((key) => press(key));
 
@@ -475,6 +495,15 @@ describe('WheelPickerComponent', () => {
             type('4', '5');
 
             expect(host.value()).toBe(5);
+        });
+
+        it('waits for the rest of a number the wheel has none of the start of', async () => {
+            await create(true);
+            host.options.set([20, 60, 160].map((value) => ({ value, label: `${value}` })));
+            await settle();
+
+            type('1', '6', '0');
+            expect(host.value()).toBe(160);
         });
 
         it('starts a fresh number after a pause', async () => {

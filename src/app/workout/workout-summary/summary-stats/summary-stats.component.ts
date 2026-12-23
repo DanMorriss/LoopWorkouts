@@ -2,14 +2,10 @@ import {
     afterNextRender,
     Component,
     computed,
-    DOCUMENT,
-    effect,
-    ElementRef,
     inject,
     Injector,
     input,
     signal,
-    untracked,
     viewChild,
 } from '@angular/core';
 import { ConsentService } from '../../../account/consent.service';
@@ -18,7 +14,6 @@ import { bodyWeightHint } from '../../../models/calories';
 import { capitalise } from '../../../models/exercise';
 import { HistoryEntry } from '../../../models/history';
 import { WeightFieldComponent } from '../../../shared/components/weight-field/weight-field.component';
-import { injectFocusAfterRender } from '../../../shared/focus-after-render';
 import { CaloriesService } from '../../../shared/state/calories.service';
 import { SettingsStore } from '../../../shared/state/settings-store.service';
 
@@ -26,14 +21,14 @@ import { SettingsStore } from '../../../shared/state/settings-store.service';
  * The summary's figures: the time (pauses left out), the rounds and, with a body weight
  * given, about how many calories it burnt (CAL-1), and about how many more over the next day
  * as the body recovers. Without one, Add your weight to see calories (CAL-2) opens the Body
- * weight box here, kept on this device as Profile's is; once it's given, the calories show,
- * and focus goes to the figures. It's also asked for, optionally, in the setup, and on Profile.
+ * weight wheel here, kept on this device as Profile's is; the calories show as it's turned, and
+ * it stays, to turn on to the right weight. It's also asked for, optionally, in the setup, and on Profile.
  */
 @Component({
     selector: 'app-summary-stats',
     imports: [WeightFieldComponent],
     template: `
-        <dl #figures class="summary__stats" tabindex="-1">
+        <dl class="summary__stats">
             <div class="summary__stat">
                 <dt>Time</dt>
                 <dd>{{ duration() }}</dd>
@@ -60,19 +55,17 @@ import { SettingsStore } from '../../../shared/state/settings-store.service';
                 recovers
             </p>
         }
-        @if (askForWeight()) {
-            @if (adding()) {
-                <div class="summary__weight">
-                    <app-weight-field kind="body" describedBy="summary-weight-hint">
-                        Body weight
-                    </app-weight-field>
-                    <p class="summary__weight-hint" id="summary-weight-hint">{{ weightHint() }}</p>
-                </div>
-            } @else {
-                <button type="button" class="summary__add-weight" (click)="addWeight()">
-                    Add your weight to see calories
-                </button>
-            }
+        @if (adding()) {
+            <div class="summary__weight">
+                <app-weight-field kind="body" describedBy="summary-weight-hint">
+                    Body weight
+                </app-weight-field>
+                <p class="summary__weight-hint" id="summary-weight-hint">{{ weightHint() }}</p>
+            </div>
+        } @else if (askForWeight()) {
+            <button type="button" class="summary__add-weight" (click)="addWeight()">
+                Add your weight to see calories
+            </button>
         }
     `,
     styles: `
@@ -139,10 +132,8 @@ export class SummaryStatsComponent {
     private readonly settings = inject(SettingsStore);
     private readonly calories = inject(CaloriesService);
     private readonly consent = inject(ConsentService);
-    private readonly document = inject(DOCUMENT);
     private readonly injector = inject(Injector);
-    private readonly focusAfterRender = injectFocusAfterRender();
-    private readonly figures = viewChild.required<ElementRef<HTMLElement>>('figures');
+    private readonly weightField = viewChild(WeightFieldComponent);
 
     /** The run, as it is in the history. */
     readonly entry = input.required<HistoryEntry>();
@@ -155,31 +146,12 @@ export class SummaryStatsComponent {
         this.burnt() ? this.calories.describeAfterburn(this.entry()) : null
     );
     protected readonly askForWeight = computed(() => this.settings.bodyWeight() === null);
-    /** Add your weight to see calories was pressed: the Body weight box is open. */
+    /** Add your weight to see calories was pressed: the Body weight wheel is here. */
     protected readonly adding = signal(false);
     protected readonly weightHint = computed(() => bodyWeightHint(!!this.consent.weightGiven()));
 
-    constructor() {
-        // Given in the box, which goes as the calories come: focus goes to the figures, which
-        // now have them, unless it was given by leaving the box for something else
-        effect(() => {
-            if (this.askForWeight() || !untracked(this.adding)) {
-                return;
-            }
-            afterNextRender(
-                () => {
-                    const focused = this.document.activeElement;
-                    if (focused === null || focused === this.document.body) {
-                        this.figures().nativeElement.focus();
-                    }
-                },
-                { injector: this.injector }
-            );
-        });
-    }
-
     protected addWeight() {
         this.adding.set(true);
-        this.focusAfterRender('body-weight');
+        afterNextRender(() => this.weightField()?.focus(), { injector: this.injector });
     }
 }

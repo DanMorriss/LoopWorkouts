@@ -74,6 +74,7 @@ const DETAILS_OPENERS = '.workout-face__link, .workout-paused__link, .up-next';
     templateUrl: './workout.component.html',
     styleUrls: [
         './workout.component.scss',
+        './workout-size.scss',
         './workout-motion.scss',
         './workout-steps.scss',
         './workout-type.scss',

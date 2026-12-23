@@ -234,6 +234,22 @@ describe('HomeComponent', () => {
         expect(router.navigate).toHaveBeenCalledWith(['/workout']);
     });
 
+    it("opens a suggested workout's details from its title, to come back here", () => {
+        const push = TestBed.inject(WorkoutStore).addWorkout({
+            title: 'Push',
+            repeats: 3,
+            blocks: asOneGroup([
+                { kind: 'reps', reps: 5, name: 'Bench press', exerciseId: 'builtin:bench-press' },
+            ]),
+        });
+        TestBed.inject(HistoryStore).record(yesterday);
+        create();
+
+        const link = element().querySelector<HTMLAnchorElement>('a.suggestion__open')!;
+        expect(link.getAttribute('href')).toBe(`/library/${push.id}?from=home`);
+        expect(link.textContent).toContain('It works your Chest');
+    });
+
     it('says how a suggestion differs from one it would only repeat', () => {
         const workouts = TestBed.inject(WorkoutStore);
         for (const title of ['Push', 'Bench']) {

@@ -1,7 +1,7 @@
 import { expect, rest, seed, test, timed, workout } from './fixtures';
 import { HistoryPage } from './history-page';
 import { openFilters } from './library-page';
-import { WorkoutPage } from './workout-page';
+import { setWheel, WorkoutPage } from './workout-page';
 
 // Onboarding and getting about the app (home-and-navigation.md): REG-NAV in
 // docs/regression-tests.md. welcome.e2e.ts has the smoke test of the same first steps.
@@ -101,16 +101,16 @@ test.describe('a device new to the app', () => {
             await expect(
                 page.getByRole('heading', { name: 'What does your kettlebell weigh?' })
             ).toBeFocused();
-            const kettlebell = page.getByRole('textbox', { name: 'Kettlebell in kilograms' });
-            await kettlebell.fill('16');
+            const kettlebell = page.getByRole('spinbutton', { name: 'Kettlebell in kilograms' });
+            await setWheel(kettlebell, 16, 0.5);
             await kettlebell.press('Enter');
 
             // Optional, in the unit just picked; the last question, so Enter saves it and is Done
             await expect(page.getByText('Question 8 of 8')).toBeVisible();
             await expect(page.getByRole('heading', { name: 'What do you weigh?' })).toBeFocused();
             await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
-            const weight = page.getByRole('textbox', { name: 'Body weight in kilograms' });
-            await weight.fill('72.5');
+            const weight = page.getByRole('spinbutton', { name: 'Body weight in kilograms' });
+            await setWheel(weight, 72.5, 0.5);
             await weight.press('Enter');
 
             // No week to plan: a first workout for Fitness with a kettlebell, now or later

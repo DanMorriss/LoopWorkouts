@@ -40,17 +40,29 @@ export function formatWeight(kg: number, unit: WeightUnit): string {
     return `${weightIn(kg, unit)} ${unit}`;
 }
 
+/** A weight wheel's row for none. */
+const NO_WEIGHT = { value: 0, label: '–', spokenLabel: 'none' };
+
+/** A weight wheel's rows from one weight to another, in halves. */
+function weightsFrom(first: number, last: number): { value: number; label: string }[] {
+    return Array.from({ length: (last - first) / WEIGHT_STEP + 1 }, (_, i) => {
+        const weight = first + i * WEIGHT_STEP;
+        return { value: weight, label: String(weight) };
+    });
+}
+
 /** The weight wheel's options in `unit`: none, then halves up to the top, e.g. 22.5. */
 export function weightOptions(
     unit: WeightUnit
 ): { value: number; label: string; spokenLabel?: string }[] {
-    return [
-        { value: 0, label: '–', spokenLabel: 'none' },
-        ...Array.from({ length: MAX_WEIGHT[unit] / WEIGHT_STEP }, (_, i) => {
-            const weight = (i + 1) * WEIGHT_STEP;
-            return { value: weight, label: String(weight) };
-        }),
-    ];
+    return [NO_WEIGHT, ...weightsFrom(WEIGHT_STEP, MAX_WEIGHT[unit])];
+}
+
+/** A wheel's options with none (its first) moved to just before `weight`. */
+export function withNoneAt<T extends { value: number }>(weight: number, options: T[]): T[] {
+    const [none, ...weights] = options;
+    const at = weights.findIndex((option) => option.value >= weight);
+    return [...weights.slice(0, at), none, ...weights.slice(at)];
 }
 
 /**
@@ -62,7 +74,7 @@ export function readKettlebellKg(value: unknown): number | null {
 }
 
 /**
- * A kettlebell's weight typed in `unit` (PRG-14), to the nearest WEIGHT_STEP as a rep step's
+ * A kettlebell's weight picked in `unit` (PRG-14), to the nearest WEIGHT_STEP as a rep step's
  * is, in kg as it's saved, or null for none: not a number, or out of range.
  */
 export function kettlebellToKg(value: number, unit: WeightUnit): number | null {
@@ -75,8 +87,19 @@ export function kettlebellToKg(value: number, unit: WeightUnit): number | null {
 /** The lightest and heaviest a body weight can be (CAL-2), in kg: about 44 to 661 lb. */
 export const BODY_WEIGHT_RANGE_KG = { min: 20, max: 300 };
 
+/** The body weight wheel's options in `unit`: none, then halves through the range. */
+export function bodyWeightOptions(
+    unit: WeightUnit
+): { value: number; label: string; spokenLabel?: string }[] {
+    const { min, max } = BODY_WEIGHT_RANGE_KG;
+    // In lb, the whole pounds inside it: 45 to 661
+    const [first, last] =
+        unit === 'kg' ? [min, max] : [Math.ceil(min / KG_PER_LB), Math.floor(max / KG_PER_LB)];
+    return [NO_WEIGHT, ...weightsFrom(first, last)];
+}
+
 /**
- * A body weight typed in `unit`, to one decimal place, in kg to the gram as it's saved, or
+ * A body weight picked in `unit`, to one decimal place, in kg to the gram as it's saved, or
  * null for none: not a number, or out of range.
  */
 export function bodyWeightToKg(value: number, unit: WeightUnit): number | null {

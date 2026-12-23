@@ -1,4 +1,5 @@
-import { Component, input, linkedSignal, model } from '@angular/core';
+import { Component, inject, input, linkedSignal, model } from '@angular/core';
+import { HapticFeedback } from '../../native/haptic-feedback.service';
 import { injectPrefersReducedMotion } from '../../reduced-motion';
 
 /**
@@ -23,10 +24,12 @@ export class InfinitySwitchComponent {
         computation: (checked, previous) => checked || (previous?.value ?? false),
     });
 
+    private readonly haptics = inject(HapticFeedback);
     private readonly reducedMotion = injectPrefersReducedMotion();
 
     protected toggle() {
         this.checked.update((checked) => !checked);
+        this.haptics.tap();
         // With reduced motion the dot isn't going round, so there's no lap to finish
         if (!this.checked() && this.reducedMotion()) {
             this.racing.set(false);

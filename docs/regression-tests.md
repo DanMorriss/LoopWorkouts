@@ -88,8 +88,8 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     4. Pick the **Kettlebell** chip, Next.
     5. Pick **Female**, Next.
     6. Leave **Kilograms**, Next.
-    7. Type **16** in Kettlebell and press Enter (Enter is Next).
-    8. Type **72.5** in Body weight and press Enter (Enter is Done, on the last question).
+    7. Turn Kettlebell to **16** and press Enter (Enter is Next).
+    8. Turn Body weight to **72.5** and press Enter (Enter is Done, on the last question).
     9. Press **Later**.
     10. Reload. Open You.
 - **Expected:**
@@ -981,6 +981,16 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     2. Press Done.
 - **Expected:** 1. Done is the big button, and a tap at its middle lands on it; Up next ends above the controls (they once covered it, and Done with it). 2. The rest starts, Up next saying Squats.
 
+### REG-RUN-23 · Nothing to scroll on an iPhone 13
+
+- **Stories:** RUN-1 · **Priority:** P1 · **Phone only**
+- **Preconditions:** workout "Squats", as in REG-RUN-22.
+- **Steps:**
+    1. Start it at 390×664 (Safari, between its bars), and at 390×844 with 47px kept at the top and 34px at the bottom (the app).
+    2. Press Done.
+- **Expected:** The page is no taller than the screen, on the set and on the rest.
+- **Manual:** on an iPhone, dragging the page doesn't move it.
+
 ---
 
 ## 6. History, on the Progress tab (`history.md`)
@@ -1100,8 +1110,8 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 
 - **Stories:** PRG-9 · **Priority:** P2
 - **Preconditions:** `guest()`, workouts Legs (Back squat) and Push (Bench press), nothing planned, two sets of back squats this week.
-- **Steps:** Open Today; press the suggestion's Start.
-- **Expected:** Under the week: Push, "For Chest (0 of 10 sets), the least worked this week."; Start starts Push, and the card has no link (no See your week, since 2026-11-20); the muscles worked this week under it end with **See this week's progress**, to `/history`. With a plan this week the card isn't there (REG-PLAN-03).
+- **Steps:** Open Today; press the suggestion's title, then ‹ Today; press its Start.
+- **Expected:** Under the week: Push, "For Chest (0 of 10 sets), the least worked this week."; its title opens Push's details, and ‹ Today comes back; Start starts Push; the muscles worked this week under it end with **See this week's progress**, to `/history`. With a plan this week the card isn't there (REG-PLAN-03).
 
 ### REG-PRG-04 · The week's exercises, with their new bests
 
@@ -1661,8 +1671,8 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 
 - **Stories:** CAL-2 · **Priority:** P2
 - **Preconditions:** as REG-CAL-01, with no body weight.
-- **Steps:** Run Planks to the end. Press **Add your weight to see calories**. Type 75 and press Enter. Press Done.
-- **Expected:** The summary has Time and Rounds only, and Add your weight to see calories. Pressing it shows the Body weight box on the summary, focused, with "Kept on this device only". Given 75, the box goes, Calories shows "About 50 kcal" with focus on the stats, and the log's line ends "about 50 kcal".
+- **Steps:** Run Planks to the end. Press **Add your weight to see calories**. Turn it to 75. Press Done.
+- **Expected:** The summary has Time and Rounds only, and Add your weight to see calories. Pressing it shows the Body weight wheel on the summary, focused, with "Kept on this device only". At 75, Calories shows "About 50 kcal", the wheel stays with focus, and the log's line ends "about 50 kcal".
 
 ### REG-CAL-04 · No calories in the history without a body weight
 

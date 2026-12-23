@@ -205,6 +205,7 @@ export interface Settings {
     theme: 'dark' | 'light' | 'system';
     sound: boolean;
     vibration: boolean;
+    haptics: boolean;
     countdownBeeps: boolean;
     keepScreenOn: boolean;
     weightUnit: 'kg' | 'lb';

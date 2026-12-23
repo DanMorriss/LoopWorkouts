@@ -1,0 +1,48 @@
+// How big the ring is (workout-ring), from what the rest of the page needs, so on a phone it all
+// fits and the page doesn't scroll under a finger (REG-RUN-23).
+.workout-page {
+    // What a phone keeps at the top and bottom of its screen: the notch, and the home bar past
+    // the 8px the controls leave anyway
+    --insets: calc(
+        env(safe-area-inset-top, 0px) + max(0px, env(safe-area-inset-bottom, 0px) - 8px)
+    );
+    --note-room: 0px;
+    --section-room: 0rem;
+    // The header shows the workout's title (see the nav), leaving about 28.5rem above and below
+    // the ring. At large text it needs less than that, as much of the page stops growing before
+    // the text.
+    --ring-room: calc(
+        min(28.5rem, 5rem + 463px) - var(--section-room) + var(--insets) + var(--note-room)
+    );
+    // 320px at the standard text size, down to 240px at 150% and over, where the rest of the
+    // page needs the room; its words shrink with it
+    --ring-min: clamp(240px, 480px - 10rem, 320px);
+
+    // Your note takes its room from the ring: two lines of it
+    &:has(app-workout-note) {
+        --note-room: 5rem;
+    }
+
+    // A tablet upright has the height for a bigger ring than a phone's 380px
+    @media (min-width: 640px) {
+        --ring-max: 30rem;
+    }
+
+    // On a phone the ring can go smaller, its words shrinking with it, so Up next and the
+    // controls fit under it (every phone since 2026-12-23; until then only one 740px tall or
+    // less, so an iPhone 13's page scrolled by a few pixels)
+    @media (max-width: 639px) {
+        --ring-min: 220px;
+    }
+
+    // A short phone has no section line
+    @media (max-height: 740px) and (max-width: 639px) {
+        --section-room: 1.75rem;
+    }
+
+    // The wide layout, with the rest beside the ring
+    @media (min-width: 900px) and (orientation: landscape) {
+        --ring-room: 8rem;
+        --ring-max: 36rem;
+    }
+}

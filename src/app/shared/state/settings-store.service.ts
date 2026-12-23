@@ -36,6 +36,8 @@ export interface Settings {
     sound: boolean;
     /** Vibrate as each phase starts, where the device can. */
     vibration: boolean;
+    /** Light taps as wheels, switches, pickers and tabs move, in the apps (SET-9). */
+    haptics: boolean;
     /** Count down the last seconds of each timed step and rest with a beep. */
     countdownBeeps: boolean;
     /** Stop the screen locking during a workout, where the browser can. */
@@ -107,6 +109,7 @@ const DEFAULT_SETTINGS: Settings = {
     theme: 'dark',
     sound: true,
     vibration: true,
+    haptics: true,
     countdownBeeps: true,
     keepScreenOn: true,
     waitToStart: true,
@@ -143,6 +146,7 @@ export class SettingsStore {
     readonly theme = computed(() => this.settings().theme);
     readonly sound = computed(() => this.settings().sound);
     readonly vibration = computed(() => this.settings().vibration);
+    readonly haptics = computed(() => this.settings().haptics);
     readonly countdownBeeps = computed(() => this.settings().countdownBeeps);
     readonly keepScreenOn = computed(() => this.settings().keepScreenOn);
     readonly waitToStart = computed(() => this.settings().waitToStart);
@@ -298,6 +302,7 @@ function loadSettings(): Settings {
         key:
             | 'sound'
             | 'vibration'
+            | 'haptics'
             | 'countdownBeeps'
             | 'keepScreenOn'
             | 'waitToStart'
@@ -313,6 +318,7 @@ function loadSettings(): Settings {
         theme,
         sound: flag('sound'),
         vibration: flag('vibration'),
+        haptics: flag('haptics'),
         countdownBeeps: flag('countdownBeeps'),
         keepScreenOn: flag('keepScreenOn'),
         waitToStart: flag('waitToStart'),

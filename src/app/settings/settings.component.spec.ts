@@ -1,3 +1,4 @@
+import { HapticFeedback } from '../shared/native/haptic-feedback.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AlarmService } from '../shared/alarms/alarm.service';
 import { KeepAwakeService } from '../shared/run/keep-awake.service';
@@ -190,6 +191,19 @@ describe('SettingsComponent', () => {
         expect(toggle('vibration').disabled).toBe(true);
         expect(isOn('vibration')).toBe(false);
         expect(fixture.nativeElement.textContent).toContain("This device can't vibrate");
+    });
+
+    it('has Haptics only in the apps, to turn off (SET-9)', () => {
+        create();
+        expect(fixture.nativeElement.querySelector('#haptics-label')).toBeNull();
+        fixture.destroy();
+
+        Object.defineProperty(TestBed.inject(HapticFeedback), 'supported', { value: true });
+        create();
+        expect(isOn('haptics')).toBe(true);
+        toggle('haptics').click();
+        fixture.detectChanges();
+        expect(settings.haptics()).toBe(false);
     });
 
     it('plays each alarm sound from its Play button, saying so while it plays', async () => {

@@ -22,6 +22,7 @@ describe('SettingsStore', () => {
             theme: 'dark',
             sound: false,
             vibration: true,
+            haptics: true,
             countdownBeeps: true,
             keepScreenOn: true,
             waitToStart: true,

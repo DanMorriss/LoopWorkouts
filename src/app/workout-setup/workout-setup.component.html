@@ -188,12 +188,12 @@
             <div data-tour="repeat">
                 <!-- A number of rounds, or as many as fit in a time limit -->
                 <fieldset class="segmented mb-4" aria-labelledby="repeat-heading">
-                    <div
-                        class="segmented__options"
-                        [style.--count]="setup.repeatModes.length"
-                        [style.--chosen]="setup.chosenRepeatIndex()"
-                    >
-                        <span class="segmented__thumb" aria-hidden="true"></span>
+                    <div class="segmented__options" [style.--count]="setup.repeatModes.length">
+                        <span
+                            class="segmented__thumb"
+                            [appStretchSlide]="setup.chosenRepeatIndex()"
+                            aria-hidden="true"
+                        ></span>
                         @for (mode of setup.repeatModes; track mode.value; let i = $index) {
                             <label
                                 class="segmented__option"

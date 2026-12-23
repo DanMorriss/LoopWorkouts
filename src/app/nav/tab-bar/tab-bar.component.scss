@@ -33,7 +33,8 @@
     outline: none;
 }
 
-// One tab wide, moved along by --chosen tab widths, on a spring
+// One tab wide, moved along by --slide-at tab widths, stretching and squashing as it goes
+// (StretchSlideDirective, which sets it)
 .tab-bar__thumb {
     position: absolute;
     top: var(--gap);
@@ -44,8 +45,7 @@
     border-radius: 999px;
     // The lighter tint, so the label keeps 4.5:1 in the light theme
     background: var(--accent-soft);
-    transform: translateX(calc(var(--chosen) * 100%));
-    transition: transform var(--spring-duration) var(--ease-spring);
+    translate: calc(var(--slide-at) * 100%);
     pointer-events: none;
 }
 
@@ -122,7 +122,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tab-bar__thumb,
     .tab-bar__tab {
         transition: none;
     }

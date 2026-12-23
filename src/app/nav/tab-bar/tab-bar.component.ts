@@ -3,18 +3,19 @@ import { Router } from '@angular/router';
 import { injectCurrentUrl, isOnPage, pathOf } from '../../shared/navigation/current-url';
 import { isPlainClick } from '../../shared/navigation/go-to-section';
 import { prefersReducedMotion } from '../../shared/reduced-motion';
+import { StretchSlideDirective } from '../../shared/stretch-slide.directive';
 import { TABS, tabBarShown } from './tabs';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /**
  * The tabs along the bottom: Today, Workouts, Exercises, Progress and You, as on an iPhone. A
- * highlight sits behind the chosen one and slides to the next. Not on the workout page,
+ * highlight sits behind the chosen one and slides to the next, stretching as it goes. Not on the workout page,
  * which has the whole screen; the workout shows in the bar above the tabs everywhere else.
  * Tapping the tab you're on takes its page back to the top, as a phone's tab bar does.
  */
 @Component({
     selector: 'app-tab-bar',
-    imports: [IconComponent],
+    imports: [IconComponent, StretchSlideDirective],
     templateUrl: './tab-bar.component.html',
     styleUrl: './tab-bar.component.scss',
 })

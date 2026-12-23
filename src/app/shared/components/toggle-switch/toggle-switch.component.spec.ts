@@ -72,7 +72,13 @@ describe('ToggleSwitchComponent', () => {
                     clientY: 10,
                 })
             );
-        const knobX = () => new DOMMatrix(getComputedStyle(knob()).transform).m41;
+        /** How far across its middle is drawn, from where it is when off. */
+        const knobX = () => {
+            const box = knob().getBoundingClientRect();
+            const track = knob().parentElement!.getBoundingClientRect();
+            const off = 2 + knob().offsetLeft + knob().offsetWidth / 2;
+            return box.left + box.width / 2 - track.left - off;
+        };
         /** Long enough that letting go after it reads as still, not as a flick. */
         const pause = () => new Promise((resolve) => setTimeout(resolve, 150));
 
@@ -91,13 +97,11 @@ describe('ToggleSwitchComponent', () => {
             await fixture.whenStable();
 
             expect(host.on()).toBe(true);
-            const [spring] = knob()
-                .getAnimations()
-                .filter((a) => !(a instanceof CSSTransition));
-            const [from] = (spring.effect as KeyframeEffect).getKeyframes();
-            // e.g. "translate(18px, -50%)": across, and centred upright
-            const across = Number(/translate\(([\d.]+)px/.exec(from['transform'] as string)![1]);
-            expect(across).toBeGreaterThan(10);
+            const [slide] = knob().getAnimations();
+            slide.pause();
+            slide.currentTime = 0;
+            // 18px across, as far as the finger took it, of the 22px it goes
+            expect(knobX()).toBeCloseTo(18, 0);
         });
 
         it('stops where it is when caught on that spring', async () => {
@@ -114,11 +118,12 @@ describe('ToggleSwitchComponent', () => {
             pointer('pointerdown', 50);
 
             expect(knobX()).toBeCloseTo(seen, 0);
-            expect(
-                knob()
-                    .getAnimations()
-                    .filter((a) => !(a instanceof CSSTransition))
-            ).toEqual([]);
+            await pause();
+            expect(knobX()).toBeCloseTo(seen, 0);
+
+            // Let go without dragging it, it carries on
+            pointer('pointerup', 50);
+            expect(knob().getAnimations()[0].playState).toBe('running');
         });
     });
 

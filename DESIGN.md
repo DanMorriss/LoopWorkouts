@@ -132,7 +132,7 @@ Dark is the default theme. Light is the same set of roles, each retuned for cont
 - One raised cyan pill per screen for the main action.
 - Frosted, floating pill bars at the bottom (the tabs, the run bar and Undo).
 - Pills and soft rounded cards; nothing sharp-cornered.
-- Spring motion that settles without a bounce, and a still version for reduced motion.
+- Spring motion that settles without a bounce (but for the stretch and squash of a switch, a picker or the tab bar), and a still version for reduced motion.
 
 ## Colors
 
@@ -261,9 +261,11 @@ Tactile: each shrinks a little the moment it's pressed (`pressed-scale`), and sp
 - **Focus:** the `--accent` outline.
 - **Wheels:** times, reps and weights are picked on iPhone-style wheels (`wheel-picker`), swiped, scrolled or typed.
 
+- **Switches, pickers and the tab bar:** a switch's knob, a picker's highlight (`.segmented`) and the chosen tab's are the one thing that's soft: each stretches as it sets off, travels at its own size, and squashes against the end before settling (`appStretchSlide`). It never goes past the end, and stretches by a third at most.
+
 ### Navigation
 
-- **Tab bar:** a floating, frosted pill along the bottom with five tabs (Today, Workouts, Exercises, Progress and You). The selected tab sits on an `--accent-soft` pill edged in `--glow`, which slides between tabs on the spring.
+- **Tab bar:** a floating, frosted pill along the bottom with five tabs (Today, Workouts, Exercises, Progress and You). The selected tab sits on an `--accent-soft` pill edged in `--glow`, which slides between tabs, stretching and squashing as a picker's highlight does.
 - **Run bar:** a workout that's going floats above the tabs, like a music app's mini player but read like a stopwatch: the step over the workout's name, the time large at the right in `tabular-nums` (never cut short; the names give way), a flat dot in the phase colour (no glow), and the one button to press now (Pause, Resume, ✓ Done or Start). Paused, the step and time go muted, as the ring greys out.
 - **Top bar:** a page's ‹ and title, kept at the top.
 

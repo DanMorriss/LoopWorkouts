@@ -1,7 +1,8 @@
 // A choice of a few options as a row of pills, the chosen one under a highlight that slides
 // across: a <fieldset class="segmented"> of real radio buttons, hidden but focusable. Set
-// --count to how many options there are (3 if not set) and --chosen to the chosen one's
-// index on .segmented__options. Shared by settings (the theme) and setup (how it repeats).
+// --count to how many options there are (3 if not set) on .segmented__options, and give the
+// highlight the chosen one's index with [appStretchSlide], which slides it. Shared by settings
+// (the theme), setup (how it repeats), the profile and more.
 // Where the options can't share a row (the largest text sizes), they're a list, one under
 // another, and the highlight slides down it instead.
 
@@ -42,7 +43,8 @@
     }
 }
 
-// One option wide, moved along by --chosen (0, 1, …) option widths plus the gaps between
+// One option wide, moved along by --slide-at (0, 1, …) option widths plus the gaps between,
+// stretching and squashing as it goes (StretchSlideDirective, which sets it)
 .segmented__thumb {
     position: absolute;
     top: var(--gap);
@@ -53,9 +55,7 @@
     border-radius: 999px;
     // The lighter tint, so the label keeps 4.5:1 in the light theme
     background: var(--accent-soft);
-    transform: translateX(calc(var(--chosen) * (100% + var(--gap))));
-    // On the app's spring, as the tab bar's highlight, which looks the same, moves
-    transition: transform var(--spring-duration) var(--ease-spring);
+    translate: calc(var(--slide-at) * (100% + var(--gap)));
     pointer-events: none;
 
     @container segmented (max-width: 16rem) {
@@ -63,7 +63,7 @@
         bottom: auto;
         width: auto;
         height: calc((100% - (var(--count) + 1) * var(--gap)) / var(--count));
-        transform: translateY(calc(var(--chosen) * (100% + var(--gap))));
+        translate: 0 calc(var(--slide-at) * (100% + var(--gap)));
     }
 }
 
@@ -112,7 +112,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .segmented__thumb,
     .segmented__label {
         transition: none;
     }

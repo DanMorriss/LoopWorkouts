@@ -1,4 +1,12 @@
-import { ApplicationRef, Component, computed, DOCUMENT, inject } from '@angular/core';
+import {
+    ApplicationRef,
+    Component,
+    computed,
+    DOCUMENT,
+    ElementRef,
+    inject,
+    viewChild,
+} from '@angular/core';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
 import { letInputThrough } from '../shared/navigation/let-input-through';
 import { SwipeBackDirective } from '../nav/swipe-back.directive';
@@ -15,6 +23,8 @@ import { NATIVE_ALARMS } from '../shared/native/native-alarms';
 import { SettingsStore, Theme } from '../shared/state/settings-store.service';
 import { AlarmKind } from '../models/alarm-schedule';
 import { AlarmPreviewComponent } from './alarm-preview/alarm-preview.component';
+import { stretchTransitionPart } from '../shared/stretch-slide';
+import { StretchSlideDirective } from '../shared/stretch-slide.directive';
 
 interface AlarmPreview {
     kind: AlarmKind;
@@ -34,6 +44,7 @@ const SWITCHING_CLASS = 'theme-switching';
 @Component({
     selector: 'app-settings',
     imports: [
+        StretchSlideDirective,
         AlarmPreviewComponent,
         TopBarComponent,
         SwipeBackDirective,
@@ -57,6 +68,7 @@ export class SettingsComponent {
     private readonly appRef = inject(ApplicationRef);
     private readonly document = inject(DOCUMENT);
     private readonly reducedMotion = injectPrefersReducedMotion();
+    private readonly themeThumb = viewChild.required<ElementRef<HTMLElement>>('themeThumb');
     /** The theme fade in progress, if any. */
     private transition: ViewTransition | null = null;
 
@@ -111,7 +123,8 @@ export class SettingsComponent {
     /**
      * Saves the theme, fading the whole page from the old colours to the new with a view
      * transition where the browser has them. The picker's highlight slides across as part of
-     * the same fade. With reduced motion, or no view transitions, it changes at once.
+     * the same fade, stretching as the other pickers' do. With reduced motion, or no view
+     * transitions, it changes at once.
      */
     protected chooseTheme(theme: Theme) {
         const root = this.document.documentElement;
@@ -119,6 +132,8 @@ export class SettingsComponent {
             this.settings.update({ theme });
             return;
         }
+        const thumb = this.themeThumb().nativeElement;
+        const from = thumb.getBoundingClientRect();
         root.classList.add(SWITCHING_CLASS);
         const transition = this.document.startViewTransition(() => {
             this.settings.update({ theme });
@@ -129,7 +144,9 @@ export class SettingsComponent {
         // A tap mid-fade ends it and lands, so choosing again doesn't wait for it
         letInputThrough(transition);
         // Choosing again mid-fade skips this one (the setting is still saved), which rejects `ready`
-        transition.ready.catch(() => undefined);
+        transition.ready
+            .then(() => stretchTransitionPart('theme-thumb', from, thumb.getBoundingClientRect()))
+            .catch(() => undefined);
         transition.finished.finally(() => {
             // Leave the class for a fade that has taken over from this one
             if (this.transition === transition) {

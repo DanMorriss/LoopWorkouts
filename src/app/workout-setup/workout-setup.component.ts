@@ -29,6 +29,7 @@ import { SetupCarryOnComponent } from './setup-carry-on/setup-carry-on.component
 import { SetupFootComponent } from './setup-foot/setup-foot.component';
 import { WorkoutSetupForm } from './workout-setup-form';
 import { IconComponent } from '../shared/components/icon/icon.component';
+import { StretchSlideDirective } from '../shared/stretch-slide.directive';
 
 /**
  * Create: making a workout, or changing one. The form is WorkoutSetupForm; this is the page
@@ -52,6 +53,7 @@ import { IconComponent } from '../shared/components/icon/icon.component';
         '(document:click)': 'setup.view.closePopups($event)',
     },
     imports: [
+        StretchSlideDirective,
         TopBarComponent,
         UnsavedChangesDialogComponent,
         CdkDropList,

@@ -8,9 +8,14 @@
 
             <!-- Named by the section's heading, so "Theme" isn't said twice -->
             <fieldset class="segmented setting setting--stacked" aria-labelledby="theme-heading">
-                <div class="segmented__options" [style.--chosen]="chosenIndex()">
+                <div class="segmented__options">
                     <!-- The highlight behind the chosen option, which slides between them -->
-                    <span class="segmented__thumb settings__theme-thumb" aria-hidden="true"></span>
+                    <span
+                        #themeThumb
+                        class="segmented__thumb settings__theme-thumb"
+                        [appStretchSlide]="chosenIndex()"
+                        aria-hidden="true"
+                    ></span>
                     @for (option of themes; track option.value; let i = $index) {
                         <label
                             class="segmented__option"
@@ -42,12 +47,12 @@
                         The side an exercise done one side at a time starts on
                     </span>
                 </legend>
-                <div
-                    class="segmented__options"
-                    [style.--count]="sides.length"
-                    [style.--chosen]="chosenSideIndex()"
-                >
-                    <span class="segmented__thumb" aria-hidden="true"></span>
+                <div class="segmented__options" [style.--count]="sides.length">
+                    <span
+                        class="segmented__thumb"
+                        [appStretchSlide]="chosenSideIndex()"
+                        aria-hidden="true"
+                    ></span>
                     @for (option of sides; track option.value; let i = $index) {
                         <label
                             class="segmented__option"

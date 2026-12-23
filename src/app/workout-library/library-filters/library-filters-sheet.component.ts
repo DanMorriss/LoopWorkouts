@@ -2,6 +2,7 @@ import { Component, computed, inject, output } from '@angular/core';
 import { FilterSheetComponent } from '../../shared/components/filter-sheet/filter-sheet.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LibraryFilters, WORKOUT_KIND_CHOICES } from '../library-filters.service';
+import { StretchSlideDirective } from '../../shared/stretch-slide.directive';
 
 /**
  * Every filter on the Workouts page but its search (LIB-8, LIB-10), in one sheet: which kind of
@@ -9,7 +10,7 @@ import { LibraryFilters, WORKOUT_KIND_CHOICES } from '../library-filters.service
  */
 @Component({
     selector: 'app-library-filters-sheet',
-    imports: [FilterSheetComponent, IconComponent],
+    imports: [StretchSlideDirective, FilterSheetComponent, IconComponent],
     template: `
         <app-filter-sheet
             idPrefix="library"
@@ -24,12 +25,12 @@ import { LibraryFilters, WORKOUT_KIND_CHOICES } from '../library-filters.service
         >
             <fieldset class="segmented">
                 <legend class="sr-only">Show</legend>
-                <div
-                    class="segmented__options"
-                    [style.--count]="kinds.length"
-                    [style.--chosen]="chosenKind()"
-                >
-                    <span class="segmented__thumb" aria-hidden="true"></span>
+                <div class="segmented__options" [style.--count]="kinds.length">
+                    <span
+                        class="segmented__thumb"
+                        [appStretchSlide]="chosenKind()"
+                        aria-hidden="true"
+                    ></span>
                     @for (kind of kinds; track kind.value; let i = $index) {
                         <label
                             class="segmented__option"

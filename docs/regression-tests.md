@@ -601,6 +601,19 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     3. Tabata starts as it is: no copy in your workouts.
     4. The old addresses go to `/library/builtin:gym-legs` and `/library`; the last says "Workout not found".
 
+### REG-LIB-14 · Swap an exercise on a workout's page
+
+- **Stories:** LIB-14, LIB-6 · **Priority:** P1
+- **Preconditions:** `guest()`; for the second, one workout of your own with Back squat.
+- **Steps:**
+    1. Open Gym legs' Details; press **Swap Back squat**, **Barbell** then **Any**, and the best match.
+    2. Reload; press its swap button and **Put back Back squat**.
+    3. On your own workout, swap Back squat for Goblet squat, then press **Undo**.
+- **Expected:**
+    1. Its line is the new exercise with "Swapped from Back squat" and 12, 10, 8; focus is on its swap button; no copy is made.
+    2. It's still swapped after the reload; put back, nothing's left saved.
+    3. The saved workout has Goblet squat, then Back squat again.
+
 ### REG-LIB-08 · Deleting the workout that's running
 
 - **Stories:** LIB-2, CTL-4 · **Priority:** P3

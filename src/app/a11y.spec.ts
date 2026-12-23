@@ -1224,6 +1224,18 @@ for (const theme of ['dark', 'light'] as const) {
                 await expectNoViolations();
             });
 
+            it("swapping an exercise on a workout's page (LIB-14), and once swapped", async () => {
+                await store.loadReadyMade();
+                await open('/library/builtin:gym-legs');
+                click('#outline-swap-0');
+                await settle();
+                await expectNoViolations();
+                click('.swap__option');
+                await settle();
+                expect(fixture.nativeElement.textContent).toContain('Swapped from Back squat');
+                await expectNoViolations();
+            });
+
             it('swapping an exercise, then asked whether to use it next time', async () => {
                 store.setActiveWorkout(
                     store.addWorkout(

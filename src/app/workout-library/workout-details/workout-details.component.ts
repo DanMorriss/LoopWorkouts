@@ -32,6 +32,8 @@ import { daysPlannedOn, WEEKDAYS } from '../../models/plan';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { FavouriteButtonComponent } from '../favourite-button/favourite-button.component';
 import { ReadyMadeAmountsComponent } from './ready-made-amounts/ready-made-amounts.component';
+import { SwapExerciseDialogComponent } from '../../shared/components/swap-exercise-dialog/swap-exercise-dialog.component';
+import { DetailsSwap } from './details-swap';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /** How many of its latest runs it lists. */
@@ -60,6 +62,7 @@ const PLAN_BUTTON_ID = 'workout-details-plan';
         ReadyMadeAmountsComponent,
         ReadyMadeBadgeComponent,
         RouterLink,
+        SwapExerciseDialogComponent,
         SwipeBackDirective,
         WorkoutOutlineComponent,
         WorkoutTimeComponent,
@@ -145,6 +148,13 @@ export class WorkoutDetailsComponent {
     });
     /** A ready-made one with your own reps and weights on it, which can be put back. */
     protected readonly changed = computed(() => this.readyMadeChanges.byId().has(this.id()));
+    /** Its exercises swapped for others (LIB-14). */
+    protected readonly swap = new DetailsSwap(this.workout);
+    protected readonly changedText = computed(() =>
+        this.swap.from().size
+            ? 'With your own exercises, reps and weights.'
+            : 'With your own reps and weights.'
+    );
     /** Not found yet only because the ready-made workouts are still loading. */
     protected readonly loading = computed(
         () => isReadyMadeId(this.id()) && this.workouts.readyMade().length === 0
@@ -242,15 +252,18 @@ export class WorkoutDetailsComponent {
     }
 
     /**
-     * Puts a ready-made workout's reps and weights back as it came, with Undo, which takes focus
+     * Puts a ready-made workout's reps, weights and exercises back as it came, with Undo, which takes focus
      * as the button goes. Undo brings the button back with focus on it; closing the bar moves
      * focus to Make a copy.
      */
     protected resetAmounts(workout: Workout) {
+        const swapped = this.swap.from().size > 0;
         const was = this.readyMadeChanges.reset(workout.id);
         if (was) {
             this.undo.offerUndo({
-                message: `Reset the reps and weights of "${this.name()}"`,
+                message: swapped
+                    ? `"${this.name()}" is back as it came`
+                    : `Reset the reps and weights of "${this.name()}"`,
                 undo: () => {
                     this.readyMadeChanges.restore(was);
                     this.focusAfterRender('workout-details-reset');

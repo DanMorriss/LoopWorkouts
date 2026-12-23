@@ -73,6 +73,7 @@ Status: ✅ done, ◐ partly, — not started. The native apps run the same code
 | LIB-11 | See my own workouts and favourites first, the last done at the top           | ✅  | [library](library.md)                         |
 | LIB-12 | Show only the workouts for home, or for a gym                                | ✅  | [library](library.md)                         |
 | LIB-13 | Show only the push or pull workouts                                          | ✅  | [library](library.md)                         |
+| LIB-14 | Swap an exercise in a workout for a similar one, before starting it          | ✅  | [library](library.md)                         |
 | HIS-1  | See the workouts I've done, by day                                           | ✅  | [history](history.md)                         |
 | HIS-2  | See how much I've done this week                                             | ✅  | [history](history.md)                         |
 | HIS-3  | Add a note to a workout                                                      | ✅  | [history](history.md)                         |

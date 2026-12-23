@@ -905,7 +905,7 @@ export class ActiveRunService {
         if (!swap) {
             return;
         }
-        this.store.updateActiveStep(step, swap.now);
+        this.store.keepSwappedStep(step, swap.now);
         this._keptSwaps.update((steps) => new Set([...steps, step]));
     }
 

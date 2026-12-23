@@ -379,6 +379,73 @@ test.describe('ready-made workouts', () => {
     );
 });
 
+test.describe("swapping an exercise on a workout's page", () => {
+    test(
+        'REG-LIB-14 on a ready-made one, kept through a reload, and put back',
+        { tag: '@p1' },
+        async ({ app, page }) => {
+            await app.goto('/library/builtin:gym-legs');
+            const steps = page.getByRole('region', { name: "What's in it" });
+            await steps.getByRole('button', { name: 'Swap Back squat' }).click();
+            const dialog = page.getByRole('dialog', { name: 'Swap Back squat' });
+            await expect(dialog.getByRole('heading', { level: 2 })).toBeFocused();
+            await page.keyboard.press('Escape');
+            await expect(dialog).toBeHidden();
+            const swap = page.locator('#outline-swap-0');
+            await expect(swap).toBeFocused();
+
+            await swap.click();
+            await dialog.getByRole('button', { name: 'Barbell', exact: true }).click();
+            const best = dialog.getByRole('button', { name: /^Best match/ });
+            await expect(best).toContainText('Barbell');
+            await dialog.getByRole('button', { name: 'Any', exact: true }).click();
+            await best.click();
+
+            await expect(dialog).toBeHidden();
+            await expect(steps).toContainText('Swapped from Back squat');
+            await expect(app.undoBar).toContainText('Swapped to');
+            await expect(swap).toBeFocused();
+            expect(await app.stored('workouts')).toBeNull();
+
+            await app.reload();
+            await expect(steps).toContainText('Swapped from Back squat');
+            await expect(steps.getByRole('button', { name: /^Change / }).first()).toContainText(
+                '12, 10, 8'
+            );
+            await swap.click();
+            await page.getByRole('button', { name: 'Put back Back squat' }).click();
+            await expect(steps.getByRole('button', { name: 'Swap Back squat' })).toBeFocused();
+            await expect(steps).not.toContainText('Swapped from');
+            await expect.poll(() => app.stored('ready-made-changes')).toEqual([]);
+        }
+    );
+
+    test.describe('on your own', () => {
+        const legs = workout('Legs', {
+            steps: [reps(10, 'Back squat', { exercise: 'back-squat', weight: 60 })],
+        });
+        test.use({ storage: seed.workouts([legs]) });
+
+        test('REG-LIB-14 changes the workout, with Undo', { tag: '@p2' }, async ({ app, page }) => {
+            await app.goto(`/library/${legs.id}`);
+            await page.getByRole('button', { name: 'Swap Back squat' }).click();
+            const dialog = page.getByRole('dialog', { name: 'Swap Back squat' });
+            await dialog.getByRole('searchbox', { name: 'Search exercises' }).fill('goblet');
+            await dialog.getByRole('button', { name: /^Goblet squat/ }).click();
+
+            await expect(app.undoBar).toContainText('Swapped to Goblet squat');
+            await expect
+                .poll(async () => JSON.stringify(await app.stored('workouts')))
+                .toContain('Goblet squat');
+            await app.undoBar.getByRole('button', { name: 'Undo' }).click();
+            await expect(page.getByRole('button', { name: 'Swap Back squat' })).toBeFocused();
+            await expect
+                .poll(async () => JSON.stringify(await app.stored('workouts')))
+                .not.toContain('Goblet squat');
+        });
+    });
+});
+
 test.describe("a ready-made workout's reps and weights", () => {
     test(
         'REG-LIB-10 set them on its Details before running it',

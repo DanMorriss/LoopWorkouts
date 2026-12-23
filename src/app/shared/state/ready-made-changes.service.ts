@@ -2,12 +2,12 @@ import { computed, inject, Service, signal } from '@angular/core';
 import {
     ReadyMadeChange,
     readReadyMadeChange,
-    RestAmount,
     restAmount,
     sameAmounts,
     stepAmounts,
     StepAmounts,
 } from '../../models/ready-made-change';
+import { amountsFor, exerciseIn, KeptSwap } from '../../models/kept-swap';
 import { Deletion } from '../../models/sync';
 import { soloRest, Step, Workout } from '../../models/workout';
 import { DeletionStore } from './deletion-store.service';
@@ -15,8 +15,12 @@ import { SyncClock } from './sync-clock.service';
 
 export const READY_MADE_CHANGES_KEY = 'ready-made-changes';
 
+/** What's changed on a ready-made workout. */
+type Kept = Pick<ReadyMadeChange, 'steps' | 'rests' | 'swaps'>;
+
 /**
- * The reps, weights and rests you've set on ready-made workouts (LIB-6, PRG-15). A ready-made workout isn't
+ * The reps, weights and rests you've set on ready-made workouts (LIB-6, PRG-15), and the
+ * exercises you've swapped in them (LIB-14). A ready-made workout isn't
  * your data, so each one changed has a record of its own, as a favourite does: there while
  * any step is changed, and deleted, leaving a deletion, when they're all back as they came.
  */
@@ -45,7 +49,7 @@ export class ReadyMadeChanges {
         const steps = sameAmounts(original, amounts)
             ? others
             : [...others, amounts].sort((a, b) => a.step - b.step);
-        this.keep(workoutId, steps, was?.rests ?? []);
+        this.keep(workoutId, { ...was, steps });
     }
 
     /**
@@ -64,15 +68,70 @@ export class ReadyMadeChanges {
             seconds === soloRest(original, index)
                 ? others
                 : [...others, rest].sort((a, b) => a.step - b.step);
-        this.keep(workoutId, was?.steps ?? [], rests);
+        this.keep(workoutId, { steps: [], ...was, rests });
+    }
+
+    /**
+     * Swaps a step's exercise for another (LIB-14), `then` for a pair's second, `original`
+     * being the step as the workout came. Your reps, times and rest on it stay, without the old
+     * exercise's weight, but for a pair's, which is the other one's too. Swapped for the one it
+     * came with, it's put back.
+     */
+    setSwap(
+        workoutId: string,
+        index: number,
+        original: Step,
+        to: { id: string; name: string },
+        then = false
+    ) {
+        const came = exerciseIn(original, then);
+        if (!came) {
+            return;
+        }
+        const was = this.byId().get(workoutId);
+        const others = (was?.swaps ?? []).filter(
+            (swap) => swap.step !== index || (swap.then === true) !== then
+        );
+        const swap: KeptSwap = {
+            step: index,
+            ...(then ? { then } : {}),
+            exerciseId: came.id,
+            to: { id: to.id, name: to.name },
+        };
+        const swaps =
+            to.id === came.id
+                ? others
+                : [...others, swap].sort((a, b) => a.step - b.step || (a.then ? 1 : -1));
+        const pair = original.kind === 'reps' && original.then !== undefined;
+        const moved = <T extends { step: number; exerciseId: string }>(
+            own: T,
+            change: (own: T) => T
+        ) => (then || own.step !== index ? own : change(own));
+        this.keep(workoutId, {
+            steps: (was?.steps ?? [])
+                .map((own) =>
+                    moved(own, (own) =>
+                        pair ? { ...own, exerciseId: to.id } : amountsFor(own, to.id)
+                    )
+                )
+                .filter(
+                    (own) =>
+                        own.step !== index ||
+                        !sameAmounts(original, { ...own, exerciseId: came.id } as StepAmounts)
+                ),
+            rests: (was?.rests ?? []).map((own) =>
+                moved(own, (own) => ({ ...own, exerciseId: to.id }))
+            ),
+            swaps,
+        });
     }
 
     /** Keeps what's changed, or with nothing left, puts the workout back as it came. */
-    private keep(workoutId: string, steps: StepAmounts[], rests: RestAmount[]) {
-        if (steps.length === 0 && rests.length === 0) {
+    private keep(workoutId: string, kept: Kept) {
+        if (!kept.steps.length && !kept.rests?.length && !kept.swaps?.length) {
             this.reset(workoutId);
         } else {
-            this.put(workoutId, steps, rests);
+            this.put(workoutId, kept);
         }
     }
 
@@ -94,15 +153,21 @@ export class ReadyMadeChanges {
 
     /** Gives a ready-made workout back the reps and weights it had, e.g. with Undo of reset(). */
     restore(change: ReadyMadeChange) {
-        this.put(change.id, change.steps, change.rests ?? []);
+        this.put(change.id, change);
     }
 
-    private put(workoutId: string, steps: StepAmounts[], rests: RestAmount[]) {
+    private put(workoutId: string, { steps, rests, swaps }: Kept) {
         const was = this.byId().get(workoutId);
         const updatedAt = this.clock.now(
             was?.updatedAt ?? this.deletions.deletedAt('ready-made-change', workoutId)
         );
-        const change = { id: workoutId, updatedAt, steps, ...(rests.length > 0 ? { rests } : {}) };
+        const change: ReadyMadeChange = {
+            id: workoutId,
+            updatedAt,
+            steps,
+            ...(rests?.length ? { rests } : {}),
+            ...(swaps?.length ? { swaps } : {}),
+        };
         this._list.update((list) =>
             was ? list.map((own) => (own.id === workoutId ? change : own)) : [...list, change]
         );

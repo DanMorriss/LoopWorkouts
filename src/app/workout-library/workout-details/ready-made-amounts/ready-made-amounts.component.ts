@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { describeSets } from '../../../history/history-format';
 import { LoggedSet } from '../../../models/history';
 import { repsInTwos } from '../../../models/one-sided';
@@ -17,6 +17,7 @@ import {
 } from '../../../models/workout';
 import {
     OutlineAmount,
+    OutlineSwap,
     WorkoutOutlineComponent,
 } from '../../../shared/components/workout-outline/workout-outline.component';
 import { injectFocusAfterRender } from '../../../shared/focus-after-render';
@@ -56,7 +57,9 @@ type AmountsLine = {
             [workout]="workout()"
             [exerciseUrl]="exerciseUrl()"
             [amounts]="amounts()"
+            [swappedFrom]="swappedFrom()"
             (changeAmount)="open($event)"
+            (swapStep)="swapStep.emit($event)"
         />
         @if (editing(); as line) {
             <app-step-amounts-dialog
@@ -78,6 +81,10 @@ export class ReadyMadeAmountsComponent {
     readonly workout = input.required<Workout>();
     /** Where an exercise's link goes, as the outline's. */
     readonly exerciseUrl = input<(exerciseId: string) => string | null>();
+
+    /** Its exercises swapped for others (LIB-14), and one's swap button, as the outline's. */
+    readonly swappedFrom = input<ReadonlyMap<string, string>>();
+    readonly swapStep = output<OutlineSwap>();
 
     private readonly workouts = inject(WorkoutStore);
     private readonly exercises = inject(ExerciseStore);

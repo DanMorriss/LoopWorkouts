@@ -558,6 +558,71 @@ describe('WorkoutStore', () => {
             expect(localStorage.getItem('ready-made-changes')).toBeNull();
         });
 
+        it('keeps a swap for good (LIB-14), with your reps but not the weight', async () => {
+            const store = createStore();
+            await store.loadReadyMade();
+            const id = 'builtin:gym-legs';
+            const at = (index: number) => allSteps(store.findAnyWorkout(id)!)[index] as RepStep;
+            const deadlift = at(1);
+            store.setReadyMadeStep(id, 1, { ...deadlift, reps: 8, weight: 60 });
+
+            const morning = { id: 'builtin:good-morning', name: 'Good morning' };
+            const undo = store.swapExercise(id, 1, morning, []);
+            expect(at(1)).toEqual(
+                expect.objectContaining({ exerciseId: morning.id, name: 'Good morning', reps: 8 })
+            );
+            expect(at(1).weight).toBeUndefined();
+            expect(store.cameWith(id, 1)?.name).toBe('Romanian deadlift');
+
+            // Its own weight, then kept through loading again
+            store.setReadyMadeStep(id, 1, { ...at(1), weight: 30 });
+            const again = createStore();
+            await again.loadReadyMade();
+            expect(allSteps(again.findAnyWorkout(id)!)[1]).toEqual(
+                expect.objectContaining({ exerciseId: morning.id, reps: 8, weight: 30 })
+            );
+
+            undo();
+            expect(at(1)).toEqual(expect.objectContaining({ reps: 8, weight: 60 }));
+            expect(at(1).exerciseId).toBe(deadlift.exerciseId);
+        });
+
+        it('leaves a swap made on its page alone when the run going changes the old exercise', async () => {
+            const store = createStore();
+            await store.loadReadyMade();
+            const id = 'builtin:gym-legs';
+            store.setActiveWorkout(store.findAnyWorkout(id)!);
+            const deadlift = allSteps(store.activeWorkout()!)[1] as RepStep;
+            store.swapExercise(id, 1, { id: 'builtin:good-morning', name: 'Good morning' }, []);
+
+            store.updateActiveStep(1, { ...deadlift, reps: 6 });
+
+            expect(allSteps(store.activeWorkout()!)[1].name).toBe('Romanian deadlift');
+            expect(allSteps(store.findAnyWorkout(id)!)[1]).toEqual(
+                expect.objectContaining({ name: 'Good morning', reps: deadlift.reps })
+            );
+        });
+
+        it("keeps one swapped mid-workout, at the run's reps and weight, when asked to", async () => {
+            const store = createStore();
+            await store.loadReadyMade();
+            const id = 'builtin:gym-legs';
+            store.setActiveWorkout(store.findAnyWorkout(id)!);
+            const deadlift = allSteps(store.activeWorkout()!)[1] as RepStep;
+
+            store.keepSwappedStep(1, {
+                ...deadlift,
+                reps: 9,
+                weight: 25,
+                name: 'Good morning',
+                exerciseId: 'builtin:good-morning',
+            });
+
+            expect(allSteps(store.findAnyWorkout(id)!)[1]).toEqual(
+                expect.objectContaining({ name: 'Good morning', reps: 9, weight: 25 })
+            );
+        });
+
         it("doesn't save a change of name made mid-run", async () => {
             const store = createStore();
             await store.loadReadyMade();

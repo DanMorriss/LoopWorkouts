@@ -8,6 +8,7 @@ import { WeightFieldComponent } from '../../shared/components/weight-field/weigh
 import { ConsentService } from '../consent.service';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 import { WeeklySetsFieldComponent } from '../../shared/components/weekly-sets-field/weekly-sets-field.component';
+import { StretchSlideDirective } from '../../shared/stretch-slide.directive';
 
 /**
  * Account → Profile: your name, for Home's greeting (SET-7), your sex, for the body map's
@@ -20,7 +21,7 @@ import { WeeklySetsFieldComponent } from '../../shared/components/weekly-sets-fi
  */
 @Component({
     selector: 'app-profile',
-    imports: [WeeklySetsFieldComponent, WeightFieldComponent],
+    imports: [StretchSlideDirective, WeeklySetsFieldComponent, WeightFieldComponent],
     template: `
         <!-- Saved as it's left, trimmed -->
         <label class="picker-field profile__field">
@@ -40,13 +41,13 @@ import { WeeklySetsFieldComponent } from '../../shared/components/weekly-sets-fi
         <!-- Which figure the body maps draw -->
         <fieldset class="segmented profile__picker" aria-describedby="sex-hint">
             <legend class="profile__name">Sex</legend>
-            <div
-                class="segmented__options"
-                [style.--count]="sexes.length"
-                [style.--chosen]="chosenSexIndex()"
-            >
+            <div class="segmented__options" [style.--count]="sexes.length">
                 <!-- The highlight behind the chosen option, which slides between them -->
-                <span class="segmented__thumb" aria-hidden="true"></span>
+                <span
+                    class="segmented__thumb"
+                    [appStretchSlide]="chosenSexIndex()"
+                    aria-hidden="true"
+                ></span>
                 @for (option of sexes; track option.value; let i = $index) {
                     <label
                         class="segmented__option"
@@ -70,12 +71,12 @@ import { WeeklySetsFieldComponent } from '../../shared/components/weekly-sets-fi
         <!-- Sets the sets a week each muscle bar aims at, below, to suit it -->
         <fieldset class="segmented profile__picker" aria-describedby="goal-hint">
             <legend class="profile__name">Training for</legend>
-            <div
-                class="segmented__options"
-                [style.--count]="goals.length"
-                [style.--chosen]="chosenGoalIndex()"
-            >
-                <span class="segmented__thumb" aria-hidden="true"></span>
+            <div class="segmented__options" [style.--count]="goals.length">
+                <span
+                    class="segmented__thumb"
+                    [appStretchSlide]="chosenGoalIndex()"
+                    aria-hidden="true"
+                ></span>
                 @for (option of goals; track option.value; let i = $index) {
                     <label
                         class="segmented__option"
@@ -100,12 +101,12 @@ import { WeeklySetsFieldComponent } from '../../shared/components/weekly-sets-fi
         <!-- Weights are always saved in kg, so switching loses nothing -->
         <fieldset class="segmented profile__picker">
             <legend class="profile__name">Weight units</legend>
-            <div
-                class="segmented__options"
-                [style.--count]="weightUnits.length"
-                [style.--chosen]="chosenUnitIndex()"
-            >
-                <span class="segmented__thumb" aria-hidden="true"></span>
+            <div class="segmented__options" [style.--count]="weightUnits.length">
+                <span
+                    class="segmented__thumb"
+                    [appStretchSlide]="chosenUnitIndex()"
+                    aria-hidden="true"
+                ></span>
                 @for (option of weightUnits; track option.value; let i = $index) {
                     <label
                         class="segmented__option"

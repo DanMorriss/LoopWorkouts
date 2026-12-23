@@ -70,9 +70,11 @@ describe('TabBarComponent', () => {
         expect(element.querySelector('.tab-bar__tab--chosen')!.getAttribute('href')).toBe(
             '/history'
         );
-        expect(element.querySelector<HTMLElement>('nav')!.style.getPropertyValue('--chosen')).toBe(
-            '3'
-        );
+        expect(
+            element
+                .querySelector<HTMLElement>('.tab-bar__thumb')!
+                .style.getPropertyValue('--slide-at')
+        ).toBe('3');
     });
 
     it('marks Workouts while making a workout or browsing the ready-made ones', async () => {

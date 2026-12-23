@@ -27,6 +27,7 @@ import { BodyMapComponent } from '../body-map/body-map.component';
 import { DialogComponent } from '../dialog/dialog.component';
 import { IconComponent } from '../icon/icon.component';
 import { ToggleSwitchComponent } from '../toggle-switch/toggle-switch.component';
+import { StretchSlideDirective } from '../../stretch-slide.directive';
 
 /** What the editor holds: an exercise's details (used only for your own) and your note. */
 interface ExerciseEditorModel {
@@ -59,7 +60,14 @@ const NO_TEXT: ExerciseText = { description: '', steps: [], tips: [] };
  */
 @Component({
     selector: 'app-exercise-editor',
-    imports: [DialogComponent, FormField, IconComponent, BodyMapComponent, ToggleSwitchComponent],
+    imports: [
+        StretchSlideDirective,
+        DialogComponent,
+        FormField,
+        IconComponent,
+        BodyMapComponent,
+        ToggleSwitchComponent,
+    ],
     templateUrl: './exercise-editor.component.html',
     styleUrl: './exercise-editor.component.scss',
 })

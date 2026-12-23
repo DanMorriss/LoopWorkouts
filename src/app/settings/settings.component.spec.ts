@@ -79,8 +79,8 @@ describe('SettingsComponent', () => {
             create();
             const thumb = () =>
                 (
-                    fixture.nativeElement.querySelector('.segmented__options') as HTMLElement
-                ).style.getPropertyValue('--chosen');
+                    fixture.nativeElement.querySelector('.segmented__thumb') as HTMLElement
+                ).style.getPropertyValue('--slide-at');
             expect(thumb()).toBe('0');
 
             radios()[2].click();

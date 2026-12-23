@@ -6,11 +6,10 @@
         aria-label="Main"
         data-tour-tabs
         [style.--count]="tabs.length"
-        [style.--chosen]="chosen()"
     >
         @if (chosen() >= 0) {
             <!-- The highlight behind the chosen tab, which slides between them -->
-            <span class="tab-bar__thumb" aria-hidden="true"></span>
+            <span class="tab-bar__thumb" [appStretchSlide]="chosen()" aria-hidden="true"></span>
         }
         @for (tab of tabs; track tab.path; let i = $index) {
             <a

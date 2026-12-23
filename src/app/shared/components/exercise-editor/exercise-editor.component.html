@@ -51,13 +51,13 @@
                 aria-describedby="exercise-editor-effort-hint"
             >
                 <legend class="picker-field__label">How hard it is</legend>
-                <div
-                    class="segmented__options"
-                    [style.--count]="effortChoices.length"
-                    [style.--chosen]="chosenEffortIndex()"
-                >
+                <div class="segmented__options" [style.--count]="effortChoices.length">
                     <!-- The highlight behind the chosen option, which slides between them -->
-                    <span class="segmented__thumb" aria-hidden="true"></span>
+                    <span
+                        class="segmented__thumb"
+                        [appStretchSlide]="chosenEffortIndex()"
+                        aria-hidden="true"
+                    ></span>
                     @for (choice of effortChoices; track choice.value; let i = $index) {
                         <label
                             class="segmented__option"

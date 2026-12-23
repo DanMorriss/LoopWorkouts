@@ -84,10 +84,8 @@ legend.setting__text {
 // option to the new (only this one: a name used twice on a page stops the fade). Only then:
 // as Settings slides in over Account, it moves with the page.
 .settings__theme-thumb {
-    // During the fade, jump straight to the new option so the fade can do the sliding
     :host-context(.theme-switching) & {
         view-transition-name: theme-thumb;
-        transition: none;
     }
 }
 

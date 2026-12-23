@@ -61,29 +61,35 @@ $on-color: var(--glow);
 
 .toggle-switch__knob {
     position: absolute;
-    top: 50%;
+    top: calc(50% - 0.55rem);
     left: 0.25rem;
     width: 1.1rem;
     height: 1.1rem;
-    border-radius: 50%;
-    background: $off-color;
-    transform: translateY(-50%);
-    // Across on the app's spring; grows quickly as it's pressed and settles back a touch slower
-    transition:
-        transform var(--spring-duration) var(--ease-spring),
-        scale 0.2s ease-out;
+    // 0 off and 1 on, set by StretchSlideDirective, which slides it, stretching as it sets off
+    // and squashing as it lands
+    translate: calc(var(--slide-at) * 1.4rem);
 
-    .toggle-switch--on & {
+    // Drawn a layer in, so swelling under a finger doesn't disturb where the slide has it
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: $off-color;
+        // Grows quickly as it's pressed and settles back a touch slower
+        transition: scale 0.2s ease-out;
+    }
+
+    .toggle-switch--on &::before {
         background: var(--glow-dot);
         // Raised a touch, as a switch's knob is: a soft shadow under it, not a glow round it
         box-shadow: 0 1px 2px var(--shadow);
-        transform: translate(1.4rem, -50%);
     }
 
     // The moment it's pressed, as a finger on an iPhone's switch makes its knob swell
-    .toggle-switch:active:not(:disabled) & {
+    .toggle-switch:active:not(:disabled) &::before {
         scale: 1.2;
-        transition-duration: var(--spring-duration), 0.08s;
+        transition-duration: 0.08s;
     }
 }
 
@@ -95,7 +101,7 @@ $on-color: var(--glow);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .toggle-switch__knob {
+    .toggle-switch__knob::before {
         transition: none;
     }
 }

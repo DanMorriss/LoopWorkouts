@@ -33,14 +33,24 @@ export class WorkoutPage {
         return this.face.getByText(/^\d\d:\d\d$/).first();
     }
 
+    /** The header: the workout's title, in the bar of how much is done, and the times. */
+    get header(): Locator {
+        return this.page.getByRole('banner');
+    }
+
     /** The workout's title, in the header. */
     get title(): Locator {
-        return this.page.getByRole('banner').getByRole('heading', { level: 1 });
+        return this.header.getByRole('heading', { level: 1 });
+    }
+
+    /** The bar of how much of the workout is done, round its title. */
+    get progress(): Locator {
+        return this.header.getByRole('progressbar', { name: 'Workout done' });
     }
 
     /** ⌄, back to the page the workout was started from (named for it: "Back to Workouts"). */
     get close(): Locator {
-        return this.page.getByRole('banner').getByRole('link', { name: /^Back to / });
+        return this.header.getByRole('link', { name: /^Back to / });
     }
 
     get pause(): Locator {

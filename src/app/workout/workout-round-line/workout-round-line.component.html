@@ -14,22 +14,8 @@
             · round {{ line.round }} of {{ line.totalRounds }}
         }
     </p>
-    @if (line.timeLimited) {
-        <p
-            class="workout-status__time-left"
-            [class.workout-status__time-left--nearly-up]="line.timeNearlyUp"
-        >
-            {{ line.timeLeft }}
-        </p>
-    }
 } @else if (line.timeLimited) {
     <p class="text-2xl">Round {{ line.round }}</p>
-    <p
-        class="workout-status__time-left"
-        [class.workout-status__time-left--nearly-up]="line.timeNearlyUp"
-    >
-        {{ line.timeLeft }}
-    </p>
 } @else if (line.untilStopped) {
     <p class="text-2xl">
         Round {{ line.round }} of
@@ -43,17 +29,9 @@
         <p class="text-2xl">Round {{ line.round }} of {{ line.totalRounds }}</p>
     }
 }
-<!-- The same count as the round line, as a picture: rounds done, this
-                             one, and those to go; and the time left of a workout of timed steps -->
-@if (line.dots.length || line.totalLeft) {
-    <div class="workout-status__progress">
-        @if (line.dots.length) {
-            <app-round-dots [dots]="line.dots" />
-        }
-        @if (line.totalLeft) {
-            <p class="workout-status__time-left">{{ line.totalLeft }} left</p>
-        }
-    </div>
+<!-- The same count as the round line, as a picture: rounds done, this one, and those to go -->
+@if (line.dots.length) {
+    <app-round-dots [dots]="line.dots" />
 }
 <!-- The round's steps in their colours, and which one it's on -->
 @if (line.strip.length) {

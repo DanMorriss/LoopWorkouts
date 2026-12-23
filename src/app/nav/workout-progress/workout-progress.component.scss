@@ -1,0 +1,55 @@
+:host {
+    display: block;
+    width: 100%;
+    max-width: 36rem;
+    margin-inline: auto;
+}
+
+.progress__bar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 4px 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--card);
+}
+
+.progress__track {
+    position: absolute;
+    inset: 0;
+}
+
+// Sized by its scale, which is drawn without laying the page out again each second
+.progress__fill {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--glow) 36%, transparent);
+    transform-origin: left;
+    transition: scale 0.6s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+// Not growing past what one line has room for: the workout under it needs the height
+.progress__times {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 0.75rem;
+    min-height: 1.3em;
+    margin: 0;
+    padding: 4px 8px 0;
+    color: var(--text-muted);
+    font-size: min(0.8125rem, 18px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+}
+
+.progress__left--nearly-up {
+    color: var(--glow-text);
+}

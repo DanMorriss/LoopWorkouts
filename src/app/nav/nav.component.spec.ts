@@ -43,22 +43,18 @@ describe('NavComponent', () => {
 
     describe("the workout's title", () => {
         const title = () => element.querySelector('h1') as HTMLElement;
-        const workoutTitle = () => title().querySelector('.site-title__workout');
 
-        it('is in the heading on the workout page, for phones to show in place of Loop Workouts', async () => {
+        it('is in the heading on the workout page, in place of Loop Workouts', async () => {
             runWorkout('  Sprints ');
             await go('/workout');
 
-            expect(title().classList).toContain('site-title--workout');
-            expect(workoutTitle()?.textContent).toBe('Sprints');
+            expect(title().textContent!.trim()).toBe('Sprints');
         });
 
         it('is left out on other pages', async () => {
             runWorkout('Sprints');
             await go('/library');
 
-            expect(title().classList).not.toContain('site-title--workout');
-            expect(workoutTitle()).toBeNull();
             expect(title().textContent!.trim()).toBe('Loop Workouts');
         });
 
@@ -66,7 +62,7 @@ describe('NavComponent', () => {
             runWorkout('');
             await go('/workout');
 
-            expect(workoutTitle()).toBeNull();
+            expect(title().textContent!.trim()).toBe('Loop Workouts');
         });
     });
 

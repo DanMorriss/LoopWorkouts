@@ -1,28 +1,33 @@
 import { Component, computed, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { WorkoutStore } from '../shared/state/workout-store.service';
 import { injectCurrentUrl, isOnPage } from '../shared/navigation/current-url';
 import { TABS } from './tab-bar/tabs';
+import { WorkoutProgressComponent } from './workout-progress/workout-progress.component';
 import { WorkoutMorph } from './workout-morph';
 import { IconComponent } from '../shared/components/icon/icon.component';
 import { SkipToTabsComponent } from './tab-bar/skip-to-tabs.component';
+
+/** A title longer than this (letters) is set smaller, to fit a phone's bar. */
+const LONG_TITLE = 19;
 
 /** Where the workout page's back link goes if it was opened straight from an address. */
 const FALLBACK = '/library';
 
 /**
- * The header, on the workout page only: the Loop Workouts title (the workout's on a phone), and
- * a ⌄ link at the top left back to the page you came from, as that page has no tab bar, leaving
- * the workout running in the bar above the tabs (RunBarComponent). Other pages have their own
- * bar at the top (TopBarComponent), with the app's name left only as the heading over the
- * page's own for a screen reader; getting about is the tab bar's job (TabBarComponent), with
- * Skip to tabs first, for a keyboard.
+ * The header, on the workout page only: the workout's title in the bar of how much of it is
+ * done (WorkoutProgressComponent), and a ⌄ link at the top left back to the page you came
+ * from, as that page has no tab bar, leaving the workout running in the bar above the tabs
+ * (RunBarComponent). Other pages have their own bar at the top (TopBarComponent), with the
+ * app's name left only as the heading over the page's own for a screen reader; getting about
+ * is the tab bar's job (TabBarComponent), with Skip to tabs first, for a keyboard.
  */
 @Component({
     selector: 'app-nav',
-    imports: [IconComponent, SkipToTabsComponent],
+    imports: [IconComponent, NgTemplateOutlet, SkipToTabsComponent, WorkoutProgressComponent],
     templateUrl: './nav.component.html',
     styleUrl: './nav.component.scss',
 })
@@ -61,6 +66,9 @@ export class NavComponent {
         };
     });
 
+    protected readonly longTitle = LONG_TITLE;
+    /** A workout's going, so there's how much of it is done to show. */
+    protected readonly running = computed(() => !!this.activeWorkout());
     /** On the workout page, the running workout's title (if it has one); otherwise empty. */
     protected readonly workoutTitle = computed(() =>
         this.onWorkoutPage() ? (this.activeWorkout()?.title.trim() ?? '') : ''

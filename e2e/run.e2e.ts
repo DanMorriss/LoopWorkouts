@@ -670,11 +670,11 @@ test.describe('a time limit', () => {
         await app.goto('/library');
         await run.startFromLibrary('A');
         await expect(run.main.getByText('Round 1', { exact: true })).toBeVisible();
-        await expect(run.main.getByText(/^\s*01:0[34] left\s*$/)).toBeVisible();
+        await expect(run.header.getByText(/^\s*01:0[34] left\s*$/)).toBeVisible();
 
         await run.wait(12_000);
         await expect(run.main.getByText('Round 3', { exact: true })).toBeVisible();
-        await expect(run.main.getByText(/^\s*00:5[0-2] left\s*$/)).toBeVisible();
+        await expect(run.header.getByText(/^\s*00:5[0-2] left\s*$/)).toBeVisible();
 
         await run.wait(53_000);
         await expect(run.summary).toHaveAccessibleName("Time's up");
@@ -694,7 +694,7 @@ test.describe('a time limit', () => {
             await run.startFromLibrary('C');
             await run.wait(61_500);
             await expect(
-                run.main.getByText("Time's up · finish this one", { exact: true })
+                run.header.getByText("Time's up · finish this one", { exact: true })
             ).toBeVisible();
             await expect(run.summary).toBeHidden();
 
@@ -1235,9 +1235,18 @@ test.describe('on an iPhone 13', () => {
 
                 const over = () =>
                     page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+                // Its title, in the bar of how much is done, with the times under it (RUN-17)
+                await expect(run.title).toHaveText('Squats');
+                await expect(run.progress).toHaveAttribute('aria-valuenow', '0');
+                await expect(run.header).toContainText(/about \d+ min left/);
                 expect(await over()).toBe(0);
                 await run.pressDone();
                 await expect(run.next).toContainText('Squats');
+                expect(await over()).toBe(0);
+
+                // And with the round's steps as chips above the ring
+                await app.goto('/library');
+                await run.startFromLibrary('Bodyweight basics');
                 expect(await over()).toBe(0);
             }
         );

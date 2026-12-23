@@ -8,11 +8,11 @@
     );
     --note-room: 0px;
     --section-room: 0rem;
-    // The header shows the workout's title (see the nav), leaving about 28.5rem above and below
+    // The header shows the workout's title (see the nav), leaving about 29.5rem above and below
     // the ring. At large text it needs less than that, as much of the page stops growing before
     // the text.
     --ring-room: calc(
-        min(28.5rem, 5rem + 463px) - var(--section-room) + var(--insets) + var(--note-room)
+        min(29.5rem, 5rem + 479px) - var(--section-room) + var(--insets) + var(--note-room)
     );
     // 320px at the standard text size, down to 240px at 150% and over, where the rest of the
     // page needs the room; its words shrink with it

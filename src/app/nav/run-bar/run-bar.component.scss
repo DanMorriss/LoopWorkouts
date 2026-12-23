@@ -192,7 +192,7 @@
     flex-shrink: 0;
 
     @media (hover: hover) and (pointer: fine) {
-        display: inline-flex;
+        display: inline-grid;
     }
 }
 

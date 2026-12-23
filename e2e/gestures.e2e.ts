@@ -169,7 +169,8 @@ test.describe('swiping', () => {
             await run.wait(21_000);
             await app.runBar.getByRole('button', { name: 'Done' }).click();
             await expect(app.runBar).toContainText('1 skipped exercise left');
-            await expect(app.runBar.getByRole('button')).toHaveCount(0);
+            // Nothing to press but its ⋯
+            await expect(app.runBar.getByRole('button')).toHaveAccessibleName('Workout options');
 
             // Ended there, it's logged as ended, as the summary says, not finished; the
             // question waits under the summary rather than over it

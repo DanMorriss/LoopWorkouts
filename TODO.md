@@ -86,6 +86,7 @@ How to keep the codebase from degrading is in `CLAUDE.md`.
 
 ## 2. Known issues
 
+- **Two tabs pressed very fast:** pressing Today and then the tab you were on, before Today has loaded, stays on Today: the router still counts the first tab as where you are, so ignores the press. Found by REG-PRG-09 on 2026-12-23.
 - **Push or pull for your own exercises (LIB-13):** it's worked out from their main muscles, as they have no movement, so one for the rear shoulders alone counts as a push, and one with legs or both sides in it as neither. Letting you say which would need a new field, saved and synced.
 - [ ] **The workout page can still scroll with a note on a short screen:** with a two-line note on an exercise, Safari on an iPhone 13 (664px between its bars) is about 65px short, as the ring is already at its smallest (220px). Pause, Done and Skip stay at the foot.
 - **Fetching everything after deletions were pruned (sync):** a device that hasn't synced for over 90 days keeps any record it changed in that time, even one deleted on another device after the change, and sends it back, as the deletion's date is gone. Notes and the body weight aren't removed this way at all, so one deleted on another device over 90 days earlier stays on a device that missed it.

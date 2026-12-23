@@ -5,6 +5,12 @@
 // keeps its own place on screen rather than the browser moving one into the other's (they
 // needn't be scrolled the same). Names only apply while it runs.
 
+// A page is a block, whether or not its component says so. A component is inline by itself,
+// and so takes neither the height nor the background a page sliding over another has below.
+main > router-outlet + * {
+    display: block;
+}
+
 :root.page-sliding {
     // The two pages are named slide-over and slide-under by PageSlide as it goes, whichever
     // they are, so any page can slide in over any other. The one over is painted as the page

@@ -21,12 +21,13 @@ const OWN_GESTURES =
  *
  * Only for touch and a pen: a mouse drag selects text, and a mouse has the back link. The page
  * still scrolls up and down as usual (`touch-action: pan-y`), and a swipe that starts on a
- * button doesn't press it.
+ * button doesn't press it. A page shorter than the screen reaches down to the bars all the
+ * same, so a swipe on the empty part of it counts.
  */
 @Directive({
     selector: '[appSwipeBack]',
     host: {
-        style: 'touch-action: pan-y',
+        style: 'touch-action: pan-y; min-height: calc(100dvh - var(--bars-height))',
         '(pointerdown)': 'swipe.press($event)',
         '(pointermove)': 'swipe.move($event)',
         '(pointerup)': 'swipe.release($event)',

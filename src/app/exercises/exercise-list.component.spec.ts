@@ -136,6 +136,31 @@ describe('ExerciseListComponent', () => {
         expect(button('Forearms').getAttribute('aria-pressed')).toBe('false');
     });
 
+    it('cuts the list down to pushes or pulls, with a muscle too', async () => {
+        await create();
+        await openFilters();
+
+        button('Pull').click();
+        await render();
+        expect(names()).toContain('Pull-up');
+        expect(names()).not.toContain('Push-up');
+        expect(names()).not.toContain('Back squat');
+
+        button('Shoulders').click();
+        await render();
+        expect(names()).toContain('Face pull');
+        expect(names()).not.toContain('Overhead press');
+        expect(names()).not.toContain('Pull-up');
+
+        const href = el().querySelector('.exercise-card')!.getAttribute('href');
+        expect(href).toContain('?movement=pull&muscles=shoulders');
+
+        button('Clear all').click();
+        await render();
+        expect(button('Pull').getAttribute('aria-pressed')).toBe('false');
+        expect(names()).toHaveLength(BUILT_IN_EXERCISES.length);
+    });
+
     it('folds the body map away until asked, with its toggle saying so', async () => {
         await create();
         await openFilters();
@@ -446,6 +471,21 @@ describe('ExerciseListComponent, by its address: its search, and from the Plan p
 
         page.querySelector<HTMLButtonElement>('button[aria-label="Clear search"]')!.click();
         await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/exercises?muscles=quads'));
+    });
+
+    it('opens with push or pull from the address, and takes it off there', async () => {
+        const page = await open('/exercises?movement=push,nope,push&muscles=triceps');
+
+        const chips = page.querySelectorAll<HTMLElement>('.filter-bar__chip');
+        expect([...chips].map((chip) => chip.id)).toEqual([
+            'exercise-filter-push',
+            'exercise-filter-triceps',
+        ]);
+
+        chips[0].click();
+        await vi.waitFor(() =>
+            expect(TestBed.inject(Router).url).toBe('/exercises?muscles=triceps')
+        );
     });
 
     it.each(['/exercises', '/exercises?from=elsewhere'])(

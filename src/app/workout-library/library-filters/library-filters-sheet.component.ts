@@ -1,4 +1,8 @@
 import { Component, computed, inject, output } from '@angular/core';
+import { PUSH_PULL_CHOICES } from '../../models/push-pull';
+import { WORKOUT_PLACE_CHOICES } from '../../models/workout-filter';
+import { WORKOUT_LENGTH_CHOICES } from '../../models/workout-length';
+import { FilterChoicesComponent } from '../../shared/components/filter-choices/filter-choices.component';
 import { FilterSheetComponent } from '../../shared/components/filter-sheet/filter-sheet.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { LibraryFilters, WORKOUT_KIND_CHOICES } from '../library-filters.service';
@@ -6,11 +10,11 @@ import { StretchSlideDirective } from '../../shared/stretch-slide.directive';
 
 /**
  * Every filter on the Workouts page but its search (LIB-8, LIB-10), in one sheet: which kind of
- * workout, Favourites and My own, over the muscles and Only what I have (FilterSheetComponent).
+ * workout, Favourites and My own, where, how long, and push or pull, over the muscles and Only what I have (FilterSheetComponent).
  */
 @Component({
     selector: 'app-library-filters-sheet',
-    imports: [StretchSlideDirective, FilterSheetComponent, IconComponent],
+    imports: [StretchSlideDirective, FilterChoicesComponent, FilterSheetComponent, IconComponent],
     template: `
         <app-filter-sheet
             idPrefix="library"
@@ -73,15 +77,29 @@ import { StretchSlideDirective } from '../../shared/stretch-slide.directive';
                     My own
                 </button>
             </div>
+            <app-filter-choices
+                heading="Where"
+                [choices]="places"
+                [one]="true"
+                [(selected)]="filters.place"
+            />
+            <app-filter-choices
+                heading="How long"
+                [choices]="lengths"
+                [(selected)]="filters.lengths"
+            />
+            <app-filter-choices
+                heading="Push or pull"
+                [choices]="pushPull"
+                [(selected)]="filters.pushPull"
+            />
         </app-filter-sheet>
     `,
     styles: `
         @use 'chip' as *;
 
         .filters-sheet__row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem 0.4rem;
+            @include chips-row;
             margin-top: 0.75rem;
         }
 
@@ -99,6 +117,9 @@ export class LibraryFiltersSheetComponent {
 
     protected readonly filters = inject(LibraryFilters);
     protected readonly kinds = WORKOUT_KIND_CHOICES;
+    protected readonly places = WORKOUT_PLACE_CHOICES;
+    protected readonly lengths = WORKOUT_LENGTH_CHOICES;
+    protected readonly pushPull = PUSH_PULL_CHOICES;
     protected readonly chosenKind = computed(() =>
         this.kinds.findIndex((kind) => kind.value === this.filters.kind())
     );

@@ -226,6 +226,19 @@ export const HOME_EQUIPMENT: readonly Exclude<Equipment, 'none'>[] = [
     'ab wheel',
 ];
 
+/**
+ * The kit that makes a workout a gym's rather than one for home (LIB-12): big or heavy, and
+ * seldom in a house. A bench and dip bars aren't, though the setup doesn't offer them first.
+ */
+export const GYM_EQUIPMENT: readonly Equipment[] = [
+    'barbell',
+    'preacher bench',
+    'rack',
+    'smith machine',
+    'cable',
+    'machine',
+];
+
 /** Where you train (NAV-4), asked in the setup before the equipment you have. */
 export type TrainAt = 'home' | 'gym' | 'both';
 export const TRAIN_AT_CHOICES: readonly TrainAt[] = ['home', 'gym', 'both'];

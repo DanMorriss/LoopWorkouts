@@ -25,8 +25,8 @@
     white-space: nowrap;
     cursor: pointer;
 
-    // 36px drawn, 44px to a finger
-    @include hit-area(4px);
+    // 36px drawn, 44px to a finger: 5px from inside its 1px border, top and bottom
+    @include hit-area(5px);
 
     @include hover {
         background: var(--control-hover);
@@ -53,6 +53,21 @@
     background: var(--accent-soft);
     color: var(--text-strong);
     box-shadow: inset 0 0 0 1px var(--glow-text);
+}
+
+// Chips in a Filters sheet, wrapping, with room between the rows for each one's 44px to a finger
+@mixin chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.4rem;
+}
+
+// What some of them are for, over them
+@mixin chips-heading {
+    margin: 1rem 0 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 400;
 }
 
 // The ✓ on a picked chip

@@ -64,10 +64,10 @@ describe('ExercisePageComponent', () => {
     };
 
     it('goes back to the list as it was, the Plan page it came from included', async () => {
-        await open('/exercises/back-squat?muscles=quads&from=plan');
+        await open('/exercises/back-squat?movement=push,pull&muscles=quads&from=plan');
 
         expect(el().querySelector('.back-link')!.getAttribute('href')).toBe(
-            '/exercises?muscles=quads&from=plan'
+            '/exercises?movement=push,pull&muscles=quads&from=plan'
         );
     });
 

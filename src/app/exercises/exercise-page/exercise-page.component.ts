@@ -19,7 +19,7 @@ import { BUILT_IN_WORKOUTS } from '../../models/built-in-workouts';
 import { Exercise, exercisePath, isBuiltIn } from '../../models/exercise';
 import { exerciseUsage } from '../../models/exercise-links';
 import { allSteps, MAX_STEPS } from '../../models/workout';
-import { parseMusclesParam, serialiseMusclesParam } from '../muscle-filter-query';
+import { listQueryParams, parseMovementParam, parseMusclesParam } from '../filter-query';
 import { ExerciseStore } from '../../shared/state/exercise-store.service';
 import { HistoryStore } from '../../shared/state/history-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
@@ -65,10 +65,6 @@ export class ExercisePageComponent {
     private readonly param = toSignal(
         this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
         { initialValue: '' }
-    );
-    /** The Exercises list's muscle filter, from the link here, to go back to. */
-    private readonly musclesQuery = serialiseMusclesParam(
-        parseMusclesParam(this.route.snapshot.queryParamMap.get('muscles'))
     );
     /** Where to go back to, and what it's called. */
     private readonly back = this.backLink();
@@ -123,18 +119,18 @@ export class ExercisePageComponent {
                 label: this.workouts.findAnyWorkout(workoutId)?.title.trim() || 'Workout',
             };
         }
-        // Back to the list as it was: its search, muscles, and where it was opened from
+        // Back to the list as it was: its search and filters, and where it was opened from
         // (`?from=plan`)
         const from = queryParamMap.get('from');
-        const q = queryParamMap.get('q');
         return {
             url: this.router.serializeUrl(
                 this.router.createUrlTree(['/exercises'], {
-                    queryParams: {
-                        ...(q ? { q } : {}),
-                        ...(this.musclesQuery ? { muscles: this.musclesQuery } : {}),
-                        ...(listBackLink(from) ? { from } : {}),
-                    },
+                    queryParams: listQueryParams({
+                        query: queryParamMap.get('q'),
+                        movement: parseMovementParam(queryParamMap.get('movement')),
+                        muscles: parseMusclesParam(queryParamMap.get('muscles')),
+                        from: listBackLink(from) && from,
+                    }),
                 })
             ),
             label: 'Exercises',

@@ -64,6 +64,12 @@
         (cleared)="clearFilters()"
         (closed)="filterBar().close()"
     >
+        <app-filter-choices
+            heading="Push or pull"
+            [choices]="pushPullChoices"
+            [selected]="movement()"
+            (selectedChange)="setMovement($event)"
+        />
         <!-- The figure is a second way to pick muscles, folded away so the rest is in sight -->
         <div afterMuscles>
             <button

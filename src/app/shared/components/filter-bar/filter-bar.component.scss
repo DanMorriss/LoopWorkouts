@@ -36,11 +36,8 @@
     text-align: center;
 }
 
-// Far enough apart for each chip's 44px to a finger
 .filter-bar__on {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.4rem;
+    @include chips-row;
     margin: 0.75rem 0 0;
     padding: 0;
     list-style: none;

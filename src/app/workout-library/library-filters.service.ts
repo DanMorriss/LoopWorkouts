@@ -2,14 +2,23 @@ import { computed, inject, Service, signal } from '@angular/core';
 import { isActiveRest } from '../models/active-rest';
 import { MuscleGroup } from '../models/exercise';
 import { aToZ, Workout } from '../models/workout';
-import { canDoWorkoutWith, filterWorkouts, WorkoutFilters } from '../models/workout-filter';
+import { PUSH_PULL_CHOICES, PushPull } from '../models/push-pull';
+import {
+    canDoWorkoutWith,
+    filterWorkouts,
+    WORKOUT_PLACE_CHOICES,
+    WorkoutFilters,
+    WorkoutPlace,
+} from '../models/workout-filter';
 import { WorkoutKind } from '../models/workout-kind';
-import { FilterOn, kitOn, musclesOn } from '../shared/components/filter-bar/filter-on';
+import { WORKOUT_LENGTH_CHOICES, WorkoutLength } from '../models/workout-length';
+import { choicesOn, FilterOn, kitOn, musclesOn } from '../shared/components/filter-bar/filter-on';
 import { counted } from '../shared/format-count';
 import { ExerciseStore } from '../shared/state/exercise-store.service';
 import { Favourites } from '../shared/state/favourites.service';
 import { HistoryStore } from '../shared/state/history-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
+import { WorkoutEstimates } from '../shared/state/workout-estimates.service';
 import { WorkoutStore } from '../shared/state/workout-store.service';
 
 /** How many ready-made workouts For your equipment shows, with none of yours yet. */
@@ -42,6 +51,7 @@ export class LibraryFilters {
     private readonly settings = inject(SettingsStore);
     private readonly favouriteIds = inject(Favourites).ids;
     private readonly history = inject(HistoryStore);
+    private readonly estimates = inject(WorkoutEstimates);
 
     /** All, Training or Stretches (LIB-10), remembered with the settings. */
     readonly kind = this.settings.workoutKind;
@@ -49,15 +59,25 @@ export class LibraryFilters {
     readonly mine = signal(false);
     readonly query = signal('');
     readonly favourites = signal(false);
+    /** At home or Gym (LIB-12), or neither for both: one at most. */
+    readonly place = signal<WorkoutPlace[]>([]);
+    /** How long it takes (LIB-9), any of. */
+    readonly lengths = signal<WorkoutLength[]>([]);
+    /** Mostly pushes, pulls, or with both picked the two together (LIB-13). */
+    readonly pushPull = signal<PushPull[]>([]);
     readonly muscles = signal<MuscleGroup[]>([]);
 
     private readonly filters = computed<WorkoutFilters>(() => ({
         kind: this.kind(),
         query: this.query(),
         favourites: this.favourites(),
+        place: this.place()[0] ?? null,
+        lengths: this.lengths(),
+        pushPull: this.pushPull(),
         muscles: this.muscles(),
         onlyMine: this.settings.onlyMyEquipment(),
         myEquipment: this.settings.myEquipment(),
+        trainsAtHome: this.settings.trainAt() === 'home',
     }));
 
     /** The workouts that pass the search and filters, A to Z. */
@@ -67,8 +87,11 @@ export class LibraryFilters {
             filterWorkouts(
                 this.mine() ? this.workouts.workouts() : this.workouts.allWorkouts(),
                 this.filters(),
-                (id) => this.exercises.byId(id),
-                (id) => favourites.has(id)
+                {
+                    byId: (id) => this.exercises.byId(id),
+                    isFavourite: (id) => favourites.has(id),
+                    minutesOf: (workout) => this.estimates.of(workout)?.minutes ?? null,
+                }
             )
         );
     });
@@ -162,21 +185,17 @@ export class LibraryFilters {
 
     /** My own or Favourites, alone, with none yet: what it says, and how to have some. */
     private readonly empty = computed(() => {
-        const alone =
-            this.kind() === 'all' &&
-            this.query().trim() === '' &&
-            !this.muscles().length &&
-            !this.settings.onlyMyEquipment();
+        const alone = this.on().length === 1 && this.query().trim() === '';
         if (!alone || this.shown().length) {
             return null;
         }
-        if (this.mine() && !this.favourites() && !this.workouts.workouts().length) {
+        if (this.mine() && !this.workouts.workouts().length) {
             return {
                 status: 'None of your own yet',
                 hint: 'Make one with New, or make a copy of a ready-made one from its ⋮ menu, to change it as you like.',
             };
         }
-        if (this.favourites() && !this.mine() && !this.favouriteIds().size) {
+        if (this.favourites() && !this.favouriteIds().size) {
             return {
                 status: 'No favourites yet',
                 hint: 'Tap the heart on a workout to keep it here, and at the top of the list.',
@@ -202,6 +221,11 @@ export class LibraryFilters {
         if (this.mine()) {
             on.push({ id: 'mine', label: 'My own', off: () => this.mine.set(false) });
         }
+        on.push(
+            ...choicesOn(WORKOUT_PLACE_CHOICES, this.place(), (left) => this.place.set(left)),
+            ...choicesOn(WORKOUT_LENGTH_CHOICES, this.lengths(), (left) => this.lengths.set(left)),
+            ...choicesOn(PUSH_PULL_CHOICES, this.pushPull(), (left) => this.pushPull.set(left))
+        );
         on.push(...musclesOn(this.muscles(), (left) => this.muscles.set(left)));
         if (this.settings.onlyMyEquipment()) {
             on.push(kitOn(() => this.settings.update({ onlyMyEquipment: false })));
@@ -223,6 +247,9 @@ export class LibraryFilters {
     clearFilters() {
         this.mine.set(false);
         this.favourites.set(false);
+        this.place.set([]);
+        this.lengths.set([]);
+        this.pushPull.set([]);
         this.muscles.set([]);
         if (this.kind() !== 'all' || this.settings.onlyMyEquipment()) {
             this.settings.update({ workoutKind: 'all', onlyMyEquipment: false });

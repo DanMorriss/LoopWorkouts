@@ -7,7 +7,22 @@ export interface FilterOn {
     off: () => void;
 }
 
-/** The picked muscles, each a filter that's on; `set` keeps those left as one's taken off. */
+/** The picked choices, each a filter that's on; `set` keeps those left as one's taken off. */
+export function choicesOn<T extends string>(
+    choices: readonly { value: T; label: string }[],
+    picked: readonly T[],
+    set: (left: T[]) => void
+): FilterOn[] {
+    return choices
+        .filter(({ value }) => picked.includes(value))
+        .map(({ value, label }) => ({
+            id: value,
+            label,
+            off: () => set(picked.filter((other) => other !== value)),
+        }));
+}
+
+/** The picked muscles, as `choicesOn()` has them, but in the order they were picked. */
 export function musclesOn(
     picked: readonly MuscleGroup[],
     set: (left: MuscleGroup[]) => void

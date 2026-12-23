@@ -49,3 +49,8 @@
     </button>
     <span class="workout-control__caption" aria-hidden="true">Skip</span>
 </div>
+<!-- Beside the ring on a computer, where there's room and a mouse; elsewhere it's behind Pause -->
+<button type="button" class="btn-pill workout-controls__end" (click)="ended.emit()">
+    <app-icon>stop</app-icon>
+    End workout
+</button>

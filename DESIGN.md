@@ -130,7 +130,7 @@ Dark is the default theme. Light is the same set of roles, each retuned for cont
 - A dark navy page with two soft glows, under see-through panels and cards.
 - The ring's phase colours carry meaning: work pink, rest blue and reps violet.
 - One raised cyan pill per screen for the main action.
-- Frosted, floating pill bars at the bottom (the tabs, the run bar and Undo).
+- Clear glass, floating pill bars at the bottom (the tabs, the run bar and Undo).
 - Pills and soft rounded cards; nothing sharp-cornered.
 - Spring motion that settles without a bounce (but for the stretch and squash of a switch, a picker or the tab bar), and a still version for reduced motion.
 
@@ -161,7 +161,8 @@ The palette is cool and night-time: navy and slate neutrals, sky and cyan for wh
 - **Night Page** (`--page-bg`, and `--page-paint`'s two glows and gradient): the page itself, painted on a layer fixed to the screen.
 - **Frost Text** (`--text`, `--text-strong`) and **Slate Muted** (`--text-muted`): body text, titles and hints.
 - **Glass surfaces** (`--panel`, `--card`, `--control`, `--control-hover` and `--raised`), from the page up: each is a touch more solid than the one under it. Dialogs use the near-solid `--raised`.
-- **Chrome** (`--chrome`, `--chrome-edge`, `--chrome-light`): the frosted bars, with a bright top edge where light catches them.
+- **Chrome** (`--chrome`): the frosted bar at the top of a page.
+- **Glass** (`--glass` and its `--glass-…` tokens): the bars floating over the bottom, clear, with a bright edge where light catches them. Words on it use `--glass-text` and `--glass-accent`, which hold 4.5:1 over anything.
 - **Slate Lines** (`--border-soft`, `--border`, `--border-strong`): dividers, control edges and pressed edges.
 
 ### Named Rules
@@ -218,7 +219,8 @@ Depth comes from layers of glass more than from shadows. Each surface (panel, ca
 
 - **Main button** (`inset 0 1px 0 var(--cta-edge), inset 0 -2px 0 var(--cta-shade), 0 2px 4px var(--cta-near), 0 8px 18px -6px var(--cta-far)`): a lit top edge and a shaded bottom make it raised, and a tight and a wide teal shadow set it on the page. It deepens on hover and flattens when pressed.
 - **Dialog** (`0 18px 40px var(--shadow)`): lifts a dialog off its blurred overlay.
-- **Frosted bars** (`backdrop-filter: blur(20px) saturate(180%)` on `--chrome`, with a `--chrome-light` top edge): the page scrolls under them.
+- **Glass bars** (the `glass` mixin, `src/styles/_glass.scss`: the tabs, the run bar and Undo): a light blur, so shapes and colours show through as the page scrolls under, dimmed in the dark theme to keep the words readable.
+- **Frosted top bar** (`backdrop-filter: blur(20px) saturate(180%)` on `--chrome`).
 
 ### Named Rules
 

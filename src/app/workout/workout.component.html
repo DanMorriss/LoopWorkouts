@@ -90,7 +90,8 @@
             </app-workout-ring>
 
             <!-- Paused: the ring greys out, and the way on (or out) sits in the middle of it.
-                 Ending only happens from here, two presses away, so it's never hit by mistake. -->
+                 On a phone ending only happens from here, two presses
+                 away, so it's never hit by mistake. -->
             @if (view.isPaused() && view.isComplete() === false) {
                 <div class="workout-paused">
                     <!-- Which step it's paused on, its name a button for its details: pausing to
@@ -166,6 +167,7 @@
                     (main)="pressMain()"
                     (skipped)="skip()"
                     (paused)="togglePause()"
+                    (ended)="end()"
                     (emptied)="focusControls()"
                 />
             }

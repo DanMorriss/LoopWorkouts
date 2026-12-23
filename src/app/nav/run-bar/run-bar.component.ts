@@ -41,7 +41,7 @@ const BUTTONS: Record<ButtonMode, { label: string; icon: string }> = {
  * Swiping the bar right ends the workout, as End workout does: "End workout" shows behind it
  * as it follows the finger, and let go past halfway (or flicked) it slides off and the
  * workout's summary opens, where Back to workout takes it up again. Touch and pen only, as
- * with swiping back; with a mouse, End workout is on the paused workout page.
+ * with swiping back; with a mouse, there's a stop button on the bar for it.
  */
 @Component({
     selector: 'app-run-bar',
@@ -236,10 +236,15 @@ export class RunBarComponent {
         if (press !== this.swipe.presses) {
             return;
         }
-        this.run.end();
-        // Off to its summary; the bar is put back once it's gone with the page
-        await this.router.navigateByUrl('/workout');
+        await this.end();
+        // Put back once it's gone with the page
         this.moveTo(0);
+    }
+
+    /** End workout: ended as on the workout page, and off to its summary there. */
+    protected async end() {
+        this.run.end();
+        await this.router.navigateByUrl('/workout');
     }
 
     /** Over far enough that letting go there would end the workout: past halfway. */

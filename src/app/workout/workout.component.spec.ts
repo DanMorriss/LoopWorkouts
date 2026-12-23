@@ -658,10 +658,15 @@ describe('WorkoutComponent', () => {
             fixture.detectChanges();
         }
 
-        it('offers just Pause and Skip while running, so the workout is never ended by mistake', () => {
+        it('offers Pause and Skip while running, and End workout for a computer', () => {
             start(makeWorkout());
 
-            expect(buttons().map(name)).toEqual(['Pause', 'Skip step']);
+            // End workout is hidden by CSS on a phone, where it's behind Pause (REG-RUN-24)
+            expect(buttons().map(name)).toEqual(['Pause', 'Skip step', 'End workout']);
+
+            press('End workout');
+
+            expect(TestBed.inject(ActiveRunService).summaryOpen()).toBe(true);
             fixture.destroy();
         });
 

@@ -1,8 +1,9 @@
 @use 'type' as *;
 @use 'interaction' as *;
+@use 'glass' as *;
 
-// A capsule floating over the bottom of the page, in the frosted material the page scrolls
-// under (--chrome): one shape on a phone and on a wide screen, as iOS's tab bar now is
+// A capsule floating over the bottom of the page, in the glass the page scrolls
+// under: one shape on a phone and on a wide screen, as iOS's tab bar now is
 :host {
     display: block;
     width: min(100%, 26rem);
@@ -19,13 +20,9 @@
     box-sizing: border-box;
     height: var(--tab-bar-height);
     padding: var(--gap);
-    border: 1px solid var(--chrome-edge);
     border-radius: 999px;
-    background: var(--chrome);
-    backdrop-filter: blur(20px) saturate(180%);
-    box-shadow:
-        inset 0 1px 0 var(--chrome-light),
-        0 10px 30px var(--shadow);
+
+    @include glass;
 }
 
 // Skip to tabs's target (#tabs), for axe and without script; it moves focus on to a tab
@@ -43,8 +40,8 @@
     width: calc((100% - 2 * var(--gap)) / var(--count));
     border: 1px solid var(--glow);
     border-radius: 999px;
-    // The lighter tint, so the label keeps 4.5:1 in the light theme
-    background: var(--accent-soft);
+    // The lighter tint, on a backing of its own, so the label keeps 4.5:1 over anything
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--glass-chosen);
     translate: calc(var(--slide-at) * 100%);
     pointer-events: none;
 }
@@ -124,19 +121,5 @@
 @media (prefers-reduced-motion: reduce) {
     .tab-bar__tab {
         transition: none;
-    }
-}
-
-// Solid, where the system asks for less see-through
-@media (prefers-reduced-transparency: reduce) {
-    .tab-bar {
-        background: var(--raised);
-        backdrop-filter: none;
-    }
-}
-
-@media (prefers-contrast: more) {
-    .tab-bar {
-        border-color: var(--border-strong);
     }
 }

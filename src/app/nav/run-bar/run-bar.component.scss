@@ -1,7 +1,8 @@
 @use 'type' as *;
 @use 'interaction' as *;
+@use 'glass' as *;
 
-// The same frosted capsule as the tab bar, just above it
+// The same glass capsule as the tab bar, just above it
 :host {
     position: relative;
     display: block;
@@ -58,19 +59,15 @@
     box-sizing: border-box;
     height: var(--run-bar-height);
     padding: 0 0.3rem 0 0.4rem;
-    border: 1px solid var(--chrome-edge);
     border-radius: 999px;
-    background: var(--chrome);
-    backdrop-filter: blur(20px) saturate(180%);
-    box-shadow:
-        inset 0 1px 0 var(--chrome-light),
-        0 10px 30px var(--shadow);
     animation: run-bar-in var(--spring-duration) var(--ease-spring);
     // Up and down are the page's; right is the bar's, to end the workout
     touch-action: pan-y;
     // Over End workout behind, which only shows where the bar has moved off it
     position: relative;
     -webkit-touch-callout: none;
+
+    @include glass;
 
     &[data-phase='rest'] {
         --dot: var(--rest);
@@ -189,6 +186,16 @@
     flex-shrink: 0;
 }
 
+// End workout, for a mouse or trackpad: a finger swipes the bar instead
+.run-bar__stop {
+    display: none;
+    flex-shrink: 0;
+
+    @media (hover: hover) and (pointer: fine) {
+        display: inline-flex;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .run-bar {
         animation: none;
@@ -196,18 +203,5 @@
 
     .run-bar__open {
         transition: none;
-    }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-    .run-bar {
-        background: var(--raised);
-        backdrop-filter: none;
-    }
-}
-
-@media (prefers-contrast: more) {
-    .run-bar {
-        border-color: var(--border-strong);
     }
 }

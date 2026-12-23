@@ -45,10 +45,37 @@ function flatten(layers: string[]): string {
     return `rgb(${r}, ${g}, ${b})`;
 }
 
+/** The bars' glass over something as bright, or dark, as the app puts under it. */
+function throughGlass(behind: string, over: string[]): string {
+    const context = document.createElement('canvas').getContext('2d')!;
+    // The blur aside, as this is all one colour
+    context.filter = token('--glass-filter').replace(/blur\([^)]*\)/, '');
+    context.fillStyle = token(behind);
+    context.fillRect(0, 0, 1, 1);
+    context.filter = 'none';
+    for (const layer of ['--glass', ...over]) {
+        context.fillStyle = token(layer);
+        context.fillRect(0, 0, 1, 1);
+    }
+    const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+    return `rgb(${r}, ${g}, ${b})`;
+}
+
 for (const theme of ['dark', 'light'] as const) {
     describe(`colour tokens, ${theme} theme`, () => {
         beforeEach(() => (document.documentElement.dataset['theme'] = theme));
         afterEach(() => delete document.documentElement.dataset['theme']);
+
+        for (const behind of ['--page-bg', '--glow', '--work', '--rest', '--reps']) {
+            it(`the bars' words are readable on their glass over ${behind} (at least 4.5:1)`, () => {
+                const glass = throughGlass(behind, []);
+                const chosen = throughGlass(behind, ['--glass-chosen', '--accent-soft']);
+                for (const words of ['--glass-text', '--glass-accent', '--text', '--text-strong']) {
+                    expect(contrastRatio(token(words), glass)).toBeGreaterThanOrEqual(4.5);
+                }
+                expect(contrastRatio(token('--glass-accent'), chosen)).toBeGreaterThanOrEqual(4.5);
+            });
+        }
 
         for (const [backdrop, layers] of Object.entries(BACKDROPS)) {
             for (const text of TEXT) {

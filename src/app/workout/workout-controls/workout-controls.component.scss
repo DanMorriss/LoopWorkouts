@@ -118,3 +118,16 @@
         display: inline-block;
     }
 }
+
+// End workout without pausing first: only with a mouse, and in the wide layout, where there's
+// room for it well clear of the others
+.workout-controls__end {
+    display: none;
+
+    @media (min-width: 900px) and (orientation: landscape) and (hover: hover) and (pointer: fine) {
+        display: inline-flex;
+        grid-column: 1 / -1;
+        justify-self: center;
+        margin-top: 1.5rem;
+    }
+}

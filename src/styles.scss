@@ -38,11 +38,19 @@
     --raised: #0f172a;
     --overlay: rgba(2, 6, 23, 0.65);
     --shadow: rgba(2, 6, 23, 0.45);
-    // The bars floating over the page (the tab bar, the workout's bar): a frosted material
-    // the page scrolls under, with a bright top edge where light catches it
+    // The bar at the top of a page: a frosted material the page scrolls under
     --chrome: rgba(15, 23, 42, 0.78);
-    --chrome-edge: rgba(148, 163, 184, 0.3);
-    --chrome-light: rgba(255, 255, 255, 0.08);
+    // The bars floating over the bottom of the page: clear glass (_glass.scss). What's behind
+    // is dimmed, so light words on it stay readable over something bright.
+    --glass: rgba(51, 65, 85, 0.42);
+    --glass-filter: blur(5px) saturate(180%) brightness(0.45);
+    // Quiet words on it, and the accent's: as the page's here, and stronger in the light theme
+    --glass-text: #bfccdd;
+    --glass-accent: #a5f3fc;
+    --glass-edge: rgba(203, 213, 225, 0.28);
+    --glass-light: rgba(255, 255, 255, 0.32);
+    --glass-sheen: rgba(255, 255, 255, 0.07);
+    --glass-chosen: rgba(15, 23, 42, 0.55);
 
     // Lines
     --border: rgba(148, 163, 184, 0.45);
@@ -140,8 +148,15 @@
     --overlay: rgba(15, 23, 42, 0.35);
     --shadow: rgba(15, 23, 42, 0.12);
     --chrome: rgba(255, 255, 255, 0.78);
-    --chrome-edge: rgba(71, 85, 105, 0.25);
-    --chrome-light: rgba(255, 255, 255, 0.9);
+    // Brightened behind, for dark words
+    --glass: rgba(255, 255, 255, 0.45);
+    --glass-filter: blur(5px) saturate(180%) brightness(1.05);
+    --glass-text: #1e293b;
+    --glass-accent: #083344;
+    --glass-edge: rgba(71, 85, 105, 0.32);
+    --glass-light: #ffffff;
+    --glass-sheen: rgba(255, 255, 255, 0.25);
+    --glass-chosen: rgba(255, 255, 255, 0.7);
 
     --border: rgba(71, 85, 105, 0.55);
     --border-strong: rgba(51, 65, 85, 0.75);

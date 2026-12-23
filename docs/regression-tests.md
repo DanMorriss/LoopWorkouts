@@ -800,6 +800,14 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     3. The saved step has no weight.
 - **In the pack, a ready-made workout too:** start Gym legs, set Back squat's weight to 40 kg, and reload: it's still 40, kept in `ready-made-changes` (a Known issue until 2026-11-10, found already fixed).
 
+### REG-RUN-24 · A weight to start at
+
+- **Stories:** PRG-18 · **Priority:** P2
+- **Preconditions:** `guest()`, nothing done.
+- **Steps:** Start Gym legs.
+- **Expected:** Back squat is at 20 kg, not "+", and `ready-made-changes` has nothing: starting it didn't change it.
+- **Left to Vitest:** last time's weight, kettlebell workouts, lb, swaps and edits (`starting-weights.spec.ts`, `workout.component.spec.ts`).
+
 ### REG-RUN-09 · The summary: correct a set, note, next time
 
 - **Stories:** RUN-7, HIS-3, PRG-10 · **Priority:** P2 · **[Clock]**

@@ -11,6 +11,8 @@ import {
 import { Exercise } from '../../models/exercise';
 import { HistoryEntry, historyId, isTimedSet, RepSet } from '../../models/history';
 import { kettlebellSteps, withKettlebellWeight, withMyKettlebell } from '../../models/kettlebell';
+import { lastRepSets } from '../../models/last-sets';
+import { startingWeight, withStartingWeights } from '../../models/starting-weights';
 import { canTakeEdit, editSwaps } from '../../models/run-edit';
 import {
     laterAt,
@@ -531,6 +533,11 @@ export class ActiveRunService {
         this._steppedUp.set(new Set());
         this._keptSwaps.set(new Set());
         this.useMyKettlebell();
+        const started = this.workout();
+        if (started) {
+            // In this run only, so starting a workout doesn't change the saved one
+            this.store.takeActiveEdit(this.withWeights(started), []);
+        }
         this.sync();
     }
 
@@ -550,6 +557,19 @@ export class ActiveRunService {
         for (const [index, step] of withMyKettlebell(steps, kettlebell, kg)) {
             this.store.updateActiveStep(index, step);
         }
+    }
+
+    /**
+     * `workout` with a weight on each step that has none but whose exercise takes one: last
+     * time's, or a light one to start at (PRG-18), rather than asking for it mid-workout.
+     */
+    private withWeights(workout: Workout): Workout {
+        return withStartingWeights(workout, {
+            unit: this.settings.weightUnit(),
+            equipmentOf: (id) => this.exercises.byId(id),
+            lastSets: (id) => lastRepSets(this.history.entries(), id, this.runId()),
+            myKettlebell: this.settings.kettlebellWeight(),
+        });
     }
 
     /** Whether hold() paused the run, so release() resumes it; one already paused stays so. */
@@ -816,10 +836,10 @@ export class ActiveRunService {
 
     /**
      * Swaps the step in progress for `exercise` (RUN-11), for the rest of this run: the same
-     * reps or time, sets and sides, at the weight in `lastSets`, its sets last time. Sets
-     * already done stay as they were. With `next`, it's the step after this one instead, e.g.
-     * during the rest before it; with `then`, a pair's second exercise (BLD-19). Returns the
-     * swap, or null if the step isn't an exercise.
+     * reps or time, sets and sides, at the weight in `lastSets`, its sets last time, or its
+     * starting weight (PRG-18). Sets already done stay as they were. With `next`, it's the step
+     * after this one instead, e.g. during the rest before it; with `then`, a pair's second
+     * exercise (BLD-19). Returns the swap, or null if the step isn't an exercise.
      */
     swapExercise(
         exercise: Exercise,
@@ -845,10 +865,33 @@ export class ActiveRunService {
             step: place.step,
             from: runPosition(state.round, state.stepIndex, runPlan(workout).steps.length),
             original: current,
-            swapped: swappedStep(current, exercise, lastSets, then),
+            swapped: swappedStep(
+                current,
+                exercise,
+                lastSets,
+                then,
+                this.swapWeight(workout, place.step, exercise)
+            ),
         };
         this.store.swapActiveStep(swap);
         return swap;
+    }
+
+    /**
+     * The weight for `exercise`, swapped to and never done (PRG-18): the kettlebell in your hand
+     * where step `index` is still a kettlebell workout's (PRG-14), or its starting weight.
+     */
+    private swapWeight(workout: Workout, index: number, exercise: Exercise): number | undefined {
+        const steps = allSteps(workout);
+        const { kind, ...step } = steps[index];
+        const swapped = steps.map((other, i) =>
+            i === index ? { kind, exerciseId: exercise.id } : other
+        );
+        const inHand =
+            'weight' in step && kettlebellSteps(swapped, (id) => this.exercises.byId(id)).has(index)
+                ? step.weight
+                : undefined;
+        return inHand ?? startingWeight(exercise.id, this.settings.weightUnit());
     }
 
     /** Takes back the latest swap, e.g. with Undo. */
@@ -888,7 +931,8 @@ export class ActiveRunService {
             return false;
         }
         const from = runPosition(state.round, state.stepIndex, runPlan(running).steps.length);
-        this.store.takeActiveEdit(edited, editSwaps(workout, edited, from));
+        const taken = this.withWeights(edited);
+        this.store.takeActiveEdit(taken, editSwaps(workout, taken, from));
         return true;
     }
 

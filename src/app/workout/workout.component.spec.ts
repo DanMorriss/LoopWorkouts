@@ -5752,6 +5752,53 @@ describe('WorkoutComponent', () => {
         });
     });
 
+    describe('a weight to start at (PRG-18)', () => {
+        const run = () => TestBed.inject(ActiveRunService);
+        const shown = () => (run().state()?.step as RepStep).weight;
+        const curl = { name: 'Dumbbell curl', exerciseId: 'builtin:dumbbell-curl' };
+        const squat = { name: 'Back squat', exerciseId: 'builtin:back-squat' };
+
+        beforeEach(async () => {
+            localStorage.clear();
+            await TestBed.inject(ExerciseStore).load();
+        });
+        afterEach(() => localStorage.clear());
+
+        it('is on the run, and saved only once changed', () => {
+            const saved = store.addWorkout({
+                title: 'Arms',
+                repeats: 1,
+                blocks: asOneGroup([{ kind: 'reps', reps: 10, ...curl }]),
+            });
+            const savedStep = () => allSteps(store.findWorkoutById(saved.id)!)[0];
+            run().start(saved);
+
+            expect(shown()).toBe(8);
+            expect(savedStep()).not.toHaveProperty('weight');
+
+            run().changeReps({ weight: 10 });
+            expect(shown()).toBe(10);
+            expect(savedStep()).toMatchObject({ weight: 10 });
+        });
+
+        it('is on an exercise swapped to, or put in by an edit', () => {
+            const workout = makeWorkout({ steps: [{ kind: 'reps', reps: 10, ...curl }] });
+            run().start(workout);
+            run().swapExercise(TestBed.inject(ExerciseStore).byId(squat.exerciseId)!, []);
+            expect(shown()).toBe(20);
+            run().undoSwap();
+            expect(shown()).toBe(8);
+
+            expect(
+                run().takeEdit({
+                    ...workout,
+                    blocks: asOneGroup([{ kind: 'reps', reps: 10, ...squat }]),
+                })
+            ).toBe(true);
+            expect(shown()).toBe(20);
+        });
+    });
+
     describe('a kettlebell workout (PRG-14)', () => {
         const swing = { name: 'Kettlebell swing', exerciseId: 'builtin:kettlebell-swing' };
         const goblet = { name: 'Goblet squat', exerciseId: 'builtin:goblet-squat' };
@@ -5874,6 +5921,15 @@ describe('WorkoutComponent', () => {
             const two = workout([16, 12]);
             run().start(two);
             expect(weightsOf(two.id)).toEqual([16, 12]);
+        });
+
+        it('swaps to an exercise never done at the kettlebell in your hand (PRG-18)', () => {
+            startSaved(15, 16);
+            const halo = TestBed.inject(ExerciseStore).byId('builtin:kettlebell-halo')!;
+            run().swapExercise(halo, []);
+
+            expect(run().state()?.step).toMatchObject({ name: 'Kettlebell halo', weight: 16 });
+            fixture.destroy();
         });
 
         it('suggests a rep more next time, not a heavier weight', () => {

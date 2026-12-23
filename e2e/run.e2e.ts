@@ -533,7 +533,7 @@ test.describe('sets and sections', () => {
 
         await run.pressDone();
         await expect(run.main.getByText(/set 1 of 3/i).first()).toBeVisible();
-        await expect(run.next).toHaveText('Up next: Leg press, Set 2 of 3 · 10 reps');
+        await expect(run.next).toHaveText('Up next: Leg press, Set 2 of 3 · 10 reps @ 40 kg');
 
         await run.wait(60_500);
         await run.pressDone();
@@ -569,6 +569,22 @@ test.describe('a ready-made workout, reloaded', () => {
             await app.reload();
             await expect(run.face.getByText('Back squat', { exact: true })).toBeVisible();
             await expect(run.wheel('Weight, kg')).toHaveAttribute('aria-valuenow', '40');
+        }
+    );
+});
+
+test.describe('a weight to start at', () => {
+    test(
+        "REG-RUN-24 a weighted exercise starts at a light weight, or last time's",
+        { tag: '@p2' },
+        async ({ app, page }) => {
+            const run = new WorkoutPage(page);
+            await app.goto('/library/builtin:gym-legs');
+            await page.getByRole('button', { name: 'Start Gym legs' }).click();
+            await expect(run.face.getByText('Back squat', { exact: true })).toBeVisible();
+            await expect(run.wheel('Weight, kg')).toHaveAttribute('aria-valuenow', '20');
+            // Starting it doesn't make it a changed workout
+            expect(await app.stored('ready-made-changes')).toBeFalsy();
         }
     );
 });
@@ -1237,7 +1253,8 @@ test.describe('on an iPhone 13', () => {
                     page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
                 // Its title, in the bar of how much is done, with the times under it (RUN-17)
                 await expect(run.title).toHaveText('Squats');
-                await expect(run.progress).toHaveAttribute('aria-valuenow', '0');
+                // Just started: a few seconds can pass as the page loads
+                await expect(run.progress).toHaveAttribute('aria-valuenow', /^\d$/);
                 await expect(run.header).toContainText(/about \d+ min left/);
                 expect(await over()).toBe(0);
                 await run.pressDone();

@@ -146,7 +146,7 @@
 ### Weights (BLD-7)
 
 - A rep step has a **Weight** wheel beside its Reps wheel, labelled with the unit chosen in You → Weights: "Weight (kg)" or "Weight (lb)".
-- It starts at **–** (none, read out as "none"), for bodyweight moves, which then show just "20 reps".
+- It starts at **–** (none, read out as "none"), for bodyweight moves, which then show just "20 reps". An exercise that's lifted, left at –, starts at last time's weight or a light one when it's run (PRG-18, in [progress](progress.md)).
 - It goes up in steps of **0.5**: to 300 kg, or 660 lb. Typing a number works, with a decimal point (or comma) for halves, e.g. "62.5".
 - A collapsed rep step shows the weight with the reps: "10 reps @ 60 kg". A step with only a weight still asks before it's deleted.
 - Weights are **saved in kg** whatever unit is shown (see [data](data.md)), and shown to the nearest 0.5 in the chosen unit. Editing a workout without moving a weight's wheel keeps the weight exactly as saved, so rounding for display never changes it.

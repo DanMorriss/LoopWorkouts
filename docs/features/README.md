@@ -127,6 +127,7 @@ Status: ✅ done, ◐ partly, — not started. The native apps run the same code
 | PRG-15 | A shorter rest next time for a kettlebell ladder done in full                | ✅  | [progress](progress.md)                       |
 | PRG-16 | Stretches for the muscles a workout worked, suggested on its summary         | ✅  | [progress](progress.md)                       |
 | PRG-17 | See what I did last time on what's planned today, and new bests once done    | ✅  | [progress](progress.md)                       |
+| PRG-18 | Start each exercise at a light weight, or last time's, not at none           | ✅  | [progress](progress.md)                       |
 | SYN-1  | Export all my data to a file                                                 | ✅  | [backup-and-sync](backup-and-sync.md)         |
 | SYN-2  | Import a backup without losing what's there                                  | ✅  | [backup-and-sync](backup-and-sync.md)         |
 | SYN-3  | Sign in and have the same data on every device                               | ✅  | [backup-and-sync](backup-and-sync.md)         |

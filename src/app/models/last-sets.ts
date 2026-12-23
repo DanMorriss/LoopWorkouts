@@ -1,4 +1,4 @@
-import { HistoryEntry, isTimedSet, perExercise, RepSet } from '../models/history';
+import { HistoryEntry, isTimedSet, perExercise, RepSet } from './history';
 
 /**
  * The rep sets of an exercise from the most recent workout in `entries` (newest first) with

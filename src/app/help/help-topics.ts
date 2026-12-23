@@ -245,6 +245,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 question: 'Can I change the weight or reps mid-workout?',
                 answer: [
                     'Yes: tap the reps or the weight on the face and turn the wheel. It changes this set, the rest of the workout and the saved workout, so next time starts from there.',
+                    "An exercise you haven't done before starts at a light weight, to turn up if it's easy.",
                 ],
             },
             {

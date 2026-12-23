@@ -78,7 +78,8 @@ export function stepAsRunAt(
 /**
  * `step` done as `exercise` instead: its name and link, the same reps or time, sets and sides,
  * and the weight from `lastSets`, the exercise's sets last time (each set's own where the
- * step's sets vary), or none, as the old exercise's weight means nothing for it.
+ * step's sets vary), or else `startingWeight` (PRG-18) or none, as the old exercise's weight
+ * means nothing for it.
  *
  * A pair (BLD-19) swaps just one of its two, `then` for its second, and keeps its weight, as
  * it's the other one's too.
@@ -87,7 +88,8 @@ export function swappedStep(
     step: Step,
     exercise: Exercise,
     lastSets: readonly RepSet[],
-    then = false
+    then = false,
+    startingWeight?: number
 ): Step {
     const swapped = { name: exercise.name, exerciseId: exercise.id };
     if (step.kind === 'reps' && step.then) {
@@ -97,7 +99,7 @@ export function swappedStep(
     if (named.kind !== 'reps') {
         return named;
     }
-    const weightOf = (set: number) => lastWeight(lastSets, set);
+    const weightOf = (set: number) => lastWeight(lastSets, set) ?? startingWeight;
     const withWeight = <A extends RepSetAmount>(amount: A, weight: number | undefined): A => {
         const { weight: _old, ...rest } = amount;
         return (weight === undefined ? rest : { ...rest, weight }) as A;

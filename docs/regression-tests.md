@@ -133,7 +133,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 - **Preconditions:** `guest()`, a workout "Circuit" of Squats (timed 0:30, `builtin:bodyweight-squat`), rest 0:10, 2 rounds.
 - **Steps:**
     1. On Workouts, press **Start Circuit**. Press **⌄** (named "Back to Workouts").
-    2. Press the bar's **Pause**; then the bar's **Resume**.
+    2. Press the bar's **Pause**; then the bar's **Resume**. The same from its **⋯**.
     3. Go to Progress. `runFor` 80 s.
     4. Press the bar.
     5. Separately: open `/workout` with nothing running, and `/timer`.
@@ -737,14 +737,14 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     3. Press **Back to workout**.
     4. Pause → End workout → **Done**.
     5. Start Rounds, `runFor` into round 2; ⌄ back; start Other from its card.
-    6. On a laptop: start, press **End workout** without pausing, then **Back to workout**; ⌄, and the bar's stop button.
+    6. On a laptop: start, press **End workout** without pausing, then **Back to workout**; ⌄, and End workout in the bar's **⋯**. On a phone, just the last.
 - **Expected:**
     1. The summary says "Nothing to log: no step was done before it ended.", with no note box; Done opens Progress with nothing logged.
     2. "Workout ended", "Ended in round 2 of 3" with Time less pauses.
     3. The run is paused where it was ended, focus on Resume.
     4. Progress has one entry (not two), "ended in round 2 of 3", highlighted.
     5. Rounds is logged as stopped and Other is running.
-    6. The summary opens each time, and Back carries on. On a phone neither button shows.
+    6. The summary opens each time, and Back carries on. On a phone the workout page has no End workout till it's paused.
 
 ### REG-RUN-05 · Skip a step
 

@@ -348,6 +348,22 @@ test.describe('the run bar', () => {
             await app.runBar.getByRole('button', { name: 'Resume' }).click();
             await expect(app.runBar.getByRole('button', { name: 'Pause' })).toBeVisible();
 
+            // The same from its ⋯, which has what can be done now
+            const options = app.runBar.getByRole('button', { name: 'Workout options' });
+            const menu = app.runBar.getByRole('group', { name: 'Workout options' });
+            await options.click();
+            await expect(menu.getByRole('button')).toHaveText([
+                /Pause/,
+                /Skip step/,
+                /End workout/,
+            ]);
+            await menu.getByRole('button', { name: 'Pause' }).click();
+            await expect(options).toBeFocused();
+            await options.click();
+            await expect(menu.getByRole('button')).toHaveText([/Resume/, /End workout/]);
+            await menu.getByRole('button', { name: 'Resume' }).click();
+            await expect(menu).toBeHidden();
+
             // It finishes, and is logged, while another page is open
             await app.tab('Progress').click();
             await page.clock.runFor(80_000);

@@ -12,7 +12,7 @@
 ### Controls
 
 - Like a media player: a big **Pause** button under the ring, with **Skip** to its right (RUN-12), and nothing else while it runs. On a rep step the big button is **✓ Done**, with a smaller Pause on its left (see [run-a-workout](run-a-workout.md)).
-- On a phone there's **no Stop while running** on the workout page: a workout is only ended from the paused screen, two presses away, so it's never ended by mistake. With a mouse or trackpad (since 2026-12-23), **End workout** is under the controls in the page's wide layout, and on the run bar as a stop button. The other way is swiping the run bar right on another page (see [home-and-navigation](home-and-navigation.md)), a deliberate gesture past halfway with a red End workout and a tick of vibration; the summary's **Back to workout** takes the run up again, so it's undone in one press.
+- On a phone there's **no Stop while running** on the workout page: a workout is only ended from the paused screen, two presses away, so it's never ended by mistake. With a mouse or trackpad (since 2026-12-23), **End workout** is under the controls in the page's wide layout. On other pages it's in the run bar's **⋯** menu, on a phone too, or swipe the bar right (see [home-and-navigation](home-and-navigation.md)), a deliberate gesture past halfway with a red End workout and a tick of vibration; the summary's **Back to workout** takes the run up again, so it's undone in one press.
 - On a keyboard, **Space** pauses and resumes, or presses Done on a rep step. It's ignored when held down (no flicker), with Shift, Ctrl, Alt or Cmd, once finished, and when a button or text box has focus (Space already does something there), except an exercise's name or the Up next card, which open its details: focus comes back to one as they close, so Space there carries on as anywhere else (since 2026-12-13; Enter or a tap still opens them). **Escape** resumes too, except when it's closing a dialog over the workout (e.g. the exercise's details opened while paused), which it only closes.
 
 ### Pause
@@ -27,7 +27,7 @@
 
 ### End workout (Stop)
 
-- End workout, on the paused screen (or, with a mouse, under the controls or on the run bar), logs the workout as it stands, silences any alarm still sounding, and opens the **summary** (see [run-a-workout](run-a-workout.md)). The run is kept, paused, behind it: **Back to workout** (or Escape) closes the summary and the run carries on from where it was, while **Done** ends it for good and opens it in the history. If the run is taken up again, its history entry is updated when it later stops or finishes.
+- End workout, on the paused screen (or, with a mouse, under the controls, or in the run bar's ⋯), logs the workout as it stands, silences any alarm still sounding, and opens the **summary** (see [run-a-workout](run-a-workout.md)). The run is kept, paused, behind it: **Back to workout** (or Escape) closes the summary and the run carries on from where it was, while **Done** ends it for good and opens it in the history. If the run is taken up again, its history entry is updated when it later stops or finishes.
 - The workout is logged as **stopped**, with the full rounds done and the time spent so far, if **at least one step was done**. Stopping before the first step ends leaves no trace, so a workout started by mistake doesn't clutter the history.
 - Starting another workout while one is going ends the first, logged as stopped by the same rule.
 
@@ -49,7 +49,7 @@
 - Given a run going, when I press Pause, then Resume glides from Pause's place up into the ring; when I press Resume before it gets there, then Pause glides back from where Resume was.
 - Given a run on its first step, when I end it, then nothing is logged, and the summary says "Nothing to log".
 - Given a run, on another page, when I swipe its bar right past halfway, then it ends as End workout does, and its summary opens (see [home-and-navigation](home-and-navigation.md)).
-- Given a run on a laptop, then End workout is under Pause and Skip, and on the run bar on other pages; either opens the summary, where Back to workout takes the run up again.
+- Given a run on a laptop, then End workout is under Pause and Skip, and in the run bar's ⋯ on other pages; either opens the summary, where Back to workout takes the run up again.
 - Given a run in round 2 of 3, when I end it, then it's logged as stopped, "1 of 3 rounds", with the time spent less pauses.
 - Given a run going, when I open Progress, then the alarms carry on, and it's logged when it finishes even though I'm not on the workout page.
 - Given a run going, when I start another workout, then the first is logged as stopped.

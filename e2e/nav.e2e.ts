@@ -1,5 +1,6 @@
 import { expect, rest, seed, test, timed, workout } from './fixtures';
 import { HistoryPage } from './history-page';
+import { openFilters } from './library-page';
 import { WorkoutPage } from './workout-page';
 
 // Onboarding and getting about the app (home-and-navigation.md): REG-NAV in
@@ -154,8 +155,11 @@ test.describe('a device new to the app', () => {
             await expect(profile.getByRole('radio', { name: 'Kilograms (kg)' })).toBeChecked();
 
             await app.tab('Exercises').click();
-            await expect(page.getByRole('switch', { name: 'Only what I have' })).toBeChecked();
-            await expect(page.getByRole('button', { name: 'My equipment: 1 piece' })).toBeVisible();
+            const filters = await openFilters(page);
+            await expect(filters.getByRole('switch', { name: 'Only what I have' })).toBeChecked();
+            await expect(
+                filters.getByRole('button', { name: 'My equipment: 1 piece' })
+            ).toBeVisible();
         }
     );
 

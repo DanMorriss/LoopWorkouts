@@ -1,5 +1,6 @@
 import { expect, reps, run, seed, test, timed, workout, type Workout } from './fixtures';
 import { CreatePage } from './create-page';
+import { openFilters } from './library-page';
 import { WorkoutPage } from './workout-page';
 
 // Exercises (exercises.md): REG-EXR in docs/regression-tests.md.
@@ -49,9 +50,10 @@ test.describe('the list', () => {
 
             // Quads from the chips, Glutes from the body map
             await search.fill('');
-            const chips = page.getByRole('group', { name: 'Main muscle' });
+            let filters = await openFilters(page);
+            const chips = filters.getByRole('group', { name: 'Main muscle' });
             await chips.getByRole('button', { name: 'Quads' }).click();
-            await page.getByRole('button', { name: 'Pick on the body map' }).click();
+            await filters.getByRole('button', { name: 'Pick on the body map' }).click();
             // By its keys: a muscle's shape doesn't cover the middle of its box, so a click there
             // lands on the drawing around it
             await page
@@ -70,6 +72,9 @@ test.describe('the list', () => {
             );
             const filtered = Number((await count.textContent())!.match(/\d+/)![0]);
             expect(filtered).toBeLessThan(all);
+            await filters.getByRole('button', { name: `Show ${filtered} exercises` }).click();
+            await expect(filters).toBeHidden();
+            await expect(page.getByRole('button', { name: 'Filters 2 on' })).toBeFocused();
 
             // An exercise and back keeps the muscles; so do the browser's Back and Forward
             await cards.first().click();
@@ -81,30 +86,34 @@ test.describe('the list', () => {
             await expect(page).toHaveURL('/exercises?muscles=quads,glutes');
             await expect(count).toContainText(`${filtered} exercises`);
 
-            await page.getByRole('button', { name: 'All muscles' }).click();
-            await page.getByRole('switch', { name: 'Only what I have' }).click();
+            filters = await openFilters(page);
+            await filters.getByRole('button', { name: 'All muscles' }).click();
+            await filters.getByRole('switch', { name: 'Only what I have' }).click();
             await expect(cards.and(page.getByRole('link', { name: /^Back squat / }))).toHaveCount(
                 0
             );
             await expect(cards.and(page.getByRole('link', { name: /^Push-up / }))).toHaveCount(1);
 
-            await page.getByRole('button', { name: 'My equipment: none picked' }).click();
-            await page.getByRole('button', { name: 'Barbell', exact: true }).click();
-            await page.getByRole('button', { name: 'Rack', exact: true }).click();
-            await page.keyboard.press('Escape');
+            await filters.getByRole('button', { name: 'My equipment: none picked' }).click();
+            await filters.getByRole('button', { name: 'Barbell', exact: true }).click();
+            await filters.getByRole('button', { name: 'Rack', exact: true }).click();
             await expect(
-                page.getByRole('button', { name: 'My equipment: 2 pieces' })
+                filters.getByRole('button', { name: 'My equipment: 2 pieces' })
             ).toBeVisible();
+            await page.keyboard.press('Escape');
+            await expect(filters).toBeHidden();
             await expect(cards.and(page.getByRole('link', { name: /^Back squat / }))).toHaveCount(
                 1
             );
 
             await search.fill('zzzz');
             await expect(page.getByText('No exercises match.')).toBeVisible();
-            await page.getByRole('button', { name: 'Clear search and filters' }).click();
+            await page.getByRole('button', { name: 'Clear all' }).click();
             await expect(search).toHaveValue('');
 
             await app.goto('/exercises?muscles=quads,notamuscle');
+            await expect(page.getByRole('button', { name: /^Remove filter: / })).toHaveCount(1);
+            await openFilters(page);
             await expect(chips.getByRole('button', { name: 'Quads' })).toHaveAttribute(
                 'aria-pressed',
                 'true'

@@ -1,0 +1,42 @@
+@use 'interaction' as *;
+@use 'type' as *;
+
+.filter-sheet__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    min-height: 44px;
+    margin-bottom: 0.5rem;
+}
+
+.filter-sheet__title {
+    @include dialog-title;
+    margin: 0;
+}
+
+.filter-sheet__clear {
+    @include link-button;
+}
+
+.filter-sheet__heading {
+    margin: 1rem 0 0.25rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+.filter-sheet__kit {
+    margin-top: 0.75rem;
+}
+
+// In the button's place, as tall, so the sheet doesn't jump as the last one goes
+.filter-sheet__none {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    margin: 0;
+    color: var(--text);
+    text-align: center;
+}

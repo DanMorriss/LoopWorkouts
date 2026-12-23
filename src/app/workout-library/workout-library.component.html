@@ -19,7 +19,21 @@
         <p class="library__intro">Start any of these, or make your own with New.</p>
     }
 
-    <app-library-filters class="library__filters" (click)="$event.stopPropagation()" />
+    <div class="library__filters" (click)="$event.stopPropagation()">
+        <app-filter-bar
+            idPrefix="library"
+            placeholder="Name or exercise"
+            [on]="filters.on()"
+            [(query)]="filters.query"
+            [(open)]="filtersOpen"
+        />
+        @if (filtersOpen()) {
+            <app-library-filters-sheet
+                animate.leave="dialog-leave"
+                (closed)="filterBar().close()"
+            />
+        }
+    </div>
     @if (filters.shownCount(); as count) {
         <div class="library__count">
             <p role="status">{{ count }}</p>

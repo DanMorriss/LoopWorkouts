@@ -699,8 +699,10 @@ for (const theme of ['dark', 'light'] as const) {
                 exercises.addOwn('Sled push', 'reps');
                 exercises.setHidden('builtin:plank', true);
                 await open('/exercises');
-                click('.kit__edit');
                 click('.exercises__hidden-toggle');
+                click('#exercise-filters-open');
+                await settle();
+                click('.kit__edit');
                 click('.exercises__map-toggle');
                 await settle();
                 await expectNoViolations();

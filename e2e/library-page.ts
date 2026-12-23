@@ -3,6 +3,12 @@ import type { Locator, Page } from '@playwright/test';
 // Workouts (/library): one list of your own workouts and the ready-made ones, A to Z, each a
 // card with its Details link, heart, play button and options (⋮).
 
+/** Opens the Filters sheet, on Workouts or Exercises, and gives it. */
+export async function openFilters(page: Page): Promise<Locator> {
+    await page.getByRole('button', { name: /^Filters/ }).click();
+    return page.getByRole('dialog', { name: 'Filters' });
+}
+
 export class LibraryPage {
     constructor(readonly page: Page) {}
 
@@ -22,9 +28,8 @@ export class LibraryPage {
     }
 
     /** Opens the Filters sheet, and gives it. */
-    async openFilters(): Promise<Locator> {
-        await this.page.getByRole('button', { name: /^Filters/ }).click();
-        return this.page.getByRole('dialog', { name: 'Filters' });
+    openFilters(): Promise<Locator> {
+        return openFilters(this.page);
     }
 
     /** The titles of the cards showing, in order. */

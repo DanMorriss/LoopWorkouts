@@ -1,0 +1,56 @@
+@use 'chip' as *;
+
+:host {
+    display: block;
+}
+
+// The button drops under the search where they don't fit side by side (large text)
+.filter-bar__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.filter-bar__search {
+    flex: 1 1 9rem;
+    min-width: 0;
+}
+
+.filter-bar__open {
+    background: var(--control);
+}
+
+.filter-bar__open--on {
+    @include chip-picked;
+}
+
+.filter-bar__count {
+    min-width: 1.3rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: var(--glow-text);
+    color: var(--page-bg);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.3rem;
+    text-align: center;
+}
+
+// Far enough apart for each chip's 44px to a finger
+.filter-bar__on {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.4rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.filter-bar__chip {
+    @include chip;
+    @include chip-picked;
+}
+
+.filter-bar__chip-icon {
+    @include chip-icon;
+}

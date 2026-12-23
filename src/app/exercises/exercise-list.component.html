@@ -16,51 +16,17 @@
             </button>
         </div>
 
-        <app-search-field
-            class="exercises__search"
-            inputId="exercise-search"
-            [value]="query()"
-            (valueChange)="setQuery($event)"
+        <app-filter-bar
+            class="exercises__filters"
+            idPrefix="exercise"
+            placeholder="Name, e.g. squat"
+            [on]="filtersOn()"
+            [query]="query()"
+            (queryChange)="setQuery($event)"
+            [(open)]="filtersOpen"
         />
 
-        <app-equipment-filter class="exercises__kit" idPrefix="exercise-list" things="Exercises" />
-
-        <app-muscle-chips
-            class="exercises__chips"
-            [selected]="selectedMuscles()"
-            (selectedChange)="setMuscles($event)"
-        />
-
-        <!-- The figure is a second way to pick muscles, folded away so the list starts high -->
-        <button
-            type="button"
-            class="exercises__map-toggle"
-            aria-controls="exercise-list-map"
-            [attr.aria-expanded]="mapOpen()"
-            (click)="mapOpen.set(!mapOpen())"
-        >
-            {{ mapOpen() ? 'Hide the body map' : 'Pick on the body map' }}
-            <app-icon>{{ mapOpen() ? 'expand_less' : 'expand_more' }}</app-icon>
-        </button>
-        @if (mapOpen()) {
-            <section
-                id="exercise-list-map"
-                class="exercises__map"
-                aria-label="Pick muscles on body map"
-            >
-                <app-body-map
-                    [main]="selectedMuscles()"
-                    [tappable]="true"
-                    [toggles]="true"
-                    [removableLabels]="true"
-                    emptyText="Tap a muscle to find exercises for it."
-                    (muscleTapped)="pickMuscle($event)"
-                    (muscleCleared)="pickMuscle($event)"
-                />
-            </section>
-        }
-
-        <app-exercise-cards [cards]="shown()" [clearable]="filtered()" (cleared)="clearFilters()" />
+        <app-exercise-cards [cards]="shown()" [clearAll]="filtered()" (cleared)="clearAll()" />
 
         @if (hidden().length > 0) {
             <button
@@ -83,6 +49,53 @@
         }
     </div>
 </div>
+
+@if (filtersOpen()) {
+    <app-filter-sheet
+        animate.leave="dialog-leave"
+        idPrefix="exercise"
+        things="Exercises"
+        thing="exercise"
+        none="No exercises match"
+        [count]="shown().length"
+        [clearable]="filtersOn().length > 0"
+        [muscles]="selectedMuscles()"
+        (musclesChange)="setMuscles($event)"
+        (cleared)="clearFilters()"
+        (closed)="filterBar().close()"
+    >
+        <!-- The figure is a second way to pick muscles, folded away so the rest is in sight -->
+        <div afterMuscles>
+            <button
+                type="button"
+                class="exercises__map-toggle"
+                aria-controls="exercise-list-map"
+                [attr.aria-expanded]="mapOpen()"
+                (click)="mapOpen.set(!mapOpen())"
+            >
+                {{ mapOpen() ? 'Hide the body map' : 'Pick on the body map' }}
+                <app-icon>{{ mapOpen() ? 'expand_less' : 'expand_more' }}</app-icon>
+            </button>
+            @if (mapOpen()) {
+                <section
+                    id="exercise-list-map"
+                    class="exercises__map"
+                    aria-label="Pick muscles on body map"
+                >
+                    <app-body-map
+                        [main]="selectedMuscles()"
+                        [tappable]="true"
+                        [toggles]="true"
+                        [removableLabels]="true"
+                        emptyText="Tap a muscle to find exercises for it."
+                        (muscleTapped)="pickMuscle($event)"
+                        (muscleCleared)="pickMuscle($event)"
+                    />
+                </section>
+            }
+        </div>
+    </app-filter-sheet>
+}
 
 @if (drafting()) {
     <app-exercise-editor

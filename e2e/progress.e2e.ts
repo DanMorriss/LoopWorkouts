@@ -1,4 +1,5 @@
 import { expect, reps, run, seed, sets, test, workout, type LoggedSet } from './fixtures';
+import { Finger } from './touch';
 import { setWheel, WorkoutPage } from './workout-page';
 
 // Progress (progress.md): REG-PRG in docs/regression-tests.md. The clock is at NOW, Wednesday
@@ -41,13 +42,19 @@ test.describe('muscles worked this week', () => {
     });
 
     test('REG-PRG-01 muscles worked this week', { tag: '@p2' }, async ({ app, page }) => {
-        // The bars are folded away, but for coming to them from Today
-        await app.goto('/history');
+        await app.goto('/history?tab=muscles');
         const muscles = page.getByRole('region', { name: 'Muscles worked this week' });
-        await expect(muscles.getByRole('list', { name: 'Sets per muscle this week' })).toHaveCount(
-            0
-        );
-        await muscles.getByRole('button', { name: 'Show sets per muscle' }).click();
+        // What the bars are, behind the ⓘ
+        const tip = muscles.getByRole('tooltip');
+        await expect(tip).toBeHidden();
+        await muscles.getByRole('button', { name: 'About sets per muscle' }).click();
+        await expect(tip).toContainText('The line is the sets a week to aim for');
+        // Clear of the tab bar, however low on the screen it's opened
+        const tipBox = (await tip.boundingBox())!;
+        const barsBox = (await page.locator('.bottom-bars').boundingBox())!;
+        expect(tipBox.y + tipBox.height).toBeLessThanOrEqual(barsBox.y);
+        await page.keyboard.press('Escape');
+        await expect(tip).toBeHidden();
         const bars = muscles
             .getByRole('list', { name: 'Sets per muscle this week' })
             .getByRole('listitem');
@@ -63,13 +70,13 @@ test.describe('muscles worked this week', () => {
         await page.getByRole('radio', { name: 'Fitness' }).check();
         const sets = page.getByRole('spinbutton', { name: /^Sets a week per muscle/ });
         await expect(sets).toHaveAttribute('aria-valuenow', '6');
-        await app.goto('/history?bars=open');
+        await app.goto('/history?tab=muscles');
         await expect(bars.nth(0)).toContainText(/^Glutes.*2 sets, under 6$/);
         await app.goto('/account/profile');
         await sets.focus();
         await page.keyboard.press('Home');
         await expect(sets).toHaveAttribute('aria-valuenow', '2');
-        await app.goto('/history?bars=open');
+        await app.goto('/history?tab=muscles');
         await expect(bars.nth(0)).toContainText(/^Glutes.*2 sets, 2 reached$/);
         await expect(bars.nth(2)).toContainText(/^Adductors.*1 set, 1 reached$/);
     });
@@ -78,26 +85,20 @@ test.describe('muscles worked this week', () => {
         'REG-PRG-08 a muscle picked on Progress, and its exercises',
         { tag: '@p2' },
         async ({ app, page }) => {
-            await app.goto('/history');
+            await app.goto('/history?tab=muscles');
             const muscles = page.getByRole('region', { name: 'Muscles worked this week' });
             const quadsBar = muscles.getByRole('button', { name: /^Quads \d/ });
-            const quadsPill = muscles.getByRole('button', { name: 'Quads', exact: true });
             await expect(muscles.getByText('Tap a muscle to find exercises for it')).toBeVisible();
-            await muscles.getByRole('button', { name: 'Show sets per muscle' }).click();
 
-            // Picked on its bar, it's picked in the list on the second slide too
             await quadsBar.click();
             await expect(quadsBar).toHaveAttribute('aria-pressed', 'true');
-            const listDot = muscles.getByRole('button', { name: 'Muscle list 2 of 2' });
-            await listDot.click();
-            await expect(listDot).toHaveAttribute('aria-current', 'true');
-            await expect(quadsPill).toHaveAttribute('aria-pressed', 'true');
 
             // Its exercises, with ‹ Progress back
             await muscles.getByRole('link', { name: 'Exercises for Quads' }).click();
             await expect(page).toHaveURL(/\/exercises\?muscles=quads&from=history$/);
             await page.getByRole('link', { name: 'Progress' }).first().click();
-            await expect(page).toHaveURL(/\/history$/);
+            await expect(page).toHaveURL('/history?tab=muscles');
+            await expect(quadsBar).toBeVisible();
         }
     );
 });
@@ -213,7 +214,7 @@ test.describe('the suggested next workout', () => {
                 page
                     .getByRole('region', { name: 'Muscles worked this week' })
                     .getByRole('link', { name: "See this week's progress" })
-            ).toHaveAttribute('href', '/history?bars=open');
+            ).toHaveAttribute('href', '/history?tab=muscles');
             await suggested.getByRole('button', { name: 'Start Push' }).click();
             await expect(page).toHaveURL('/workout');
             await expect(new WorkoutPage(page).title).toContainText('Push');
@@ -261,8 +262,11 @@ test.describe("the week's exercises", () => {
         { tag: '@p2' },
         async ({ app, page }) => {
             await app.goto('/history');
+            const tab = (name: string) => page.getByRole('tab', { name });
             const week = page.getByRole('region', { name: 'Exercises this week' });
             const rows = week.getByRole('listitem');
+            await tab('Exercises').click();
+            await expect(page).toHaveURL('/history?tab=exercises');
             await expect(rows).toHaveCount(3);
             // Most sets first, then A to Z
             await expect(rows.nth(0)).toContainText('Back squat');
@@ -273,17 +277,26 @@ test.describe("the week's exercises", () => {
             await expect(rows.nth(2)).toContainText('Plank');
             await expect(rows.nth(2)).toContainText('1 minute in 1 set');
 
-            // The new bests, the page's first card: a tile each, one where the heaviest is the
+            // The new bests, the first tab: a tile each, one where the heaviest is the
             // most reps, each with what it beat; a first time sets none
+            await tab('Bests').click();
             const bests = page
                 .getByRole('region', { name: 'New bests this week' })
-                .getByRole('group', { name: 'New bests' });
+                .getByRole('list', { name: 'New bests' });
             await expect(bests.getByRole('link')).toHaveText([
                 /New best, heaviest and most reps: 62.5 kg for 10 reps, up from 60 kg for 10 reps, Back squat/,
                 /New best, longest: 1 minute, up from 45 seconds, Plank/,
             ]);
 
+            // A best's page comes back to the bests
+            await bests.getByRole('link').last().click();
+            await expect(page).toHaveURL('/exercises/plank?from=bests');
+            await page.locator('.back-link', { hasText: 'Progress' }).click();
+            await expect(page).toHaveURL('/history');
+            await expect(bests.getByRole('link').last()).toBeFocused();
+
             // Its page's ‹ comes back to its row, focused
+            await tab('Exercises').click();
             await rows.nth(0).getByRole('link').click();
             await expect(page).toHaveURL('/exercises/back-squat?from=progress');
             await page.locator('.back-link', { hasText: 'Progress' }).click();
@@ -291,10 +304,101 @@ test.describe("the week's exercises", () => {
             await expect(rows.nth(0).getByRole('link')).toBeFocused();
 
             // And from the log, back to the run it was in
+            await tab('Log').click();
             await page.locator('.entry__exercise', { hasText: 'Plank' }).first().click();
             await expect(page).toHaveURL(/\/exercises\/plank\?run=/);
             await page.locator('.back-link', { hasText: 'Progress' }).click();
             await expect(page).toHaveURL(/\/history\?run=/);
+            await expect(tab('Log')).toHaveAttribute('aria-selected', 'true');
+        }
+    );
+});
+
+test.describe("Progress's tabs", () => {
+    // Enough in the log and the week's exercises to scroll well down both
+    const names = ['back-squat', 'bench-press', 'plank', 'push-up', 'deadlift', 'barbell-row'];
+    const more = ['goblet-squat', 'overhead-press', 'walking-lunge', 'dumbbell-lunge'];
+    test.use({
+        reducedMotion: 'no-preference',
+        storage: seed.history(
+            [10, 9, 8, 7, 6].map((day) =>
+                run('all', `2026-11-${String(day).padStart(2, '0')}T10:00`, {
+                    title: 'All',
+                    sets: [...names, ...more].map((id, step) => ({
+                        round: 0,
+                        step,
+                        name: id,
+                        reps: 10,
+                        exerciseId: `builtin:${id}`,
+                    })),
+                })
+            )
+        ),
+    });
+
+    test(
+        'REG-PRG-09 comes back to the place an exercise was opened from',
+        { tag: '@p2' },
+        async ({ app, page }) => {
+            await app.goto('/history');
+            await page.getByRole('tab', { name: 'Exercises' }).click();
+            const week = page.getByRole('region', { name: 'Exercises this week' });
+            const row = week.getByRole('link').last();
+            await row.scrollIntoViewIfNeeded();
+            await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+            const down = await page.evaluate(() => window.scrollY);
+            expect(down).toBeGreaterThan(50);
+            const name = await row.innerText();
+
+            await row.click();
+            await expect(page).toHaveURL(/\?from=progress$/);
+            await page.locator('.back-link', { hasText: 'Progress' }).click();
+            await expect(page).toHaveURL(/\/history\?exercise=/);
+            await expect(row).toBeFocused();
+            await expect(row).toHaveText(name, { useInnerText: true });
+            await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(down);
+
+            // The browser's own Back comes back to the tab too, and the tab bar to the bests
+            await row.click();
+            await expect(page).toHaveURL(/\?from=progress$/);
+            await page.goBack();
+            const chosen = page.getByRole('tab', { selected: true });
+            await expect(chosen).toHaveText('Exercises');
+            await app.tab('Today').click();
+            await app.tab('Progress').click();
+            await expect(chosen).toHaveText('Bests');
+        }
+    );
+
+    test(
+        'REG-PRG-09 swiped between, each starting at its top',
+        { tag: '@p2' },
+        async ({ app, page, isMobile }) => {
+            test.skip(!isMobile, 'touch, on the phone project');
+            const finger = await Finger.on(page);
+            const chosen = page.getByRole('tab', { selected: true });
+            const swipe = (from: number, to: number) =>
+                finger.drag({ x: from, y: 450 }, { x: to, y: 450 }, { ms: 250 });
+            await app.goto('/history');
+            await swipe(330, 60);
+            await expect(chosen).toHaveText('Time');
+            await expect(page).toHaveURL('/history?tab=time');
+            // Over the chart too, whose bars take a tap
+            await swipe(330, 60);
+            await expect(chosen).toHaveText('Muscles');
+
+            // From far down the log, the exercises come in at their top, under the tabs
+            await page.getByRole('tab', { name: 'Log' }).click();
+            await expect(chosen).toHaveText('Log');
+            await page.evaluate(() => window.scrollTo(0, 1200));
+            await swipe(60, 330);
+            await expect(chosen).toHaveText('Exercises');
+            const title = page.getByRole('heading', { name: 'Exercises this week' });
+            await expect(title).toBeInViewport();
+            const tabs = (await page.getByRole('tablist', { name: 'Progress' }).boundingBox())!;
+            const top = (await title.boundingBox())!.y - (tabs.y + tabs.height);
+            expect(top).toBeGreaterThan(0);
+            expect(top).toBeLessThan(60);
         }
     );
 });

@@ -65,15 +65,26 @@
     font-size: 0.85rem;
 }
 
-// Under the hint, centred as it is: opens the bars
-.muscles-week__bars-toggle {
-    @include link-button;
+// Over the bars, with what they are behind the ⓘ
+.muscles-week__bars-head {
     display: flex;
-    margin: 0.25rem auto 0;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0.75rem 0 0.25rem;
 }
 
-.muscles-week__bars {
-    margin-top: 0.75rem;
+.muscles-week__bars-title {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.muscles-week__none {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
 }
 
 // On Today, the way to the bars on Progress, the card's last row, centred under the rest

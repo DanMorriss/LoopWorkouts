@@ -16,9 +16,6 @@ export class SetupView {
         return this.model().steps.some((step) => expanded.has(step.key));
     });
 
-    /** Whether the tooltip by the Steps heading is showing. */
-    readonly infoOpen = signal(false);
-
     /** The set row open on its wheels (BLD-11), as `key-set`, if one is: one at a time. */
     readonly openSetRow = signal<string | null>(null);
 
@@ -87,7 +84,7 @@ export class SetupView {
         this.stepMenuFor.update((open) => (open === key ? null : key));
     }
 
-    /** A click anywhere outside the open kind or ⋮ menu, or the tooltip, closes it. */
+    /** A click anywhere outside the open kind or ⋮ menu closes it. */
     closePopups(event: MouseEvent) {
         const target = event.target instanceof Element ? event.target : null;
         if (!target?.closest('app-step-kind-menu')) {
@@ -95,9 +92,6 @@ export class SetupView {
         }
         if (!target?.closest('app-step-menu')) {
             this.stepMenuFor.set(null);
-        }
-        if (!target?.closest('.info')) {
-            this.infoOpen.set(false);
         }
     }
 

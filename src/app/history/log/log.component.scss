@@ -1,0 +1,43 @@
+:host {
+    display: block;
+}
+
+.log__search {
+    margin-bottom: 0.75rem;
+}
+
+// How many the search found, as the Exercises list says how many it shows
+.log__found {
+    margin: 0 0 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.log__none {
+    margin: 1rem 0;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.log__older {
+    margin-top: 1.25rem;
+}
+
+.log__day + .log__day {
+    margin-top: 1.25rem;
+}
+
+// In the reading face, semibold
+.log__day-label {
+    margin: 0 0 0.5rem;
+    color: var(--text-strong);
+    font-size: 1rem;
+}
+
+.log__list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}

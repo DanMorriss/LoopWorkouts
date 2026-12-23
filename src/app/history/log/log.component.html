@@ -1,0 +1,52 @@
+<!-- Its tab says so on screen -->
+<h3 class="sr-only">Log</h3>
+
+<!-- Finds a workout, or every one with an exercise in, however long ago -->
+<app-search-field
+    class="log__search"
+    inputId="log-search"
+    label="Find a workout or exercise"
+    placeholder="e.g. legs, or squat"
+    [(value)]="logQuery"
+/>
+@if (searching()) {
+    <p class="log__found" role="status">{{ foundCount() }}</p>
+    @if (groups().length === 0) {
+        <p class="log__none">No workouts match.</p>
+    }
+}
+
+@for (group of shownGroups(); track group.key) {
+    <section class="log__day" [attr.aria-labelledby]="'day-' + group.key">
+        <h4 class="log__day-label" [id]="'day-' + group.key">
+            {{ group.label || (group.date | date: 'EEEE d MMMM') }}
+        </h4>
+        <ul class="log__list">
+            @for (entry of group.entries; track entry.id) {
+                <li
+                    appHistoryEntry
+                    [entry]="entry"
+                    [menuOpen]="openMenuId() === entry.id"
+                    [editing]="editingId() === entry.id"
+                    [changingSets]="changingSetsId() === entry.id"
+                    [highlighted]="highlightedId() === entry.id"
+                    [bests]="bestsIn().get(entry.id) ?? []"
+                    (menuToggled)="toggleMenu(entry.id)"
+                    (menuClosed)="closeMenu(entry.id)"
+                    (editRequested)="editNote(entry.id)"
+                    (editClosed)="closeNote(entry.id)"
+                    (deleteRequested)="delete(entry)"
+                    (changeSetsRequested)="changeSets(entry.id)"
+                    (changeSetsClosed)="changingSetsId.set(null)"
+                    (setsChanged)="correctSets(entry, $event)"
+                ></li>
+            }
+        </ul>
+    </section>
+}
+@if (!olderOpen() && older().length > 0) {
+    <button type="button" class="btn-pill log__older" (click)="showOlder()">
+        Show {{ older().length }} older
+        {{ older().length === 1 ? 'workout' : 'workouts' }}
+    </button>
+}

@@ -84,7 +84,7 @@ export class ExercisePageComponent {
      * The workout it was opened from: your own's details (/library/<workout>/<exercise>), or a
      * ready-made plan's workout (/ready-made-plans/<workout>/<exercise>, which keeps where that
      * goes back to); Progress, from a run in its log (`?run=<id>`, which it marks) or its
-     * exercises this week (`?from=progress`, back to this one's row); otherwise the list,
+     * exercises this week (`?from=progress`, back to this one's row) or new bests (`?from=bests`); otherwise the list,
      * e.g. "/exercises?q=squat&muscles=quads".
      */
     private backLink(): { url: string; label: string } {
@@ -96,6 +96,9 @@ export class ExercisePageComponent {
         if (queryParamMap.get('from') === 'progress') {
             const slug = encodeURIComponent(paramMap.get('id') ?? '');
             return { url: `/history?exercise=${slug}`, label: 'Progress' };
+        }
+        if (queryParamMap.get('from') === 'bests') {
+            return { url: '/history', label: 'Progress' };
         }
         const workoutId = paramMap.get('workoutId');
         if (workoutId && data['inPlan']) {

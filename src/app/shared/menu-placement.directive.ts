@@ -1,4 +1,5 @@
 import { afterNextRender, Directive, ElementRef, inject } from '@angular/core';
+import { barsTop } from './bars-top';
 
 /**
  * On a ⋮ menu placed under its button (`top: calc(100% + 0.2rem)` in its page's styles; the
@@ -42,10 +43,4 @@ export class MenuPlacementDirective {
         const [x] = getComputedStyle(this.host).transformOrigin.split(' ');
         style.transformOrigin = `${x} 100%`;
     }
-}
-
-/** How far down the screen the bars over the page's bottom start, or its bottom without any. */
-function barsTop(): number {
-    const bars = document.querySelector('.bottom-bars')?.getBoundingClientRect();
-    return bars && bars.height > 0 ? bars.top : window.innerHeight;
 }

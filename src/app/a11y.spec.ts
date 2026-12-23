@@ -857,8 +857,12 @@ for (const theme of ['dark', 'light'] as const) {
                             : {}),
                     });
                 }
-                // With the time per week's table beside its bars, both on the page
                 await open('/history');
+                await expectNoViolations();
+                // The time per week's bars and its table
+                await open('/history?tab=time');
+                await expectNoViolations();
+                await open('/history?tab=log');
                 await expectNoViolations();
 
                 click('.entry__menu-button');

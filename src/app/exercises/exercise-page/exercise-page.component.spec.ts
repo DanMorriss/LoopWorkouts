@@ -134,6 +134,12 @@ describe('ExercisePageComponent', () => {
             expect(back.textContent).toContain('Progress');
         });
 
+        it('goes back to the new bests', async () => {
+            await open('/exercises/back-squat?from=bests');
+
+            expect(el().querySelector('.back-link')!.getAttribute('href')).toBe('/history');
+        });
+
         it("goes back to its row in the week's exercises", async () => {
             await open('/exercises/back-squat?from=progress');
             const back = el().querySelector('.back-link')!;

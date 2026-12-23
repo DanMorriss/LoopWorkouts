@@ -6,13 +6,13 @@
             <span>Sets</span>
         </div>
         <ul class="exercises-week__list">
-            @for (row of shown(); track row.id) {
+            @for (row of rows(); track row.id) {
                 <li class="exercises-week__item">
                     <a
                         class="exercises-week__row"
                         [id]="'week-' + row.slug"
-                        [routerLink]="row.path"
-                        [queryParams]="{ from: 'progress' }"
+                        [href]="row.url"
+                        (click)="slide.follow($event, row.url, 'in')"
                     >
                         <span class="exercises-week__name">{{ row.name }}</span>
                         <span
@@ -34,10 +34,12 @@
                 </li>
             }
         </ul>
-        @if (rows().length > shownCount) {
-            <button type="button" class="exercises-week__toggle" (click)="showAll.set(!showAll())">
-                {{ showAll() ? 'Show fewer' : 'Show all ' + rows().length }}
-            </button>
-        }
+    </section>
+} @else {
+    <section class="exercises-week" aria-labelledby="exercises-week-title">
+        <h3 class="exercises-week__title" id="exercises-week-title">Exercises this week</h3>
+        <p class="exercises-week__none">
+            None in the last 7 days yet. Do a workout and each of its exercises shows here.
+        </p>
     </section>
 }

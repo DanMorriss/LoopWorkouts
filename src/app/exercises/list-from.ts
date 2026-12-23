@@ -5,7 +5,7 @@
  */
 const LIST_FROM: Readonly<Record<string, { url: string; label: string }>> = {
     plan: { url: '/plan', label: 'Plan' },
-    history: { url: '/history', label: 'Progress' },
+    history: { url: '/history?tab=muscles', label: 'Progress' },
     home: { url: '/home', label: 'Today' },
 };
 

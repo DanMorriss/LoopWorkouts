@@ -3,10 +3,6 @@ import { Component, computed, inject, LOCALE_ID, signal } from '@angular/core';
 import { CaloriesText } from '../../models/calories';
 import { timePerWeek, WeekTotal } from '../../models/time-per-week';
 import { chartKeyMove } from '../../shared/chart-keys';
-import {
-    CarouselComponent,
-    SlideDirective,
-} from '../../shared/components/carousel/carousel.component';
 import { counted } from '../../shared/format-count';
 import { CaloriesService } from '../../shared/state/calories.service';
 import { ShownHistory } from '../shown-history';
@@ -56,13 +52,13 @@ interface WeekBar extends WeekTotal {
  * The time spent working out each week, for the last 12 weeks, as bars (PRG-12), from the
  * week of the first workout for someone newer. The chosen week's time and workouts sit over
  * the bars, starting on this week; a tap or the arrow keys choose another, which stays chosen,
- * and hovering shows one for as long as the pointer's over it. A table of the same weeks is
- * swiped to beside the bars. With a body weight given, each week also says about how many
+ * and hovering shows one for as long as the pointer's over it. A table of the same weeks
+ * is under the bars. With a body weight given, each week also says about how many
  * calories it burnt, its workouts' afterburn included (CAL-3).
  */
 @Component({
     selector: 'app-time-per-week',
-    imports: [CarouselComponent, DatePipe, SlideDirective],
+    imports: [DatePipe],
     templateUrl: './time-per-week.component.html',
     styleUrl: './time-per-week.component.scss',
 })
@@ -159,8 +155,8 @@ export class TimePerWeekComponent {
 
     /**
      * A press, or a mouse or pen dragged across, chooses the week under it; a mouse or pen
-     * moving with nothing pressed only hovers. A finger swiping across goes to the table
-     * instead. A finger's pointer leaves as it lifts, so leaving can't be what ends a tap's
+     * moving with nothing pressed only hovers. A finger swiping across goes to the next
+     * tab. A finger's pointer leaves as it lifts, so leaving can't be what ends a tap's
      * choice.
      */
     protected onPointer(event: PointerEvent) {

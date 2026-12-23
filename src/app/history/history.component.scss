@@ -1,13 +1,8 @@
 @use 'type' as *;
 
-// The page's title in the display face; the days' headings in the reading face, semibold
-.history__title,
-.history__day-label {
+.history__title {
     margin: 0;
     color: var(--text-strong);
-}
-
-.history__title {
     @include page-title;
 }
 
@@ -19,59 +14,6 @@
     margin: 0 0 1rem;
     color: var(--text-muted);
     font-size: 0.85rem;
-}
-
-// The cards over the log, when there's something in them: new bests, the time per week, the
-// muscles worked and the exercises done
-.history__card:not(:empty) {
-    display: block;
-    margin: 0 0 1rem;
-}
-
-// The log's heading: a step over its days', as the most of the page is under it
-.history__log-title {
-    margin: 1.5rem 0 0.75rem;
-    color: var(--text-strong);
-    font-size: 1.25rem;
-    font-weight: 600;
-}
-
-.history__search {
-    margin-bottom: 0.75rem;
-}
-
-// How many the search found, as the Exercises list says how many it shows
-.history__found {
-    margin: 0 0 0.6rem;
-    color: var(--text-muted);
-    font-size: 0.8rem;
-}
-
-.history__none {
-    margin: 1rem 0;
-    color: var(--text-muted);
-    text-align: center;
-}
-
-.history__older {
-    margin-top: 1.25rem;
-}
-
-.history__day + .history__day {
-    margin-top: 1.25rem;
-}
-
-.history__day-label {
-    margin-bottom: 0.5rem;
-    font-size: 1rem;
-}
-
-.history__list {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
 }
 
 .history__empty {

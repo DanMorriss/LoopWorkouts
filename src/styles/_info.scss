@@ -71,6 +71,11 @@
         opacity 0.15s ease,
         visibility 0.15s;
 
+    &--above {
+        top: auto;
+        bottom: calc(100% + 0.35rem);
+    }
+
     &--open {
         visibility: visible;
         opacity: 1;

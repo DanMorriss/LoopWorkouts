@@ -1,0 +1,28 @@
+// Things side by side, each as wide as the row, swiped between by the browser's own scrolling,
+// which snaps to one at a time: a carousel's slides, and the pages of tabs that swipe. No
+// scrollbar, as the dots or the tabs say where you are.
+//
+//   @use 'swipe-track' as *;
+//   .thing__track { @include swipe-track; }
+//   .thing__page { @include swipe-page; }
+
+@mixin swipe-track {
+    position: relative;
+    display: grid;
+    grid-auto-columns: 100%;
+    grid-auto-flow: column;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@mixin swipe-page {
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}

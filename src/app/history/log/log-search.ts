@@ -1,5 +1,5 @@
-import { HistoryEntry } from '../models/history';
-import { entryName } from './history-format';
+import { HistoryEntry } from '../../models/history';
+import { entryName } from '../history-format';
 
 /**
  * The workouts in the log that match what's typed: every word of it in the workout's title or

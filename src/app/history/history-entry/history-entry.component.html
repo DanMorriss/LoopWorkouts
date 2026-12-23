@@ -136,11 +136,11 @@
         } @else {
             <app-set-lines [sections]="sections()">
                 <ng-template let-line>
-                    @if (line.path) {
+                    @if (line.url) {
                         <a
                             class="entry__exercise"
-                            [routerLink]="line.path"
-                            [queryParams]="{ run: entry().id }"
+                            [href]="line.url"
+                            (click)="slide.follow($event, line.url, 'in')"
                             >{{ line.name }}</a
                         ><span aria-hidden="true">: {{ line.text }}</span>
                         <span class="sr-only">, {{ line.spoken }}</span>

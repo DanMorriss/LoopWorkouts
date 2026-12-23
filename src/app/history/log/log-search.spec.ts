@@ -1,4 +1,4 @@
-import { HistoryEntry, LoggedSet } from '../models/history';
+import { HistoryEntry, LoggedSet } from '../../models/history';
 import { searchLog } from './log-search';
 
 const entry = (title: string, sets: Partial<LoggedSet>[] = []): HistoryEntry =>

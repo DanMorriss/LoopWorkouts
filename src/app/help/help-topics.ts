@@ -479,7 +479,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'where-progress',
                 question: 'Progress',
                 answer: [
-                    "How you're getting on: the muscles you've worked this week, and every workout you've done.",
+                    "How you're getting on, in tabs you tap or swipe between: this week's bests, your time each week, the muscles you've worked, your exercises, and every workout you've done.",
                 ],
                 link: { label: 'Go to Progress', url: '/history' },
             },

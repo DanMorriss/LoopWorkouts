@@ -59,13 +59,13 @@ test.describe('muscles worked this week', () => {
         await expect(bars.filter({ hasText: /^Abs/ })).toContainText('0 sets, under 10');
 
         // Training for Fitness, the aims come down; set to 2 sets a week, the glutes reach it
-        await app.goto('/account');
+        await app.goto('/account/profile');
         await page.getByRole('radio', { name: 'Fitness' }).check();
         const sets = page.getByRole('spinbutton', { name: /^Sets a week per muscle/ });
         await expect(sets).toHaveAttribute('aria-valuenow', '6');
         await app.goto('/history?bars=open');
         await expect(bars.nth(0)).toContainText(/^Glutes.*2 sets, under 6$/);
-        await app.goto('/account');
+        await app.goto('/account/profile');
         await sets.focus();
         await page.keyboard.press('Home');
         await expect(sets).toHaveAttribute('aria-valuenow', '2');
@@ -162,7 +162,7 @@ test.describe("an exercise's progress", () => {
             await expect(sessions).toHaveCount(7);
             await expect(sessions.first()).toHaveAttribute('href', /\/history\?run=/);
 
-            await app.goto('/account');
+            await app.goto('/account/weights');
             await page.getByRole('radio', { name: 'Pounds (lb)' }).check();
             await app.goto('/exercises/back-squat');
             await expect(best('Heaviest')).toContainText('220.5 lb × 5');
@@ -379,8 +379,8 @@ test.describe('my kettlebell, across workouts', () => {
             await run.endWorkout();
             await run.summaryDone.click();
 
-            // And it's on Profile, to see or change
-            await app.goto('/account');
+            // And it's on Weights, to see or change
+            await app.goto('/account/weights');
             await expect(
                 page.getByRole('spinbutton', { name: 'My kettlebell in kilograms' })
             ).toHaveAttribute('aria-valuenow', '20');

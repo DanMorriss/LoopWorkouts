@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BackupService, ImportCounts } from '../../shared/backup/backup.service';
 import { planPrompt } from '../../shared/backup/plan-prompt';
+import {
+    fakeAccountClient,
+    provideFakeAccountClient,
+} from '../../shared/testing/fake-account-client';
 import { UndoService } from '../../shared/undo/undo.service';
 import { importLink, importMessage, YourDataComponent } from './your-data.component';
 
@@ -19,9 +23,8 @@ const NOTHING: ImportCounts = {
 describe('YourDataComponent', () => {
     let fixture: ComponentFixture<YourDataComponent>;
 
-    function create(signedIn = false) {
+    function create() {
         fixture = TestBed.createComponent(YourDataComponent);
-        fixture.componentRef.setInput('signedIn', signedIn);
         // In the page, so focus can move
         document.body.appendChild(fixture.nativeElement);
         fixture.detectChanges();
@@ -36,15 +39,17 @@ describe('YourDataComponent', () => {
 
     const text = () => (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
 
-    it('says where your data is saved, with the account only while signed in', () => {
+    it('says where your data is saved, with the account only while signed in', async () => {
         create();
-        expect(text()).toContain(
-            'saved on this device, and with your account if you sign in. Export a backup'
-        );
-        fixture.destroy();
+        expect(text()).toContain('saved on this device. A backup is a copy');
 
-        create(true);
-        expect(text()).toContain('saved on this device and with your account. Export a backup');
+        TestBed.resetTestingModule();
+        const client = fakeAccountClient('me@example.com');
+        TestBed.configureTestingModule({ providers: [provideFakeAccountClient(client)] });
+        create();
+        await vi.waitFor(() =>
+            expect(text()).toContain('saved on this device and with your account. A backup')
+        );
     });
 
     describe('backup', () => {

@@ -1,3 +1,4 @@
+import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DeviceDataService } from '../shared/state/device-data.service';
@@ -13,12 +14,19 @@ import {
     provideFakeSyncStarter,
 } from '../shared/testing/fake-sync';
 import { AccountService } from './account.service';
+import { AboutComponent } from './about/about.component';
 import { AccountComponent } from './account.component';
+import { LeavingComponent } from './leaving/leaving.component';
+import { ProfileComponent } from './profile/profile.component';
+import { SyncPageComponent } from './sync/sync-page.component';
+import { WeightsComponent } from './weights/weights.component';
+import { YourDataComponent } from './your-data/your-data.component';
 import { SettingsStore } from '../shared/state/settings-store.service';
 import { PRIVACY_NOTICE_DATE } from '../legal/notice-date';
 
+// The You tab, and the pages its rows open
 describe('AccountComponent', () => {
-    let fixture: ComponentFixture<AccountComponent>;
+    let fixture: ComponentFixture<unknown>;
     let element: HTMLElement;
     let client: FakeAccountClient;
     let sync: FakeSyncStarter;
@@ -26,7 +34,9 @@ describe('AccountComponent', () => {
     let clear: ReturnType<typeof vi.fn>;
     let navigate: ReturnType<typeof vi.spyOn>;
 
+    /** Opens `page`, signed in as `signedInAs` or signed out. */
     async function create(
+        page: Type<unknown>,
         signedInAs: string | null = null,
         options?: Parameters<typeof fakeAccountClient>[1]
     ) {
@@ -41,10 +51,19 @@ describe('AccountComponent', () => {
             ],
         });
         navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-        fixture = TestBed.createComponent(AccountComponent);
+        await open(page);
+    }
+    async function open(page: Type<unknown>) {
+        fixture = TestBed.createComponent(page);
         element = fixture.nativeElement;
         document.body.appendChild(element);
         await settle();
+    }
+    /** On to another page, with the same account. */
+    async function goTo(page: Type<unknown>) {
+        fixture.destroy();
+        element.remove();
+        await open(page);
     }
     afterEach(() => {
         fixture.destroy();
@@ -97,20 +116,20 @@ describe('AccountComponent', () => {
                 '',
                 location.pathname + location.search + '#access_token=abc'
             );
-            await create('me@example.com');
+            await create(AccountComponent, 'me@example.com');
 
             expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
         });
 
         it('stays on the Account tab when opened as usual', async () => {
-            await create('me@example.com');
+            await create(AccountComponent, 'me@example.com');
 
             expect(navigate).not.toHaveBeenCalled();
         });
     });
 
     describe('signed out, keeping notes (SYN-10)', () => {
-        beforeEach(() => create());
+        beforeEach(() => create(SyncPageComponent));
 
         it("isn't asked before signing in, as it's asked after", async () => {
             expect(element.querySelector('#health-consent')).toBeNull();
@@ -123,7 +142,7 @@ describe('AccountComponent', () => {
     });
 
     describe('signed out', () => {
-        beforeEach(() => create());
+        beforeEach(() => create(SyncPageComponent));
 
         it('asks for an email to send a sign-in code to, saying an account is optional', () => {
             expect(text()).toContain('An account is optional');
@@ -133,14 +152,6 @@ describe('AccountComponent', () => {
             expect(button('Email me a code')).toBeTruthy();
             // No error until something's been tried
             expect(element.querySelector('#account-email-error')).toBeNull();
-        });
-
-        it('offers only Clear this device under Leaving, which signs nothing out', () => {
-            const leaving = element.querySelector('app-leaving')!;
-            expect(leaving.querySelector('app-clear-device')).not.toBeNull();
-            expect(leaving.textContent).not.toContain('That signs this device out too');
-            expect(button('Sign out')).toBeUndefined();
-            expect(button('Delete account')).toBeUndefined();
         });
 
         it("says what's wrong with the email, on the field, and doesn't send", async () => {
@@ -402,7 +413,7 @@ describe('AccountComponent', () => {
     });
 
     describe('signed in', () => {
-        beforeEach(() => create('me@example.com'));
+        beforeEach(() => create(SyncPageComponent, 'me@example.com'));
 
         it('says the account keeps notes, since when, and how to stop (SYN-10)', () => {
             expect(client.rpc).toHaveBeenCalledWith('my_health_consent');
@@ -422,21 +433,15 @@ describe('AccountComponent', () => {
             expect(text()).toContain('Notes may mention your health, so they stay on this device.');
         });
 
-        it('says who, what syncs, and that clearing the device signs it out', () => {
-            // Under Sync only what's kept; signing out and deleting are at the foot, in Leaving
-            const leaving = element.querySelector('app-leaving')!;
-            expect(leaving.contains(button('Sign out')!)).toBe(true);
-            expect(leaving.contains(button('Delete account')!)).toBe(true);
+        it('says who, and what syncs', () => {
+            expect(element.querySelector('h2')!.textContent).toBe('Sync and privacy');
             expect(text()).toContain('Signed in as me@example.com.');
-            // So the tour doesn't say to sign in (NAV-8)
-            expect(element.querySelector('[data-tour="signed-in"]')).not.toBeNull();
-            expect(text()).toContain('Other settings stay a choice for each device.');
-            expect(text()).toContain('That signs this device out too');
+            expect(text()).toContain('Settings stay on each device.');
             expect(element.querySelector('#account-email')).toBeNull();
         });
 
         it('says how sync is going', async () => {
-            const syncLine = () => element.querySelector('.account__sync')!.textContent!.trim();
+            const syncLine = () => element.querySelector('.sync__status')!.textContent!.trim();
             expect(syncLine()).toBe('Not synced yet.');
 
             sync.status.set({ syncing: true, lastSyncedAt: null, problem: null });
@@ -451,99 +456,10 @@ describe('AccountComponent', () => {
             await settle();
             expect(syncLine()).toBe("You're offline: it'll sync when you're back online.");
         });
-
-        it('says signing out removes the data from this device, which the account keeps', () => {
-            expect(text()).toContain(
-                'Signing out removes your workouts and history from this device. Your account keeps them'
-            );
-        });
-
-        it('syncs, then signs out and removes the data from this device, keeping settings', async () => {
-            await press('Sign out');
-
-            expect(sync.syncAll).toHaveBeenCalled();
-            expect(client.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
-            expect(clear).toHaveBeenCalledWith({ leaving: 'signed-out' });
-        });
-
-        it("says signing out loses notes the account doesn't keep (SYN-10)", async () => {
-            notesSwitch().click();
-            await settle();
-            sync.syncAll.mockResolvedValue(false);
-
-            await press('Sign out');
-            expect(text()).toContain(
-                "Your notes aren't kept with your account, so signing out removes them from this device."
-            );
-            expect(clear).not.toHaveBeenCalled();
-        });
-
-        it("asks first when something hasn't synced, and can sign out anyway or not", async () => {
-            sync.syncAll.mockResolvedValue(false);
-
-            await press('Sign out');
-            expect(text()).toContain("Some changes on this device haven't synced");
-            expect(document.activeElement!.id).toBe('account-sign-out-warning');
-            expect(clear).not.toHaveBeenCalled();
-
-            await press('Cancel');
-            expect(document.activeElement!.id).toBe('account-sign-out');
-            expect(client.auth.signOut).not.toHaveBeenCalled();
-
-            await press('Sign out');
-            await press('Sign out anyway');
-            expect(client.auth.signOut).toHaveBeenCalled();
-            expect(clear).toHaveBeenCalledWith({ leaving: 'signed-out' });
-        });
-
-        it('asks before deleting the account, with focus on the warning', async () => {
-            await press('Delete account');
-
-            const warning = element.querySelector('#account-delete-warning')!;
-            expect(warning.textContent).toContain("It can't be undone.");
-            expect(document.activeElement).toBe(warning);
-            expect(client.rpc).not.toHaveBeenCalledWith('delete_my_account');
-
-            await press('Cancel');
-            expect(document.activeElement!.id).toBe('account-delete');
-        });
-
-        it('deletes the account, then removes its data from this device too', async () => {
-            await press('Delete account');
-            expect(text()).toContain('on the server and on this device');
-            await press('Delete my account');
-
-            expect(client.rpc).toHaveBeenCalledWith('delete_my_account');
-            expect(clear).toHaveBeenCalledWith({ leaving: 'deleted' });
-        });
-
-        it("leaves this device as it is if the account couldn't be deleted", async () => {
-            client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'down' } });
-            await press('Delete account');
-            await press('Delete my account');
-
-            expect(clear).not.toHaveBeenCalled();
-            expect(alert()).toBe(
-                "Your account couldn't be deleted. Check your connection and try again."
-            );
-            // The warning closes, focus back on Delete account to try again
-            expect(document.activeElement!.id).toBe('account-delete');
-        });
-
-        it("says when the account couldn't be deleted", async () => {
-            client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'failed' } });
-            await press('Delete account');
-            await press('Delete my account');
-
-            expect(alert()).toBe(
-                "Your account couldn't be deleted. Check your connection and try again."
-            );
-            expect(text()).toContain('Signed in as me@example.com.');
-        });
     });
 
     describe('signed in, with no consent to keeping notes on record (SYN-10)', () => {
-        beforeEach(() => create('me@example.com', { consent: null }));
+        beforeEach(() => create(SyncPageComponent, 'me@example.com', { consent: null }));
 
         it('says notes stay on this device, with the switch off', () => {
             expect(notesSwitch().getAttribute('aria-checked')).toBe('false');
@@ -576,34 +492,39 @@ describe('AccountComponent', () => {
     describe('keeping the body weight with the account (CAL-6)', () => {
         const weightSwitch = () =>
             element.querySelector<HTMLButtonElement>('[aria-labelledby="keep-body-weight-label"]');
-        const hint = () => element.querySelector('#body-weight-hint')!.textContent!.trim();
+        /** What's said under it on Weights. */
+        const weightsHint = async () => {
+            await goTo(WeightsComponent);
+            const hint = element.querySelector('#body-weight-hint')!.textContent!.trim();
+            await goTo(SyncPageComponent);
+            return hint;
+        };
         async function toggle() {
             weightSwitch()!.click();
             await settle();
         }
-        /** Signed in, with a body weight given on Profile. */
+        /** Signed in, with a body weight given on Weights. */
         async function withWeight() {
-            await create('me@example.com');
+            await create(SyncPageComponent, 'me@example.com');
             TestBed.inject(SettingsStore).update({ bodyWeight: 80 });
             await settle();
         }
 
         it("isn't offered signed out", async () => {
-            await create();
+            await create(SyncPageComponent);
             expect(weightSwitch()).toBeNull();
-            expect(hint()).toBe('For calories burnt. Kept on this device only');
+            expect(await weightsHint()).toBe('For calories burnt. Kept on this device only');
         });
 
         it("isn't offered until there's a weight to keep", async () => {
-            await create('me@example.com');
+            await create(SyncPageComponent, 'me@example.com');
             expect(client.rpc).toHaveBeenCalledWith('my_body_weight_consent');
             expect(weightSwitch()).toBeNull();
         });
 
-        it('is under Sync, beside keeping notes, switched off until agreed', async () => {
+        it('is beside keeping notes, switched off until agreed', async () => {
             await withWeight();
-            const sync = element.querySelector('section[aria-labelledby="sync-heading"]')!;
-            expect(sync.contains(weightSwitch())).toBe(true);
+            expect(notesSwitch()).not.toBeNull();
             expect(weightSwitch()!.getAttribute('aria-checked')).toBe('false');
             expect(text()).toContain("It's health data, so it stays on this device.");
         });
@@ -616,13 +537,13 @@ describe('AccountComponent', () => {
                 notice_date: PRIVACY_NOTICE_DATE,
             });
             expect(weightSwitch()!.getAttribute('aria-checked')).toBe('true');
-            expect(hint()).toBe('For calories burnt. Kept with your account');
+            expect(await weightsHint()).toBe('For calories burnt. Kept with your account');
             expect(text()).toContain('Agreed on 14 November 2026.');
 
             await toggle();
             expect(client.rpc).toHaveBeenCalledWith('withdraw_body_weight_consent');
             expect(weightSwitch()!.getAttribute('aria-checked')).toBe('false');
-            expect(hint()).toBe('For calories burnt. Kept on this device only');
+            expect(await weightsHint()).toBe('For calories burnt. Kept on this device only');
         });
 
         it("says when it couldn't be saved, putting the switch back", async () => {
@@ -636,14 +557,14 @@ describe('AccountComponent', () => {
         });
 
         it('is still offered with no weight, while the account keeps one', async () => {
-            await create('me@example.com', {
+            await create(SyncPageComponent, 'me@example.com', {
                 weightConsent: { at: Date.UTC(2026, 10, 14), notice: '2026-11-14' },
             });
             expect(weightSwitch()!.getAttribute('aria-checked')).toBe('true');
         });
 
         it('signing out removes a body weight the account kept, as its name', async () => {
-            await create('me@example.com', {
+            await create(LeavingComponent, 'me@example.com', {
                 weightConsent: { at: Date.UTC(2026, 10, 14), notice: '2026-11-14' },
             });
             const settings = TestBed.inject(SettingsStore);
@@ -655,7 +576,7 @@ describe('AccountComponent', () => {
         });
 
         it("signing out keeps a body weight the account didn't keep", async () => {
-            await create('me@example.com');
+            await create(LeavingComponent, 'me@example.com');
             const settings = TestBed.inject(SettingsStore);
             settings.update({ bodyWeight: 80 });
 
@@ -665,56 +586,212 @@ describe('AccountComponent', () => {
         });
     });
 
-    describe('below sync', () => {
-        beforeEach(() => create());
+    describe('Sign out or delete', () => {
+        it('offers only Clear this device signed out, which signs nothing out', async () => {
+            await create(LeavingComponent);
+            expect(element.querySelector('h2')!.textContent).toBe('Clear this device');
+            expect(element.querySelector('app-clear-device')).not.toBeNull();
+            expect(text()).not.toContain('This signs you out too');
+            expect(button('Sign out')).toBeUndefined();
+            expect(button('Delete account')).toBeUndefined();
+        });
 
-        it('links to Settings, saying what is in it, sliding it in', () => {
-            const navigate = vi
+        describe('signed in', () => {
+            beforeEach(() => create(LeavingComponent, 'me@example.com'));
+
+            it('says that clearing the device signs it out', () => {
+                expect(element.querySelector('h2')!.textContent).toBe('Sign out or delete');
+                expect(text()).toContain('This signs you out too');
+            });
+
+            it('says signing out removes the data from this device, which the account keeps', () => {
+                expect(text()).toContain(
+                    'Signing out removes your workouts and history from this device. Your account keeps them.'
+                );
+            });
+
+            it('syncs, then signs out and removes the data from this device, keeping settings', async () => {
+                await press('Sign out');
+
+                expect(sync.syncAll).toHaveBeenCalled();
+                expect(client.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+                expect(clear).toHaveBeenCalledWith({ leaving: 'signed-out' });
+            });
+
+            it("says signing out loses notes the account doesn't keep (SYN-10)", async () => {
+                fixture.destroy();
+                element.remove();
+                TestBed.resetTestingModule();
+                await create(LeavingComponent, 'me@example.com', { consent: null });
+                sync.syncAll.mockResolvedValue(false);
+
+                await press('Sign out');
+                expect(text()).toContain(
+                    "Your notes aren't kept with your account, so signing out removes them from this device."
+                );
+                expect(clear).not.toHaveBeenCalled();
+            });
+
+            it("asks first when something hasn't synced, and can sign out anyway or not", async () => {
+                sync.syncAll.mockResolvedValue(false);
+
+                await press('Sign out');
+                expect(text()).toContain("Some changes on this device haven't synced");
+                expect(document.activeElement!.id).toBe('account-sign-out-warning');
+                expect(clear).not.toHaveBeenCalled();
+
+                await press('Cancel');
+                expect(document.activeElement!.id).toBe('account-sign-out');
+                expect(client.auth.signOut).not.toHaveBeenCalled();
+
+                await press('Sign out');
+                await press('Sign out anyway');
+                expect(client.auth.signOut).toHaveBeenCalled();
+                expect(clear).toHaveBeenCalledWith({ leaving: 'signed-out' });
+            });
+
+            it('asks before deleting the account, with focus on the warning', async () => {
+                await press('Delete account');
+
+                const warning = element.querySelector('#account-delete-warning')!;
+                expect(warning.textContent).toContain("It can't be undone.");
+                expect(document.activeElement).toBe(warning);
+                expect(client.rpc).not.toHaveBeenCalledWith('delete_my_account');
+
+                await press('Cancel');
+                expect(document.activeElement!.id).toBe('account-delete');
+            });
+
+            it('deletes the account, then removes its data from this device too', async () => {
+                await press('Delete account');
+                expect(text()).toContain('on the server and on this device');
+                await press('Delete my account');
+
+                expect(client.rpc).toHaveBeenCalledWith('delete_my_account');
+                expect(clear).toHaveBeenCalledWith({ leaving: 'deleted' });
+            });
+
+            it("leaves this device as it is if the account couldn't be deleted", async () => {
+                client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'down' } });
+                await press('Delete account');
+                await press('Delete my account');
+
+                expect(clear).not.toHaveBeenCalled();
+                expect(alert()).toBe(
+                    "Your account couldn't be deleted. Check your connection and try again."
+                );
+                // The warning closes, focus back on Delete account to try again
+                expect(document.activeElement!.id).toBe('account-delete');
+            });
+
+            it("says when the account couldn't be deleted", async () => {
+                client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'failed' } });
+                await press('Delete account');
+                await press('Delete my account');
+
+                expect(alert()).toBe(
+                    "Your account couldn't be deleted. Check your connection and try again."
+                );
+            });
+        });
+    });
+
+    describe('the menu', () => {
+        const rows = () =>
+            [...element.querySelectorAll<HTMLAnchorElement>('app-account-row a')].map((row) => [
+                row.querySelector('.row__name')!.textContent,
+                row.getAttribute('href'),
+            ]);
+
+        it('offers signing in first, signed out, and nothing about an account', async () => {
+            await create(AccountComponent);
+            expect(rows()).toEqual([
+                ['Sign in', '/account/sync'],
+                ['Profile', '/account/profile'],
+                ['Weights', '/account/weights'],
+                ['Settings', '/settings'],
+                ['Help', '/help'],
+                ['Backup and import', '/account/backup'],
+                ['Clear this device', '/account/leaving'],
+                ['About and legal', '/account/about'],
+            ]);
+            expect(element.querySelector('[data-tour="sync"]')).not.toBeNull();
+        });
+
+        it("says who's signed in and how sync is going, with the account's pages", async () => {
+            await create(AccountComponent, 'me@example.com');
+            TestBed.inject(SettingsStore).update({ name: 'Sam' });
+            await settle();
+            // So the tour doesn't say to sign in (NAV-8)
+            const card = element.querySelector('[data-tour="signed-in"]')!;
+            expect(card.textContent).toContain('Sam');
+            expect(card.textContent).toContain('Signed in as me@example.com');
+            expect(card.textContent).toContain('Not synced yet.');
+            expect(rows().slice(4)).toEqual([
+                ['Sync and privacy', '/account/sync'],
+                ['Backup and import', '/account/backup'],
+                ['Sign out or delete', '/account/leaving'],
+                ['About and legal', '/account/about'],
+            ]);
+        });
+
+        it('says what Profile and Weights are set to', async () => {
+            await create(AccountComponent);
+            const details = () =>
+                [...element.querySelectorAll('.row__detail')].map((d) => d.textContent!.trim());
+            expect(details().slice(1)).toEqual(['Muscle, 10 sets a week', 'kg']);
+
+            TestBed.inject(SettingsStore).update({
+                trainingGoal: 'fitness',
+                weightUnit: 'lb',
+                kettlebellWeight: 16,
+            });
+            await settle();
+            expect(details().slice(1)).toEqual([
+                'Fitness, 6 sets a week',
+                'lb, 35.5 lb kettlebell',
+            ]);
+        });
+
+        it('slides a page in', async () => {
+            await create(AccountComponent);
+            const slide = vi
                 .spyOn(TestBed.inject(PageSlide), 'navigate')
                 .mockImplementation(() => {});
-            const link = element.querySelector<HTMLAnchorElement>('.account__link')!;
-
-            expect(link.getAttribute('href')).toBe('/settings');
-            expect(link.textContent).toContain('Settings');
-            expect(
-                element.querySelector('#' + link.getAttribute('aria-describedby'))!.textContent
-            ).toContain('Theme, alarms and sounds');
-            link.click();
-
-            expect(navigate).toHaveBeenCalledWith('/settings', 'in');
+            element.querySelector<HTMLAnchorElement>('a[href="/settings"]')!.click();
+            expect(slide).toHaveBeenCalledWith('/settings', 'in');
         });
 
-        it('links to Help under Settings, sliding it in (NAV-7)', () => {
-            const navigate = vi
-                .spyOn(TestBed.inject(PageSlide), 'navigate')
-                .mockImplementation(() => {});
-            const links = element.querySelectorAll<HTMLAnchorElement>('.account__link');
-            const help = links[1];
-
-            expect(help.getAttribute('href')).toBe('/help');
-            expect(help.textContent).toContain('Help');
-            expect(
-                element.querySelector('#' + help.getAttribute('aria-describedby'))!.textContent
-            ).toContain('Questions and answers, from planning to sound');
-            help.click();
-
-            expect(navigate).toHaveBeenCalledWith('/help', 'in');
+        it('says when Google or Apple came back without signing in', async () => {
+            await create(AccountComponent);
+            TestBed.inject(AccountService).signInProblem.set("Signing in didn't finish.");
+            await settle();
+            expect(alert()).toBe("Signing in didn't finish.");
         });
 
-        it('has your profile, with sex and weight units', () => {
-            expect(element.querySelector('#profile-heading')!.textContent).toBe('Profile');
-            expect(element.querySelector('app-profile input[name="bodyFigure"]')).not.toBeNull();
-            expect(element.querySelector('app-profile input[name="weightUnit"]')).not.toBeNull();
+        it('has each page go back to You', async () => {
+            await create(AccountComponent);
+            for (const page of [
+                AboutComponent,
+                LeavingComponent,
+                ProfileComponent,
+                SyncPageComponent,
+                WeightsComponent,
+                YourDataComponent,
+            ]) {
+                await goTo(page);
+                const back = element.querySelector('.back-link')!;
+                expect(back.getAttribute('href')).toBe('/account');
+                expect(back.textContent).toContain('You');
+            }
         });
+    });
 
-        it('has your data, with backups and Clear this device', () => {
-            expect(element.querySelector('#data-heading')!.textContent).toBe('Your data');
-            expect(button('Export backup')).toBeDefined();
-            expect(button('Clear this device')).toBeDefined();
-        });
+    describe('About and legal', () => {
+        beforeEach(() => create(AboutComponent));
 
-        it('links to the privacy notice and terms of use, under About', () => {
-            const links = [...element.querySelectorAll('.account__legal a')].map((a) => [
+        it('links to the privacy notice and terms of use', () => {
+            const links = [...element.querySelectorAll('.about__link')].map((a) => [
                 a.textContent!.trim(),
                 a.getAttribute('href'),
             ]);
@@ -725,8 +802,8 @@ describe('AccountComponent', () => {
             ]);
         });
 
-        it('offers an email for feedback, under About, its subject filled in', () => {
-            const link = element.querySelector<HTMLAnchorElement>('.account__feedback a')!;
+        it('offers an email for feedback, its subject filled in', () => {
+            const link = element.querySelector<HTMLAnchorElement>('.about__email')!;
 
             expect(link.textContent!.trim()).toBe('dan@loopworkouts.com');
             expect(link.getAttribute('href')).toBe(

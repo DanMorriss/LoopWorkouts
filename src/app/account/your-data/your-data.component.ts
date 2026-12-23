@@ -1,27 +1,30 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { BackupService, ImportResult } from '../../shared/backup/backup.service';
 import { UndoOffer, UndoService } from '../../shared/undo/undo.service';
 import { counted } from '../../shared/format-count';
 import { injectFocusAfterRender } from '../../shared/focus-after-render';
+import { AccountService } from '../account.service';
+import { YouPageComponent } from '../you-page/you-page.component';
 import {
     PastedImport,
     PastePlanDialogComponent,
 } from './paste-plan-dialog/paste-plan-dialog.component';
 
 /**
- * You → Your data: Export backup and Import backup (SYN-1, SYN-2), and Bring in a plan
- * (SYN-6). Clear this device is under Leaving.
+ * You → Backup and import: Export backup and Import backup (SYN-1, SYN-2), and Bring in a plan
+ * (SYN-6).
  */
 @Component({
     selector: 'app-your-data',
-    imports: [PastePlanDialogComponent],
+    imports: [PastePlanDialogComponent, YouPageComponent],
     templateUrl: './your-data.component.html',
     styleUrl: './your-data.component.scss',
 })
 export class YourDataComponent {
     /** Someone is signed in, so what's saved is with their account too. */
-    readonly signedIn = input(false);
+    protected readonly signedIn = computed(() => this.account.state().status === 'signed-in');
 
+    private readonly account = inject(AccountService);
     private readonly backup = inject(BackupService);
     private readonly undo = inject(UndoService);
     private readonly focusAfterRender = injectFocusAfterRender();

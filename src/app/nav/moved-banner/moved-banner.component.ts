@@ -45,7 +45,7 @@ import { AddressMove, NEW_ADDRESS } from './address-move.service';
                 <div class="moved__actions">
                     @switch (move.state()) {
                         @case ('guest') {
-                            <a class="btn-pill" routerLink="/account">Sign in</a>
+                            <a class="btn-pill" routerLink="/account/sync">Sign in</a>
                         }
                         @case ('unsynced') {
                             <button type="button" class="btn-pill" (click)="move.check()">

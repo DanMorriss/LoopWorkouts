@@ -56,7 +56,7 @@ Say plainly that it's a beta, that it's free for now, that a paid store app is c
 
 ### Knowing it's working
 
-Use Vercel Web Analytics with `?ref=` on each link, the feedback email under You → About, and the beta users themselves.
+Use Vercel Web Analytics with `?ref=` on each link, the feedback email under You → About and legal, and the beta users themselves.
 
 - **Do people come back?** People who run a second workout within a week.
 - **Feedback themes:** what keeps coming up.
@@ -177,7 +177,7 @@ Change the middle for each community: no equipment and the ready-made bodyweight
 In order. Each step's to-do is in TODO.md under Launch.
 
 1. **Shared links show a picture and a description.** Done.
-2. **Know whether it's working:** Vercel Web Analytics (tag links with `?ref=`), Speed Insights, and an email link under You → About. Done.
+2. **Know whether it's working:** Vercel Web Analytics (tag links with `?ref=`), Speed Insights, and an email link under You → About and legal. Done.
 3. **Clear the iPhone checks and the legal review.** The iPhone checks are done (2026-11-08); the legal review is left.
 4. **Ready the beta:** the app's own words (`index.html`, the manifest, `share.png`, Welcome and the You tab) say what it is now, and that it's a beta. Done (2026-11-09).
 5. **Soft launch:** friends and the gym. Watch a few people use it without helping.

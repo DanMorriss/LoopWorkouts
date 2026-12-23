@@ -95,8 +95,8 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 - **Expected:**
     1. Each question's heading takes focus as it shows, and "Question N of 7" counts up, "of 8" once the kettlebell's picked. Back, Next and Skip for now have the same bounding boxes on every question (they're fixed to the bottom); the body weight's button is Done.
     2. Every question starts with an answer picked (At home, Kilograms). After Done, "You're all set, Sam" takes focus, offering **Tabata** (the first workout of Fitness, 4 days, the best plan for a fitness goal with a kettlebell) with **Start Tabata now** and **Later**.
-    3. After Later, `/home` opens with "Good morning, Sam", nothing planned: Today suggests Tabata first, with Plan your week under the suggestions, and the Undo bar shows "You're all set, Sam. Change any of it on You, under Profile." with no Undo; the `setup` key is gone, and the settings have `kettlebellWeight` 16 and `bodyWeight` 72.5.
-    4. After reload, Today opens again (not the setup). You → Profile shows Name "Sam", Sex Female, Training for Fitness, Sets a week per muscle 6 (from Fitness), Weight units kg, Body weight 72.5. The Exercises page's **Filters** has **Only what I have** on with "My equipment: 1 piece".
+    3. After Later, `/home` opens with "Good morning, Sam", nothing planned: Today suggests Tabata first, with Plan your week under the suggestions, and the Undo bar shows "You're all set, Sam. Change any of it on You." with no Undo; the `setup` key is gone, and the settings have `kettlebellWeight` 16 and `bodyWeight` 72.5.
+    4. After reload, Today opens again (not the setup). You → Profile shows Name "Sam", Sex Female, Training for Fitness, Sets a week per muscle 6 (from Fitness); You → Weights shows Weight units kg, Body weight 72.5. The Exercises page's **Filters** has **Only what I have** on with "My equipment: 1 piece".
 
 ### REG-NAV-03 · Skipping the setup
 
@@ -1143,7 +1143,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 - **Steps:** Start Swings; set the weight to 20 kg; end it. Start Kettlebell; end it. Open You.
 - **Expected:**
     1. Kettlebell starts with its swings at 20 kg, without being changed.
-    2. Profile's **My kettlebell** says 20 (kg).
+    2. Weights' **My kettlebell** says 20 (kg).
 - **In the pack:** as above.
 
 ### REG-PRG-07 · After today's training, Today offers its stretches first
@@ -1289,13 +1289,13 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 - **Steps:**
     1. You → Profile: type " Sam " in Name; tab away. Open Today.
     2. Pick Sex **Female**; reload; open an exercise's page.
-    3. Pick **Pounds**. Open the workout in Create; start it.
+    3. In You → Weights, pick **Pounds**, then ‹ You. Open the workout in Create; start it.
     4. In Create, set a new rep step's weight to 135 lb and save. Edit the 20.412 workout's title only and save.
     5. Pick Training for **Fitness**.
 - **Expected:**
     1. The box shows "Sam"; Today says "Good evening, Sam".
     2. Female is still chosen; the body map and the 3D demo draw the female figure.
-    3. The weight shows as 135 lb in Create ("Weight (lb)") and on the workout face.
+    3. You's Weights row says "lb" and has focus. The weight shows as 135 lb in Create ("Weight (lb)") and on the workout face.
     4. The new step is saved as 61.235 kg; the 20.412 kg step is still exactly 20.412.
     5. Sets a week per muscle goes from 10 to 6, its hint "Small muscles, like the forearms, aim for 2".
 
@@ -1303,8 +1303,8 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 
 - **Stories:** SET-6 · **Priority:** P3
 - **Preconditions:** `guest()`.
-- **Steps:** On You, find About; press **Privacy notice**, then **Health details** under On this page, ‹ You, **Terms of use**, its **Privacy notice** link, ‹ Terms, ‹ You.
-- **Expected:** The logo, "Loop Workouts: the workout timer that remembers what you lifted.", a `mailto:dan@loopworkouts.com` link with the subject "Loop Workouts feedback"; `/privacy` and `/terms` slide in with ‹ You and You current; Health details goes to `/privacy#health-details` with its heading focused; the privacy notice opened from the terms has ‹ Terms, which goes back to them.
+- **Steps:** You → **About and legal**; press **Privacy notice**, then **Health details** under On this page, ‹ About, **Terms of use**, its **Privacy notice** link, ‹ Terms, ‹ About, ‹ You.
+- **Expected:** The logo, "Loop Workouts: the workout timer that remembers what you lifted.", a `mailto:dan@loopworkouts.com` link with the subject "Loop Workouts feedback"; `/privacy` and `/terms` slide in with ‹ About and You current; Health details goes to `/privacy#health-details` with its heading focused; the privacy notice opened from the terms has ‹ Terms, which goes back to them.
 
 ---
 
@@ -1314,7 +1314,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 
 - **Stories:** SYN-1 · **Priority:** P1
 - **Preconditions:** `guest()`, clock 11 Nov 2026; 2 workouts, 5 history entries, one deleted workout in `deleted`, a note on Back squat, Plank hidden, a plan.
-- **Steps:** You → **Export backup**; catch the download.
+- **Steps:** You → Backup and import → **Export backup**; catch the download.
 - **Expected:** A file `loop-workouts-2026-11-11.json`; "Backup saved as loop-workouts-2026-11-11.json." under the buttons; the JSON has `app`, `version`, both workouts, all 5 history entries (the history is read from IndexedDB, so this proves the wait for it), the deletion, the note, the hidden exercise, the plan and the settings.
 
 ### REG-DATA-02 · Import a backup, and Bring in a plan
@@ -1342,7 +1342,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 - **Stories:** SYN-9 · **Priority:** P1 · **[Clock]**
 - **Preconditions:** `guest()` with workouts, history, Light theme; a workout running. A second page in the same context open on `/history`.
 - **Steps:**
-    1. You → **Clear this device**. Press **Cancel**.
+    1. You → **Clear this device**, then the button of that name. Press **Cancel**.
     2. Press it again, then **Clear everything**.
     3. Look at the second page. Open Today.
 - **Expected:**
@@ -1447,7 +1447,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - **Stories:** NAV-3, NAV-4, SET-7 · **Priority:** P1
 - **Preconditions:** empty storage; stubs for `otp`, `verify`. Case A: pull returns no profile record. Case B: pull returns a `profile` record (name "Sam", Fitness, lb).
 - **Steps:** On the welcome screen, sign in with the code.
-- **Expected:** "Getting your profile…" shows (a status). A: the setup asks its questions from question 1, with "Signed in as me@example.com." in the bar under its buttons, not over them (Next and Skip for now can be pressed). B: Today opens with "Good morning, Sam", asking nothing, and You → Profile shows Fitness and Pounds. (A slow pull, over 8 s by `page.clock`, makes it ask anyway.)
+- **Expected:** "Getting your profile…" shows (a status). A: the setup asks its questions from question 1, with "Signed in as me@example.com." in the bar under its buttons, not over them (Next and Skip for now can be pressed). B: Today opens with "Good morning, Sam", asking nothing, and You's Profile row says Fitness and its Weights row lb. (A slow pull, over 8 s by `page.clock`, makes it ask anyway.)
 - **In the pack:** the slow pull (over 8 s) isn't in the pack.
 
 ### REG-ACC-05 · Signing out
@@ -1455,7 +1455,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - **Stories:** SYN-3, SYN-8 · **Priority:** P1
 - **Preconditions:** `signedIn('me@example.com')`, workouts and history here, Light theme, name "Sam"; stubs answering pull and push.
 - **Steps:**
-    1. You → **Sign out**.
+    1. You → Sign out or delete → **Sign out**.
     2. Open Today.
     3. Case B: offline (`push_records` aborted) with a change not synced; press Sign out; **Cancel**; Sign out again; **Sign out anyway**.
     4. Case C: `GET /auth/v1/user` and the token refresh answer 401 on load.
@@ -1489,15 +1489,15 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 
 ### REG-ACC-07 · Keeping notes that may mention health
 
-- **Stories:** SYN-10 · **Priority:** P1 (asked after signing in), P2 (not asked again; the You tab's switch)
+- **Stories:** SYN-10 · **Priority:** P1 (asked after signing in), P2 (not asked again; the switch on You → Sync and privacy)
 - **Preconditions:** `signedIn(...)`; `FakeSupabase` keeps the consent as the server does, given on 8 Nov unless the test sets `consent = null`, and answers `withdraw_health_consent`.
 - **Steps:**
-    1. With none on record, open Today. Offline, tick and press **Continue**; then online, press it again; then open You.
+    1. With none on record, open Today. Offline, tick and press **Continue**; then online, press it again; then open You → Sync and privacy.
     2. Separately, with none on record, press Continue unticked; reload.
-    3. Separately, with consent on record, open You; offline, turn **Keep notes with my account** off; online, turn it off, then on; reload with the lookup failing.
+    3. Separately, with consent on record, open You → Sync and privacy; offline, turn **Keep notes with my account** off; online, turn it off, then on; reload with the lookup failing.
 - **Expected:**
-    1. The dialog "Keep your notes too?" with the tick unticked and focus on Continue; offline, "That couldn't be saved. Check your connection and try again." and it stays; online, it goes, `give_health_consent` has `notice_date` the privacy notice's date (`PRIVACY_NOTICE_DATE`), and You's switch is on, "Agreed on 11 November 2026."
-    2. It goes with no `give_health_consent`; after the reload it isn't asked again, and You's switch is off.
+    1. The dialog "Keep your notes too?" with the tick unticked and focus on Continue; offline, "That couldn't be saved. Check your connection and try again." and it stays; online, it goes, `give_health_consent` has `notice_date` the privacy notice's date (`PRIVACY_NOTICE_DATE`), and its switch is on, "Agreed on 11 November 2026."
+    2. It goes with no `give_health_consent`; after the reload it isn't asked again, and its switch is off.
     3. On, "Agreed on 8 November 2026. Notes may mention your health. Turn off to delete them from your account; they stay on this device."; offline, "That couldn't be saved." and it stays on; online, off (a second `withdraw_health_consent`), "Notes may mention your health, so they stay on this device.", no dialog; then on again; with the lookup failing, no switch.
 
 ---
@@ -1689,7 +1689,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
     1. Open You. Under Sync, switch on **Keep my body weight with my account**.
     2. Switch it off.
 - **Expected:**
-    1. Off to begin with, with Profile's hint "For calories burnt. Kept on this device only". On, `give_body_weight_consent` is called with the notice's date, it says "Agreed on …", the hint says "Kept with your account", and a `body-weight` record is pushed.
+    1. Off to begin with, with Weights' hint "For calories burnt. Kept on this device only". On, `give_body_weight_consent` is called with the notice's date, it says "Agreed on …", the hint says "Kept with your account", and a `body-weight` record is pushed.
     2. `withdraw_body_weight_consent` is called, the hint is back to "Kept on this device only", and the box still has 80.
 
 ---

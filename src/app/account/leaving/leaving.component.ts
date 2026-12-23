@@ -4,16 +4,17 @@ import { DeviceDataService } from '../../shared/state/device-data.service';
 import { injectFocusAfterRender } from '../../shared/focus-after-render';
 import { AccountService } from '../account.service';
 import { ConsentService } from '../consent.service';
+import { YouPageComponent } from '../you-page/you-page.component';
 
 /**
- * You → Leaving, at the foot of the tab: the ways to take your things off this device, or out
- * of Loop Workouts. Signed in, Sign out (SYN-3), Clear this device (SYN-9) and Delete account
- * (SYN-8); signed out, just Clear this device. Kept together, and away from the top of the
- * page, so the rarest, least undoable actions aren't the first you meet.
+ * You → Sign out or delete: the ways to take your things off this device, or out of Loop
+ * Workouts. Signed in, Sign out (SYN-3), Clear this device (SYN-9) and Delete account
+ * (SYN-8); signed out, just Clear this device, which the page is then called. Kept together,
+ * away from everything else, as they're the rarest and least undoable.
  */
 @Component({
     selector: 'app-leaving',
-    imports: [ClearDeviceComponent],
+    imports: [ClearDeviceComponent, YouPageComponent],
     templateUrl: './leaving.component.html',
     styleUrl: './leaving.component.scss',
 })

@@ -140,6 +140,37 @@ export const routes: Routes = [
         path: 'account',
         loadComponent: () => import('./account/account.component').then((m) => m.AccountComponent),
     },
+    // You's rows, each a page that slides in over it
+    {
+        path: 'account/profile',
+        loadComponent: () =>
+            import('./account/profile/profile.component').then((m) => m.ProfileComponent),
+    },
+    {
+        path: 'account/weights',
+        loadComponent: () =>
+            import('./account/weights/weights.component').then((m) => m.WeightsComponent),
+    },
+    {
+        path: 'account/sync',
+        loadComponent: () =>
+            import('./account/sync/sync-page.component').then((m) => m.SyncPageComponent),
+    },
+    {
+        path: 'account/backup',
+        loadComponent: () =>
+            import('./account/your-data/your-data.component').then((m) => m.YourDataComponent),
+    },
+    {
+        path: 'account/leaving',
+        loadComponent: () =>
+            import('./account/leaving/leaving.component').then((m) => m.LeavingComponent),
+    },
+    {
+        path: 'account/about',
+        loadComponent: () =>
+            import('./account/about/about.component').then((m) => m.AboutComponent),
+    },
     {
         path: 'settings',
         loadComponent: () =>

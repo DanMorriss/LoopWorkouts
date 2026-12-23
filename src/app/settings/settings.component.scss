@@ -1,7 +1,7 @@
 @use 'type' as *;
 @use 'switch-row' as *;
 
-// The page's title in the display face; its sections' headings at the Title size, as You's
+// The page's title in the display face; its sections' headings at the Title size
 .settings__title {
     @include page-title;
     margin: 0 0 1rem;

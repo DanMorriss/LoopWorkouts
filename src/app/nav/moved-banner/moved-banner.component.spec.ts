@@ -46,7 +46,7 @@ describe('MovedBannerComponent', () => {
         expect(element.textContent).toContain('Sign in to take them with you');
         expect(buttons(element)).toEqual(['Sign in', 'Open loopworkouts.com']);
         expect(element.querySelector('a[href="https://loopworkouts.com"]')).not.toBeNull();
-        expect(element.querySelector('a[href="/account"]')).not.toBeNull();
+        expect(element.querySelector('a[href="/account/sync"]')).not.toBeNull();
     });
 
     it("tries syncing again when changes haven't synced", () => {

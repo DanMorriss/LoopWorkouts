@@ -158,6 +158,10 @@ export class SettingsStore {
     readonly onlyMyEquipment = computed(() => this.settings().onlyMyEquipment);
     readonly workoutKind = computed(() => this.settings().workoutKind);
     readonly kettlebellWeight = computed(() => this.settings().kettlebellWeight);
+    /** A kettlebell among your equipment, or a weight for one already known. */
+    readonly hasKettlebell = computed(
+        () => this.myEquipment().includes('kettlebell') || this.kettlebellWeight() !== null
+    );
     readonly eachSideFirst = computed(() => this.settings().eachSideFirst);
     readonly switchSidesSeconds = computed(() => this.settings().switchSidesSeconds);
     readonly includeActiveRest = computed(() => this.settings().includeActiveRest);

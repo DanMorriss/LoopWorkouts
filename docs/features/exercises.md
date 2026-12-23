@@ -31,7 +31,7 @@ Built: exercises are in the data (#86), with the built-in list, your own exercis
     - whether it's worked **one side at a time**, for how its reps go up (PRG-10): a switch on your own (since 2026-12-10), a list for the built-in ones
 - Rest isn't an exercise.
 - A step **doesn't need an exercise**: an unnamed timed or rep step is still allowed, as now. It just isn't tracked (no history or progress of its own).
-- An exercise has **no weight unit of its own**: weights always show in the unit chosen in You → Profile (SET-4).
+- An exercise has **no weight unit of its own**: weights always show in the unit chosen in You → Weights (SET-4).
 - There are two kinds:
     - **Built-in** (EXR-6): shipped with the app. Their names and details are fixed, but each can be **hidden** from the picker.
     - **Your own** (EXR-9): made by you, editable, and saved and synced as your data. Only these can be renamed (EXR-3) or deleted.

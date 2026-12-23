@@ -1,0 +1,57 @@
+@use 'interaction' as *;
+
+:host {
+    display: block;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 52px;
+    padding: 0.6rem 0.75rem 0.6rem 1rem;
+    color: var(--text);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+
+    @include hover {
+        .row__name {
+            text-decoration: underline;
+        }
+    }
+
+    // Lit the moment it's pressed, as a row on a phone is
+    @include pressed {
+        background: var(--control);
+        transition-duration: 0.08s;
+    }
+
+    // Inside the row, as the card it's in cuts off what's outside
+    &:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -3px;
+        border-radius: 0.75rem;
+    }
+}
+
+.row__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.row__name {
+    color: var(--text-strong);
+}
+
+.row__detail {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.row__chevron {
+    flex-shrink: 0;
+    color: var(--text-muted);
+}

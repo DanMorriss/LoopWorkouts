@@ -41,7 +41,7 @@ function tooManyMessage(wait: number | null): string {
  * Signing in (SYN-3, SYN-7): with Google or Apple, which go there and
  * come back signed in, or by email: a 6-digit code is sent, and typed here, never leaving the app.
  * Whether to keep notes with the account is asked once signed in (SYN-10, NotesAskComponent).
- * Shown signed out on the You tab, with an `intro`, and in the welcome screen's card.
+ * Shown signed out on You → Sign in, with an `intro`, and in the welcome screen's card.
  * Says what it's doing under itself, read out as it changes.
  */
 @Component({

@@ -130,15 +130,28 @@ describe('the Privacy notice and Terms of use', () => {
         expect(link.querySelector('.sr-only')!.textContent).toBe(' (opens in a new tab)');
     });
 
-    it('goes back to You, sliding out', async () => {
+    it('goes back to signing in, by way of the terms', async () => {
+        const harness = await RouterTestingHarness.create();
+        await harness.navigateByUrl('/terms?from=sign-in');
+        const back = () => harness.routeNativeElement!.querySelector('.back-link')!;
+        expect(back().getAttribute('href')).toBe('/account/sync');
+        expect(
+            harness.routeNativeElement!.querySelector('a[href="/privacy?from=sign-in-terms"]')
+        ).not.toBeNull();
+
+        await harness.navigateByUrl('/privacy?from=sign-in-terms');
+        expect(back().getAttribute('href')).toBe('/terms?from=sign-in');
+    });
+
+    it('goes back to About and legal, sliding out', async () => {
         const harness = await RouterTestingHarness.create();
         await harness.navigateByUrl('/privacy');
         const back = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.back-link')!;
 
-        expect(back.getAttribute('href')).toBe('/account');
-        expect(back.textContent).toContain('You');
+        expect(back.getAttribute('href')).toBe('/account/about');
+        expect(back.textContent).toContain('About');
         back.click();
 
-        expect(navigate).toHaveBeenCalledWith('/account', 'out');
+        expect(navigate).toHaveBeenCalledWith('/account/about', 'out');
     });
 });

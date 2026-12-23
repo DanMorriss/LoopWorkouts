@@ -1,4 +1,4 @@
-import { DOCUMENT, inject, Service, signal } from '@angular/core';
+import { computed, DOCUMENT, inject, Service, signal } from '@angular/core';
 import type { Session } from '@supabase/supabase-js';
 import { Router } from '@angular/router';
 import { SyncStarter } from '../sync/sync-starter.service';
@@ -77,6 +77,11 @@ export class AccountService {
 
     private readonly _state = signal<AccountState>({ status: 'loading' });
     readonly state = this._state.asReadonly();
+    /** The email signed in with, or empty when no one is. */
+    readonly email = computed(() => {
+        const state = this._state();
+        return state.status === 'signed-in' ? state.email : '';
+    });
 
     /** Why signing in with Google or Apple didn't finish, coming back to the app, or null. */
     readonly signInProblem = signal<string | null>(null);

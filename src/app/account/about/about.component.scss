@@ -1,0 +1,41 @@
+.about__logo {
+    width: min(16rem, 100%);
+    margin: 0.5rem auto 0;
+}
+
+.about__text {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.about__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 1.25rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+// The email's inline in its sentence, so it's exempt from the 44px target the others have
+.about__email,
+.about__link {
+    color: var(--glow-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+}
+
+.about__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.85rem;
+}

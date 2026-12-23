@@ -46,7 +46,7 @@ test.describe('export', () => {
     });
 
     test('REG-DATA-01 export a backup', { tag: '@p1' }, async ({ app, page }) => {
-        await app.goto('/account');
+        await app.goto('/account/backup');
         const download = page.waitForEvent('download');
         await page.getByRole('button', { name: 'Export backup' }).click();
         const file = await download;
@@ -86,7 +86,7 @@ test.describe('import', () => {
         'REG-DATA-02 import a backup, and Bring in a plan',
         { tag: '@p1' },
         async ({ app, page, context }) => {
-            await app.goto('/account');
+            await app.goto('/account/backup');
             await importFile(
                 page,
                 backup({
@@ -97,7 +97,7 @@ test.describe('import', () => {
                     settings: { theme: 'light' },
                 })
             );
-            const yourData = page.getByRole('region', { name: 'Your data' });
+            const yourData = page.getByRole('main');
             await expect(yourData).toContainText('Added 2 workouts.');
             await expect(app.undoBar).toContainText('Added 2 workouts.');
             // Its settings aren't taken
@@ -108,7 +108,7 @@ test.describe('import', () => {
             await expect(page.getByRole('link', { name: 'Details of Push' })).toBeVisible();
             await expect(app.undoBar).toBeHidden();
 
-            await app.goto('/account');
+            await app.goto('/account/backup');
             await importFile(page, {
                 name: 'notes.txt',
                 mimeType: 'text/plain',
@@ -232,6 +232,7 @@ test.describe('clearing the device', () => {
         await expect(new HistoryPage(other).entries).toHaveCount(1);
 
         await app.tab('You').click();
+        await page.getByRole('link', { name: 'Clear this device' }).click();
         const clear = page.getByRole('button', { name: 'Clear this device' });
         await clear.click();
         const warning = page.getByRole('group', {

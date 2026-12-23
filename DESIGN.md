@@ -184,7 +184,7 @@ The palette is cool and night-time: navy and slate neutrals, sky and cyan for wh
 
 - **Display** (Audiowide, 400, 1.6rem for a page's title and 1.3rem for a dialog's): page titles, dialog titles and the workout's big numbers, and a showcase card's title (1.1rem) and count. Its tracking follows its size: none at 1.25rem, tighter as it grows (`display-tracking`). The one larger use is the name on the welcome screen, 1.75rem: the app's wordmark, once, rather than a page's title. Each of the setup's questions is its page's title (`page-title`).
 - **Headline** (system, 600, 1.5rem, 2rem leading): a page's main heading in the reading face.
-- **Title** (system, 600, 1.25rem, 2rem leading): a section's heading, as on You (`section-title`, 1.3 leading there, so a two-line heading stays together).
+- **Title** (system, 600, 1.25rem, 2rem leading): a section's heading, as on Settings (`section-title`, 1.3 leading there, so a two-line heading stays together).
 - **Code** (the system monospace, 0.85rem): only where text is code to be read as written, as the box Bring in a plan pastes an AI's reply into.
 - **Body** (system, 400, 1rem, 1.45 leading): everything else. Sizes are in rem, so they follow the browser's text size.
 - **Hint** (system, 0.85rem, 1.5 leading, muted): the line or two under a title saying what the page is for (`page-hint`).
@@ -268,6 +268,7 @@ Tactile: each shrinks a little the moment it's pressed (`pressed-scale`), and sp
 - **Tab bar:** a floating, frosted pill along the bottom with five tabs (Today, Workouts, Exercises, Progress and You). The selected tab sits on an `--accent-soft` pill edged in `--glow`, which slides between tabs, stretching and squashing as a picker's highlight does.
 - **Workout progress bar:** a 44px pill along the top of the workout page, in `--card` edged in `--border`, with the title in the display face inside it over a fill of 36% `--glow`; the time done and left are under it, small and muted. No edge line or glow on the fill, as it runs behind the title.
 - **Run bar:** a workout that's going floats above the tabs, like a music app's mini player but read like a stopwatch: the step over the workout's name, the time large at the right in `tabular-nums` (never cut short; the names give way), a flat dot in the phase colour (no glow), and the one button to press now (Pause, Resume, ✓ Done or Start). Paused, the step and time go muted, as the ring greys out.
+- **Menu rows:** on You, grouped in `--card` boxes with 1rem corners and a divider between rows: each 52px, its name, what it's set to under it where there's something to say, and a › (`app-account-row`). Its page slides in.
 - **Top bar:** a page's ‹ and title, kept at the top.
 
 ### Dialogs

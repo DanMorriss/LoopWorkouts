@@ -8,7 +8,7 @@ import { PRIVACY_NOTICE_DATE } from '../src/app/legal/notice-date';
 
 const legs = workout('Legs', { steps: [timed(30, 'Squats')] });
 
-/** The You tab's sign-in. */
+/** You → Sign in, and the welcome screen's. */
 const signIn = (page: import('@playwright/test').Page) => ({
     email: page.getByRole('textbox', { name: 'Email' }),
     send: page.getByRole('button', { name: 'Email me a code' }),
@@ -28,6 +28,8 @@ test.describe('signing in by email', () => {
             await supabase.install();
             const form = signIn(page);
             await app.goto('/account');
+            await page.getByRole('link', { name: /^Sign in/ }).click();
+            await expect(page).toHaveURL('/account/sync');
             await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
             await expect(page.getByRole('button', { name: 'Continue with Apple' })).toBeVisible();
 
@@ -65,7 +67,7 @@ test.describe('signing in by email', () => {
         const supabase = new FakeSupabase(page);
         await supabase.install();
         const form = signIn(page);
-        await app.goto('/account');
+        await app.goto('/account/sync');
 
         await form.email.fill(' me@example.com ');
         await form.send.click();
@@ -123,14 +125,19 @@ test.describe('signing in by email', () => {
         expect(JSON.stringify(supabase.callsTo('rpc/push_records')[0].body)).toContain('"Legs"');
 
         await app.tab('You').click();
-        const sync = page.getByRole('region', { name: 'Sync' });
-        await expect(sync.getByText('Signed in as me@example.com.')).toBeVisible();
-        await expect(sync.getByText(/Synced at /)).toBeVisible();
-        // Signing out and deleting are at the foot of the page, under Leaving
-        const leaving = page.getByRole('region', { name: 'Leaving' });
-        await expect(leaving.getByRole('button', { name: 'Sign out' })).toBeVisible();
-        await expect(leaving.getByRole('button', { name: 'Delete account' })).toBeVisible();
-        await expect(sync.getByRole('button')).toHaveCount(0);
+        // On the page itself, as the bar at the bottom says it too
+        await expect(page.getByText('Signed in as me@example.com', { exact: true })).toBeVisible();
+        await expect(page.getByText(/Synced at /)).toBeVisible();
+        // Signing out and deleting have a page of their own
+        const leaving = page.getByRole('link', { name: 'Sign out or delete' });
+        await leaving.click();
+        await expect(page).toHaveURL('/account/leaving');
+        await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Delete account' })).toBeVisible();
+        // Back on You, on the row it left from
+        await app.backLink('You').click();
+        await expect(leaving).toBeFocused();
+        await page.getByRole('link', { name: 'Sync and privacy' }).click();
         // An account that keeps notes already isn't asked again
         await expect(
             page.getByRole('switch', { name: 'Keep notes with my account' })
@@ -147,7 +154,7 @@ test.describe('Google and Apple, and links that come back with an error', () => 
             async ({ app, page }) => {
                 const supabase = new FakeSupabase(page);
                 await supabase.install();
-                await app.goto('/account');
+                await app.goto('/account/sync');
                 await page.getByRole('button', { name: `Continue with ${name}` }).click();
                 await expect.poll(() => supabase.callsTo('auth/v1/authorize').length).toBe(1);
             }
@@ -229,8 +236,10 @@ test.describe('signing in from the welcome screen', () => {
                     await expect(page).toHaveURL('/home');
                     await expect(app.heading('Good morning, Sam')).toBeVisible();
                     await app.tab('You').click();
-                    await expect(page.getByRole('radio', { name: 'Fitness' })).toBeChecked();
-                    await expect(page.getByRole('radio', { name: 'Pounds (lb)' })).toBeChecked();
+                    await expect(
+                        page.getByRole('link', { name: /^Profile Fitness, / })
+                    ).toBeVisible();
+                    await expect(page.getByRole('link', { name: /^Weights lb/ })).toBeVisible();
                 } else {
                     await expect(page).toHaveURL('/welcome/setup');
                     await expect(page.getByText('Question 1 of 7')).toBeVisible();
@@ -262,7 +271,7 @@ test.describe('signed in', () => {
     test('REG-ACC-05 signing out', { tag: '@p1' }, async ({ app, page }) => {
         const supabase = new FakeSupabase(page);
         await supabase.install();
-        await app.goto('/account');
+        await app.goto('/account/leaving');
         await page.getByRole('button', { name: 'Sign out' }).click();
         await expect(app.undoBar).toContainText(
             'Signed out. Your data was removed from this device; your account keeps it.'
@@ -273,6 +282,7 @@ test.describe('signed in', () => {
         expect(await app.storageItem('sync')).toBeNull();
         // The theme's this device's, so it stays; the name was the account's profile
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+        await app.goto('/account/profile');
         await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('');
         await app.goto('/history');
         await expect(new HistoryPage(page).entries).toHaveCount(0);
@@ -287,7 +297,7 @@ test.describe('signed in', () => {
             const supabase = new FakeSupabase(page);
             supabase.push = 'abort';
             await supabase.install();
-            await app.goto('/account');
+            await app.goto('/account/leaving');
             const signOut = page.getByRole('button', { name: 'Sign out' });
             await signOut.click();
             await expect(
@@ -313,7 +323,7 @@ test.describe('signed in', () => {
             const supabase = new FakeSupabase(page);
             supabase.logout = 'hang';
             await supabase.install();
-            await app.goto('/account');
+            await app.goto('/account/leaving');
             await page.getByRole('button', { name: 'Sign out' }).click();
             await expect(page.getByText('Signing out…')).toBeVisible();
             await expect.poll(() => supabase.callsTo('auth/v1/logout').length).toBe(1);
@@ -333,7 +343,7 @@ test.describe('signed in', () => {
             const supabase = new FakeSupabase(page);
             supabase.pull = 'hang';
             await supabase.install();
-            await app.goto('/account');
+            await app.goto('/account/leaving');
             await page.getByRole('button', { name: 'Sign out' }).click();
             await expect(page.getByText('Syncing before signing out…')).toBeVisible();
 
@@ -353,7 +363,7 @@ test.describe('signed in', () => {
     test('REG-ACC-06 deleting the account', { tag: '@p2' }, async ({ app, page }) => {
         const supabase = new FakeSupabase(page);
         await supabase.install();
-        await app.goto('/account');
+        await app.goto('/account/leaving');
         const remove = page.getByRole('button', { name: 'Delete account' });
         await remove.click();
         await expect(
@@ -490,6 +500,7 @@ test.describe('keeping notes with the account, signed in', () => {
             });
 
             await app.tab('You').click();
+            await page.getByRole('link', { name: 'Sync and privacy' }).click();
             await expect(
                 page.getByRole('switch', { name: 'Keep notes with my account' })
             ).toBeChecked();
@@ -514,6 +525,7 @@ test.describe('keeping notes with the account, signed in', () => {
             await expect(app.tab('You')).toBeVisible();
             await expect(ask).toHaveCount(0);
             await app.tab('You').click();
+            await page.getByRole('link', { name: 'Sync and privacy' }).click();
             await expect(
                 page.getByRole('switch', { name: 'Keep notes with my account' })
             ).not.toBeChecked();
@@ -521,12 +533,12 @@ test.describe('keeping notes with the account, signed in', () => {
     );
 
     test(
-        "REG-ACC-07 switched off and on on the You tab; none when it can't be looked up",
+        "REG-ACC-07 switched off and on under Sync and privacy; none when it can't be looked up",
         { tag: '@p2' },
         async ({ app, page }) => {
             const supabase = new FakeSupabase(page);
             await supabase.install();
-            await app.goto('/account');
+            await app.goto('/account/sync');
             const keep = page.getByRole('switch', { name: 'Keep notes with my account' });
             await expect(keep).toBeChecked();
             await expect(

@@ -40,7 +40,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 question: 'Will I lose my workouts?',
                 answer: [
                     "As a guest, everything is saved in this browser, on this device only. Clearing the site's data, using a private window or changing phone loses it.",
-                    'To keep it, sign in on the **You** tab, so it syncs to your account, or export a backup from You, under **Your data**.',
+                    'To keep it, sign in on the **You** tab, so it syncs to your account, or export a backup from You, under **Backup and import**.',
                 ],
                 link: { label: 'Go to You', url: '/account' },
             },
@@ -58,10 +58,10 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 keywords: ['export', 'exported', 'import', 'file', 'transfer', 'new phone'],
                 question: 'How do I back up my data, or move it to another device?',
                 answer: [
-                    'On You, under **Your data**, **Export backup** saves everything to one file.',
+                    'On You, under **Backup and import**, **Export backup** saves everything to one file.',
                     "**Import backup**, on another device or browser, brings it in, merged with what's there, so nothing already there is lost.",
                 ],
-                link: { label: 'Go to You', url: '/account' },
+                link: { label: 'Go to Backup and import', url: '/account/backup' },
             },
             {
                 id: 'sign-out',
@@ -78,7 +78,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 question: "What's the difference between Delete account and Clear this device?",
                 answer: [
                     '**Delete account** removes your account and everything of yours, on the server and on this device.',
-                    "**Clear this device** removes everything from this device only. If you're signed in, your account keeps its copy. Both are on You, under **Leaving**.",
+                    "**Clear this device** removes everything from this device only. If you're signed in, your account keeps its copy. Both are on You, under **Sign out or delete**.",
                     "Neither can be undone, so both ask first. Export a backup if you'd like a copy.",
                 ],
             },
@@ -326,9 +326,9 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'ai-import',
                 question: 'Can I bring in a plan from a coach, a book or a spreadsheet?',
                 answer: [
-                    'Yes. On You, under **Your data**, press **Bring in a plan**. Copy the prompt it gives you, and paste it into an AI chat with your plan. Copy what it writes, and paste it in step 2. A file it writes goes in with Import backup.',
+                    'Yes. On You, under **Backup and import**, press **Bring in a plan**. Copy the prompt it gives you, and paste it into an AI chat with your plan. Copy what it writes, and paste it in step 2. A file it writes goes in with Import backup.',
                 ],
-                link: { label: 'Go to You', url: '/account' },
+                link: { label: 'Go to Backup and import', url: '/account/backup' },
             },
         ],
     },
@@ -431,19 +431,19 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 keywords: ['log in', 'login', 'code', 'email', 'google', 'apple'],
                 question: 'How do I sign in?',
                 answer: [
-                    'On You, press **Continue with Google** or **Continue with Apple**, or type your email and press **Email me a code**.',
+                    'On You, press **Sign in**, then **Continue with Google** or **Continue with Apple**, or type your email and press **Email me a code**.',
                     "We'll email you a 6-digit code: type it in the app to sign in. There's no link to follow, so you never leave the app.",
                 ],
-                link: { label: 'Go to You', url: '/account' },
+                link: { label: 'Go to Sign in', url: '/account/sync' },
             },
             {
                 id: 'apple',
                 question: 'Can I sign in with Apple?',
                 answer: [
-                    'Yes: on You, press **Continue with Apple**.',
+                    'Yes: on You, press **Sign in**, then **Continue with Apple**.',
                     "Apple can hide your email address: then it gives us a private one that forwards to yours, and that's the address your account has.",
                 ],
-                link: { label: 'Go to You', url: '/account' },
+                link: { label: 'Go to Sign in', url: '/account/sync' },
             },
         ],
     },
@@ -487,7 +487,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'where-you',
                 question: 'You',
                 answer: [
-                    'Signing in, your profile (name, goal, equipment, body and units), backups, Settings and this Help.',
+                    'Signing in, your profile (name, sex and goal), your weights and units, backups, Settings and this Help.',
                 ],
                 link: { label: 'Go to You', url: '/account' },
             },
@@ -503,7 +503,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'where-settings',
                 question: 'Settings',
                 answer: [
-                    'On You: the theme, which side to start with, sound, countdown beeps, vibration, haptics (in the apps) and keeping the screen on. Your units are under Profile, on You.',
+                    'On You: the theme, which side to start with, sound, countdown beeps, vibration, haptics (in the apps) and keeping the screen on. Your units are under Weights, on You.',
                 ],
                 link: { label: 'Open Settings', url: '/settings' },
             },

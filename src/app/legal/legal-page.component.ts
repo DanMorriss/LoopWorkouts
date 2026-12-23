@@ -17,19 +17,21 @@ import { JumpToDirective } from './jump-to.directive';
 import { goToSection } from '../shared/navigation/go-to-section';
 import { LegalFrom } from '../shared/navigation/legal-link.directive';
 
-const BACK_TO_YOU = { url: '/account', label: 'You' };
+const BACK_TO_ABOUT = { url: '/account/about', label: 'About' };
 
 /** Where ‹ goes, by where the page was opened from. */
 const BACK: Record<LegalFrom, { url: string; label: string }> = {
     terms: { url: '/terms', label: 'Terms' },
+    'sign-in': { url: '/account/sync', label: 'Sign in' },
+    'sign-in-terms': { url: '/terms?from=sign-in', label: 'Terms' },
     welcome: { url: '/welcome', label: 'Welcome' },
     'welcome-terms': { url: '/terms?from=welcome', label: 'Terms' },
 };
 
 /**
- * The frame of the Privacy notice and Terms of use: ‹ You, the title, when it was last
+ * The frame of the Privacy notice and Terms of use: ‹ About, the title, when it was last
  * changed, and the text, with what's put first (`[legalSummary]`, e.g. In short) above a list
- * of its sections where it has `contents`. It slides in over You, and back off with ‹ You or
+ * of its sections where it has `contents`. It slides in over About and legal, and back off with ‹ or
  * a swipe right, as an exercise's page does over the list; opened from somewhere else
  * (`?from=`, see `LegalFrom`), such as the Terms of use or the welcome screen, it goes back
  * there instead. Opened at a section (/privacy#health-details),
@@ -84,7 +86,7 @@ export class LegalPageComponent {
             title: heading.title(),
         }))
     );
-    protected readonly back = computed(() => BACK[this.from as LegalFrom] ?? BACK_TO_YOU);
+    protected readonly back = computed(() => BACK[this.from as LegalFrom] ?? BACK_TO_ABOUT);
 
     private readonly from = inject(ActivatedRoute).snapshot.queryParamMap.get('from');
 

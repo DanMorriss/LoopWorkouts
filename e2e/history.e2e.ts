@@ -90,7 +90,7 @@ test.describe('the log', () => {
         await expect(gymEntry.getByRole('list').last()).toContainText('Bench press');
 
         // In pounds
-        await app.goto('/account');
+        await app.goto('/account/weights');
         await page.getByRole('radio', { name: 'Pounds (lb)' }).check();
         await app.goto('/history');
         await expect(history.entry('Sprints')).toContainText('Back squat: 3 × 10 @ 132.5 lb');

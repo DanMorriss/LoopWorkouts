@@ -192,11 +192,11 @@ describe('HelpComponent (NAV-7)', () => {
         );
         // The app's labels in bold
         expect([...topic.querySelectorAll('strong')].map((b) => b.textContent)).toEqual([
-            'Your data',
+            'Backup and import',
             'Export backup',
             'Import backup',
         ]);
-        expect(topic.querySelector('a')!.getAttribute('href')).toBe('/account');
+        expect(topic.querySelector('a')!.getAttribute('href')).toBe('/account/backup');
     });
 
     it('searches every question and answer, best first, opening the best', async () => {

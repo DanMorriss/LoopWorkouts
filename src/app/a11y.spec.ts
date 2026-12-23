@@ -994,14 +994,14 @@ for (const theme of ['dark', 'light'] as const) {
             });
 
             it('signing in with no email (and its error)', async () => {
-                await open('/account');
+                await open('/account/sync');
                 click('.sign-in__form button[type="submit"]');
                 await settle();
                 await expectNoViolations();
             });
 
             it('asking for the code from the email', async () => {
-                await open('/account');
+                await open('/account/sync');
                 const input = fixture.nativeElement.querySelector(
                     '#account-email'
                 ) as HTMLInputElement;
@@ -1016,7 +1016,7 @@ for (const theme of ['dark', 'light'] as const) {
             it('signed in, with notes kept on this device (SYN-10)', async () => {
                 accountClient.rpc.mockResolvedValue({ data: null, error: null });
                 accountClient.change(sessionFor('me@example.com'));
-                await open('/account');
+                await open('/account/sync');
                 expect(
                     fixture.nativeElement.querySelector('[aria-labelledby="keep-notes-label"]')
                 ).not.toBeNull();
@@ -1025,15 +1025,22 @@ for (const theme of ['dark', 'light'] as const) {
 
             it('signed in, asking before deleting the account', async () => {
                 accountClient.change(sessionFor('me@example.com'));
-                await open('/account');
+                await open('/account/leaving');
                 await expectNoViolations();
                 click('#account-delete');
                 await settle();
                 await expectNoViolations();
             });
 
+            it('Profile, Weights, Backup and import, and About', async () => {
+                for (const page of ['profile', 'weights', 'backup', 'about']) {
+                    await open(`/account/${page}`);
+                    await expectNoViolations();
+                }
+            });
+
             it('asking before clearing this device', async () => {
-                await open('/account');
+                await open('/account/leaving');
                 click('app-clear-device button');
                 await settle();
                 await expectNoViolations();

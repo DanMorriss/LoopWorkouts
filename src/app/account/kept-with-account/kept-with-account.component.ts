@@ -5,7 +5,7 @@ import { ConsentService } from '../consent.service';
 import { ConsentSwitchComponent } from './consent-switch.component';
 
 /**
- * On the You tab, signed in, under Sync: what's kept with the account only with its own
+ * On You → Sync and privacy, signed in: what's kept with the account only with its own
  * consent, as it may be health data. Notes (SYN-10), and your body weight (CAL-6) once you've
  * given one, or while it's kept. Each switch only once the account's answer is known.
  */

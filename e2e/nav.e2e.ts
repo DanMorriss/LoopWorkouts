@@ -122,7 +122,7 @@ test.describe('a device new to the app', () => {
             await expect(page).toHaveURL('/home');
             await expect(app.heading('Good morning, Sam')).toBeVisible();
             await expect(app.undoBar).toContainText(
-                "You're all set, Sam. Change any of it on You, under Profile."
+                "You're all set, Sam. Change any of it on You."
             );
             await expect(app.undo).toHaveCount(0);
             expect(await app.storageItem('setup')).toBeNull();
@@ -145,14 +145,17 @@ test.describe('a device new to the app', () => {
             await expect(page).toHaveURL('/home');
             await expect(tourOffer).toBeVisible();
             await app.tab('You').click();
-            const profile = page.getByRole('region', { name: 'Profile' });
+            await page.getByRole('link', { name: /^Profile/ }).click();
+            const profile = page.getByRole('main');
             await expect(profile.getByRole('textbox', { name: 'Name' })).toHaveValue('Sam');
             await expect(profile.getByRole('radio', { name: 'Female' })).toBeChecked();
             await expect(profile.getByRole('radio', { name: 'Fitness' })).toBeChecked();
             await expect(
                 profile.getByRole('spinbutton', { name: /^Sets a week per muscle/ })
             ).toHaveAttribute('aria-valuenow', '6');
-            await expect(profile.getByRole('radio', { name: 'Kilograms (kg)' })).toBeChecked();
+            await app.backLink('You').click();
+            await page.getByRole('link', { name: /^Weights/ }).click();
+            await expect(page.getByRole('radio', { name: 'Kilograms (kg)' })).toBeChecked();
 
             await app.tab('Exercises').click();
             const filters = await openFilters(page);
@@ -186,11 +189,14 @@ test.describe('a device new to the app', () => {
         await expect(app.heading('Good morning')).toBeVisible();
         await expect(tour).toHaveCount(0);
         await app.tab('You').click();
-        const profile = page.getByRole('region', { name: 'Profile' });
+        await page.getByRole('link', { name: /^Profile/ }).click();
+        const profile = page.getByRole('main');
         await expect(profile.getByRole('textbox', { name: 'Name' })).toHaveValue('');
         await expect(profile.getByRole('radio', { name: 'Male', exact: true })).toBeChecked();
         await expect(profile.getByRole('radio', { name: 'Muscle' })).toBeChecked();
-        await expect(profile.getByRole('radio', { name: 'Kilograms (kg)' })).toBeChecked();
+        await app.backLink('You').click();
+        await page.getByRole('link', { name: /^Weights/ }).click();
+        await expect(page.getByRole('radio', { name: 'Kilograms (kg)' })).toBeChecked();
     });
 });
 

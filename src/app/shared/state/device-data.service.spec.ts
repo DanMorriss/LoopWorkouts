@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { HistoryEntry } from '../../models/history';
 import { makeWorkout } from '../testing/make-workout';
@@ -83,6 +84,19 @@ describe('DeviceDataService', () => {
         });
         expect(sessionStorage.getItem(SIGNED_OUT_NOTE)).toBe('signed-out');
         expect(reload).toHaveBeenCalledTimes(1);
+    });
+
+    it('starts again on You from one of its pages, and where it was from elsewhere', async () => {
+        const location = TestBed.inject(Location);
+        const device = TestBed.inject(DeviceDataService);
+        location.replaceState('/account/leaving');
+        await device.clear();
+        expect(location.path()).toBe('/account');
+
+        location.replaceState('/history');
+        await device.clear();
+        expect(location.path()).toBe('/history');
+        location.replaceState('/');
     });
 
     it('says why it was cleared once the app has opened again, in the bar', async () => {

@@ -3,10 +3,10 @@ import { PageSlide } from './page-slide';
 
 /**
  * Where a legal page was opened from, so its ‹ goes back there (LegalPageComponent): the
- * Terms of use, the welcome screen, or the Terms opened from the welcome screen. Without
- * one, it's You.
+ * Terms of use, signing in, the welcome screen, or the Terms opened from either. Without one,
+ * it's About and legal.
  */
-export type LegalFrom = 'terms' | 'welcome' | 'welcome-terms';
+export type LegalFrom = 'terms' | 'sign-in' | 'sign-in-terms' | 'welcome' | 'welcome-terms';
 
 /**
  * A link to the Privacy notice or the Terms of use, which slides the page in over this one,

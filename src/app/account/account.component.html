@@ -1,114 +1,52 @@
 <div class="flex justify-center">
     <div class="w-full max-w-md p-4">
         <app-top-bar />
-        <h2 class="account__title" id="account-title" tabindex="-1">You</h2>
+        <h2 class="account__title">You</h2>
 
-        <section
-            class="account__section"
-            aria-labelledby="sync-heading"
-            [attr.data-tour]="account.state().status === 'signed-in' ? 'signed-in' : 'sync'"
-        >
-            <h3 class="account__heading" id="sync-heading">Sync</h3>
-
-            @switch (account.state().status) {
-                @case ('loading') {
-                    <p class="account__hint">Checking whether you're signed in…</p>
-                }
-                @case ('signed-in') {
-                    <p class="account__text">
-                        Signed in as <strong class="account__email">{{ signedInAs() }}</strong
-                        >.
-                    </p>
-                    <p class="account__hint">
-                        Your workouts, history, exercises and profile sync between the devices you
-                        sign in on. Other settings stay a choice for each device.
-                    </p>
-                    <p class="account__text account__sync">{{ syncText() }}</p>
-                    <app-kept-with-account />
-                }
-                @case ('signed-out') {
-                    <app-sign-in
-                        intro="Sign in, and your workouts and history will be the same on every device you sign in on. An account is optional: without one, everything stays on this device."
-                        (signedIn)="signedIn()"
-                    />
+        <!-- Who's signed in and how sync is going, or the way to sign in -->
+        @switch (account.state().status) {
+            @case ('loading') {
+                <p class="account__card account__card--text">Checking whether you're signed in…</p>
+            }
+            @case ('signed-in') {
+                <div class="account__card account__card--text" data-tour="signed-in">
+                    @if (settings.name(); as name) {
+                        <p class="account__who">{{ name }}</p>
+                    }
+                    <p class="account__line">Signed in as {{ account.email() }}</p>
+                    <p class="account__line">{{ syncText() }}</p>
+                </div>
+            }
+            @case ('signed-out') {
+                <app-account-row
+                    class="account__card"
+                    data-tour="sync"
+                    url="/account/sync"
+                    name="Sign in"
+                    detail="The same workouts on every device. Optional"
+                />
+                <!-- Back from Google or Apple without signing in -->
+                @if (account.signInProblem(); as problem) {
+                    <p class="account__problem" role="alert">{{ problem }}</p>
                 }
             }
-        </section>
+        }
 
-        <section class="account__section" aria-labelledby="profile-heading">
-            <h3 class="account__heading" id="profile-heading">Profile</h3>
-            <app-profile />
-        </section>
-
-        <section class="account__section" aria-labelledby="more-heading">
-            <h3 class="account__heading" id="more-heading">Settings and help</h3>
-            <!-- This device's own choices, which don't sync: they slide in over Account -->
-            <a
-                href="/settings"
-                class="account__link"
-                aria-describedby="settings-link-hint"
-                (click)="slide.follow($event, '/settings', 'in')"
-            >
-                <app-icon class="account__link-icon">settings</app-icon>
-                <span class="account__link-text">
-                    <span class="account__link-name">Settings</span>
-                    <span class="account__hint" id="settings-link-hint">
-                        Theme, alarms and sounds
-                    </span>
-                </span>
-                <app-icon class="account__link-chevron">chevron_right</app-icon>
-            </a>
-            <!-- The questions people ask (NAV-7), sliding in as Settings does -->
-            <a
-                href="/help"
-                class="account__link account__link--next"
-                aria-describedby="help-link-hint"
-                (click)="slide.follow($event, '/help', 'in')"
-            >
-                <app-icon class="account__link-icon icon-outline">help</app-icon>
-                <span class="account__link-text">
-                    <span class="account__link-name">Help</span>
-                    <span class="account__hint" id="help-link-hint">
-                        Questions and answers, from planning to sound
-                    </span>
-                </span>
-                <app-icon class="account__link-chevron">chevron_right</app-icon>
-            </a>
-        </section>
-
-        <section class="account__section" aria-labelledby="data-heading">
-            <h3 class="account__heading" id="data-heading">Your data</h3>
-            <app-your-data [signedIn]="account.state().status === 'signed-in'" />
-        </section>
-
-        <section class="account__section" aria-labelledby="leaving-heading">
-            <h3 class="account__heading" id="leaving-heading">Leaving</h3>
-            <app-leaving />
-        </section>
-
-        <!-- The ∞ logo lives here now the app opens on the library -->
-        <section class="account__section" aria-labelledby="about-heading">
-            <h3 class="account__heading" id="about-heading">About</h3>
-            <app-loop-logo class="account__logo" />
-            <p class="account__hint account__about">
-                Loop Workouts: the workout timer that remembers what you lifted.
-            </p>
-            <!-- Opens a new email, its subject filled in so feedback is easy to find -->
-            <p class="account__hint account__about account__feedback">
-                Ideas, problems or questions? Email
-                <a href="mailto:dan@loopworkouts.com?subject=Loop%20Workouts%20feedback"
-                    >dan&#64;loopworkouts.com</a
-                >.
-            </p>
-            <!-- Slide in over Account, as an exercise does over the list -->
-            <ul class="account__legal">
-                <li>
-                    <a appLegalLink="privacy">Privacy notice</a>
-                </li>
-                <li>
-                    <a appLegalLink="terms">Terms of use</a>
-                </li>
-            </ul>
-        </section>
+        @for (group of groups(); track group.heading) {
+            <section class="account__section" [attr.aria-labelledby]="group.id">
+                <h3 class="account__heading" [id]="group.id">{{ group.heading }}</h3>
+                <ul class="account__card account__rows">
+                    @for (row of group.rows; track row.url) {
+                        <li class="account__row">
+                            <app-account-row
+                                [url]="row.url"
+                                [name]="row.name"
+                                [detail]="row.detail ?? ''"
+                            />
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
     </div>
 </div>

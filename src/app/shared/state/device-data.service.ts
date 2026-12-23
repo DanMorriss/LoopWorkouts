@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { DestroyRef, DOCUMENT, inject, Service } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, take } from 'rxjs';
@@ -41,6 +42,7 @@ export class DeviceDataService {
     private readonly settings = inject(SettingsStore);
     private readonly document = inject(DOCUMENT);
     private readonly router = inject(Router);
+    private readonly location = inject(Location);
     private readonly undo = inject(UndoService);
     private readonly channel =
         typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(DEVICE_CHANNEL);
@@ -110,6 +112,11 @@ export class DeviceDataService {
             sessionStorage.setItem(SIGNED_OUT_NOTE, leaving);
         }
         await deleteDatabase();
+        // From one of You's pages (Sign out or delete, say), it starts again on You. Only the
+        // address changes: going there would need the page to load, before the data's gone
+        if (this.location.path().startsWith('/account/')) {
+            this.location.replaceState('/account');
+        }
         this.reload();
     }
 

@@ -209,7 +209,7 @@ describe('SetupComponent (NAV-4)', () => {
 
         expect(navigate).toHaveBeenCalledWith('/home', { replaceUrl: true });
         expect(TestBed.inject(UndoService).offer()?.message).toBe(
-            "You're all set. Change any of it on You, under Profile."
+            "You're all set. Change any of it on You."
         );
     });
 

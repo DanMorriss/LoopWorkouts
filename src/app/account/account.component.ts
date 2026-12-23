@@ -1,80 +1,96 @@
 import { Component, computed, DOCUMENT, effect, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { PageSlide } from '../shared/navigation/page-slide';
-import { LegalLinkDirective } from '../shared/navigation/legal-link.directive';
-import { LoopLogoComponent } from '../shared/components/loop-logo/loop-logo.component';
+import { TopBarComponent } from '../nav/top-bar/top-bar.component';
+import { formatWeight } from '../models/weight';
+import { counted } from '../shared/format-count';
+import { SettingsStore } from '../shared/state/settings-store.service';
 import { SyncStarter } from '../sync/sync-starter.service';
 import { syncText } from '../sync/sync-text';
+import { AccountRowComponent } from './account-row/account-row.component';
 import { AccountService } from './account.service';
-import { ProfileComponent } from './profile/profile.component';
-import { SignInComponent } from './sign-in/sign-in.component';
-import { KeptWithAccountComponent } from './kept-with-account/kept-with-account.component';
-import { LeavingComponent } from './leaving/leaving.component';
 import { hasSignInTokens } from './sign-in-landing';
-import { YourDataComponent } from './your-data/your-data.component';
-import { TopBarComponent } from '../nav/top-bar/top-bar.component';
-import { IconComponent } from '../shared/components/icon/icon.component';
+
+interface MenuRow {
+    url: string;
+    name: string;
+    /** What it's set to now, e.g. "Muscle, 10 sets a week". */
+    detail?: string;
+}
 
 /**
- * The You tab (SYN-3, SYN-7, SYN-10, CAL-6): signing in (SignInComponent), or who's signed
- * in, how sync is going and what's kept with the account only with its own consent; then your
- * profile, Settings and Help, which slide in over it, your data (backups and bringing in a
- * plan), Leaving (signing out, Clear this device and deleting the account) and About.
+ * The You tab: who's signed in and how sync is going, or Sign in; then a short menu, each row
+ * opening its own page, which slides in over it: Profile and Weights, Settings and Help, then
+ * the account's: Sync and privacy, Backup and import, Sign out or delete, and About and legal.
+ * Google's and Apple's sign-ins come back here.
  */
 @Component({
     selector: 'app-account',
-    imports: [
-        TopBarComponent,
-        LoopLogoComponent,
-        KeptWithAccountComponent,
-        LeavingComponent,
-        IconComponent,
-        ProfileComponent,
-        SignInComponent,
-        YourDataComponent,
-        LegalLinkDirective,
-    ],
+    imports: [AccountRowComponent, TopBarComponent],
     templateUrl: './account.component.html',
     styleUrl: './account.component.scss',
 })
 export class AccountComponent {
     protected readonly account = inject(AccountService);
-    /** Into Settings and Help. */
-    protected readonly slide = inject(PageSlide);
-    private readonly document = inject(DOCUMENT);
-
-    /** The email signed in with, or empty when no one is. */
-    protected readonly signedInAs = computed(() => {
-        const state = this.account.state();
-        return state.status === 'signed-in' ? state.email : '';
-    });
-
+    protected readonly settings = inject(SettingsStore);
     private readonly sync = inject(SyncStarter);
+
     /** How sync is going, e.g. "Synced at 12:30." */
     protected readonly syncText = computed(() => syncText(this.sync.status()));
 
-    private readonly router = inject(Router);
-    /**
-     * Back from Google or Apple with the account's tokens in the address, which
-     * Supabase's client is reading: once it's signed in, on to Home.
-     */
-    private readonly returning = hasSignInTokens(this.document.location);
+    private readonly profileDetail = computed(() => {
+        const goal = this.settings.trainingGoal() === 'muscle' ? 'Muscle' : 'Fitness';
+        return `${goal}, ${counted(this.settings.weeklySets(), 'set')} a week`;
+    });
+    private readonly weightsDetail = computed(() => {
+        const unit = this.settings.weightUnit();
+        const kettlebell = this.settings.kettlebellWeight();
+        return kettlebell ? `${unit}, ${formatWeight(kettlebell, unit)} kettlebell` : unit;
+    });
+
+    protected readonly groups = computed((): { id: string; heading: string; rows: MenuRow[] }[] => {
+        const signedIn = this.account.state().status === 'signed-in';
+        return [
+            {
+                id: 'about-you-heading',
+                heading: 'About you',
+                rows: [
+                    { url: '/account/profile', name: 'Profile', detail: this.profileDetail() },
+                    { url: '/account/weights', name: 'Weights', detail: this.weightsDetail() },
+                ],
+            },
+            {
+                id: 'app-heading',
+                heading: 'App',
+                rows: [
+                    { url: '/settings', name: 'Settings' },
+                    { url: '/help', name: 'Help' },
+                ],
+            },
+            {
+                id: 'data-heading',
+                heading: signedIn ? 'Account' : 'Your data',
+                rows: [
+                    ...(signedIn ? [{ url: '/account/sync', name: 'Sync and privacy' }] : []),
+                    { url: '/account/backup', name: 'Backup and import' },
+                    {
+                        url: '/account/leaving',
+                        name: signedIn ? 'Sign out or delete' : 'Clear this device',
+                    },
+                    { url: '/account/about', name: 'About and legal' },
+                ],
+            },
+        ];
+    });
 
     constructor() {
+        const router = inject(Router);
+        // Back from Google or Apple with the account's tokens in the address, which Supabase's
+        // client is reading: once it's signed in, on to Today
+        const returning = hasSignInTokens(inject(DOCUMENT).location);
         effect(() => {
-            if (this.returning && this.account.state().status === 'signed-in') {
-                this.goHome();
+            if (returning && this.account.state().status === 'signed-in') {
+                void this.account.goHomeSignedIn(router);
             }
         });
-    }
-
-    /** Signed in with the code: on to Today. */
-    protected signedIn() {
-        this.goHome();
-    }
-
-    /** Signed in, so on to Today, in place of the You tab (and the tokens in its address). */
-    private goHome() {
-        void this.account.goHomeSignedIn(this.router);
     }
 }

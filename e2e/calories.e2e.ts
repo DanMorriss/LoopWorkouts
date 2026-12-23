@@ -103,18 +103,28 @@ test.describe('signed in, keeping the body weight with the account', () => {
         async ({ app, page }) => {
             const supabase = new FakeSupabase(page);
             await supabase.install();
-            await app.goto('/account');
-            // Under Sync, beside keeping notes
-            const keep = page
-                .getByRole('region', { name: 'Sync' })
-                .getByRole('switch', { name: 'Keep my body weight with my account' });
-            const hint = page.getByText(/^For calories burnt\./);
+            await app.goto('/account/sync');
+            const keep = page.getByRole('switch', {
+                name: 'Keep my body weight with my account',
+            });
+            /** What Weights says under it, then back here. */
+            const expectOnWeights = async (said: string) => {
+                await app.backLink('You').click();
+                await page.getByRole('link', { name: /^Weights/ }).click();
+                await expect(page.getByText(/^For calories burnt\./)).toHaveText(said);
+                // It's on this device either way
+                await expect(
+                    page.getByRole('spinbutton', { name: 'Body weight in kilograms' })
+                ).toHaveAttribute('aria-valuenow', '80');
+                await app.backLink('You').click();
+                await page.getByRole('link', { name: 'Sync and privacy' }).click();
+            };
             await expect(keep).not.toBeChecked();
-            await expect(hint).toHaveText('For calories burnt. Kept on this device only');
+            await expectOnWeights('For calories burnt. Kept on this device only');
 
             await keep.click();
             await expect(keep).toBeChecked();
-            await expect(hint).toHaveText('For calories burnt. Kept with your account');
+            await expectOnWeights('For calories burnt. Kept with your account');
             await expect(keep).toHaveAccessibleDescription(
                 /^Agreed on 11 November 2026\. It's health data/
             );
@@ -128,12 +138,8 @@ test.describe('signed in, keeping the body weight with the account', () => {
 
             await keep.click();
             await expect(keep).not.toBeChecked();
-            await expect(hint).toHaveText('For calories burnt. Kept on this device only');
+            await expectOnWeights('For calories burnt. Kept on this device only');
             expect(supabase.callsTo('rpc/withdraw_body_weight_consent')).toHaveLength(1);
-            // It stays on this device
-            await expect(
-                page.getByRole('spinbutton', { name: 'Body weight in kilograms' })
-            ).toHaveAttribute('aria-valuenow', '80');
         }
     );
 });

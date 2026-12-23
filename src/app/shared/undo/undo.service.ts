@@ -22,7 +22,7 @@ export interface UndoOffer {
     keepFocus?: boolean;
     /**
      * Already read out on the page it happened on, so the bar only shows it: e.g. an import's
-     * result, which Your data says in a line of its own.
+     * result, which Backup and import says in a line of its own.
      */
     quiet?: boolean;
     /**

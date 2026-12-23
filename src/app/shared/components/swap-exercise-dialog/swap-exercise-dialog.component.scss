@@ -1,4 +1,5 @@
 @use 'type' as *;
+@use 'chip' as *;
 
 .swap__title {
     @include dialog-title;
@@ -17,6 +18,25 @@
     color: var(--text-muted);
     font-size: 0.85rem;
     font-weight: 600;
+}
+
+// What's free: the equipment to offer exercises for
+.swap__kit {
+    @include chips-row;
+    margin-top: 0.9rem;
+}
+
+.swap__chip {
+    @include chip;
+}
+
+.swap__back {
+    margin-top: 0.9rem;
+}
+
+.swap__best {
+    color: var(--glow-text);
+    font-size: 0.8rem;
 }
 
 // The options as one panel of full-width rows, as a menu's are

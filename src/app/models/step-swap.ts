@@ -86,7 +86,7 @@ export function stepAsRunAt(
  */
 export function swappedStep(
     step: Step,
-    exercise: Exercise,
+    exercise: Pick<Exercise, 'id' | 'name'>,
     lastSets: readonly RepSet[],
     then = false,
     startingWeight?: number

@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { Workout } from '../../../models/workout';
-import { outline, repeatsText } from '../../../models/workout-outline';
+import { outline, OutlineStep, repeatsText } from '../../../models/workout-outline';
 import { PageSlide } from '../../navigation/page-slide';
 import { IconComponent } from '../icon/icon.component';
 
@@ -12,6 +12,16 @@ export interface OutlineAmount {
     text: string;
 }
 
+/** An exercise's swap button pressed: its step's place, and whether it's its pair's second. */
+export interface OutlineSwap {
+    index: number;
+    then: boolean;
+}
+
+/** An exercise's key in `swappedFrom`, and its swap button's id. */
+export const swapKey = ({ index, then }: OutlineSwap) =>
+    `outline-swap-${index}${then ? '-then' : ''}`;
+
 /**
  * A workout written out to read: how many times it goes round, then its headings, each
  * exercise with its sets, and each superset with its rounds and steps. In a ready-made
@@ -20,7 +30,8 @@ export interface OutlineAmount {
  * makes the sets of the steps in it a button with a pencil, pressed to change them
  * (`changeAmount`, with the step's place in `allSteps()`): a ready-made workout's on its
  * details. There, each name is a link on its own, with its › after it, rather than its whole
- * line, so the line has two things to press, not a pill on top of a link.
+ * line, so the line has two things to press, not a pill on top of a link. `swappedFrom` gives each
+ * exercise a swap button (LIB-14), and says what those in it were swapped from.
  */
 @Component({
     selector: 'app-workout-outline',
@@ -52,7 +63,7 @@ export interface OutlineAmount {
             @if (urlOf(named.exerciseId); as url) {
                 <a
                     class="outline__name outline__link"
-                    [class.outline__link--own]="pair || amounts()"
+                    [class.outline__link--own]="pair || amounts() || swappedFrom()"
                     [href]="url"
                     (click)="slide.follow($event, url, 'in')"
                 >
@@ -90,8 +101,39 @@ export interface OutlineAmount {
             }
         </ng-template>
 
+        <ng-template #swaps let-step>
+            @if (swappedFrom(); as from) {
+                @if (step.exerciseId || step.then?.exerciseId) {
+                    <span class="outline__swaps">
+                        @for (slot of slotsOf(step); track slot.key) {
+                            <button
+                                type="button"
+                                class="btn-icon"
+                                [id]="slot.key"
+                                aria-haspopup="dialog"
+                                [attr.aria-label]="'Swap ' + slot.name"
+                                [title]="'Swap ' + slot.name"
+                                (click)="swapStep.emit(slot)"
+                            >
+                                <app-icon>swap_horiz</app-icon>
+                            </button>
+                        }
+                    </span>
+                    @for (slot of slotsOf(step); track slot.key) {
+                        @if (from.get(slot.key); as was) {
+                            <span class="outline__from">Swapped from {{ was }}</span>
+                        }
+                    }
+                }
+            }
+        </ng-template>
+
         <p class="outline__repeats">{{ repeats() }}</p>
-        <ul class="outline__lines" [class.outline__lines--links]="exerciseUrl() && !amounts()">
+        <ul
+            class="outline__lines"
+            [class.outline__lines--links]="exerciseUrl() && !amounts() && !swappedFrom()"
+            [class.outline__lines--swaps]="swappedFrom()"
+        >
             @for (line of lines(); track $index) {
                 @switch (line.kind) {
                     @case ('heading') {
@@ -106,6 +148,10 @@ export interface OutlineAmount {
                             {{ ' ' }}
                             <ng-container
                                 [ngTemplateOutlet]="amount"
+                                [ngTemplateOutletContext]="{ $implicit: line }"
+                            />
+                            <ng-container
+                                [ngTemplateOutlet]="swaps"
                                 [ngTemplateOutletContext]="{ $implicit: line }"
                             />
                         </li>
@@ -127,6 +173,10 @@ export interface OutlineAmount {
                                             [ngTemplateOutlet]="amount"
                                             [ngTemplateOutletContext]="{ $implicit: step }"
                                         />
+                                        <ng-container
+                                            [ngTemplateOutlet]="swaps"
+                                            [ngTemplateOutletContext]="{ $implicit: step }"
+                                        />
                                     </li>
                                 }
                             </ul>
@@ -144,6 +194,10 @@ export class WorkoutOutlineComponent {
     readonly exerciseUrl = input<(exerciseId: string) => string | null>();
     /** The steps whose sets can be changed here, by their place in `allSteps()`. */
     readonly amounts = input<ReadonlyMap<number, OutlineAmount>>();
+    /** What each exercise swapped for good was, by `swapKey()`; given, even empty, each can be. */
+    readonly swappedFrom = input<ReadonlyMap<string, string>>();
+    /** An exercise's swap button pressed. */
+    readonly swapStep = output<OutlineSwap>();
     /** A step's sets pressed, to change them: its place in `allSteps()`. */
     readonly changeAmount = output<number>();
 
@@ -151,6 +205,25 @@ export class WorkoutOutlineComponent {
 
     protected readonly lines = computed(() => outline(this.workout()));
     protected readonly repeats = computed(() => repeatsText(this.workout()));
+
+    /** A step's exercises that can be swapped: its own, and its pair's (BLD-19). */
+    protected slotsOf(step: OutlineStep) {
+        return [
+            { exercise: step, then: false },
+            { exercise: step.then, then: true },
+        ].flatMap(({ exercise, then }) =>
+            exercise?.exerciseId
+                ? [
+                      {
+                          index: step.index,
+                          then,
+                          name: exercise.name,
+                          key: swapKey({ index: step.index, then }),
+                      },
+                  ]
+                : []
+        );
+    }
 
     protected urlOf(exerciseId: string | undefined): string | null {
         return (exerciseId && this.exerciseUrl()?.(exerciseId)) || null;

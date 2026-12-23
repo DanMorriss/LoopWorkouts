@@ -24,7 +24,6 @@ import { SettingsStore } from '../../shared/state/settings-store.service';
 import { entryName } from '../../history/history-format';
 import { injectPrefersReducedMotion } from '../../shared/reduced-motion';
 import { SummarySetsComponent } from './summary-sets/summary-sets.component';
-import { SummaryCopyComponent } from './summary-copy/summary-copy.component';
 import { SummaryKettlebellComponent } from './summary-kettlebell/summary-kettlebell.component';
 import { SummaryStepUpsComponent } from './summary-step-ups/summary-step-ups.component';
 import { SummaryStretchComponent } from './summary-stretch/summary-stretch.component';
@@ -51,7 +50,6 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
         FormField,
         IconComponent,
         NgTemplateOutlet,
-        SummaryCopyComponent,
         SummarySetsComponent,
         SummaryStatsComponent,
         SummaryBestsComponent,
@@ -75,8 +73,6 @@ export class WorkoutSummaryComponent {
     readonly back = output<void>();
     /** Done: the run is over, on to it in the history. */
     readonly done = output<void>();
-    /** Make a copy, of a ready-made workout: the copy, to open in Create. */
-    readonly copied = output<Workout>();
     /** Start stretches: the stretches for this workout, to run in its place. */
     readonly stretch = output<Workout>();
 

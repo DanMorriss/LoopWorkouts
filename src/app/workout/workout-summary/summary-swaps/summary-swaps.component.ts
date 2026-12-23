@@ -81,10 +81,10 @@ export class SummarySwapsComponent {
 
     private readonly answers = signal<ReadonlyMap<number, 'yes' | 'no'>>(new Map());
 
-    /** Only a workout still in the library has a step to put it on. */
+    /** Only a workout still in the library, yours or ready-made (LIB-14), can keep it. */
     protected readonly canKeep = computed(() => {
         const id = this.run.workout()?.id;
-        return id !== undefined && this.store.workouts().some((workout) => workout.id === id);
+        return id !== undefined && this.store.findAnyWorkout(id) !== null;
     });
 
     protected readonly lines = computed(() =>

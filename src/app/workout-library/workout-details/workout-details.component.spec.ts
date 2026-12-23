@@ -177,7 +177,11 @@ describe('WorkoutDetailsComponent (LIB-4)', () => {
             text(line)
         );
         // An unnamed step goes by its kind, as in the history
-        expect(lines).toEqual(['Main', 'Back squat chevron_right 3 × 10, rest 1:00', 'Work 0:30']);
+        expect(lines).toEqual([
+            'Main',
+            'Back squat chevron_right 3 × 10, rest 1:00swap_horiz',
+            'Work 0:30',
+        ]);
     });
 
     it('links each exercise with a page, sliding it in under this workout', async () => {
@@ -390,6 +394,108 @@ describe('WorkoutDetailsComponent (LIB-4)', () => {
             `/setup?editId=${copy.id}&from=%2Flibrary%2F${copy.id}`,
             'in'
         );
+    });
+
+    describe('swapping an exercise (LIB-14)', () => {
+        const show = async (id: string) => {
+            await open(id);
+            document.body.appendChild(el());
+        };
+        afterEach(() => el().remove());
+
+        const settle = async () => {
+            harness.detectChanges();
+            await harness.fixture.whenStable();
+        };
+        const press = async (selector: string) => {
+            el().querySelector<HTMLButtonElement>(selector)!.click();
+            await settle();
+        };
+        const first = (id: string) => allSteps(store.findAnyWorkout(id)!)[0];
+
+        it('keeps it on a ready-made one, saying what it was, till it is put back', async () => {
+            const id = 'builtin:gym-legs';
+            await store.loadReadyMade();
+            await show(id);
+            expect(el().querySelector('#outline-swap-0')!.getAttribute('aria-label')).toBe(
+                'Swap Back squat'
+            );
+            const came = first(id);
+
+            await press('#outline-swap-0');
+            expect(text(el().querySelector('app-swap-exercise-dialog')!)).toContain(
+                'Kept for next time.'
+            );
+            expect(el().querySelector('.swap__back')).toBeNull();
+            await press('.swap__option');
+
+            const swapped = first(id);
+            expect(swapped.name).not.toBe('Back squat');
+            expect(text(el().querySelector('.outline__from')!)).toBe('Swapped from Back squat');
+            expect(text(el().querySelector('.details__own')!)).toBe(
+                'With your own exercises, reps and weights.'
+            );
+            expect(document.activeElement?.id).toBe('outline-swap-0');
+            const undo = TestBed.inject(UndoService);
+            expect(undo.offer()?.message).toBe(`Swapped to ${swapped.name}`);
+
+            await press('#outline-swap-0');
+            await press('.swap__back');
+            expect(first(id)).toEqual(came);
+            expect(el().querySelector('.outline__from')).toBeNull();
+            expect(undo.offer()?.message).toBe('Back squat put back');
+            undo.undo();
+            await settle();
+            expect(first(id)).toEqual(swapped);
+
+            // Reset puts the exercises back too
+            await press('.details__reset');
+            expect(first(id)).toEqual(came);
+            expect(undo.offer()?.message).toBe('"Gym legs" is back as it came');
+        });
+
+        it('changes one of your own, with Undo, and closes swapping nothing', async () => {
+            const legs = store.addWorkout({
+                title: 'Legs',
+                repeats: 1,
+                blocks: [
+                    {
+                        kind: 'group',
+                        rounds: 3,
+                        restSeconds: 60,
+                        steps: [
+                            {
+                                kind: 'reps',
+                                reps: 10,
+                                name: 'Back squat',
+                                weight: 60,
+                                exerciseId: 'builtin:back-squat',
+                            },
+                        ],
+                    },
+                ],
+            });
+            await show(legs.id);
+            const was = first(legs.id);
+
+            await press('#outline-swap-0');
+            el()
+                .querySelector('.dialog-overlay')!
+                .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+            await settle();
+            expect(first(legs.id)).toEqual(was);
+            expect(document.activeElement?.id).toBe('outline-swap-0');
+
+            await press('#outline-swap-0');
+            await press('.swap__option');
+            expect(first(legs.id)).toEqual(expect.objectContaining({ kind: 'reps', reps: 10 }));
+            expect(first(legs.id).name).not.toBe('Back squat');
+            expect(el().querySelector('.outline__from')).toBeNull();
+
+            TestBed.inject(UndoService).undo();
+            await settle();
+            expect(first(legs.id)).toEqual(was);
+        });
     });
 
     describe('of a ready-made workout (LIB-6)', () => {

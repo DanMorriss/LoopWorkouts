@@ -33,13 +33,15 @@ import { isActiveRest } from '../../models/active-rest';
 import { STRETCH_ROUTINE_ID } from '../../models/built-in-stretches';
 import { MAX_WEIGHT_KG } from '../../models/weight';
 import { isLoggedSet, isTimedSet, RepSet } from '../../models/history';
-import { StepSwap } from '../../models/step-swap';
+import { StepSwap, swappedStep } from '../../models/step-swap';
 import { StepSkip } from '../../models/workout-state';
 import { NO_LATER, readLater, RunLater } from '../../models/later';
 import { Deletion, inOrder, LibraryOrder, newId } from '../../models/sync';
 import { DeletionStore } from './deletion-store.service';
 import { ReadyMadeChanges } from './ready-made-changes.service';
+import { Exercise } from '../../models/exercise';
 import { withAmounts } from '../../models/ready-made-change';
+import { exerciseIn, withKeptSwaps } from '../../models/kept-swap';
 import { SyncClock } from './sync-clock.service';
 import { ExerciseStore } from './exercise-store.service';
 import { linkSteps } from '../../models/exercise-links';
@@ -94,18 +96,30 @@ export class WorkoutStore {
         return this.readyMadeLoading;
     }
 
-    /** The ready-made workouts, used as they are but with your own reps and weights on them. */
+    /** The ready-made workouts, used as they are but with your own reps, weights and swaps on them. */
     readonly readyMade = computed<ReadyMadeWorkout[]>(() => {
         const changes = this.readyMadeChanges.byId();
         return this._builtIns().map((workout) => ({
             ...withAmounts(
-                workout,
+                this.withSwaps(workout),
                 changes.get(workout.id)?.steps ?? [],
                 changes.get(workout.id)?.rests ?? []
             ),
             updatedAt: 0,
         }));
     });
+
+    /** A ready-made workout with the exercises you've swapped in it (LIB-14), as they're named now. */
+    private withSwaps<T extends Workout | BuiltInWorkout>(workout: T): T {
+        const swaps = this.readyMadeChanges.byId().get(workout.id)?.swaps ?? [];
+        return withKeptSwaps(workout, swaps, (id) => this.exercises.byId(id)?.name);
+    }
+
+    /** The exercise a step of a ready-made workout came with; undefined for one of yours. */
+    cameWith(workoutId: string, stepIndex: number, then = false) {
+        const original = this._builtIns().find((builtIn) => builtIn.id === workoutId);
+        return original && exerciseIn(allSteps(original)[stepIndex], then);
+    }
 
     /** Every workout there is to start or plan: yours, then the ready-made ones. */
     readonly allWorkouts = computed<Workout[]>(() => [...this._workouts(), ...this.readyMade()]);
@@ -710,7 +724,7 @@ export class WorkoutStore {
      * Replaces one step of the running workout, e.g. its reps or weight changed mid-workout,
      * and of the saved workout too, so it starts from there next time. `stepIndex` is its
      * place in `allSteps()`. Of a ready-made workout, only a rep step's reps and weight are
-     * kept (ReadyMadeChanges); anything more, such as another exercise, takes a copy.
+     * kept (ReadyMadeChanges). One swapped for good since the run began (LIB-14) stays swapped.
      */
     updateActiveStep(stepIndex: number, step: Step) {
         const workout = this._activeWorkout();
@@ -743,6 +757,33 @@ export class WorkoutStore {
             this.setReadyMadeStep(workoutId, stepIndex, step);
             return;
         }
+        if (!swappedSince(step, allSteps(saved)[stepIndex])) {
+            this.setStep(saved, stepIndex, step);
+        }
+    }
+
+    /**
+     * Keeps a step swapped mid-workout (RUN-11) for next time: its exercise, reps and weight as
+     * they are in the run, on the saved workout or, of a ready-made one, as a swap of its own.
+     */
+    keepSwappedStep(stepIndex: number, step: Step) {
+        const workoutId = this._activeWorkout()?.id ?? '';
+        const saved = this.findWorkoutById(workoutId);
+        if (saved) {
+            this.setStep(saved, stepIndex, step);
+            return;
+        }
+        for (const then of [false, true]) {
+            const to = exerciseIn(step, then);
+            if (to) {
+                this.swapExercise(workoutId, stepIndex, to, [], then);
+            }
+        }
+        this.setReadyMadeStep(workoutId, stepIndex, step);
+    }
+
+    /** Changes a step of one of your own workouts, `stepIndex` being its place in `allSteps()`. */
+    private setStep(saved: Workout, stepIndex: number, step: Step) {
         const steps = allSteps(saved);
         if (!steps[stepIndex]) {
             return;
@@ -755,10 +796,43 @@ export class WorkoutStore {
             ),
             updatedAt: this.clock.now(saved.updatedAt),
         };
-        this._workouts.update((workouts) =>
-            workouts.map((t) => (t.id === workoutId ? updated : t))
-        );
+        this._workouts.update((workouts) => workouts.map((t) => (t.id === saved.id ? updated : t)));
         this.saveWorkouts();
+    }
+
+    /**
+     * Swaps an exercise of a workout for another, for good (LIB-14), `then` for a pair's second:
+     * the same reps or time, sets and sides. On one of yours the step itself is changed, at its
+     * weight in `lastSets`, its sets last time, if any; on a ready-made one it's kept
+     * (ReadyMadeChanges) till it's put back. A run going carries on as it was. Returns what
+     * takes it back, for Undo.
+     */
+    swapExercise(
+        workoutId: string,
+        stepIndex: number,
+        exercise: Pick<Exercise, 'id' | 'name'>,
+        lastSets: readonly RepSet[],
+        then = false
+    ): () => void {
+        const saved = this.findWorkoutById(workoutId);
+        if (saved) {
+            const step = allSteps(saved)[stepIndex];
+            this.setStep(saved, stepIndex, swappedStep(step, exercise, lastSets, then));
+            return () => {
+                const now = this.findWorkoutById(workoutId);
+                if (now) {
+                    this.setStep(now, stepIndex, step);
+                }
+            };
+        }
+        const was = this.readyMadeChanges.byId().get(workoutId);
+        const original = this._builtIns().find((builtIn) => builtIn.id === workoutId);
+        const step = original && allSteps(original)[stepIndex];
+        if (step) {
+            this.readyMadeChanges.setSwap(workoutId, stepIndex, step, exercise, then);
+        }
+        return () =>
+            was ? this.readyMadeChanges.restore(was) : this.readyMadeChanges.reset(workoutId);
     }
 
     /**
@@ -776,7 +850,12 @@ export class WorkoutStore {
         if (!saved) {
             const original = this._builtIns().find((builtIn) => builtIn.id === workoutId);
             if (original) {
-                this.readyMadeChanges.setRest(workoutId, stepIndex, original, seconds);
+                this.readyMadeChanges.setRest(
+                    workoutId,
+                    stepIndex,
+                    this.withSwaps(original),
+                    seconds
+                );
             }
             return;
         }
@@ -797,14 +876,15 @@ export class WorkoutStore {
     /**
      * Keeps a rep step's reps and weight on a ready-made workout (ReadyMadeChanges), e.g. set
      * on its Details or mid-workout; `stepIndex` is its place in `allSteps()`. Anything more
-     * changed than those is left out, as it would take a copy.
+     * changed than those is left out: another exercise is a swap (`swapExercise()`).
      */
     setReadyMadeStep(workoutId: string, stepIndex: number, step: Step) {
         const original = this._builtIns().find((builtIn) => builtIn.id === workoutId);
-        const originalStep = original && allSteps(original)[stepIndex];
-        if (originalStep) {
-            this.readyMadeChanges.setStep(workoutId, stepIndex, originalStep, step);
+        const swapped = original && allSteps(this.withSwaps(original))[stepIndex];
+        if (!swapped) {
+            return;
         }
+        this.readyMadeChanges.setStep(workoutId, stepIndex, swapped, step);
     }
 
     /** Freezes the active workout where it is. Does nothing if it's already paused. */
@@ -1230,4 +1310,12 @@ function readSides(saved: string | null): RunSides {
     } catch {
         return DEFAULT_RUN_SIDES;
     }
+}
+
+/** Whether a step's exercise, or its pair's, is no longer the one it is as saved. */
+function swappedSince(step: Step, saved: Step | undefined): boolean {
+    return [false, true].some((then) => {
+        const [now, was] = [exerciseIn(saved, then), exerciseIn(step, then)];
+        return now !== undefined && was !== undefined && now.id !== was.id;
+    });
 }

@@ -1,3 +1,4 @@
+import { isKeptSwap, KeptSwap } from './kept-swap';
 import { readMark, Synced } from './sync';
 import {
     allSteps,
@@ -70,13 +71,15 @@ export interface RestAmount {
 
 /**
  * The reps and weights you've set on a ready-made workout, by its id, e.g. `builtin:gym-legs`,
- * and any rests (since data version 19). Its exercises, steps and rounds stay as they came:
- * changing those takes a copy.
+ * any rests (since data version 19), and any exercises swapped for others (since 22). Its steps
+ * and rounds stay as they came: changing those takes a copy.
  */
 export interface ReadyMadeChange extends Synced {
     steps: StepAmounts[];
     /** Missing for none. */
     rests?: RestAmount[];
+    /** Missing for none. */
+    swaps?: KeptSwap[];
 }
 
 /**
@@ -224,7 +227,18 @@ export function readReadyMadeChange(value: unknown): ReadyMadeChange | null {
     });
     const rests = (value as Record<string, unknown>)['rests'];
     const readRests = Array.isArray(rests) ? rests.filter(isRestAmount).map(copyRest) : [];
-    return { ...mark, steps: read, ...(readRests.length > 0 ? { rests: readRests } : {}) };
+    const swaps = (value as Record<string, unknown>)['swaps'];
+    const readSwaps = Array.isArray(swaps) ? swaps.filter(isKeptSwap).map(copySwap) : [];
+    return {
+        ...mark,
+        steps: read,
+        ...(readRests.length > 0 ? { rests: readRests } : {}),
+        ...(readSwaps.length > 0 ? { swaps: readSwaps } : {}),
+    };
+}
+
+function copySwap({ step, then, exerciseId, to }: KeptSwap): KeptSwap {
+    return { step, ...(then ? { then } : {}), exerciseId, to: { id: to.id, name: to.name } };
 }
 
 function copyRest({ step, exerciseId, seconds }: RestAmount): RestAmount {

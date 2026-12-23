@@ -15,7 +15,7 @@
                 <app-ready-made-badge />
                 <p class="details__description">{{ ready.description }}</p>
                 @if (changed()) {
-                    <p class="details__own">With your own reps and weights.</p>
+                    <p class="details__own">{{ changedText() }}</p>
                 }
             }
 
@@ -64,11 +64,34 @@
             <section class="details__section" aria-labelledby="workout-details-steps">
                 <h3 id="workout-details-steps" class="details__heading">What's in it</h3>
                 @if (readyMade(); as ready) {
-                    <app-ready-made-amounts [workout]="ready" [exerciseUrl]="exerciseUrl" />
+                    <app-ready-made-amounts
+                        [workout]="ready"
+                        [exerciseUrl]="exerciseUrl"
+                        [swappedFrom]="swap.from()"
+                        (swapStep)="swap.open($event)"
+                    />
                 } @else {
-                    <app-workout-outline [workout]="workout" [exerciseUrl]="exerciseUrl" />
+                    <app-workout-outline
+                        [workout]="workout"
+                        [exerciseUrl]="exerciseUrl"
+                        [swappedFrom]="swap.from()"
+                        (swapStep)="swap.open($event)"
+                    />
                 }
             </section>
+            <!-- Another exercise for the same muscles, for next time too (LIB-14) -->
+            @if (swap.swapping(); as swapping) {
+                <app-swap-exercise-dialog
+                    animate.leave="dialog-leave"
+                    [exercise]="swapping.exercise"
+                    [measuredBy]="swapping.measuredBy"
+                    [original]="swapping.original"
+                    [inWorkout]="swap.inWorkout()"
+                    hint="Kept for next time. The sets stay the same."
+                    (closed)="swap.close()"
+                    (picked)="swap.pick($event)"
+                />
+            }
 
             <section class="details__section" aria-labelledby="workout-details-history">
                 <h3 id="workout-details-history" class="details__heading">History</h3>
@@ -125,7 +148,7 @@
                         (click)="resetAmounts(workout)"
                     >
                         <app-icon>restart_alt</app-icon>
-                        Reset reps and weights
+                        {{ swap.from().size ? 'Reset to original' : 'Reset reps and weights' }}
                     </button>
                 }
                 @if (!readyMade()) {

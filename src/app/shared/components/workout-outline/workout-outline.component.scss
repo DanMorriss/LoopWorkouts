@@ -157,3 +157,40 @@
         inset: -0.4rem -0.25rem;
     }
 }
+
+// With swap buttons (LIB-14): each exercise's sets under its name, and its button at the right,
+// level with both
+.outline__lines--swaps .outline__line {
+    align-items: center;
+
+    .outline__amount {
+        text-align: left;
+    }
+
+    .outline__sets {
+        justify-content: flex-start;
+    }
+
+    .outline__amount,
+    .outline__sets,
+    .outline__from {
+        grid-column: 1;
+    }
+
+    // A superset's line has no button, and its steps are under it
+    .outline__lines--inner {
+        grid-column: 1 / -1;
+    }
+}
+
+.outline__swaps {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    gap: 0.25rem;
+}
+
+.outline__from {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}

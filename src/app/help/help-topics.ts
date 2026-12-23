@@ -178,8 +178,8 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 id: 'plan-added-workouts',
                 question: 'Can I change a workout in a ready-made plan?',
                 answer: [
-                    "A ready-made plan's workouts are ready-made ones. Their reps, weights and times change as you go, or before you start, on the workout's page, but not their exercises.",
-                    'To change those, open it on Workouts and press **Make a copy**: the copy is yours, to change as you like.',
+                    "A ready-made plan's workouts are ready-made ones. Change their reps, weights and times, or swap an exercise for a similar one, on the workout's page. It's kept for next time.",
+                    'To change more, open it on Workouts and press **Make a copy**: the copy is yours, to change as you like.',
                     'Then put your copy on its days on the Plan page, in place of the ready-made one.',
                 ],
             },
@@ -254,7 +254,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 question: "Someone's on the machine. Can I swap the exercise?",
                 answer: [
                     "Open the step's details with the (i) by its name, and press **Swap exercise**. It offers the closest exercises for the same muscles that your equipment allows.",
-                    'When you finish, the summary asks whether to use the swap next time.',
+                    'When you finish, the summary asks whether to use the swap next time. To swap before you start, open the workout and press the arrows beside an exercise.',
                 ],
             },
             {
@@ -352,7 +352,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 question: 'Where can I find workouts to start with?',
                 answer: [
                     'On Workouts: the ones with the Ready-made badge, for no equipment, a kettlebell, dumbbells, a gym and other kit, listed A to Z with yours. Start one, plan it or make it a favourite as it is.',
-                    'To change one, press **Make a copy**, in its options or its details: the copy is yours, and opens in Create. **Ready-made**, at the top of Workouts, shows only those.',
+                    'To swap an exercise, open one and press the arrows beside it. To change more, press **Make a copy**, in its options or its details: the copy is yours, and opens in Create. **Ready-made**, at the top of Workouts, shows only those.',
                 ],
                 link: { label: 'See the ready-made workouts', url: '/library' },
             },

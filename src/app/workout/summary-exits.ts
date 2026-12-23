@@ -2,7 +2,6 @@ import { afterNextRender, inject, Injector } from '@angular/core';
 import { Router } from '@angular/router';
 import { Workout } from '../models/workout';
 import { ActiveRunService } from '../shared/run/active-run.service';
-import { editUrl } from '../shared/state/make-copy.service';
 
 /** The workout page's buttons that focus goes to as the summary closes onto the page. */
 export interface SummaryExitFocus {
@@ -37,12 +36,6 @@ export class SummaryExits {
         this.run.stop();
         this.run.start(routine);
         this.focusAfterRender(this.focus.main);
-    }
-
-    /** A copy made of the ready-made workout just run: the summary closes, and it opens in Create. */
-    async openCopy(copy: Workout) {
-        this.run.stop();
-        await this.router.navigateByUrl(editUrl(copy));
     }
 
     /** Done: the run is over, on to it in the history (highlighted if logged). */

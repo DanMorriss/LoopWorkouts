@@ -13,7 +13,7 @@ import {
     type Settings,
 } from './fixtures';
 import { CreatePage } from './create-page';
-import { LibraryPage } from './library-page';
+import { LibraryPage, openFilters } from './library-page';
 import { WorkoutPage } from './workout-page';
 
 // Accessibility at the level of whole journeys (accessibility.md): REG-A11Y in
@@ -507,6 +507,12 @@ test.describe('phone widths', () => {
 
                 const run = new WorkoutPage(page);
                 await app.goto('/library');
+                const filters = await openFilters(page);
+                const chip = filters.getByRole('button', { name: 'Push', exact: true });
+                await expect(chip).toBeInViewport({ ratio: 1 });
+                expect(await hitAcross(chip, 21), "a filter's chip").toBe(true);
+                await page.keyboard.press('Escape');
+                await expect(filters).toBeHidden();
                 await run.startFromLibrary('Legs');
                 const name = run.exercise('Back squat');
                 expect(await hitAcross(name), "the step's name").toBe(true);

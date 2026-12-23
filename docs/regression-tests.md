@@ -658,6 +658,22 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     3. Training is still on, its chip under the search, with 24 cards; Clear all goes back to All, with all 28.
 - **In the pack:** since 2026-11-19. Which workouts count as stretches (`isActiveRest()`) is Vitest's (`workout-filter.spec.ts`).
 
+### REG-LIB-13 · At home or a gym, by length, and push or pull
+
+- **Stories:** LIB-9, LIB-12, LIB-13 · **Priority:** P2
+- **Preconditions:** `guest()`, your own "Garage push" (push-ups and dips) and "Forever" (0:30, until stopped).
+- **Steps:**
+    1. On Workouts, under **Filters** press **Gym**, then **At home**.
+    2. Press **31–45 min**; then **Up to 15 min** and **Push**; then **Pull**.
+    3. Press Escape; open Garage push and press ‹ Workouts; press the **Pull** chip.
+    4. Search "squat"; press **Clear all**.
+- **Expected:**
+    1. The five gym ones; then the other 24, Gym no longer pressed.
+    2. Dumbbell upper, "About 32 min", and not Tabata or Forever; then only Garage push; then Dumbbell upper too.
+    3. Focus on **Filters**, which says 5 are on; they're still on after the details; then only Garage push.
+    4. None; then all 29.
+- **In the pack:** since 2026-12-23. What counts as a push, a pull or a gym's is Vitest's (`push-pull.spec.ts`, `workout-filter.spec.ts`).
+
 ---
 
 ## 5. Running a workout (`run-a-workout.md`, `pause-and-stop.md`, `alarms.md`)
@@ -1143,8 +1159,9 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     4. Clear the search; under **Filters** press the **Quads** chip, then Glutes on the body map; press **Show … exercises**.
     5. Open a card; press ‹ Exercises; press the browser's Back and Forward.
     6. Under **Filters** press **All muscles**, and turn **Only what I have** on with nothing picked; then pick Barbell and Rack, and press Escape.
-    7. Search "zzzz"; press **Clear all**.
-    8. Open `/exercises?muscles=quads,notamuscle`.
+    7. Under **Filters** press **Clear all**, then **Push**; close it, open Push-up and press ‹ Exercises; press the **Push** chip.
+    8. Search "zzzz"; press **Clear all**.
+    9. Open `/exercises?muscles=quads,notamuscle`.
 - **Expected:**
     1. "Exercises" with **New**; "126 exercises" (read the number from `BUILT_IN_EXERCISES` rather than hard-coding it), A to Z.
     2. Push-up first, saying "Also called Press-up".
@@ -1152,8 +1169,9 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     4. The address is `/exercises?muscles=quads,glutes`; both chips pressed, both shaded on the map and listed with × buttons; the count drops and is read out; the sheet closes with focus on **Filters**, which says 2 are on.
     5. The exercise page keeps the muscles for its ‹ link: the list comes back still filtered.
     6. Only no-equipment exercises; then barbell-and-rack ones too ("My equipment: 2 pieces").
-    7. "No exercises match." then everything back.
-    8. Only Quads picked; the unknown one is ignored.
+    7. The address is `/exercises?movement=push`, before and after the exercise's page, with no Pull-up; then `/exercises`, with everything.
+    8. "No exercises match." then everything back.
+    9. Only Quads picked; the unknown one is ignored.
 - **In the pack:** the count is read from the page's status ("126 exercises") rather than hard-coded; the body map's Glutes is pressed by its keys, as a click in the middle of its box lands on the drawing around the shape.
 
 ### REG-EXR-02 · An exercise's page and its demo
@@ -1693,7 +1711,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Onboarding and navigation | REG-NAV-01 – 06  | NAV-1, NAV-2, NAV-3, NAV-4, NAV-5, NAV-6, NAV-7, CTL-4, RUN-4, SET-4, SET-5, SET-7, PRG-8, PLN-7                                                       |
 | Today and planning        | REG-PLAN-01 – 12 | PLN-1 – PLN-7, PRG-9, NAV-2, LIB-6                                                                                                                     |
 | Building a workout        | REG-BLD-01 – 10  | BLD-1, BLD-3 – BLD-17, EXR-2, EXR-11, LIB-1                                                                                                            |
-| Workouts and ready-made   | REG-LIB-01 – 12  | LIB-1 – LIB-8, LIB-10, CTL-4                                                                                                                           |
+| Workouts and ready-made   | REG-LIB-01 – 13  | LIB-1 – LIB-10, LIB-12, LIB-13, CTL-4                                                                                                                  |
 | Running a workout         | REG-RUN-01 – 20  | RUN-1 – RUN-12, RUN-14 – RUN-16, CTL-1 – CTL-4, ALM-1, ALM-3, ALM-5, BLD-8 – BLD-10, BLD-13, PRG-1, PRG-2, PRG-5, PRG-10, PRG-11, PRG-16, HIS-3, SET-2 |
 | History                   | REG-HIS-01 – 05  | HIS-1 – HIS-6, CTL-3                                                                                                                                   |
 | Progress                  | REG-PRG-01 – 08  | PRG-3, PRG-4, PRG-6, PRG-8, PRG-9, PRG-10, PRG-13, PRG-14, PRG-16                                                                                      |
@@ -1705,14 +1723,14 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Accessibility             | REG-A11Y-01 – 07 | A11Y-1, CTL-1, RUN-1, RUN-3, NAV-5, EXR-13                                                                                                             |
 | Gestures and dragging     | REG-GES-01 – 06  | NAV-1, NAV-6, CTL-2, LIB-2, LIB-3, BLD-5, BLD-12, PLN-1, PLN-6                                                                                         |
 
-**Count:** 88 tests: 40 P1, 39 P2, 9 P3.
+**Count:** 90 tests: 40 P1, 41 P2, 9 P3.
 
 | Area      | P1     | P2     | P3    | Total  |
 | --------- | ------ | ------ | ----- | ------ |
 | NAV       | 4      | 2      | 0     | 6      |
 | PLAN      | 3      | 4      | 0     | 7      |
 | BLD       | 3      | 6      | 0     | 9      |
-| LIB       | 5      | 2      | 1     | 8      |
+| LIB       | 5      | 3      | 1     | 9      |
 | RUN       | 6      | 7      | 2     | 15     |
 | HIS       | 3      | 0      | 1     | 4      |
 | PRG       | 0      | 7      | 0     | 7      |
@@ -1722,7 +1740,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | ACC       | 5      | 2      | 0     | 7      |
 | A11Y      | 3      | 4      | 0     | 7      |
 | GES       | 0      | 2      | 3     | 5      |
-| **Total** | **40** | **40** | **9** | **89** |
+| **Total** | **40** | **41** | **9** | **90** |
 
 ### In the pack
 

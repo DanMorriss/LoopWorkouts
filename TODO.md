@@ -58,7 +58,7 @@ Every built-in exercise has an animated figure, first under its name (see The an
 
 Twenty-seven ready-made workouts are listed on Workouts, under your own (see `docs/features/library.md`), written in `src/app/models/built-in-workouts.ts`.
 
-- [ ] **More batches, once there are exercises for them:** rings, which need new built-in exercises first (see `docs/writing-exercises.md`). Each must pass `built-in-workouts.spec.ts`.
+- [ ] **More batches, once there are exercises for them:** rings, which need new built-in exercises first (see `docs/writing-exercises.md`). A push and a pull day for home too: Gym push is the only ready-made one the Push filter finds, and it needs a gym (LIB-13). Each must pass `built-in-workouts.spec.ts`.
 
 ### Help (NAV-7)
 
@@ -86,6 +86,7 @@ How to keep the codebase from degrading is in `CLAUDE.md`.
 
 ## 2. Known issues
 
+- **Push or pull for your own exercises (LIB-13):** it's worked out from their main muscles, as they have no movement, so one for the rear shoulders alone counts as a push, and one with legs or both sides in it as neither. Letting you say which would need a new field, saved and synced.
 - **Fetching everything after deletions were pruned (sync):** a device that hasn't synced for over 90 days keeps any record it changed in that time, even one deleted on another device after the change, and sends it back, as the deletion's date is gone. Notes and the body weight aren't removed this way at all, so one deleted on another device over 90 days earlier stays on a device that missed it.
 - **A pair's second exercise (BLD-19):** Swap from the Up next card swaps only the first of a pair (the second is swapped from its own name, once the step starts); Create's Swap in the ⋮ is the first's too, the second being changed with its own Browse. An app from before pairs runs a pair as its first exercise, and drops the second if the workout's edited there.
 - [ ] **The devil's halo and wood chop demos don't reach the floor:** from the front, the figure can only lean to the side, not hinge forwards, so the devil's halo's bell stops by the shin and the wood chop's by the knee. A side-on hinge in a front-view motion would need the 3D figure to bend at the hips towards you.

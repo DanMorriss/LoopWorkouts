@@ -378,6 +378,43 @@ describe('WorkoutLibraryComponent', () => {
                 );
             });
 
+            it('filters by where, how long and push or pull, each with a chip to take it off', async () => {
+                click(filterChip('Gym'));
+                expect(titles()).toEqual([
+                    'Gym extras',
+                    'Gym full body',
+                    'Gym legs',
+                    'Gym pull',
+                    'Gym push',
+                ]);
+                // One place at a time
+                click(filterChip('At home'));
+                expect(filterChip('Gym').getAttribute('aria-pressed')).toBe('false');
+                expect(titles()).not.toContain('Gym push');
+                click(filterChip('Gym'));
+
+                click(filterChip('16–30 min'));
+                click(filterChip('Push'));
+                expect(titles()).toEqual(['Gym push']);
+                click(filterChip('Pull'));
+                // Half of Gym full body is one or the other
+                expect(titles()).toEqual(['Gym full body', 'Gym pull', 'Gym push']);
+                expect(filtersOn()).toEqual([
+                    'Remove filter: Gym close',
+                    'Remove filter: 16–30 min close',
+                    'Remove filter: Push close',
+                    'Remove filter: Pull close',
+                ]);
+
+                click(el('#library-filter-push'));
+                expect(titles()).toEqual(['Gym pull']);
+
+                click(el('.filter-sheet__clear'));
+                await settle();
+                expect(filtersOn()).toEqual([]);
+                expect(all('.workout-card')).toHaveLength(2 + BUILT_IN_WORKOUTS.length);
+            });
+
             it('keeps what was picked as Show closes the sheet, with focus back on Filters', async () => {
                 click(filterChip('Glutes'));
                 click(el('app-library-filters-sheet .btn-main'));

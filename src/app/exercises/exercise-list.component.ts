@@ -2,16 +2,23 @@ import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ExerciseEditorComponent } from '../shared/components/exercise-editor/exercise-editor.component';
 import { FilterBarComponent } from '../shared/components/filter-bar/filter-bar.component';
-import { kitOn, musclesOn } from '../shared/components/filter-bar/filter-on';
+import { choicesOn, kitOn, musclesOn } from '../shared/components/filter-bar/filter-on';
+import { FilterChoicesComponent } from '../shared/components/filter-choices/filter-choices.component';
 import { FilterSheetComponent } from '../shared/components/filter-sheet/filter-sheet.component';
 import { BodyMapComponent } from '../shared/components/body-map/body-map.component';
 import { Exercise, exercisePath, MuscleGroup } from '../models/exercise';
 import { sessionsByExercise } from '../models/progress';
+import { PUSH_PULL_CHOICES, PushPull } from '../models/push-pull';
 import { HistoryStore } from '../shared/state/history-store.service';
 import { latestAndBest } from './progress-format';
 import { blankOwnExercise, ExerciseStore } from '../shared/state/exercise-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
-import { parseMusclesParam, serialiseMusclesParam } from './muscle-filter-query';
+import {
+    listQueryParams,
+    parseMovementParam,
+    parseMusclesParam,
+    serialiseListParam,
+} from './filter-query';
 import { listBackLink } from './list-from';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
 import { SwipeBackDirective } from '../nav/swipe-back.directive';
@@ -22,7 +29,8 @@ import { IconComponent } from '../shared/components/icon/icon.component';
 
 /**
  * Every exercise, built-in and your own, to browse and search (EXR-6). The list can be cut
- * down to picked main muscles, and to what you can do with your equipment, which is remembered.
+ * down to pushes or pulls, to picked main muscles, and to what you can do with your equipment,
+ * which is remembered.
  * Hidden exercises are kept apart at the end. New makes an exercise of your own.
  */
 @Component({
@@ -30,6 +38,7 @@ import { IconComponent } from '../shared/components/icon/icon.component';
     imports: [
         IconComponent,
         FilterBarComponent,
+        FilterChoicesComponent,
         FilterSheetComponent,
         BodyMapComponent,
         ExerciseEditorComponent,
@@ -50,23 +59,29 @@ export class ExerciseListComponent {
     /** What's typed in the search, kept in the address (`?q=`) as the muscles are. */
     protected readonly query = signal(this.route.snapshot.queryParamMap.get('q') ?? '');
     /** Main muscles the list is cut down to, or empty for all. */
-    protected readonly selectedMuscles = signal<MuscleGroup[]>([]);
+    protected readonly selectedMuscles = signal(
+        parseMusclesParam(this.route.snapshot.queryParamMap.get('muscles'))
+    );
+    /** Push, pull or both, kept in the address too (`?movement=`), or empty for all. */
+    protected readonly movement = signal(
+        parseMovementParam(this.route.snapshot.queryParamMap.get('movement'))
+    );
+    protected readonly pushPullChoices = PUSH_PULL_CHOICES;
     /** Opened from another page's muscle (`?from=plan`), which ‹ goes back to; else null. */
     private readonly from = this.route.snapshot.queryParamMap.get('from');
     protected readonly back = listBackLink(this.from);
     /**
-     * What an exercise's page keeps, to come back to the list as it is: its search, muscles
+     * What an exercise's page keeps, to come back to the list as it is: its search, filters
      * and `from`.
      */
-    protected readonly listQueryParams = computed(() => {
-        const muscles = serialiseMusclesParam(this.selectedMuscles());
-        const q = this.query();
-        return {
-            ...(q ? { q } : {}),
-            ...(muscles ? { muscles } : {}),
-            ...(this.back && this.from ? { from: this.from } : {}),
-        };
-    });
+    protected readonly listQueryParams = computed(() =>
+        listQueryParams({
+            query: this.query(),
+            movement: this.movement(),
+            muscles: this.selectedMuscles(),
+            from: this.back && this.from,
+        })
+    );
     protected readonly hiddenOpen = signal(false);
     /** Whether the Filters sheet is open. */
     protected readonly filtersOpen = signal(false);
@@ -89,6 +104,7 @@ export class ExerciseListComponent {
         const unit = this.settings.weightUnit();
         return filterExercises(this.exercises.exercises(), {
             query: this.query(),
+            pushPull: this.movement(),
             muscles: this.selectedMuscles(),
             onlyMine: this.onlyMyEquipment(),
             myEquipment: this.myEquipment(),
@@ -101,12 +117,6 @@ export class ExerciseListComponent {
         });
     });
 
-    constructor() {
-        this.selectedMuscles.set(
-            parseMusclesParam(this.route.snapshot.queryParamMap.get('muscles'))
-        );
-    }
-
     protected readonly shown = computed(() =>
         this.found().filter((c) => !this.exercises.isHidden(c.exercise.id))
     );
@@ -115,6 +125,7 @@ export class ExerciseListComponent {
     );
     /** Each filter that's on; the search isn't one. */
     protected readonly filtersOn = computed(() => [
+        ...choicesOn(PUSH_PULL_CHOICES, this.movement(), (left) => this.setMovement(left)),
         ...musclesOn(this.selectedMuscles(), (left) => this.setMuscles(left)),
         ...(this.onlyMyEquipment() ? [kitOn(() => this.setOnlyMine(false))] : []),
     ]);
@@ -136,7 +147,12 @@ export class ExerciseListComponent {
 
     protected setMuscles(next: MuscleGroup[]) {
         this.selectedMuscles.set(next);
-        this.keepInAddress({ muscles: serialiseMusclesParam(next) });
+        this.keepInAddress({ muscles: serialiseListParam(next) });
+    }
+
+    protected setMovement(next: PushPull[]) {
+        this.movement.set(next);
+        this.keepInAddress({ movement: serialiseListParam(next) });
     }
 
     // In place of the list's address, so its page and the browser's Back come back to it as it is
@@ -155,6 +171,7 @@ export class ExerciseListComponent {
 
     /** Takes every filter off, leaving the search. */
     protected clearFilters() {
+        this.setMovement([]);
         this.setMuscles([]);
         this.setOnlyMine(false);
     }

@@ -1,3 +1,4 @@
+@use 'chip' as *;
 @use 'interaction' as *;
 @use 'type' as *;
 
@@ -21,10 +22,9 @@
 }
 
 .filter-sheet__heading {
-    margin: 1rem 0 0.25rem;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    font-weight: 400;
+    @include chips-heading;
+    // The muscles' row has some room of its own
+    margin-bottom: 0.15rem;
 }
 
 .filter-sheet__kit {

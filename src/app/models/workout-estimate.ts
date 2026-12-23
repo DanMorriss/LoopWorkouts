@@ -136,9 +136,14 @@ export interface EstimateText {
     spoken: string;
 }
 
+/** An estimate in the whole minutes it's shown as: 0 for under half of one. */
+export function estimateMinutes(estimate: Estimate): number {
+    return Math.round(estimate.seconds / 60);
+}
+
 /** An estimate as it's shown, in whole minutes, and as screen readers hear it. */
 export function estimateText(estimate: Estimate): EstimateText {
-    const minutes = Math.round(estimate.seconds / 60);
+    const minutes = estimateMinutes(estimate);
     if (minutes === 0) {
         return { text: 'Under a minute', short: '<1 min', spoken: 'under a minute' };
     }
@@ -158,7 +163,7 @@ export function estimateText(estimate: Estimate): EstimateText {
  * over "hrs" for an hour or more, or "<1" over "min".
  */
 export function estimateFace(estimate: Estimate): { value: string; unit: string } {
-    const minutes = Math.round(estimate.seconds / 60);
+    const minutes = estimateMinutes(estimate);
     if (minutes === 0) {
         return { value: '<1', unit: 'min' };
     }

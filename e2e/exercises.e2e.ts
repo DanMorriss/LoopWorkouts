@@ -106,6 +106,22 @@ test.describe('the list', () => {
                 1
             );
 
+            // Pushes alone, kept in the address through an exercise and back
+            filters = await openFilters(page);
+            await filters.getByRole('button', { name: 'Clear all' }).click();
+            await filters.getByRole('button', { name: 'Push', exact: true }).click();
+            await expect(page).toHaveURL('/exercises?movement=push');
+            await page.keyboard.press('Escape');
+            await expect(filters).toBeHidden();
+            await expect(cards.and(page.getByRole('link', { name: /^Pull-up / }))).toHaveCount(0);
+            await cards.and(page.getByRole('link', { name: /^Push-up / })).click();
+            await expect(page).toHaveURL('/exercises/push-up?movement=push');
+            await app.backLink('Exercises').click();
+            await expect(page).toHaveURL('/exercises?movement=push');
+            await page.getByRole('button', { name: 'Remove filter: Push' }).click();
+            await expect(page).toHaveURL('/exercises');
+            await expect(cards).toHaveCount(all);
+
             await search.fill('zzzz');
             await expect(page.getByText('No exercises match.')).toBeVisible();
             await page.getByRole('button', { name: 'Clear all' }).click();

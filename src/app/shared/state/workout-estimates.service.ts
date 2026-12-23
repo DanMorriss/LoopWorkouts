@@ -4,6 +4,7 @@ import { RunSides, Workout } from '../../models/workout';
 import {
     EstimateBasis,
     estimateFace,
+    estimateMinutes,
     estimateText,
     estimateWorkout,
 } from '../../models/workout-estimate';
@@ -41,13 +42,14 @@ export class WorkoutEstimates {
     );
 
     /**
-     * How long `workout` will take, as it's shown and heard ("About 25 min"), as it's drawn
-     * in a stopwatch (`estimateFace()`), and what it's from; null for one that runs until
+     * How long `workout` will take, as it's shown and heard ("About 25 min"), in `minutes`, as
+     * it's drawn in a stopwatch (`estimateFace()`), and what it's from; null for one that runs until
      * stopped.
      */
     of(workout: Pick<Workout, 'id' | 'blocks' | 'repeats' | 'timeLimitSeconds'>): {
         text: string;
         spoken: string;
+        minutes: number;
         face: { value: string; unit: string };
         basis: EstimateBasis;
     } | null {
@@ -58,6 +60,7 @@ export class WorkoutEstimates {
         return (
             estimate && {
                 ...estimateText(estimate),
+                minutes: estimateMinutes(estimate),
                 face: estimateFace(estimate),
                 basis: estimate.basis,
             }

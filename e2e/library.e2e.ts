@@ -550,3 +550,64 @@ test.describe('stretches', () => {
         }
     );
 });
+
+test.describe('where, how long, and push or pull', () => {
+    test.use({
+        storage: seed.workouts([
+            workout('Garage push', {
+                steps: [
+                    reps(10, 'Push-ups', { exercise: 'push-up' }),
+                    reps(10, 'Dips', { exercise: 'dip' }),
+                ],
+            }),
+            workout('Forever', { steps: [timed(30)], repeats: 0 }),
+        ]),
+    });
+
+    test(
+        'REG-LIB-13 at home or a gym, by length, and push or pull',
+        { tag: '@p2' },
+        async ({ app, page }) => {
+            const library = new LibraryPage(page);
+            await app.goto('/library');
+            await expect(library.cards).toHaveCount(29);
+
+            const filters = await library.openFilters();
+            const chip = (name: string) => filters.getByRole('button', { name, exact: true });
+            await chip('Gym').click();
+            await expect(library.cards).toHaveCount(5);
+            await expect(library.card('Gym legs')).toHaveCount(1);
+            await chip('At home').click();
+            await expect(chip('Gym')).toHaveAttribute('aria-pressed', 'false');
+            await expect(library.cards).toHaveCount(24);
+            await expect(library.card('Forever')).toHaveCount(1);
+
+            // As its card says; one that runs until stopped has no length
+            await chip('31–45 min').click();
+            await expect(library.card('Dumbbell upper')).toContainText('About 32 min');
+            await expect(library.card('Forever')).toHaveCount(0);
+            await expect(library.card('Tabata')).toHaveCount(0);
+
+            await chip('Up to 15 min').click();
+            await chip('Push').click();
+            await expect.poll(() => library.titles()).toEqual(['Garage push']);
+            // The two together have the upper-body days that are neither alone
+            await chip('Pull').click();
+            await expect(library.card('Dumbbell upper')).toHaveCount(1);
+
+            await page.keyboard.press('Escape');
+            await expect(page.getByRole('button', { name: 'Filters 5 on' })).toBeFocused();
+
+            // Kept through a workout's details and back
+            await page.getByRole('link', { name: 'Details of Garage push' }).click();
+            await app.backLink('Workouts').click();
+            await page.getByRole('button', { name: 'Remove filter: Pull' }).click();
+            await expect.poll(() => library.titles()).toEqual(['Garage push']);
+            await page.getByRole('searchbox', { name: 'Search' }).fill('squat');
+            await expect(library.cards).toHaveCount(0);
+
+            await page.getByRole('button', { name: 'Clear all' }).click();
+            await expect(library.cards).toHaveCount(29);
+        }
+    );
+});

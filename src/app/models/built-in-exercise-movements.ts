@@ -50,7 +50,7 @@ export type Movement =
 
 /**
  * Each built-in exercise's movement, by id. Kept apart, as their words are, so they aren't in
- * the first download: only Swap needs them.
+ * the first download: Swap, the calories, and push and pull (`models/push-pull.ts`) need them.
  */
 export const BUILT_IN_MOVEMENTS: Readonly<Record<string, Movement>> = {
     'builtin:back-squat': 'squat',

@@ -43,7 +43,7 @@ test.describe('a simple workout', () => {
     test(
         'REG-RUN-01 a simple workout from start to finish',
         { tag: '@p1' },
-        async ({ app, page, device }) => {
+        async ({ app, page, device, isMobile }) => {
             const run = new WorkoutPage(page);
             await app.goto('/library');
             await run.startFromLibrary('Short');
@@ -53,8 +53,8 @@ test.describe('a simple workout', () => {
             await expect(run.faceTime).toHaveText(/^00:(30|29)$/);
             await expect(run.main.getByText('Round 1 of 2', { exact: true })).toBeVisible();
             await expect(run.next).toHaveText('Up next: Rest, 00:20, Then Squats');
-            // Only Pause and Skip under the ring
-            await expect(run.main.getByRole('button')).toHaveCount(2);
+            // Only Pause and Skip under the ring, with End workout under them on a computer
+            await expect(run.main.getByRole('button')).toHaveCount(isMobile ? 2 : 3);
             await expect(run.pause).toBeVisible();
             await expect(run.skip).toHaveAccessibleName('Skip step');
 
@@ -201,6 +201,39 @@ test.describe('ending early', () => {
     const rounds = workout('Rounds', { steps: [timed(10), rest(5)], repeats: 3 });
     const other = workout('Other', { steps: [timed(30)] });
     test.use({ storage: seed.workouts([rounds, other]) });
+
+    test(
+        'REG-RUN-04 end a workout on a computer without pausing it first',
+        { tag: '@p1' },
+        async ({ app, page, isMobile }) => {
+            const run = new WorkoutPage(page);
+            const stop = page
+                .getByRole('complementary', { name: 'Workout in progress' })
+                .getByRole('button', { name: 'End workout' });
+            await app.goto('/library');
+            await run.startFromLibrary('Rounds');
+            await expect(run.pause).toBeVisible();
+
+            if (isMobile) {
+                // A finger pauses first, or swipes the bar (REG-GES-01)
+                await expect(run.end).toBeHidden();
+                await app.goto('/library');
+                await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+                await expect(stop).toBeHidden();
+                return;
+            }
+
+            await run.end.click();
+            await expect(run.summary).toHaveAccessibleName('Workout ended');
+            await run.summary.getByRole('button', { name: 'Back to workout' }).click();
+            await expect(run.resume).toBeFocused();
+
+            await app.goto('/library');
+            await stop.click();
+            await expect(page).toHaveURL(/\/workout$/);
+            await expect(run.summary).toHaveAccessibleName('Workout ended');
+        }
+    );
 
     test(
         'REG-RUN-04 end a workout early, go back to it, then finish with Done',

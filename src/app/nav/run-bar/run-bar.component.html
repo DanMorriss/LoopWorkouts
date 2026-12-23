@@ -36,6 +36,18 @@
                 </span>
             }
         </a>
+        <!-- Shown only where there's a mouse, which can't swipe the bar -->
+        @if (!finished()) {
+            <button
+                type="button"
+                class="btn-icon run-bar__stop"
+                aria-label="End workout"
+                title="End workout"
+                (click)="end()"
+            >
+                <app-icon>stop</app-icon>
+            </button>
+        }
         @if (hasButton()) {
             <button
                 #action

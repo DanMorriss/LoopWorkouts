@@ -68,6 +68,20 @@ describe('RunBarComponent', () => {
         fixture.detectChanges();
     }
 
+    it('ends the workout with its stop button, for a mouse, and opens its summary', async () => {
+        start(makeWorkout({ title: 'Sprints' }));
+        const stop = () => element.querySelector<HTMLButtonElement>('.run-bar__stop');
+
+        expect(stop()!.getAttribute('aria-label')).toBe('End workout');
+        stop()!.click();
+
+        expect(run().summaryOpen()).toBe(true);
+        await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/workout'));
+        await go('/library');
+        // Nothing left to end
+        expect(stop()).toBeNull();
+    });
+
     it('is only there while a workout is going', () => {
         expect(bar()).toBeNull();
 

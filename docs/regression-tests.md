@@ -737,12 +737,14 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     3. Press **Back to workout**.
     4. Pause → End workout → **Done**.
     5. Start Rounds, `runFor` into round 2; ⌄ back; start Other from its card.
+    6. On a laptop: start, press **End workout** without pausing, then **Back to workout**; ⌄, and the bar's stop button.
 - **Expected:**
     1. The summary says "Nothing to log: no step was done before it ended.", with no note box; Done opens Progress with nothing logged.
     2. "Workout ended", "Ended in round 2 of 3" with Time less pauses.
     3. The run is paused where it was ended, focus on Resume.
     4. Progress has one entry (not two), "ended in round 2 of 3", highlighted.
     5. Rounds is logged as stopped and Other is running.
+    6. The summary opens each time, and Back carries on. On a phone neither button shows.
 
 ### REG-RUN-05 · Skip a step
 

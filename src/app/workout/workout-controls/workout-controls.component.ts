@@ -30,6 +30,8 @@ export class WorkoutControlsComponent {
     /** The smaller Pause beside Done, on a rep step. */
     readonly paused = output<void>();
     readonly skipped = output<void>();
+    /** End workout, on a computer. */
+    readonly ended = output<void>();
     /** The last exercise put aside has been picked, so Later's gone: focus is the page's. */
     readonly emptied = output<void>();
 

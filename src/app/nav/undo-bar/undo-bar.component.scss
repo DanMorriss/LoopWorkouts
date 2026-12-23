@@ -1,6 +1,7 @@
 @use 'interaction' as *;
+@use 'glass' as *;
 
-// The same frosted capsule as the bars below it
+// The same glass capsule as the bars below it
 :host {
     display: block;
     width: min(100%, 26rem);
@@ -30,14 +31,10 @@
     box-sizing: border-box;
     min-height: var(--undo-bar-height);
     padding: 0.3rem 0.3rem 0.3rem 1rem;
-    border: 1px solid var(--chrome-edge);
     border-radius: 999px;
-    background: var(--chrome);
-    backdrop-filter: blur(20px) saturate(180%);
-    box-shadow:
-        inset 0 1px 0 var(--chrome-light),
-        0 10px 30px var(--shadow);
     animation: undo-bar-in var(--spring-duration) var(--ease-spring);
+
+    @include glass;
 }
 
 .undo-bar--leaving {
@@ -154,18 +151,5 @@
         to {
             opacity: 0;
         }
-    }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-    .undo-bar {
-        background: var(--raised);
-        backdrop-filter: none;
-    }
-}
-
-@media (prefers-contrast: more) {
-    .undo-bar {
-        border-color: var(--border-strong);
     }
 }

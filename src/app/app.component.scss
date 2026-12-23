@@ -44,7 +44,7 @@ main {
     right: 0;
     bottom: 0;
     height: calc(var(--bars-height) + 1rem);
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(2px);
     mask-image: linear-gradient(to top, #000 40%, transparent);
     pointer-events: none;
 

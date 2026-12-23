@@ -269,7 +269,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
                 keywords: ['stop', 'quit', 'finish', 'early', 'abandon'],
                 question: 'How do I end a workout early?',
                 answer: [
-                    "Press **Pause**, then **End workout**. Or, on another page, swipe the bar above the tabs to the right. You'll see how it went, and it's kept in Progress as stopped. **Back to workout**, on the summary, takes it up again.",
+                    "Press **Pause**, then **End workout** (on a computer, it's there without pausing). Or, on another page, swipe the bar above the tabs right, or press its ■. You'll see how it went, kept in Progress as stopped. **Back to workout** takes it up again.",
                 ],
             },
             {

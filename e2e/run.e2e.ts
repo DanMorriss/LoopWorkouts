@@ -207,9 +207,14 @@ test.describe('ending early', () => {
         { tag: '@p1' },
         async ({ app, page, isMobile }) => {
             const run = new WorkoutPage(page);
-            const stop = page
-                .getByRole('complementary', { name: 'Workout in progress' })
-                .getByRole('button', { name: 'End workout' });
+            const bar = page.getByRole('complementary', { name: 'Workout in progress' });
+            const endFromBar = async () => {
+                await app.goto('/library');
+                await bar.getByRole('button', { name: 'Workout options' }).click();
+                await bar.getByRole('button', { name: 'End workout' }).click();
+                await expect(page).toHaveURL(/\/workout$/);
+                await expect(run.summary).toHaveAccessibleName('Workout ended');
+            };
             await app.goto('/library');
             await run.startFromLibrary('Rounds');
             await expect(run.pause).toBeVisible();
@@ -217,9 +222,7 @@ test.describe('ending early', () => {
             if (isMobile) {
                 // A finger pauses first, or swipes the bar (REG-GES-01)
                 await expect(run.end).toBeHidden();
-                await app.goto('/library');
-                await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
-                await expect(stop).toBeHidden();
+                await endFromBar();
                 return;
             }
 
@@ -228,10 +231,7 @@ test.describe('ending early', () => {
             await run.summary.getByRole('button', { name: 'Back to workout' }).click();
             await expect(run.resume).toBeFocused();
 
-            await app.goto('/library');
-            await stop.click();
-            await expect(page).toHaveURL(/\/workout$/);
-            await expect(run.summary).toHaveAccessibleName('Workout ended');
+            await endFromBar();
         }
     );
 

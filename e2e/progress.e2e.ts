@@ -365,6 +365,8 @@ test.describe("Progress's tabs", () => {
             const chosen = page.getByRole('tab', { selected: true });
             await expect(chosen).toHaveText('Exercises');
             await app.tab('Today').click();
+            // Pressed before Today has loaded, Progress would be ignored (TODO.md, Known issues)
+            await expect(page).toHaveURL('/home');
             await app.tab('Progress').click();
             await expect(chosen).toHaveText('Bests');
         }

@@ -8,7 +8,7 @@ import { ActiveRunService } from '../../shared/run/active-run.service';
 import { LaterPicks } from '../../workout/later-picks';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { FakeAudioContext, provideFakeAudioContext } from '../../shared/testing/fake-audio-context';
-import { makeWorkout, reps, work } from '../../shared/testing/make-workout';
+import { makeWorkout, reps, rest, work } from '../../shared/testing/make-workout';
 import { RunBarComponent } from './run-bar.component';
 
 @Component({ template: '' })
@@ -68,18 +68,100 @@ describe('RunBarComponent', () => {
         fixture.detectChanges();
     }
 
-    it('ends the workout with its stop button, for a mouse, and opens its summary', async () => {
-        start(makeWorkout({ title: 'Sprints' }));
-        const stop = () => element.querySelector<HTMLButtonElement>('.run-bar__stop');
+    describe('its ⋯ menu', () => {
+        const dots = () => element.querySelector<HTMLButtonElement>('app-run-bar-menu > button');
+        const items = () => Array.from(element.querySelectorAll<HTMLButtonElement>('.menu__item'));
+        const labels = () =>
+            items().map((item) =>
+                item.textContent!.replace(/\s+/g, ' ').trim().split(' ').slice(1).join(' ')
+            );
+        const open = () => {
+            dots()!.click();
+            fixture.detectChanges();
+        };
+        const press = (label: string) => {
+            items()[labels().indexOf(label)].click();
+            fixture.detectChanges();
+        };
 
-        expect(stop()!.getAttribute('aria-label')).toBe('End workout');
-        stop()!.click();
+        beforeEach(() => document.body.appendChild(element));
 
-        expect(run().summaryOpen()).toBe(true);
-        await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/workout'));
-        await go('/library');
-        // Nothing left to end
-        expect(stop()).toBeNull();
+        it('has what can be done now', () => {
+            start(makeWorkout({ steps: [work(30, 'Plank'), rest(10), work(30, 'Squats')] }));
+            expect(dots()!.getAttribute('aria-expanded')).toBe('false');
+            open();
+            expect(dots()!.getAttribute('aria-expanded')).toBe('true');
+            expect(labels()).toEqual(['Pause', 'Skip step', 'End workout']);
+
+            advance(31000);
+            expect(labels()).toEqual(['Pause', 'Skip rest', 'End workout']);
+
+            press('Pause');
+            expect(run().isPaused()).toBe(true);
+            expect(document.activeElement).toBe(dots());
+            expect(dots()!.getAttribute('aria-expanded')).toBe('false');
+        });
+
+        it('has Resume while paused, with no Skip, as on the workout page', () => {
+            start(makeWorkout({ steps: [work(30, 'Plank')] }));
+            run().togglePause();
+            fixture.detectChanges();
+            open();
+
+            expect(labels()).toEqual(['Resume', 'End workout']);
+            press('Resume');
+            expect(run().isPaused()).toBe(false);
+        });
+
+        it('skips an exercise, kept to do later', async () => {
+            start(makeWorkout({ steps: [reps(10, 'Push-ups'), reps(5, 'Squats')], repeats: 1 }));
+            open();
+            press('Skip step');
+
+            await vi.waitFor(() => {
+                fixture.detectChanges();
+                expect(text('.run-bar__step')).toBe('Squats');
+            });
+            expect(run().aside()).toHaveLength(1);
+        });
+
+        it('ends the workout, opening its summary, and goes once it has', async () => {
+            start(makeWorkout({ title: 'Sprints' }));
+            open();
+            press('End workout');
+
+            expect(run().summaryOpen()).toBe(true);
+            await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/workout'));
+            await go('/library');
+            expect(dots()).toBeNull();
+        });
+
+        it('closes with Escape, focus back on it, or a press elsewhere', () => {
+            start(makeWorkout());
+            open();
+            items()[0].focus();
+            items()[0].dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+            );
+            fixture.detectChanges();
+            expect(dots()!.getAttribute('aria-expanded')).toBe('false');
+            expect(document.activeElement).toBe(dots());
+
+            open();
+            document.body.click();
+            fixture.detectChanges();
+            expect(dots()!.getAttribute('aria-expanded')).toBe('false');
+        });
+
+        it('leaves focus on the rest of the bar if the workout finishes with it open', async () => {
+            start(makeWorkout({ steps: [work(3)], repeats: 1 }));
+            open();
+            items()[0].focus();
+            advance(4000);
+            await fixture.whenStable();
+
+            expect(document.activeElement).toBe(element.querySelector('.run-bar__open'));
+        });
     });
 
     it('is only there while a workout is going', () => {

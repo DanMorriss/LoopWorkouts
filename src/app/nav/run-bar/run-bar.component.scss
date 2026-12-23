@@ -186,16 +186,6 @@
     flex-shrink: 0;
 }
 
-// End workout, for a mouse or trackpad: a finger swipes the bar instead
-.run-bar__stop {
-    display: none;
-    flex-shrink: 0;
-
-    @media (hover: hover) and (pointer: fine) {
-        display: inline-grid;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .run-bar {
         animation: none;

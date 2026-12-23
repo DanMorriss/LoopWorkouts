@@ -21,8 +21,9 @@ import { injectCurrentUrl, isOnPage } from '../../shared/navigation/current-url'
 import { WorkoutMorph } from '../workout-morph';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { shownName, stepKindName } from '../../models/workout';
+import { RunBarMenuComponent } from './run-bar-menu.component';
 
-/** The bar's one button: the one to press now, as the workout page's big button is. */
+/** The bar's big button: the one to press now, as the workout page's big button is. */
 type ButtonMode = 'pause' | 'resume' | 'start' | 'done';
 const BUTTONS: Record<ButtonMode, { label: string; icon: string }> = {
     pause: { label: 'Pause', icon: 'pause' },
@@ -41,11 +42,11 @@ const BUTTONS: Record<ButtonMode, { label: string; icon: string }> = {
  * Swiping the bar right ends the workout, as End workout does: "End workout" shows behind it
  * as it follows the finger, and let go past halfway (or flicked) it slides off and the
  * workout's summary opens, where Back to workout takes it up again. Touch and pen only, as
- * with swiping back; with a mouse, there's a stop button on the bar for it.
+ * with swiping back; End workout is in the bar's ⋯ too, with Pause and Skip.
  */
 @Component({
     selector: 'app-run-bar',
-    imports: [IconComponent],
+    imports: [IconComponent, RunBarMenuComponent],
     templateUrl: './run-bar.component.html',
     styleUrl: './run-bar.component.scss',
 })
@@ -166,6 +167,7 @@ export class RunBarComponent {
 
     private readonly openLink = viewChild<ElementRef<HTMLElement>>('open');
     private readonly actionButton = viewChild<ElementRef<HTMLElement>>('action');
+    private readonly menu = viewChild('menu', { read: ElementRef<HTMLElement> });
 
     // Swiping right to end the workout
 
@@ -200,15 +202,15 @@ export class RunBarComponent {
 
     constructor() {
         // The button goes as the workout finishes, or stops to ask about exercises skipped,
-        // so focus on it moves to the rest of the bar, which opens the summary or the
+        // and the ⋯ as it finishes, so focus on them moves to the rest of the bar, which opens the summary or the
         // workout, rather than being lost. Run before the view is updated, while the button
         // is still there to have focus.
         effect(() => {
-            if (this.hasButton()) {
-                return;
-            }
-            const button = untracked(this.actionButton)?.nativeElement;
-            if (button && button === document.activeElement) {
+            const going = [
+                this.hasButton() ? undefined : untracked(this.actionButton),
+                this.finished() ? untracked(this.menu) : undefined,
+            ];
+            if (going.some((going) => going?.nativeElement.contains(document.activeElement))) {
                 afterNextRender(() => untracked(this.openLink)?.nativeElement.focus(), {
                     injector: this.injector,
                 });

@@ -266,6 +266,7 @@ Tactile: each shrinks a little the moment it's pressed (`pressed-scale`), and sp
 ### Navigation
 
 - **Tab bar:** a floating, frosted pill along the bottom with five tabs (Today, Workouts, Exercises, Progress and You). The selected tab sits on an `--accent-soft` pill edged in `--glow`, which slides between tabs, stretching and squashing as a picker's highlight does.
+- **Workout progress bar:** a 44px pill along the top of the workout page, in `--card` edged in `--border`, with the title in the display face inside it over a fill of 36% `--glow`; the time done and left are under it, small and muted. No edge line or glow on the fill, as it runs behind the title.
 - **Run bar:** a workout that's going floats above the tabs, like a music app's mini player but read like a stopwatch: the step over the workout's name, the time large at the right in `tabular-nums` (never cut short; the names give way), a flat dot in the phase colour (no glow), and the one button to press now (Pause, Resume, ✓ Done or Start). Paused, the step and time go muted, as the ring greys out.
 - **Top bar:** a page's ‹ and title, kept at the top.
 

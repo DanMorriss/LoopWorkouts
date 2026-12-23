@@ -4,7 +4,6 @@ import {
     hasSets,
     GroupSet,
     RepStep,
-    repStepsPerRound,
     runPlan,
     runsUntilStopped,
     sideName,
@@ -13,10 +12,10 @@ import {
     shownName,
     stepKindName,
     StepKind,
-    workoutSeconds,
 } from '../models/workout';
 import { formatSeconds } from '../shared/format-time';
 import { ActiveRunService } from '../shared/run/active-run.service';
+import { RunProgress } from '../shared/run/run-progress.service';
 import { ExerciseStore } from '../shared/state/exercise-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
 import { WorkoutStore } from '../shared/state/workout-store.service';
@@ -44,6 +43,7 @@ const POP_SECONDS = 3;
 @Injectable()
 export class WorkoutView {
     private readonly run = inject(ActiveRunService);
+    private readonly runProgress = inject(RunProgress);
     private readonly workoutStore = inject(WorkoutStore);
     private readonly settings = inject(SettingsStore);
     private readonly exercises = inject(ExerciseStore);
@@ -106,46 +106,6 @@ export class WorkoutView {
     });
     /** As many rounds as fit in a time limit, rather than a number of them. */
     readonly timeLimited = computed(() => this.workout()?.timeLimitSeconds !== undefined);
-    /**
-     * Time left of the time limit, e.g. "12:34 left", or '' without one. Once it's run out
-     * part-way through a timed exercise, which runs on to its end, "Time's up · finish this
-     * one".
-     */
-    readonly timeLeft = computed(() => {
-        const ms = this.run.timeLeftMs();
-        if (ms === null) {
-            return '';
-        }
-        if (ms === 0 && !this.run.isComplete()) {
-            return "Time's up · finish this one";
-        }
-        return `${formatSeconds(Math.ceil(ms / 1000))} left`;
-    });
-    /** The last 10 seconds of a time limit, as the countdown beeps. */
-    readonly timeNearlyUp = computed(() => {
-        const ms = this.run.timeLeftMs();
-        return ms !== null && ms <= 10_000;
-    });
-    /**
-     * Time left of the whole workout, e.g. "12:34", for a set number of rounds of timed steps
-     * only: '' with a time limit (which has its own), until stopped, or with rep steps, which
-     * take as long as they take.
-     */
-    readonly totalLeft = computed(() => {
-        const workout = this.running();
-        const elapsedMs = this.run.elapsedMs();
-        if (
-            !workout ||
-            elapsedMs === null ||
-            this.timeLimited() ||
-            this.untilStopped() ||
-            repStepsPerRound(workout) > 0
-        ) {
-            return '';
-        }
-        const seconds = Math.max(0, Math.ceil(workoutSeconds(workout) - elapsedMs / 1000));
-        return formatSeconds(seconds);
-    });
     /** The round in progress, counting from 1. */
     readonly roundNumber = computed(() => (this.clockState()?.round ?? 0) + 1);
 
@@ -470,10 +430,7 @@ export class WorkoutView {
                 set,
                 untilStopped: this.untilStopped(),
                 timeLimited: this.timeLimited(),
-                timeLeft: this.timeLeft(),
-                timeNearlyUp: this.timeNearlyUp(),
                 totalRounds: this.totalRounds(),
-                totalLeft: this.totalLeft(),
                 // The workout's last round, shown only when it has more than one
                 last: !set && this.repeats() === 1,
                 // The whole workout is this one superset or giant set: just "Round 2 of 3"
@@ -709,7 +666,7 @@ export class WorkoutView {
         // The round is given as each round starts
         if (state.stepIndex === 0 && !state.later) {
             if (this.timeLimited()) {
-                parts.push(`round ${state.round + 1}, ${this.timeLeft()}`);
+                parts.push(`round ${state.round + 1}, ${this.runProgress.left()}`);
             } else if (this.untilStopped()) {
                 parts.push(`round ${state.round + 1}`);
             } else if (state.roundsLeft === 1 && workout.repeats > 1) {

@@ -1,6 +1,6 @@
 @if (onWorkoutPage()) {
-    <!-- Three columns with equal sides, so the title stays centred with the back link beside it -->
-    <div class="nav grid w-full items-center gap-2 p-4">
+    <!-- The back link, and the title in the rest of the width -->
+    <div class="nav grid w-full gap-2">
         <!-- Down, as the workout folds away into the bar above the tabs; it keeps running -->
         <a
             class="btn-icon nav__back"
@@ -11,17 +11,16 @@
         >
             <app-icon>expand_more</app-icon>
         </a>
-        <!-- The workout page shows the workout's own title here instead of the app's name -->
-        <h1
-            class="site-title pt-2 text-center text-2xl text-(--text-strong)"
-            [class.site-title--workout]="workoutTitle()"
-        >
-            <span class="site-title__app">Loop Workouts</span>
-            @if (workoutTitle()) {
-                <span class="site-title__workout">{{ workoutTitle() }}</span>
-            }
-        </h1>
-        <div aria-hidden="true"></div>
+        <!-- The workout's own title here instead of the app's name, in the bar of how much of
+             it is done -->
+        @if (running()) {
+            <app-workout-progress>
+                <ng-container [ngTemplateOutlet]="title" />
+            </app-workout-progress>
+        } @else {
+            <ng-container [ngTemplateOutlet]="title" />
+        }
+        <div class="nav__balance" aria-hidden="true"></div>
     </div>
 } @else {
     <!-- Elsewhere each page's own bar is at the top (TopBarComponent), and the app's name only
@@ -29,3 +28,12 @@
     <h1 class="sr-only">Loop Workouts</h1>
 }
 <app-skip-to-tabs />
+
+<ng-template #title>
+    <h1
+        class="site-title text-center text-(--text-strong)"
+        [class.site-title--long]="workoutTitle().length > longTitle"
+    >
+        {{ workoutTitle() || 'Loop Workouts' }}
+    </h1>
+</ng-template>

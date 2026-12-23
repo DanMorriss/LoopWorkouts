@@ -7,6 +7,7 @@ import {
     estimateMinutes,
     estimateText,
     estimateWorkout,
+    repPace,
 } from '../../models/workout-estimate';
 import { HistoryStore } from './history-store.service';
 import { SettingsStore } from './settings-store.service';
@@ -40,6 +41,11 @@ export class WorkoutEstimates {
             switchSeconds: this.settings.switchSidesSeconds(),
         })
     );
+
+    /** Your pace on a workout's rep steps against the guess, 1 until it's been done. */
+    paceOf(workoutId: string): number {
+        return repPace(this.runsById().get(workoutId) ?? []) ?? 1;
+    }
 
     /**
      * How long `workout` will take, as it's shown and heard ("About 25 min"), in `minutes`, as

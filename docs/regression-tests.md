@@ -983,12 +983,13 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 
 ### REG-RUN-23 · Nothing to scroll on an iPhone 13
 
-- **Stories:** RUN-1 · **Priority:** P1 · **Phone only**
+- **Stories:** RUN-1, RUN-17 · **Priority:** P1 · **Phone only**
 - **Preconditions:** workout "Squats", as in REG-RUN-22.
 - **Steps:**
     1. Start it at 390×664 (Safari, between its bars), and at 390×844 with 47px kept at the top and 34px at the bottom (the app).
     2. Press Done.
-- **Expected:** The page is no taller than the screen, on the set and on the rest.
+    3. Start Bodyweight basics, whose round line has its steps as chips.
+- **Expected:** The page is no taller than the screen, on the set, on the rest and with the chips. The title is in the bar at the top, at 0%, with "about … min left" under it.
 - **Manual:** on an iPhone, dragging the page doesn't move it.
 
 ---
@@ -1722,7 +1723,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Today and planning        | REG-PLAN-01 – 12 | PLN-1 – PLN-7, PRG-9, NAV-2, LIB-6                                                                                                                     |
 | Building a workout        | REG-BLD-01 – 10  | BLD-1, BLD-3 – BLD-17, EXR-2, EXR-11, LIB-1                                                                                                            |
 | Workouts and ready-made   | REG-LIB-01 – 13  | LIB-1 – LIB-10, LIB-12, LIB-13, CTL-4                                                                                                                  |
-| Running a workout         | REG-RUN-01 – 20  | RUN-1 – RUN-12, RUN-14 – RUN-16, CTL-1 – CTL-4, ALM-1, ALM-3, ALM-5, BLD-8 – BLD-10, BLD-13, PRG-1, PRG-2, PRG-5, PRG-10, PRG-11, PRG-16, HIS-3, SET-2 |
+| Running a workout         | REG-RUN-01 – 20  | RUN-1 – RUN-12, RUN-14 – RUN-17, CTL-1 – CTL-4, ALM-1, ALM-3, ALM-5, BLD-8 – BLD-10, BLD-13, PRG-1, PRG-2, PRG-5, PRG-10, PRG-11, PRG-16, HIS-3, SET-2 |
 | History                   | REG-HIS-01 – 05  | HIS-1 – HIS-6, CTL-3                                                                                                                                   |
 | Progress                  | REG-PRG-01 – 08  | PRG-3, PRG-4, PRG-6, PRG-8, PRG-9, PRG-10, PRG-13, PRG-14, PRG-16                                                                                      |
 | Exercises                 | REG-EXR-01 – 06  | EXR-1 (via REG-EXR-04's rename across history and REG-RUN-11), EXR-2, EXR-3, EXR-6 – EXR-10, EXR-12, EXR-13                                            |

@@ -1,37 +1,42 @@
 @use 'type' as *;
 
-// The app's name, or the workout's, in the display face (with the margin .mat-typography gives
-// paragraphs, as it was when it was a <p>: 12px at the default text size, growing with it)
+// The back link beside the title, which on a phone has all the rest of the width
+.nav {
+    // Not growing with the text: the workout under it needs the room. Clear of the notch in
+    // the iPhone app, whose page reaches the top of the screen.
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 6px;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+}
+
+.nav__balance {
+    display: none;
+}
+
+// With room to spare, the title's in the middle of the window
+@media (min-width: 640px) {
+    .nav {
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+    }
+
+    .nav__balance {
+        display: block;
+    }
+}
+
+// The app's name, or the workout's, in the display face, on one line
 .site-title {
     @include display;
-    margin: 0 0 0.75rem;
+    position: relative;
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-size: min(1.2rem, 24px);
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-// The sides only ever hold the workout page's 44px back link, so a long title gets the middle
-.nav {
-    // Not growing with the text: the workout under it needs the room
-    padding-block: 16px;
-    // Clear of the notch in the iPhone app, whose page reaches the top of the screen
-    padding-top: calc(16px + env(safe-area-inset-top, 0px));
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
-}
-
-// On the workout page, the workout's title in place of the app's name, which the page doesn't
-// repeat (at every width since 2026-11-23; until then only on a phone)
-.site-title--workout {
-    // At large text, more of a long title fits, and more of the workout under it
-    margin-bottom: min(0.75rem, 12px);
-    padding-top: min(0.5rem, 8px);
-    font-size: min(1.5rem, 36px);
-
-    .site-title__app {
-        display: none;
-    }
-
-    .site-title__workout {
-        display: block;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
+.site-title--long {
+    font-size: min(1.05rem, 18px);
 }

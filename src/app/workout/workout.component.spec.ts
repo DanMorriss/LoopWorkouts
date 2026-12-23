@@ -17,6 +17,7 @@ import { ExerciseStore } from '../shared/state/exercise-store.service';
 import { BUILT_IN_EXERCISE_TEXT } from '../models/built-in-exercise-text';
 import { AlarmService } from '../shared/alarms/alarm.service';
 import { ActiveRunService } from '../shared/run/active-run.service';
+import { RunProgress } from '../shared/run/run-progress.service';
 import { STRETCH_ROUTINE_ID } from '../models/built-in-stretches';
 import { KeepAwakeService } from '../shared/run/keep-awake.service';
 import { UndoService } from '../shared/undo/undo.service';
@@ -106,6 +107,9 @@ describe('WorkoutComponent', () => {
     function text(): string {
         return (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/g, ' ') ?? '';
     }
+
+    /** The time left, in the bar in the header (WorkoutProgressComponent). */
+    const timeLeft = () => TestBed.inject(RunProgress).left();
 
     /** The Up next card under the ring in a rest, as it's read out, or undefined. */
     function upNextCard(): string | undefined {
@@ -300,29 +304,13 @@ describe('WorkoutComponent', () => {
             fixture.destroy();
         });
 
-        it('shows no rounds for a single-round workout, just the time left', () => {
+        it('shows no rounds for a single-round workout', () => {
             start(makeWorkout({ repeats: 1 }));
 
             // Its one round is its last, but there's no "Last round!" for a workout of one
-            expect(status()).toBe('00:03 left');
+            expect(status()).toBe('');
             expect(text()).not.toContain('Last round!');
             expect(dots()).toEqual([]);
-            fixture.destroy();
-        });
-
-        it('counts down the time left of the whole workout, with no rest at the end', () => {
-            start(makeWorkout({ workSeconds: 3, restSeconds: 2, repeats: 2 }));
-            expect(status()).toContain('00:08 left');
-
-            advance(3000);
-            expect(status()).toContain('00:05 left');
-            fixture.destroy();
-        });
-
-        it('leaves out the time left when rep steps make it unknown', () => {
-            start(makeWorkout({ steps: [work(3), reps(10)], repeats: 2 }));
-
-            expect(status()).not.toContain('left');
             fixture.destroy();
         });
 
@@ -1636,21 +1624,13 @@ describe('WorkoutComponent', () => {
         const summaryText = () => summary()?.textContent?.replace(/\s+/g, ' ') ?? '';
         const entries = () => TestBed.inject(HistoryStore).entries();
 
-        it('counts the rounds up, with the time left under them', () => {
+        it('counts the rounds up', () => {
             start(amrap());
             advance(12_000);
 
             expect(text()).toContain('Round 3');
             expect(text()).not.toContain('of ∞');
-            expect(text()).toContain('00:52 left');
-            expect(
-                fixture.nativeElement.querySelector('.workout-status__time-left--nearly-up')
-            ).toBeNull();
-
-            advance(43_000);
-            expect(
-                fixture.nativeElement.querySelector('.workout-status__time-left--nearly-up')
-            ).not.toBeNull();
+            expect(timeLeft()).toBe('00:52 left');
             fixture.destroy();
         });
 
@@ -1689,10 +1669,8 @@ describe('WorkoutComponent', () => {
             advance(61_000);
 
             expect(view().isComplete()).toBe(false);
-            expect(text()).toContain("Time's up · finish this one");
-            expect(
-                fixture.nativeElement.querySelector('.workout-status__time-left--nearly-up')
-            ).not.toBeNull();
+            expect(timeLeft()).toBe("Time's up · finish this one");
+            expect(TestBed.inject(RunProgress).nearlyUp()).toBe(true);
 
             advance(2000);
             expect(view().isComplete()).toBe(true);
@@ -1719,7 +1697,7 @@ describe('WorkoutComponent', () => {
                 ) as HTMLElement
             ).click();
             fixture.detectChanges();
-            expect(text()).toContain('00:05 left');
+            expect(timeLeft()).toBe('00:05 left');
 
             advance(5000);
             expect(view().isComplete()).toBe(true);
@@ -1886,7 +1864,7 @@ describe('WorkoutComponent', () => {
             pressSkip(); // 2s of work skipped
             pressSkip(); // and all 2s of the rest
 
-            expect(text()).toContain('00:19 left');
+            expect(timeLeft()).toBe('00:19 left');
             advance(19_000);
             expect(view().isComplete()).toBe(true);
             // 20s of time is 4 rounds; the 4s saved are the 5th round's work as well

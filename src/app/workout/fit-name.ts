@@ -1,6 +1,41 @@
 // How far a step's name may shrink to fit, and in what steps
 const FLOOR = 0.7;
 const STEP = 0.05;
+// And how far on a step with so much else on it that they don't all fit the face's height
+const TIGHT_FLOOR = 0.5;
+
+/**
+ * Fits a step's text (`content`) on the face, its name (`label`) first: see fitName(). Where
+ * it's then too tall, e.g. a long name, a side, last time and a weight to try on a short phone,
+ * its lines close up (--face-gap), and then the name shrinks further, down to TIGHT_FLOOR.
+ */
+export function fitStep(content: HTMLElement, label: HTMLElement) {
+    content.style.removeProperty('--face-gap');
+    fitName(label);
+    if (fitsFace(content)) {
+        return;
+    }
+    content.style.setProperty('--face-gap', '2px');
+    const size = parseFloat(getComputedStyle(label).fontSize);
+    label.style.fontSize = '';
+    const full = parseFloat(getComputedStyle(label).fontSize);
+    for (let scale = size / full; scale >= TIGHT_FLOOR - 1e-9; scale -= STEP) {
+        label.style.fontSize = `${full * scale}px`;
+        if (fitsFace(content)) {
+            return;
+        }
+    }
+}
+
+/** Whether `content` is no taller than the part of the face it has: laid out, not mid-roll. */
+function fitsFace(content: HTMLElement): boolean {
+    const face = content.parentElement!;
+    const { paddingTop, paddingBottom } = getComputedStyle(face);
+    return (
+        content.offsetHeight <=
+        face.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom)
+    );
+}
 
 /**
  * Fits a step's name (`label`) on the face: at its full size if it fits, otherwise on two

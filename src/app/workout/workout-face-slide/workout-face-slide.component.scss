@@ -15,7 +15,8 @@
 
 // Its lines' space apart (styles.scss) doesn't grow with the text: the circle has none to spare
 p {
-    margin-bottom: min(0.75rem, 12px);
+    // Closer still on a step with too much on it for the face (--face-gap, from fitStep())
+    margin-bottom: var(--face-gap, min(0.75rem, 12px));
 }
 
 .workout-face__link {
@@ -23,7 +24,7 @@ p {
 }
 
 // The step's name: on one line if it fits, otherwise two even lines (three for the longest),
-// shrunk as far as it needs to be by fitName(). Kept clear of the circle's curve, which is
+// shrunk as far as it needs to be by fitStep(). Kept clear of the circle's curve, which is
 // narrower up here.
 .workout-face__label {
     min-width: 0;
@@ -141,11 +142,12 @@ app-clock-digits {
 
 // A suggestion, so quieter than the wheels, but still a button you can see is one
 .workout-face__next-weight {
-    display: inline-flex;
+    // Not on a line of text, whose height is the face's largest
+    display: flex;
     align-items: center;
     gap: 0.2rem;
     min-height: 28px;
-    margin-top: 0.3rem;
+    margin: 0.3rem auto 0;
     padding: 0 0.6rem;
     border: 1px solid currentColor;
     border-radius: 999px;
@@ -172,7 +174,7 @@ app-clock-digits {
 // last time and the weight to try still fit inside the circle
 @container (max-width: 15rem) {
     p {
-        margin-bottom: 4px;
+        margin-bottom: var(--face-gap, 4px);
     }
 
     .workout-face__label {
@@ -182,12 +184,6 @@ app-clock-digits {
     .workout-face__last-time,
     .workout-face__next-weight {
         margin-top: 0;
-    }
-
-    // Not on a line of text, whose height is the face's largest
-    .workout-face__next-weight {
-        display: flex;
-        margin-inline: auto;
     }
 }
 

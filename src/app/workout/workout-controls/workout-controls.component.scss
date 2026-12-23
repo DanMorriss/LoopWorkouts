@@ -6,7 +6,8 @@
 :host {
     position: sticky;
     bottom: 0;
-    z-index: 1;
+    // Over the Up next card, which is over the ring
+    z-index: 3;
     // The side buttons' size, and their distance from the big button: Skip's 56px, and 1.5rem,
     // down to 44px and 0.4rem as the screen narrows
     --control-side: clamp(44px, 14vw, 56px);

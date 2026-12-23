@@ -1015,6 +1015,16 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 - **Expected:** The page is no taller than the screen, on the set, on the rest and with the chips. The title is in the bar at the top, at 0%, with "about … min left" under it.
 - **Manual:** on an iPhone, dragging the page doesn't move it.
 
+### REG-RUN-25 · A full rep step all shows on the ring
+
+- **Stories:** RUN-1, PRG-1, PRG-5 · **Priority:** P1 · **Phone only**
+- **Preconditions:** workout "Full": Single-leg Romanian deadlift, 10 reps @ 20 kg each side, then a rest, 3 rounds; every set done at 20 kg last time.
+- **Steps:**
+    1. Start it at 390×664 (an iPhone 13 in Safari).
+    2. Tap the weight.
+- **Expected:** Everything on the ring, down to "Try 22.5 kg", is above the Up next card, which lies over the ring's foot. The open wheel is over the card.
+- **Manual:** on an iPhone, the reps and weight wheels still scroll under a finger.
+
 ---
 
 ## 6. History, on the Progress tab (`history.md`)

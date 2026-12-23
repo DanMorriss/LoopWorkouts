@@ -1,4 +1,4 @@
-import { fitName } from './fit-name';
+import { fitName, fitStep } from './fit-name';
 
 describe('fitName', () => {
     let box: HTMLElement;
@@ -93,5 +93,72 @@ describe('fitName', () => {
 
         fit('Bodyweight squat', width('Bodyweight squat') + 10);
         expect(label.style.fontSize).toBe('');
+    });
+});
+
+describe('fitStep', () => {
+    let face: HTMLElement;
+    let content: HTMLElement;
+    let label: HTMLElement;
+
+    // A name over 100px of the rest of the step, with the gap the face's lines have between them
+    beforeEach(() => {
+        face = document.createElement('div');
+        content = document.createElement('div');
+        label = document.createElement('p');
+        const rest = document.createElement('div');
+        rest.style.height = '100px';
+        label.textContent = 'Squat';
+        label.style.cssText = 'margin: 0 0 var(--face-gap, 12px); line-height: 1';
+        content.append(label, rest);
+        // 20px of it is under the card below
+        face.style.cssText = 'width: 400px; font-size: 40px; padding-bottom: 20px';
+        face.append(content);
+        document.body.append(face);
+    });
+    afterEach(() => face.remove());
+
+    function fitIn(height: number) {
+        face.style.height = `${height}px`;
+        face.style.boxSizing = 'border-box';
+        fitStep(content, label);
+    }
+
+    const size = () => parseFloat(getComputedStyle(label).fontSize);
+    const gap = () => content.style.getPropertyValue('--face-gap');
+
+    it('leaves a step with the room for it as it is', () => {
+        fitIn(172);
+
+        expect(gap()).toBe('');
+        expect(size()).toBe(40);
+    });
+
+    it('closes up its lines first, keeping the name at its size', () => {
+        fitIn(163);
+
+        expect(gap()).toBe('2px');
+        expect(size()).toBe(40);
+    });
+
+    it('then shrinks the name, only as far as it needs to', () => {
+        fitIn(153);
+
+        expect(size()).toBeCloseTo(30, 1);
+        expect(content.offsetHeight).toBeLessThanOrEqual(133);
+    });
+
+    it('goes no smaller than half its size', () => {
+        fitIn(100);
+
+        expect(size()).toBeCloseTo(20, 1);
+    });
+
+    it('starts again when there is more room', () => {
+        fitIn(100);
+        fitIn(172);
+
+        expect(gap()).toBe('');
+        expect(size()).toBe(40);
     });
 });

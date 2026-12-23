@@ -122,44 +122,15 @@ describe('ExercisesThisWeekComponent (PRG-13)', () => {
         expect(texts('.exercises-week__total')).toEqual(['20 reps · 2,700 lb']);
     });
 
-    it('shows nothing with nothing done in the last 7 days', () => {
+    it('says so with nothing done in the last 7 days', () => {
         create(entry(8, [squat(10)]));
-        expect(el().querySelector('section')).toBeNull();
+        expect(el().querySelector('.exercises-week__row')).toBeNull();
+        expect(texts('.exercises-week__none')).toEqual([
+            'None in the last 7 days yet. Do a workout and each of its exercises shows here.',
+        ]);
     });
 
-    it('shows the first 6, then the rest on Show all', () => {
-        const ids = [
-            'back-squat',
-            'bench-press',
-            'plank',
-            'push-up',
-            'dumbbell-lunge',
-            'walking-lunge',
-            'deadlift',
-        ];
-        create(
-            entry(
-                1,
-                ids.map((id, step) => ({
-                    round: 0,
-                    step,
-                    name: id,
-                    reps: 5,
-                    exerciseId: `builtin:${id}`,
-                }))
-            )
-        );
-        expect(el().querySelectorAll('.exercises-week__row')).toHaveLength(6);
-        const toggle = el().querySelector<HTMLButtonElement>('.exercises-week__toggle')!;
-        expect(toggle.textContent!.trim()).toBe('Show all 7');
-
-        toggle.click();
-        fixture.detectChanges();
-        expect(el().querySelectorAll('.exercises-week__row')).toHaveLength(7);
-        expect(toggle.textContent!.trim()).toBe('Show fewer');
-    });
-
-    it('brings the row come back to from its page into view, focused, past Show all', async () => {
+    it('brings the row come back to from its page into view, focused', async () => {
         const ids = [
             'back-squat',
             'bench-press',

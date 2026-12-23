@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-// The log on Progress (/history): a list of runs under each day, newest first.
+// The log on Progress (/history?tab=log): a list of runs under each day, newest first.
 
 export class HistoryPage {
     constructor(readonly page: Page) {}

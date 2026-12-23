@@ -29,6 +29,7 @@ import { SetupCarryOnComponent } from './setup-carry-on/setup-carry-on.component
 import { SetupFootComponent } from './setup-foot/setup-foot.component';
 import { WorkoutSetupForm } from './workout-setup-form';
 import { IconComponent } from '../shared/components/icon/icon.component';
+import { InfoTipComponent } from '../shared/components/info-tip/info-tip.component';
 import { StretchSlideDirective } from '../shared/stretch-slide.directive';
 
 /**
@@ -74,6 +75,7 @@ import { StretchSlideDirective } from '../shared/stretch-slide.directive';
         SetupCarryOnComponent,
         SetupFootComponent,
         IconComponent,
+        InfoTipComponent,
     ],
 })
 export class WorkoutSetupComponent {

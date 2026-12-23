@@ -123,19 +123,3 @@
     font-variant-numeric: tabular-nums;
     text-align: right;
 }
-
-.bars__key {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    margin: 0.75rem 0 0;
-    color: var(--text-muted);
-    font-size: 0.8rem;
-}
-
-.bars__key-aim {
-    flex: none;
-    width: 2px;
-    height: 0.6rem;
-    background: var(--balance-aim);
-}

@@ -193,6 +193,7 @@ test.describe('deleting', () => {
         await (await library.options('Arms')).getByRole('button', { name: 'Delete' }).click();
         await app.tab('Progress').click();
         await expect(app.undoBar).toBeHidden();
+        await page.getByRole('tab', { name: 'Log' }).click();
         await expect(new HistoryPage(page).entry('Legs day')).toHaveCount(2);
     });
 });

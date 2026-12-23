@@ -1,25 +1,13 @@
 @use 'interaction' as *;
+@use 'swipe-track' as *;
 
 :host {
     display: block;
 }
 
-// Side by side, each the track's width, snapping one at a time; no scrollbar, as the dots
-// say where you are
 .carousel__track {
-    position: relative;
-    display: grid;
-    grid-auto-columns: 100%;
-    grid-auto-flow: column;
+    @include swipe-track;
     gap: 1rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-        display: none;
-    }
 }
 
 // Each slide its own height, the track the height of the one in view, growing or shrinking to
@@ -38,11 +26,9 @@
 // Room inside for focus rings, which the track would otherwise cut off; what's in it fills
 // it, as tall as the tallest slide
 .carousel__slide {
+    @include swipe-page;
     display: grid;
-    min-width: 0;
     padding: 0.25rem;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
 }
 
 .carousel__dots {

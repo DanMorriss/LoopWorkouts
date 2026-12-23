@@ -83,7 +83,7 @@ test.describe('with no body weight, leaving the summary', () => {
             await run.startFromLibrary('Planks');
             await run.wait(600_000);
             await run.summaryDone.click();
-            await app.goto('/history');
+            await app.goto('/history?tab=log');
             await expect(new HistoryPage(page).entry('Planks')).not.toContainText('kcal');
         }
     );

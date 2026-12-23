@@ -228,7 +228,7 @@ test.describe('clearing the device', () => {
         await run.wait(31_000);
         await run.close.click();
         const other = await context.newPage();
-        await other.goto('/history');
+        await other.goto('/history?tab=log');
         await expect(new HistoryPage(other).entries).toHaveCount(1);
 
         await app.tab('You').click();
@@ -251,7 +251,7 @@ test.describe('clearing the device', () => {
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
         await expect(app.runBar).toBeHidden();
         expect(await app.storageItem('workouts')).toBeNull();
-        await app.goto('/history');
+        await app.goto('/history?tab=log');
         await expect(new HistoryPage(page).entries).toHaveCount(0);
 
         // The other tab started again empty too
@@ -314,7 +314,7 @@ test.describe('offline', () => {
                 .click();
 
             await context.setOffline(false);
-            await app.goto('/history');
+            await app.goto('/history?tab=log');
             await expect(new HistoryPage(page).entry('Offline')).toContainText('no signal');
             await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
             const plan = await app.stored<{ days: string[][] }>('week-plan');
@@ -360,7 +360,7 @@ test.describe('years of history', () => {
     test.use({ storage: seed.history(entries) });
 
     test('REG-DATA-05 years of history', { tag: '@p3' }, async ({ app, page }) => {
-        await app.goto('/history');
+        await app.goto('/history?tab=log');
         await app.historySaved();
         await app.reload();
         const count = await page.evaluate(

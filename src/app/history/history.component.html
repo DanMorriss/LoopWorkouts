@@ -23,70 +23,18 @@
                 {{ lastWeek().workouts === 1 ? 'workout' : 'workouts' }} · {{ lastWeek().time }}
             </p>
 
-            <!-- What's improved first: beating your last time is what the app is for -->
-            <app-week-bests
-                class="history__card"
-                [attr.data-tour]="shown.sample() ? 'progress-sample' : 'week-bests'"
-            />
-
-            <app-time-per-week class="history__card" />
-
-            <app-muscles-this-week class="history__card" />
-
-            <app-exercises-this-week class="history__card" />
-
-            <!-- Every workout done, newest first, under the muscles they worked -->
-            <h3 class="history__log-title">Log</h3>
-
-            <!-- Finds a workout, or every one with an exercise in, however long ago -->
-            <app-search-field
-                class="history__search"
-                inputId="log-search"
-                label="Find a workout or exercise"
-                placeholder="e.g. legs, or squat"
-                [(value)]="logQuery"
-            />
-            @if (searching()) {
-                <p class="history__found" role="status">{{ foundCount() }}</p>
-                @if (groups().length === 0) {
-                    <p class="history__none">No workouts match.</p>
-                }
-            }
-
-            @for (group of shownGroups(); track group.key) {
-                <section class="history__day" [attr.aria-labelledby]="'day-' + group.key">
-                    <h4 class="history__day-label" [id]="'day-' + group.key">
-                        {{ group.label || (group.date | date: 'EEEE d MMMM') }}
-                    </h4>
-                    <ul class="history__list">
-                        @for (entry of group.entries; track entry.id) {
-                            <li
-                                appHistoryEntry
-                                [entry]="entry"
-                                [menuOpen]="openMenuId() === entry.id"
-                                [editing]="editingId() === entry.id"
-                                [changingSets]="changingSetsId() === entry.id"
-                                [highlighted]="highlightedId() === entry.id"
-                                [bests]="bestsIn().get(entry.id) ?? []"
-                                (menuToggled)="toggleMenu(entry.id)"
-                                (menuClosed)="closeMenu(entry.id)"
-                                (editRequested)="editNote(entry.id)"
-                                (editClosed)="closeNote(entry.id)"
-                                (deleteRequested)="delete(entry)"
-                                (changeSetsRequested)="changeSets(entry.id)"
-                                (changeSetsClosed)="changingSetsId.set(null)"
-                                (setsChanged)="correctSets(entry, $event)"
-                            ></li>
-                        }
-                    </ul>
-                </section>
-            }
-            @if (!olderOpen() && older().length > 0) {
-                <button type="button" class="btn-pill history__older" (click)="showOlder()">
-                    Show {{ older().length }} older
-                    {{ older().length === 1 ? 'workout' : 'workouts' }}
-                </button>
-            }
+            <app-swipe-tabs label="Progress" [chosen]="tab()" (chosenChange)="show($event)">
+                <!-- What's improved first: beating your last time is what the app is for -->
+                <ng-template appSlide="Bests">
+                    <app-week-bests
+                        [attr.data-tour]="shown.sample() ? 'progress-sample' : 'week-bests'"
+                    />
+                </ng-template>
+                <ng-template appSlide="Time"><app-time-per-week /></ng-template>
+                <ng-template appSlide="Muscles"><app-muscles-this-week /></ng-template>
+                <ng-template appSlide="Exercises"><app-exercises-this-week /></ng-template>
+                <ng-template appSlide="Log"><app-log /></ng-template>
+            </app-swipe-tabs>
         }
     </div>
 </div>

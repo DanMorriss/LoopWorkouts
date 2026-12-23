@@ -13,7 +13,6 @@ import {
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { form, FormField, maxLength } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
 import { HistoryEntry, isTimedSet, MAX_NOTE_LENGTH } from '../../models/history';
 import { HistoryStore } from '../../shared/state/history-store.service';
 import {
@@ -56,7 +55,6 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
         FormField,
         IconComponent,
         MenuPlacementDirective,
-        RouterLink,
         SetLinesComponent,
         ShowcaseCountComponent,
         ShowcaseMusclesComponent,
@@ -79,7 +77,7 @@ export class HistoryEntryComponent {
     private readonly exercises = inject(ExerciseStore);
     private readonly calories = inject(CaloriesService);
     private readonly workouts = inject(WorkoutStore);
-    private readonly slide = inject(PageSlide);
+    protected readonly slide = inject(PageSlide);
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly injector = inject(Injector);
 
@@ -127,7 +125,8 @@ export class HistoryEntryComponent {
             return exercise && !isBuiltIn(exercise) ? exercise.name : undefined;
         }).map((line) => {
             const exercise = line.exerciseId ? this.exercises.byId(line.exerciseId) : undefined;
-            return { ...line, path: exercise ? exercisePath(exercise) : null };
+            const run = encodeURIComponent(this.entry().id);
+            return { ...line, url: exercise ? `${exercisePath(exercise)}?run=${run}` : null };
         })
     );
     /**

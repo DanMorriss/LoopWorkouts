@@ -26,35 +26,10 @@
 
             <div class="steps-title">
                 <h3 class="setup-heading" id="steps-heading">Steps</h3>
-                <!-- Shows on hover or focus, and on a tap for touch screens; Escape hides it -->
-                <span
-                    class="info"
-                    (mouseenter)="setup.view.infoOpen.set(true)"
-                    (mouseleave)="setup.view.infoOpen.set(false)"
-                >
-                    <button
-                        type="button"
-                        id="steps-info"
-                        class="info__button"
-                        aria-label="About steps"
-                        aria-describedby="steps-info-tip"
-                        (focus)="setup.view.infoOpen.set(true)"
-                        (blur)="setup.view.infoOpen.set(false)"
-                        (click)="setup.view.infoOpen.set(true)"
-                        (keydown.escape)="setup.view.infoOpen.set(false)"
-                    >
-                        <app-icon class="icon-outline">info</app-icon>
-                    </button>
-                    <span
-                        class="info__tip"
-                        [class.info__tip--open]="setup.view.infoOpen()"
-                        id="steps-info-tip"
-                        role="tooltip"
-                    >
-                        Each round runs these in order, each for its sets. Steps left at 00:00 or 0
-                        reps are skipped.
-                    </span>
-                </span>
+                <app-info-tip buttonId="steps-info" label="About steps">
+                    Each round runs these in order, each for its sets. Steps left at 00:00 or 0 reps
+                    are skipped.
+                </app-info-tip>
             </div>
             <!-- Collapse all once there's more than one step: one step has its own ⌃ -->
             @if (setup.stepCount() > 1) {

@@ -28,7 +28,7 @@
     width: 100%;
     height: auto;
     overflow: visible;
-    // A finger swiping across goes to the table beside it; a tap picks what's under it
+    // A finger swiping across goes to what's beside it (its table, or the next tab); a tap picks what's under it
     touch-action: pan-x pan-y;
 }
 

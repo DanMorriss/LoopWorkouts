@@ -284,7 +284,7 @@ test.describe('signed in', () => {
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
         await app.goto('/account/profile');
         await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('');
-        await app.goto('/history');
+        await app.goto('/history?tab=log');
         await expect(new HistoryPage(page).entries).toHaveCount(0);
         await app.goto('/home');
         await expect(page).toHaveURL('/welcome');

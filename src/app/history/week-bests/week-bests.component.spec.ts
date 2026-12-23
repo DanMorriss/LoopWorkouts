@@ -90,7 +90,7 @@ describe('WeekBestsComponent (PRG-13)', () => {
             `New best, most reps: 8 reps at 60 kg, up from 6 reps at 70 kg, Bench press, ${twoDaysAgo}`,
         ]);
         expect(el().querySelector('.bests__tile')!.getAttribute('href')).toBe(
-            '/exercises/back-squat?from=progress'
+            '/exercises/back-squat?from=bests'
         );
     });
 

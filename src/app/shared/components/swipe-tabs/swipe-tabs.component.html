@@ -1,0 +1,51 @@
+<div #tabs class="segmented swipe-tabs__bar">
+    <div
+        class="segmented__options swipe-tabs__list"
+        role="tablist"
+        [attr.aria-label]="label()"
+        [style.--count]="parts().length"
+        (keydown)="onKeydown($event)"
+    >
+        <span class="segmented__thumb" [appStretchSlide]="lit()" aria-hidden="true"></span>
+        @for (part of parts(); track part; let i = $index) {
+            <button
+                #tab
+                type="button"
+                class="swipe-tabs__tab"
+                [class.swipe-tabs__tab--lit]="i === lit()"
+                role="tab"
+                [id]="id + '-tab-' + i"
+                [attr.aria-selected]="i === chosen()"
+                [attr.aria-controls]="id + '-part-' + i"
+                [tabindex]="i === chosen() ? 0 : -1"
+                (click)="choose(i)"
+            >
+                {{ part.name() }}
+            </button>
+        }
+    </div>
+</div>
+<div
+    #track
+    class="swipe-tabs__track"
+    [style.min-height.px]="room()"
+    (scroll)="onScroll()"
+    (touchstart)="takeOver()"
+    (wheel)="takeOver()"
+>
+    @for (part of parts(); track part; let i = $index) {
+        <div
+            #page
+            class="swipe-tabs__part"
+            [class.swipe-tabs__part--chosen]="i === chosen()"
+            role="tabpanel"
+            tabindex="0"
+            [id]="id + '-part-' + i"
+            [attr.aria-labelledby]="id + '-tab-' + i"
+            [inert]="i !== chosen()"
+            [style.translate]="shiftOf(i) ? '0 ' + shiftOf(i) + 'px' : null"
+        >
+            <ng-container *ngTemplateOutlet="part.template" />
+        </div>
+    }
+</div>

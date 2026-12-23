@@ -58,7 +58,7 @@ test.describe('the log', () => {
 
     test('REG-HIS-01 the log', { tag: '@p1' }, async ({ app, page }) => {
         const history = new HistoryPage(page);
-        await app.goto('/history');
+        await app.goto('/history?tab=log');
         // AMRAP is outside the last 7 × 24 hours
         await expect(page.getByText('Last 7 days: 3 workouts · 1:02:30')).toBeVisible();
         // The days, newest first (and Gym's heading, under Monday)
@@ -92,7 +92,7 @@ test.describe('the log', () => {
         // In pounds
         await app.goto('/account/weights');
         await page.getByRole('radio', { name: 'Pounds (lb)' }).check();
-        await app.goto('/history');
+        await app.goto('/history?tab=log');
         await expect(history.entry('Sprints')).toContainText('Back squat: 3 × 10 @ 132.5 lb');
     });
 });
@@ -115,7 +115,7 @@ test.describe('notes', () => {
 
     test('REG-HIS-02 notes', { tag: '@p1' }, async ({ app, page }) => {
         const history = new HistoryPage(page);
-        await app.goto('/history');
+        await app.goto('/history?tab=log');
         const entry = history.entry('Sprints');
         const menu = page.getByRole('group', { name: /^Options for Sprints at / });
         const note = entry.getByRole('textbox', { name: 'Note' });
@@ -156,7 +156,7 @@ test.describe('deleting', () => {
 
     test('REG-HIS-03 delete an entry, and Undo', { tag: '@p1' }, async ({ app, page }) => {
         const history = new HistoryPage(page);
-        await app.goto('/history');
+        await app.goto('/history?tab=log');
         const sprints = history.entry('Sprints');
         const menu = page.getByRole('group', { name: /^Options for Sprints at / });
 
@@ -195,7 +195,7 @@ test.describe('correcting sets', () => {
         { tag: '@p2' },
         async ({ app, page }) => {
             const history = new HistoryPage(page);
-            await app.goto('/history');
+            await app.goto('/history?tab=log');
             const legs = history.entry('Legs');
             await expect(legs).toContainText('Back squat: 10 @ 60, 8 @ 62.5 kg');
 

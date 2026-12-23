@@ -1072,9 +1072,9 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 
 - **Stories:** PRG-6, PRG-8 · **Priority:** P2
 - **Preconditions:** `guest()`; history in the last 7 days: two sets of Back squat and one of Bench press; a Plank 9 days ago.
-- **Steps:** Open Progress. Then You → Profile → Training for **Fitness**, and open Progress again. Then turn Sets a week per muscle to **2** (Home), and open Progress again.
+- **Steps:** Open Progress on Muscles; press the ⓘ by Sets per muscle, then Escape. Then You → Profile → Training for **Fitness**, and open it again. Then turn Sets a week per muscle to **2** (Home), and open it again.
 - **Expected:**
-    1. "Muscles worked this week" with the body map and 16 bars, starting Glutes (2 sets, under 10), Quads (2 sets, under 10), Adductors (1 set, under 4).
+    1. "Muscles worked this week" with the body map and 16 bars, starting Glutes (2 sets, under 10), Quads (2 sets, under 10), Adductors (1 set, under 4), always shown. The ⓘ shows what the line is, and Escape hides it.
     2. Under Fitness the aims move down: Sets a week per muscle is 6, and Glutes is under 6.
     3. At 2, Glutes reads "2 sets, 2 reached" and Adductors "1 set, 1 reached".
 
@@ -1082,8 +1082,8 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 
 - **Stories:** PRG-6, PRG-8 · **Priority:** P2
 - **Preconditions:** as REG-PRG-01.
-- **Steps:** Open Progress. Press the Quads bar, go to the card's second slide (Muscle list), then press **Exercises for Quads**, then ‹ Progress.
-- **Expected:** Before anything's picked the card says "Tap a muscle to find exercises for it". The Quads bar and the Quads chip on the list are both pressed; Exercises for Quads opens `/exercises?muscles=quads&from=history`, whose ‹ Progress goes back.
+- **Steps:** Open Progress on Muscles. Press the Quads bar, then press **Exercises for Quads**, then ‹ Progress.
+- **Expected:** Before anything's picked the card says "Tap a muscle to find exercises for it". The Quads bar is pressed; Exercises for Quads opens `/exercises?muscles=quads&from=history`, whose ‹ Progress goes back to Muscles.
 - **Left to Vitest:** the map's ring and unpicking by tapping again (`history.component.spec.ts`); the bars growing in as they're scrolled to (`muscle-bars.component.spec.ts`).
 
 ### REG-PRG-02 · An exercise's progress, and its card on the list
@@ -1112,19 +1112,31 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 - **Stories:** PRG-9 · **Priority:** P2
 - **Preconditions:** `guest()`, workouts Legs (Back squat) and Push (Bench press), nothing planned, two sets of back squats this week.
 - **Steps:** Open Today; press the suggestion's title, then ‹ Today; press its Start.
-- **Expected:** Under the week: Push, "For Chest (0 of 10 sets), the least worked this week."; its title opens Push's details, and ‹ Today comes back; Start starts Push; the muscles worked this week under it end with **See this week's progress**, to `/history`. With a plan this week the card isn't there (REG-PLAN-03).
+- **Expected:** Under the week: Push, "For Chest (0 of 10 sets), the least worked this week."; its title opens Push's details, and ‹ Today comes back; Start starts Push; the muscles worked this week under it end with **See this week's progress**, to `/history?tab=muscles`. With a plan this week the card isn't there (REG-PLAN-03).
 
 ### REG-PRG-04 · The week's exercises, with their new bests
 
 - **Stories:** PRG-13 · **Priority:** P2
 - **Preconditions:** `guest()`, clock Wed 11 Nov. History on 10 Nov: Back squat 2 × 10 at 62.5 kg, a 1:00 Plank, and Dumbbell lunge 2 × 10 each side; on 2 Nov (9 days before): Back squat 10 at 60 kg and a 0:45 Plank.
-- **Steps:** Open Progress; read New bests this week and Exercises this week; press Back squat's row, then ‹ Progress; press Plank in the log, then ‹ Progress.
+- **Steps:** Open Progress; read New bests this week, and Exercises this week on the Exercises tab; press Plank's best, then ‹ Progress; press Back squat's row on Exercises, then ‹ Progress; press Plank in the log, then ‹ Progress.
 - **Expected:**
-    1. First on the page, New bests this week: two tiles, swiped between, heard as "New best, heaviest and most reps: 62.5 kg for 10 reps, up from 60 kg for 10 reps, Back squat" (one tile, as it's the same set) and "New best, longest: 1 minute, up from 45 seconds, Plank"; none for Dumbbell lunge, as it's the first time.
+    1. On Bests, where it opens, New bests this week: two tiles, heard as "New best, heaviest and most reps: 62.5 kg for 10 reps, up from 60 kg for 10 reps, Back squat" (one tile, as it's the same set) and "New best, longest: 1 minute, up from 45 seconds, Plank"; none for Dumbbell lunge, as it's the first time.
     2. Three rows, most sets first, then A to Z: Back squat, "20 reps in 2 sets, 1,250 kg lifted" (3 violet pips shown); Dumbbell lunge, "20 reps each side in 2 sets"; Plank, "1 minute in 1 set" (one blue pip).
-    3. Back squat goes to `/exercises/back-squat?from=progress`; its **‹ Progress** comes back to `/history?exercise=back-squat`, with Back squat's row focused.
+    3. Back squat goes to `/exercises/back-squat?from=progress`; its **‹ Progress** comes back to `/history?exercise=back-squat`, with Back squat's row focused. Plank's best goes to `/exercises/plank?from=bests`, and comes back to Bests with its tile focused.
     4. A set's exercise in the log goes to its page with `?run=<id>`, and ‹ Progress comes back to that run (`/history?run=<id>`).
 - **In the pack:** as above (the screen reader wording, which says the same as what's shown).
+
+### REG-PRG-09 · Progress's tabs
+
+- **Stories:** PRG-12, PRG-13, PRG-6 · **Priority:** P2
+- **Preconditions:** `guest()`; five workouts of ten exercises in the last 7 days.
+- **Steps:**
+    1. Open Progress, go to Exercises, scroll to the bottom and open the last; press ‹ Progress. Open it again and use the browser's Back. Press Today, then Progress.
+    2. On a phone, swipe left twice from Bests. Go to Log, scroll well down, and swipe right.
+- **Expected:**
+    1. Back on Exercises both times, scrolled where it was, the row focused after ‹ Progress. From the tab bar it opens on Bests.
+    2. Time (`/history?tab=time`), then Muscles; from the log, Exercises, starting at its top just under the tabs.
+- **Left to Vitest:** the arrow keys, focus as a swipe takes away what had it, and the tab each address opens (`swipe-tabs.component.spec.ts`, `history.component.spec.ts`).
 
 ### REG-PRG-05 · One kettlebell, and when to get a heavier one
 
@@ -1725,7 +1737,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Workouts and ready-made   | REG-LIB-01 – 13  | LIB-1 – LIB-10, LIB-12, LIB-13, CTL-4                                                                                                                  |
 | Running a workout         | REG-RUN-01 – 20  | RUN-1 – RUN-12, RUN-14 – RUN-17, CTL-1 – CTL-4, ALM-1, ALM-3, ALM-5, BLD-8 – BLD-10, BLD-13, PRG-1, PRG-2, PRG-5, PRG-10, PRG-11, PRG-16, HIS-3, SET-2 |
 | History                   | REG-HIS-01 – 05  | HIS-1 – HIS-6, CTL-3                                                                                                                                   |
-| Progress                  | REG-PRG-01 – 08  | PRG-3, PRG-4, PRG-6, PRG-8, PRG-9, PRG-10, PRG-13, PRG-14, PRG-16                                                                                      |
+| Progress                  | REG-PRG-01 – 09  | PRG-3, PRG-4, PRG-6, PRG-8, PRG-9, PRG-10, PRG-12, PRG-13, PRG-14, PRG-16                                                                              |
 | Exercises                 | REG-EXR-01 – 06  | EXR-1 (via REG-EXR-04's rename across history and REG-RUN-11), EXR-2, EXR-3, EXR-6 – EXR-10, EXR-12, EXR-13                                            |
 | Settings and profile      | REG-SET-01 – 04  | SET-1 – SET-7, ALM-3, PRG-8, BLD-7                                                                                                                     |
 | Your data and offline     | REG-DATA-01 – 06 | SYN-1, SYN-2, SYN-4, SYN-5, SYN-6, SYN-9, EXR-4                                                                                                        |

@@ -353,6 +353,7 @@ test.describe('the run bar', () => {
             await page.clock.runFor(80_000);
             await expect(open).toHaveAccessibleName('See how it went Finished · Circuit');
             await expect(app.runBar.getByRole('button', { name: 'Pause' })).toHaveCount(0);
+            await page.getByRole('tab', { name: 'Log' }).click();
             const entry = new HistoryPage(page).entry('Circuit');
             await expect(entry).toContainText('2 rounds');
 

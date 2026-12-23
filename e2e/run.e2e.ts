@@ -481,7 +481,7 @@ test.describe('reloading', () => {
         await page.goto('about:blank');
         await page.close();
         const history = await context.newPage();
-        await history.goto('/history');
+        await history.goto('/history?tab=log');
         await expect(new HistoryPage(history).entries).toHaveCount(1);
         await expect(new HistoryPage(history).entries).toContainText('ended in round');
     });

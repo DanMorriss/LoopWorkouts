@@ -45,7 +45,7 @@
 
 ### Rep steps
 
-- When the clock reaches a rep step, the workout **stops and waits**, however long it takes. The ring is full and still, in violet, and the face shows the reps, e.g. "20 reps", with the weight under them, e.g. "60 kg", or a quiet "+ kg" with none (see RUN-6).
+- When the clock reaches a rep step, the workout **stops and waits**, however long it takes. The ring is full and still, in violet, and the face shows the reps, e.g. "20 reps", with the weight under them, e.g. "60 kg", or a quiet "+ kg" with none (see RUN-6). An exercise that's lifted always has one to start at (PRG-18, in [progress](progress.md)).
 - **Done** is the **big round button** under the ring, ✓ captioned "Done", in Pause's place (since 2026-11-24), as Start is while a timed exercise waits for it: on every step the biggest button in reach is the one to press. **Pause** is a smaller button on its left, and Skip on its right, as always. Screen readers hear "Done. Next: Rest · 01:00", and Space presses it, focus on it or not, so after Resume Space is Done again rather than another pause. The **Up next** card above it is only what's next, as on any other step: an exercise's card opens its details with Swap exercise, to read about one before Done starts its clock, e.g. a plank. (Until 2026-11-24 Done was the Up next card, marked ✓ Done at its end, while the big button stayed Pause: so the biggest button on the screen wasn't the one to press, and on a short phone the controls covered the card. Until 2026-11-23 the next exercise's name was a button in the middle of the card, so a tap there opened its details instead of Done.) It moves on to the next step, which starts from its **full time**. The big button stays **Pause**, as on any other step. While paused, the card is only what's next again, with an (i) for the next exercise when it is one.
 - If Done had focus and the next step isn't a rep step (so Done goes), focus moves to Pause.
 - As a rep step comes round, **Done swells once**, as it's the user's move now (not with reduced motion). The phone vibrates with the step's alarm, as for any step.
@@ -231,7 +231,7 @@
 - Given a round of only rep steps, then it runs with no countdown at all, waiting on each in turn.
 - Given a rep step of 10 squats at 60 kg, then the face's wheels show 10 reps and 60 kg, the Up next card before it says "Squats", "10 reps @ 60 kg", and a screen reader hears "Squats, 10 reps at 60 kg".
 - Given 20 push-ups in round 1, when I change them to 15 at 22.5 kg, then the face's wheels show 15 and 22.5, the saved workout has 15 at 22.5 kg, and round 2 starts from 15 at 22.5 kg.
-- Given a step at 40 kg, when I set the weight to +, then the step has no weight.
+- Given a step at 40 kg, when I set the weight to +, then the step has no weight for the rest of the run.
 - Given steps Squats (work), Rest, Plank (work), then the strip shows Squats as the first of three, screen readers hear "step 1 of 3", and the Up next card says "Rest", "00:15", "Then Plank".
 - Given a step named "Bodyweight squat", then the face shows it on two lines at full size; given "Single-leg Romanian deadlift", then it's on two lines on a wide screen, and on three on a phone, never smaller than 70%.
 - Given the workout finishes, then the summary opens with no Back to workout, and a note typed there is saved to it in the history.

@@ -22,7 +22,7 @@ export type BuiltInWorkoutGroup = 'bodyweight' | 'kettlebell' | 'dumbbells' | 'g
 /**
  * A workout that comes with the app (LIB-6): never saved as it is, but copied into the
  * library, where it's yours to start, change or plan. Its steps are built-in exercises, with
- * no weights, as everyone's are their own.
+ * no weights, as everyone's are their own (they start at `starting-weights.ts`'s).
  */
 export interface BuiltInWorkout extends WorkoutFields {
     /** Fixed for good: `builtin:<title-in-kebab-case>`. */

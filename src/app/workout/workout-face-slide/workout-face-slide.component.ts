@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { describeSets } from '../../history/history-format';
-import { lastRepSets } from '../../history/last-sets';
+import { lastRepSets } from '../../models/last-sets';
 import { Exercise } from '../../models/exercise';
 import { RepSet } from '../../models/history';
 import { isStretch } from '../../models/built-in-stretches';

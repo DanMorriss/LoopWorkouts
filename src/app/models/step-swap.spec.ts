@@ -63,6 +63,13 @@ describe('swappedStep', () => {
         );
     });
 
+    it('has its starting weight, handed in, when it was never done', () => {
+        expect(swappedStep(squat, byId('goblet-squat'), [], false, 8)).toMatchObject({ weight: 8 });
+        expect(swappedStep(squat, byId('goblet-squat'), [lastTime(24)], false, 8)).toMatchObject({
+            weight: 24,
+        });
+    });
+
     it("gives each set of a step whose sets vary its own set's weight last time", () => {
         const pyramid: RepStep = {
             ...squat,

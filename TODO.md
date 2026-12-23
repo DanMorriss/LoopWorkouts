@@ -75,7 +75,7 @@ How the estimate works, and why the body weight stays on the device, is in `docs
 The setup after the welcome screen and the synced profile are in `docs/features/home-and-navigation.md` and `docs/features/settings.md`.
 
 - [ ] **More goals, once there are more workouts:** Training for is only Muscle or Fitness (Dan, 2026-11-02). A goal such as "Get stronger" or "Lose weight" needs its own weekly aims (`WEEKLY_AIMS`) and its own ready-made plans (`goals` in `models/built-in-plans.ts`).
-- [ ] **Dumbbells in the setup:** it asks a kettlebell's weight (My kettlebell, PRG-14), but not dumbbells', as there's no dumbbell weight for workouts to start from yet. Dumbbell exercises take different weights each, so it'd need its own idea first (the heaviest pair you have, say), then a profile field, then the question (Dan, 2026-12-03).
+- [ ] **Dumbbells in the setup:** it asks a kettlebell's weight (My kettlebell, PRG-14), but not dumbbells', as a dumbbell exercise starts at its own light weight, or last time's (PRG-18), not at one of yours. Dumbbell exercises take different weights each, so it'd need its own idea first (the heaviest pair you have, say), then a profile field, then the question (Dan, 2026-12-03).
 - [ ] **More days a week in the setup:** it offers 3 or 4, as every ready-made plan trains 3 or 4 days. A 2-day and a 5-day plan would let it offer those too (`PLAN_DAYS_A_WEEK` in `models/plan.ts`).
 
 ### Code health

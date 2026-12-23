@@ -99,7 +99,7 @@
 - A copy made with Add to my workouts before 2026-11-06 stays your own workout, as it was, beside the ready-made one.
 - What a workout **needs** is every need of its exercises, once; a choice (a dumbbell or a kettlebell) that's met by a piece it needs anyway is left out, as it changes nothing about who can do it.
 - From a ready-made plan's card it has its own page, at `/ready-made-plans/<its name>`, with Start workout (since 2026-12-02; only to look at until then), and back to where the card was: see [planning](planning.md).
-- Its steps have **no weights**, as everyone's are their own: Last time and the suggested weight fill in from the first run.
+- Its steps have **no weights**, as everyone's are their own: each starts at a light one, or last time's (PRG-18, in [progress](progress.md)), and Last time and the suggested weight fill in from the first run.
 
 ## Acceptance criteria
 

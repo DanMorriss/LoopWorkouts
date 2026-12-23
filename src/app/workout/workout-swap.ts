@@ -1,5 +1,5 @@
 import { computed, effect, inject, signal, untracked } from '@angular/core';
-import { lastRepSets } from '../history/last-sets';
+import { lastRepSets } from '../models/last-sets';
 import { Exercise, MeasuredBy } from '../models/exercise';
 import { allSteps, Step, stepExerciseIds } from '../models/workout';
 import { ActiveRunService } from '../shared/run/active-run.service';

@@ -1,5 +1,5 @@
 import { afterNextRender, inject, Injectable, Injector, signal } from '@angular/core';
-import { lastRepSets } from '../history/last-sets';
+import { lastRepSets } from '../models/last-sets';
 import { Exercise, MeasuredBy } from '../models/exercise';
 import { findByName } from '../models/exercise-links';
 import { lastWeight } from '../models/step-swap';

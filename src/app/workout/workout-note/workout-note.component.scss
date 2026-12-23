@@ -12,7 +12,8 @@
     padding: 0.5rem 0.8rem;
     border: 1px solid var(--border-soft);
     border-radius: 0.75rem;
-    background: var(--card);
+    // The card's colour, but not see-through: the ring's foot is under it on a phone
+    background: linear-gradient(var(--card), var(--card)) var(--page-bg);
     color: var(--text);
     line-height: 1.35;
 }

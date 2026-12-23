@@ -52,6 +52,8 @@
     // The old step's text and the new one's share the middle while one slides past the other
     display: grid;
     place-items: center;
+    // Its words clear of the card over the ring's foot, less the band, which has none
+    padding-bottom: max(0px, var(--ring-covered) - 11px);
     color: var(--face-ink);
 }
 
@@ -212,7 +214,6 @@
 // The ring and what sits over it while paused
 .workout-stage {
     position: relative;
-    margin-top: var(--part-gap);
 }
 
 // The label and End workout grow into place: scale only, as fading would leave them faint for
@@ -234,10 +235,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: min(1rem, 4cqi);
+    gap: min(1rem, 3cqi);
     // Of the ring, as its words are: not cqi, which here, on its own container, would be the
     // window's, leaving the words a sliver of a large ring on a computer to size themselves by
     padding-inline: 12%;
+    // Clear of the card over the ring's foot, but low enough for the step's name, at the top,
+    // to have the width
+    padding-bottom: max(0px, var(--ring-covered) - 24px);
     text-align: center;
     text-wrap: balance;
 

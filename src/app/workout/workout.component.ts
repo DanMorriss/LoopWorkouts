@@ -15,7 +15,8 @@ import { SwapExerciseDialogComponent } from '../shared/components/swap-exercise-
 import { injectPrefersReducedMotion } from '../shared/reduced-motion';
 import { ActiveRunService } from '../shared/run/active-run.service';
 import { criticallyDampedSpring } from '../shared/spring';
-import { fitName } from './fit-name';
+import { HistoryStore } from '../shared/state/history-store.service';
+import { fitStep } from './fit-name';
 import { WorkoutRolls } from './workout-rolls';
 import { WorkoutFaceSlideComponent } from './workout-face-slide/workout-face-slide.component';
 import { WorkoutNoteComponent } from './workout-note/workout-note.component';
@@ -84,7 +85,7 @@ const DETAILS_OPENERS = '.workout-face__link, .workout-paused__link, .up-next';
         '(document:keyup.space)': 'spaceLetGo()',
         '(document:keydown.escape)': 'onEscape($event)',
         // A phone turned round gives the face a new width to fit the name to
-        '(window:resize)': 'fitName(view.stepKey())',
+        '(window:resize)': 'fitStep(view.stepKey())',
     },
 })
 export class WorkoutComponent {
@@ -144,28 +145,27 @@ export class WorkoutComponent {
             );
         });
 
-        // Each new step's name is fitted to the face once it's there
+        // Each new step's text is fitted to the face once it's there, and again if the history
+        // comes after it (opened part-way through a workout), adding last time under it
+        const history = inject(HistoryStore);
         effect(() => {
             const key = this.view.stepKey();
-            afterNextRender(() => this.fitName(key), { injector: this.injector });
+            history.entries();
+            afterNextRender(() => this.fitStep(key), { injector: this.injector });
         });
 
         // The display face may arrive after the first fitting, and its letters are wider
-        inject(DOCUMENT).fonts?.ready.then(() => this.fitName(this.view.stepKey()));
+        inject(DOCUMENT).fonts?.ready.then(() => this.fitStep(this.view.stepKey()));
     }
 
-    /** The name of step `key` on the face, if it has one. */
-    private faceLabel(key: string): HTMLElement | null {
-        return this.host.nativeElement.querySelector<HTMLElement>(
-            `.workout-face [data-step="${key}"] .workout-face__label`
+    /** Fits step `key`'s text to the face, if it has a name: see fitStep(). */
+    protected fitStep(key: string) {
+        const content = this.host.nativeElement.querySelector<HTMLElement>(
+            `.workout-face [data-step="${key}"]`
         );
-    }
-
-    /** Fits step `key`'s name to the face: see fitName(). */
-    protected fitName(key: string) {
-        const label = this.faceLabel(key);
-        if (label) {
-            fitName(label);
+        const label = content?.querySelector<HTMLElement>('.workout-face__label');
+        if (content && label) {
+            fitStep(content, label);
         }
     }
 

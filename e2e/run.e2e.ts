@@ -1301,4 +1301,52 @@ test.describe('on an iPhone 13', () => {
             }
         );
     }
+
+    test.describe('with as much on the face as there can be', () => {
+        const name = 'Single-leg Romanian deadlift';
+        const exercise = 'single-leg-romanian-deadlift';
+        const full = workout('Full', {
+            steps: [{ ...reps(10, name, { exercise, weight: 20 }), eachSide: true }, rest(30)],
+            repeats: 3,
+        });
+        const done = run(full, '2026-11-09T18:00', {
+            sets: sets(exercise, name, [10, 20], [10, 20], [10, 20]),
+        });
+        test.use({ storage: { ...seed.workouts([full]), ...seed.history([done]) } });
+
+        test(
+            'REG-RUN-25 a full rep step all shows on the ring, clear of Up next',
+            { tag: '@p1' },
+            async ({ app, page }, testInfo) => {
+                test.skip(testInfo.project.name !== 'phone', 'The size of an iPhone 13');
+                await page.setViewportSize({ width: 390, height: 664 });
+                const run = new WorkoutPage(page);
+                await app.goto('/library');
+                await run.startFromLibrary('Full');
+
+                // The lowest thing on the face, and the ring reaching under the card
+                const more = page.getByRole('button', { name: 'Try 22.5 kg' });
+                await expect(more).toBeVisible();
+                const card = page.locator('app-up-next-card');
+                const top = (await card.boundingBox())!.y;
+                const bottom = async (of: typeof card) => {
+                    const box = (await of.boundingBox())!;
+                    return box.y + box.height;
+                };
+                await expect.poll(() => bottom(more)).toBeLessThanOrEqual(top);
+                expect(await bottom(page.locator('.workout-ring'))).toBeGreaterThan(top);
+
+                // A wheel opened on the face is over the card, not under it
+                const weight = run.face.getByRole('spinbutton', { name: 'Weight, kg' });
+                await weight.click();
+                const over = () =>
+                    weight.evaluate((wheel, y) => {
+                        const { x, width } = wheel.getBoundingClientRect();
+                        const at = document.elementFromPoint(x + width / 2, y);
+                        return wheel === at || wheel.contains(at);
+                    }, top + 8);
+                await expect.poll(over).toBe(true);
+            }
+        );
+    });
 });

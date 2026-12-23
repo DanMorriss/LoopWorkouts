@@ -53,7 +53,7 @@
     overflow: hidden;
     color: $face-muted;
     // As the label under it, by the ring (cqi of .workout-paused), so large text stays inside
-    font-size: min(1.125rem, 6cqi);
+    font-size: min(1.125rem, 5.4cqi);
 
     @media (min-width: 640px) {
         font-size: 5cqi;

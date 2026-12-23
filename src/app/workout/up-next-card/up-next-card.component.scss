@@ -24,7 +24,8 @@
     padding: min(0.6rem, 12px) 12px;
     border: 2px solid var(--next-color);
     border-radius: 1rem;
-    background: color-mix(in srgb, var(--next-color) 12%, transparent);
+    // Not see-through: the ring's foot is under it on a phone
+    background: color-mix(in srgb, var(--next-color) 12%, var(--page-bg));
     color: var(--text-strong);
     font: inherit;
     text-align: left;
@@ -76,7 +77,7 @@ button.up-next {
     cursor: pointer;
 
     @include hover {
-        background: color-mix(in srgb, var(--next-color) 22%, transparent);
+        background: color-mix(in srgb, var(--next-color) 22%, var(--page-bg));
     }
 
     @include pressed-scale;

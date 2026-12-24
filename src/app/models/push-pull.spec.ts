@@ -94,8 +94,12 @@ describe('isMostly', () => {
             BUILT_IN_WORKOUTS.filter((workout) => isMostly(picked, workout, byId)).map(
                 (workout) => workout.title
             );
-        expect(titles('push')).toEqual(['Gym push']);
-        expect(titles('pull')).toEqual(['Kettlebell upper and core', 'Gym pull']);
+        expect(titles('push')).toEqual(['Kettlebell push', 'Gym push']);
+        expect(titles('pull')).toEqual([
+            'Kettlebell upper and core',
+            'Kettlebell pull',
+            'Gym pull',
+        ]);
         expect(titles('push', 'pull')).toEqual(
             expect.arrayContaining(['Gym push', 'Gym pull', 'Dumbbell upper'])
         );

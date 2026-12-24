@@ -71,6 +71,9 @@ describe('BUILT_IN_WORKOUTS', () => {
             true
         );
         expect(canDoWith({ equipment: needs('Kettlebell AMRAP') }, ['kettlebell'])).toBe(true);
+        // The push and pull day for home: one kettlebell, and no bench
+        expect(needs('Kettlebell push')).toEqual(['kettlebell']);
+        expect(needs('Kettlebell pull')).toEqual(['kettlebell']);
         // Other kit: each needs only its own piece
         expect(needs('Pull-up bar and dips')).toEqual(['pull-up bar', 'parallel bars']);
         expect(needs('Step circuit')).toEqual(['step']);

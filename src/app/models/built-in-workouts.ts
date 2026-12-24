@@ -289,6 +289,42 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
             once(reps('push-up', 10)),
         ],
     },
+    // A push and a pull day for home, on one kettlebell (2026-12-24)
+    {
+        id: 'builtin:kettlebell-push',
+        title: 'Kettlebell push',
+        description:
+            'Chest, shoulders and triceps at home: presses with one kettlebell, then push-ups.',
+        group: 'kettlebell',
+        repeats: 1,
+        blocks: [
+            heading('Warmup'),
+            once(reps('kettlebell-halo', 8)),
+            heading('Main lifts'),
+            sets(4, 90, reps('kettlebell-press', 8, { eachSide: true })),
+            sets(3, 90, reps('kettlebell-floor-press', 10, { eachSide: true })),
+            heading('Accessories'),
+            sets(3, 60, reps('push-up', 10)),
+            sets(2, 60, reps('diamond-push-up', 8)),
+        ],
+    },
+    {
+        id: 'builtin:kettlebell-pull',
+        title: 'Kettlebell pull',
+        description: 'Back and biceps at home: rows, pullovers and curls with one kettlebell.',
+        group: 'kettlebell',
+        repeats: 1,
+        blocks: [
+            heading('Warmup'),
+            once(reps('kettlebell-halo', 8)),
+            heading('Main lifts'),
+            sets(4, 90, reps('chainsaw-row', 8, { eachSide: true })),
+            sets(3, 90, reps('kettlebell-bent-over-row', 10)),
+            heading('Accessories'),
+            sets(3, 60, reps('kettlebell-pullover', 10)),
+            superset(3, 60, reps('kettlebell-sumo-high-pull', 10), reps('kettlebell-curl', 10)),
+        ],
+    },
     {
         id: 'builtin:dumbbell-full-body',
         title: 'Dumbbell full body',

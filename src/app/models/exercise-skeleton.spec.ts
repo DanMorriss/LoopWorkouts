@@ -467,3 +467,18 @@ describe('flatPose', () => {
         }
     });
 });
+
+describe("a devil's halo", () => {
+    it('takes the bell up to the ear opposite the foot, then round behind the head', () => {
+        const motion = BUILT_IN_EXERCISE_MOTION['builtin:devils-halo'] as ExerciseMotion;
+        const bells = motion.frames.map(({ pose }) => skeletonOf(pose, motion).bell);
+        const lows = motion.frames.flatMap(({ hold }, i) => (hold ? [i] : []));
+
+        expect(lows).toHaveLength(2);
+        for (const low of lows) {
+            // Past the chest, then by an ear: across the body from where it started
+            expect(Math.sign(bells[low + 2][2])).toBe(-Math.sign(bells[low][2]));
+            expect(bells[low + 3][0]).toBeLessThan(0);
+        }
+    });
+});

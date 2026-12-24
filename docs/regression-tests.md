@@ -48,7 +48,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     - `settings({...})`: `settings` as in data.md (theme, sound, weightUnit, bodyFigure, myEquipment, onlyMyEquipment, eachSideFirst, switchSidesSeconds, name, trainingFor).
     - `plan(days)`: `week-plan` with `days` (seven lists of workout ids, Monday first) and no `plannedAt`, so every workout counts this week.
     - `signedIn(email)`: a Supabase session under `sb-cpgacyzlfyskifzhkotu-auth-token`, with `welcomed = "signed-in"`.
-- **Ids** in the steps below are the real ones: built-in exercises are `builtin:<kebab name>` (137 of them today, e.g. `back-squat`, `bench-press`, `push-up`, `goblet-squat`, `plank`, `seated-cable-row`, `dumbbell-shoulder-press`, `leg-press`, `side-plank`, `chainsaw-row`); ready-made workouts `builtin:gym-legs` and so on; plans `builtin-plan:no-equipment-3-day` and so on.
+- **Ids** in the steps below are the real ones: built-in exercises are `builtin:<kebab name>` (138 of them today, e.g. `back-squat`, `bench-press`, `push-up`, `goblet-squat`, `plank`, `seated-cable-row`, `dumbbell-shoulder-press`, `leg-press`, `side-plank`, `chainsaw-row`); ready-made workouts `builtin:gym-legs` and so on; plans `builtin-plan:no-equipment-3-day` and so on.
 
 ### Tags used below
 
@@ -518,7 +518,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
 - **Stories:** LIB-1, LIB-6 · **Priority:** P1
 - **Preconditions:** `guest()`, no workouts.
 - **Steps:** Open Workouts; press **New**.
-- **Expected:** "Workouts" with **New**; "Start any of these, or make your own with New."; the 29 ready-made workouts, A to Z, with no Ready-made badge while none are yours (since 2026-12-02). New opens `/setup`.
+- **Expected:** "Workouts" with **New**; "Start any of these, or make your own with New."; the 31 ready-made workouts, A to Z, with no Ready-made badge while none are yours (since 2026-12-02). New opens `/setup`.
 - **In the pack:** the empty list of the first version is gone: since 2026-11-06 the ready-made workouts are on the same list (LIB-6).
 
 ### REG-LIB-02 · What a card says, opening it and starting it
@@ -596,7 +596,7 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     3. Back on Workouts, press **Start Tabata**.
     4. Open `/ready-made/gym-legs`, `/ready-made` and `/library/builtin:nope`.
 - **Expected:**
-    1. The 29 ready-made and your own; then only those needing nothing or a kettlebell (Kettlebell AMRAP, Tabata, not Gym legs), focus back on **Filters**, which says 1 is on.
+    1. The 31 ready-made and your own; then only those needing nothing or a kettlebell (Kettlebell AMRAP, Tabata, not Gym legs), focus back on **Filters**, which says 1 is on.
     2. `/library/builtin:gym-legs` with its badge, "Back squat 3 sets: 12, 10, 8, rest 2:30", Muscles it works, and Make a copy where Edit would be; the copy is "Gym legs (copy)", saved and open in Create.
     3. Tabata starts as it is: no copy in your workouts.
     4. The old addresses go to `/library/builtin:gym-legs` and `/library`; the last says "Workout not found".
@@ -667,8 +667,8 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     3. Reload; press **Clear all**.
 - **Expected:**
     1. The last four cards, under a **Stretches** heading, are Full-body stretch, Lower-body stretch, Mobility flow and Upper-body stretch.
-    2. Only those four, with no heading; then the other 26 and "26 of 30 workouts", no Mobility flow.
-    3. Training is still on, its chip under the search, with 24 cards; Clear all goes back to All, with all 28.
+    2. Only those four, with no heading; then the other 28 and "28 of 32 workouts", no Mobility flow.
+    3. Training is still on, its chip under the search, with 28 cards; Clear all goes back to All, with all 32.
 - **In the pack:** since 2026-11-19. Which workouts count as stretches (`isActiveRest()`) is Vitest's (`workout-filter.spec.ts`).
 
 ### REG-LIB-13 · At home or a gym, by length, and push or pull
@@ -681,10 +681,10 @@ How the pack does it, in short (the bullets below were the plan, and mostly stil
     3. Press Escape; open Garage push and press ‹ Workouts; press the **Pull** chip.
     4. Search "squat"; press **Clear all**.
 - **Expected:**
-    1. The five gym ones; then the other 26, Gym no longer pressed.
+    1. The five gym ones; then the other 28, Gym no longer pressed.
     2. Dumbbell upper, "About 32 min", and not Tabata or Forever; then only Garage push; then Dumbbell upper too.
     3. Focus on **Filters**, which says 5 are on; they're still on after the details; then only Garage push.
-    4. None; then all 31.
+    4. None; then all 33.
 - **In the pack:** since 2026-12-23. What counts as a push, a pull or a gym's is Vitest's (`push-pull.spec.ts`, `workout-filter.spec.ts`).
 
 ---

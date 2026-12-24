@@ -39,6 +39,7 @@ export const ONE_SIDED_EXERCISES: ReadonlySet<string> = new Set([
     'builtin:dead-bug',
     'builtin:bicycle-crunch',
     'builtin:russian-twist',
+    'builtin:kettlebell-russian-twist',
 ]);
 
 const NO_OWN: ReadonlySet<string> = new Set();

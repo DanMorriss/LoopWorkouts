@@ -1,3 +1,5 @@
+@use 'glass' as *;
+
 :host {
     display: block;
 }
@@ -10,12 +12,17 @@
     max-width: 22rem;
     margin: 1rem 1rem 0;
     padding: 0.5rem 0.8rem;
-    border: 1px solid var(--border-soft);
-    border-radius: 0.75rem;
-    // The card's colour, but not see-through: the ring's foot is under it on a phone
-    background: linear-gradient(var(--card), var(--card)) var(--page-bg);
+    border-radius: 1rem;
     color: var(--text);
     line-height: 1.35;
+    transition: color 0.3s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+
+    // Over the ring's foot on a phone, as Up next is
+    @include glass;
 }
 
 .workout-note__icon {
@@ -29,12 +36,4 @@
 // Steps back with the rest of the page while the workout's paused
 .workout-note--muted {
     color: var(--text-muted);
-}
-
-.workout-note {
-    transition: color 0.3s ease;
-
-    @media (prefers-reduced-motion: reduce) {
-        transition: none;
-    }
 }

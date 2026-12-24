@@ -161,6 +161,17 @@ for (const theme of ['dark', 'light'] as const) {
             expect(contrastRatio(token('--apple-bg'), panel)).toBeGreaterThanOrEqual(3);
         });
 
+        // The middle of the workout's glass ball, where its words are
+        for (const phase of ['work', 'rest', 'reps']) {
+            it(`keeps the words readable on the ${phase} ball (at least 4.5:1)`, () => {
+                for (const words of ['--face-ink', '--face-muted']) {
+                    expect(
+                        contrastRatio(token(words), token(`--ball-${phase}`))
+                    ).toBeGreaterThanOrEqual(4.5);
+                }
+            });
+        }
+
         // A plan's workouts (PLN-6): numbered marks and rings, never a phase colour
         it("keeps a plan's colours apart from the phases, and its marks' numbers readable", () => {
             const phases = ['--work', '--rest', '--reps'].map(token);

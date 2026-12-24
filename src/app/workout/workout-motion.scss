@@ -2,7 +2,7 @@
 // sliding in as the last one's slides out. Kept apart from workout.component.scss, which is
 // near its size budget.
 
-// The face, steady in the phase colour for most of a step, flares to full colour on each of
+// The ball, still for most of a step, flares in the step's colour round its edge on each of
 // its last seconds and eases back, in time with the Up next card's pulse: one "get ready" cue, only
 // when it's needed, rather than a flash all step long.
 .workout-face--soon::before {
@@ -14,7 +14,7 @@
         opacity: 1;
     }
     to {
-        opacity: 0.5;
+        opacity: 0;
     }
 }
 

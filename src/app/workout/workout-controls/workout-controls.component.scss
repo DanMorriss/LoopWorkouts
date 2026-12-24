@@ -1,4 +1,5 @@
 @use 'type' as *;
+@use 'glass' as *;
 
 // The big button, centred under the ring, with Skip to its right. Held on screen at its foot
 // where the page is taller than the screen (large text, a short phone), what's under it
@@ -77,6 +78,8 @@
 .workout-control__side {
     width: var(--control-side);
     height: var(--control-side);
+
+    @include glass-surface;
 }
 
 .workout-control {

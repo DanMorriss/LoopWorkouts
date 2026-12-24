@@ -101,6 +101,7 @@
     --cta-edge: rgba(255, 255, 255, 0.55);
     --cta-shade: rgba(3, 32, 41, 0.28);
     --cta-sheen: rgba(255, 255, 255, 0.55);
+    --cta-lens: rgba(255, 255, 255, 0.7);
     --cta-near: rgba(1, 12, 18, 0.7);
     --cta-far: rgba(1, 12, 18, 0.55);
 
@@ -113,6 +114,14 @@
     --muscle-idle: #1e293b;
     --muscle-other: #334155; // head, hands, feet and knees, never shaded
     --muscle-outline: rgba(148, 163, 184, 0.5);
+
+    // The workout's glass ball, the colour in the middle of it for each kind of step, where its
+    // words are, and their ink. Its pictures are made from these (tools/build-glass.mjs).
+    --ball-work: #5e122b;
+    --ball-rest: #04305c;
+    --ball-reps: #331c70;
+    --face-ink: #ffffff;
+    --face-muted: #dbe4f0;
 
     // The history's bars of sets per muscle: short of the aim and reached it, on a track with
     // the aim as a line across it
@@ -201,6 +210,7 @@
     --cta-edge: rgba(255, 255, 255, 0.4);
     --cta-shade: rgba(3, 32, 41, 0.3);
     --cta-sheen: rgba(255, 255, 255, 0.35);
+    --cta-lens: rgba(255, 255, 255, 0.35);
     --cta-near: rgba(14, 76, 92, 0.28);
     --cta-far: rgba(14, 76, 92, 0.22);
 
@@ -212,6 +222,13 @@
     --muscle-idle: #e8edf3;
     --muscle-other: #cbd5e1;
     --muscle-outline: rgba(71, 85, 105, 0.55);
+
+    // Pale glass, with dark words
+    --ball-work: #ffdbe2;
+    --ball-rest: #ccefff;
+    --ball-reps: #e9e2ff;
+    --face-ink: #0f172a;
+    --face-muted: #475569;
 
     --balance-under: #64748b;
     --balance-in: #0e7490;
@@ -244,16 +261,11 @@
     }
 }
 
-// The workout's bubble, its face and the ring round it, the same in both themes as the ring's
-// colours are: the light that catches its top left and the shade under its bottom right,
-// used see-through (color-mix) so it reads as round
+// The light that catches the workout's glass, at its top left, and the shade under it, used
+// see-through (color-mix), the same in both themes
 :root {
     --bubble-light: #ffffff;
     --bubble-shade: #020617;
-    // The face itself, light in both themes, its ink, and its pale blue once finished
-    --face: #ffffff;
-    --face-ink: #000000;
-    --face-done: rgb(240 249 255 / 0.5);
 }
 
 // Motion and the bars along the bottom, the same in both themes

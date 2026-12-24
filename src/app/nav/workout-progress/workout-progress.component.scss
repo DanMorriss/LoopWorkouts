@@ -1,3 +1,5 @@
+@use 'glass' as *;
+
 :host {
     display: block;
     width: 100%;
@@ -12,9 +14,9 @@
     min-height: 44px;
     padding: 4px 14px;
     overflow: hidden;
-    border: 1px solid var(--border);
     border-radius: 22px;
-    background: var(--card);
+
+    @include glass-surface;
 }
 
 .progress__track {

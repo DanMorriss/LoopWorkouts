@@ -1,4 +1,5 @@
 @use 'type' as *;
+@use 'glass' as *;
 
 // On the left of the controls under the ring (WorkoutControlsComponent places it), as Skip is
 // on the right: in reach of a thumb, and clear of the round line it used to sit over, at the
@@ -22,6 +23,8 @@
     position: relative;
     width: var(--control-side, 56px);
     height: var(--control-side, 56px);
+
+    @include glass-surface;
 }
 
 .later__caption {

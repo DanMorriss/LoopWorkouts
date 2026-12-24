@@ -1,4 +1,5 @@
 import { Component, ElementRef, input, viewChild } from '@angular/core';
+import { WorkoutBallComponent } from '../workout-ball/workout-ball.component';
 
 /** One fill of the ring, timed for the step it's showing. */
 export interface RingSweep {
@@ -13,10 +14,12 @@ export interface RingSweep {
 /**
  * The workout's progress ring around its face (the content): it fills clockwise in the work
  * colour, anticlockwise in the rest colour, and is a full ring in the rep colour while a rep
- * step waits for Done. Paused, it freezes and greys out.
+ * step waits for Done. Under the face is a glass ball in the same colour (WorkoutBallComponent).
+ * Paused, it freezes and greys out.
  */
 @Component({
     selector: 'app-workout-ring',
+    imports: [WorkoutBallComponent],
     templateUrl: './workout-ring.component.html',
     styleUrl: './workout-ring.component.scss',
 })
@@ -28,6 +31,8 @@ export class WorkoutRingComponent {
     readonly sweeps = input<readonly RingSweep[]>([]);
     /** How far through the step it is, 0–100. */
     readonly percent = input(0);
+    /** Which step it's on, for the ball inside it. */
+    readonly step = input.required<string>();
 
     private readonly flash = viewChild.required<ElementRef<HTMLElement>>('flash');
 

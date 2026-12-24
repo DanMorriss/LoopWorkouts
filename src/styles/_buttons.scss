@@ -138,6 +138,11 @@
     height: 80px;
     padding: 0;
     border-radius: 50%;
+    // A lens: light pooled along its top and coming through at its foot
+    background:
+        radial-gradient(ellipse 60% 32% at 50% 9%, var(--cta-lens), transparent),
+        radial-gradient(ellipse 70% 34% at 50% 104%, var(--cta-lens), transparent),
+        linear-gradient(to bottom, var(--cta-top), var(--cta-bottom));
 
     @include pressed-scale(0.92);
 

@@ -56,9 +56,8 @@ Every built-in exercise has an animated figure, first under its name (see The an
 
 ### Ready-made workouts (LIB-6)
 
-Thirty-five ready-made workouts are listed on Workouts, under your own (see `docs/features/library.md`), written in `src/app/models/built-in-workouts.ts`.
+Thirty-eight ready-made workouts are listed on Workouts, under your own (see `docs/features/library.md`), written in `src/app/models/built-in-workouts.ts`.
 
-- [ ] **AMRAPs as part of a longer workout:** a time limit is the whole workout's, so an AMRAP such as Cindy can't be one part of a longer one, as the workouts over 45 minutes are put together (2026-12-24). It needs timed parts within a workout.
 - [ ] **More batches, once there are exercises for them:** rings, which need new built-in exercises first (see `docs/writing-exercises.md`). Each must pass `built-in-workouts.spec.ts`.
 
 ### Help (NAV-7)

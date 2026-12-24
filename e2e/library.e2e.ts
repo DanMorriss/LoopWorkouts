@@ -18,8 +18,8 @@ test.describe('no workouts of my own', () => {
             await expect(
                 page.getByText('Start any of these, or make your own with New.')
             ).toBeVisible();
-            // The 35 ready-made ones, A to Z, the 4 of stretches last, with no badges, as all are
-            await expect(library.cards).toHaveCount(35);
+            // The 38 ready-made ones, A to Z, the 4 of stretches last, with no badges, as all are
+            await expect(library.cards).toHaveCount(38);
             const titles = await library.titles();
             for (const part of [titles.slice(0, -4), titles.slice(-4)]) {
                 expect(part).toEqual([...part].sort((a, b) => a.localeCompare(b)));
@@ -329,7 +329,7 @@ test.describe('ready-made workouts', () => {
             const library = new LibraryPage(page);
             await app.goto('/library');
             await expect(library.card('Legs')).toHaveCount(1);
-            await expect(library.cards).toHaveCount(1 + 35);
+            await expect(library.cards).toHaveCount(1 + 38);
 
             // Only what I have, with a kettlebell: those needing nothing or a kettlebell
             const filters = await library.openFilters();
@@ -601,20 +601,20 @@ test.describe('stretches', () => {
             await expect(section).toHaveCount(0);
 
             await filters.getByRole('radio', { name: 'Training' }).check();
-            await expect(library.cards).toHaveCount(1 + 35 - 4);
+            await expect(library.cards).toHaveCount(1 + 38 - 4);
             await expect(library.card('Mobility flow')).toHaveCount(0);
-            await expect(page.getByText('32 of 36 workouts')).toBeVisible();
+            await expect(page.getByText('35 of 39 workouts')).toBeVisible();
 
             await app.reload();
             await expect(
                 page.getByRole('button', { name: 'Remove filter: Training' })
             ).toBeVisible();
-            await expect(library.cards).toHaveCount(32);
+            await expect(library.cards).toHaveCount(35);
 
             await page.getByRole('button', { name: 'Clear all' }).click();
             filters = await library.openFilters();
             await expect(filters.getByRole('radio', { name: 'All', exact: true })).toBeChecked();
-            await expect(library.cards).toHaveCount(36);
+            await expect(library.cards).toHaveCount(39);
         }
     );
 });
@@ -638,7 +638,7 @@ test.describe('where, how long, and push or pull', () => {
         async ({ app, page }) => {
             const library = new LibraryPage(page);
             await app.goto('/library');
-            await expect(library.cards).toHaveCount(37);
+            await expect(library.cards).toHaveCount(40);
 
             const filters = await library.openFilters();
             const chip = (name: string) => filters.getByRole('button', { name, exact: true });
@@ -647,7 +647,7 @@ test.describe('where, how long, and push or pull', () => {
             await expect(library.card('Gym legs')).toHaveCount(1);
             await chip('At home').click();
             await expect(chip('Gym')).toHaveAttribute('aria-pressed', 'false');
-            await expect(library.cards).toHaveCount(31);
+            await expect(library.cards).toHaveCount(34);
             await expect(library.card('Forever')).toHaveCount(1);
 
             // As its card says; one that runs until stopped has no length
@@ -675,7 +675,7 @@ test.describe('where, how long, and push or pull', () => {
             await expect(library.cards).toHaveCount(0);
 
             await page.getByRole('button', { name: 'Clear all' }).click();
-            await expect(library.cards).toHaveCount(37);
+            await expect(library.cards).toHaveCount(40);
         }
     );
 });

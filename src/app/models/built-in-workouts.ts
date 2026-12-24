@@ -610,6 +610,112 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
             once(timed('downward-dog', 45)),
         ],
     },
+    // Over 45 minutes (2026-12-24): the shorter ones put together, with one warmup and the
+    // heavy lifts first. Last, so a shorter one wins a tie where one's suggested
+    {
+        id: 'builtin:bodyweight-core-and-tabata',
+        title: 'Bodyweight, core and Tabata',
+        description:
+            'A long one with no kit: a full-body circuit, then core, then a Tabata finish.',
+        group: 'bodyweight',
+        repeats: 1,
+        blocks: [
+            heading('Warmup'),
+            once(timed('jumping-jack', 60)),
+            heading('Full body'),
+            superset(
+                4,
+                90,
+                reps('bodyweight-squat', 15),
+                reps('push-up', 10),
+                reps('reverse-lunge', 8, { eachSide: true }),
+                reps('glute-bridge', 15)
+            ),
+            heading('Core'),
+            superset(
+                3,
+                60,
+                reps('dead-bug', 10),
+                reps('bicycle-crunch', 20),
+                timed('side-plank', 30, { eachSide: true }),
+                timed('plank', 45)
+            ),
+            heading('Tabata'),
+            rest(60),
+            sets(8, 10, timed('jump-squat', 20)),
+            rest(60),
+            sets(8, 10, timed('mountain-climber', 20)),
+            rest(60),
+            sets(8, 10, timed('burpee', 20)),
+        ],
+    },
+    {
+        id: 'builtin:kettlebell-push-and-pull',
+        title: 'Kettlebell push and pull',
+        description:
+            'A long upper-body day with one kettlebell: presses and rows, then lighter work.',
+        group: 'kettlebell',
+        repeats: 1,
+        blocks: [
+            heading('Warmup'),
+            once(reps('kettlebell-halo', 8)),
+            heading('Main lifts'),
+            sets(4, 90, reps('kettlebell-press', 8, { eachSide: true })),
+            sets(4, 90, reps('chainsaw-row', 8, { eachSide: true })),
+            sets(3, 90, reps('kettlebell-floor-press', 10, { eachSide: true })),
+            sets(3, 90, reps('kettlebell-bent-over-row', 10)),
+            heading('Accessories'),
+            sets(3, 60, reps('push-up', 10)),
+            sets(3, 60, reps('kettlebell-pullover', 10)),
+            superset(3, 60, reps('kettlebell-sumo-high-pull', 10), reps('kettlebell-curl', 10)),
+        ],
+    },
+    {
+        id: 'builtin:dumbbell-full-body-and-core',
+        title: 'Dumbbell full body and core',
+        description:
+            'Every main muscle with dumbbells and a bench, then three rounds for your core.',
+        group: 'dumbbells',
+        repeats: 1,
+        blocks: [
+            heading('Full body'),
+            sets(3, 90, reps('goblet-squat', 12)),
+            sets(3, 90, reps('dumbbell-bench-press', 10)),
+            sets(3, 60, reps('dumbbell-row', 10, { eachSide: true })),
+            sets(3, 60, reps('single-leg-romanian-deadlift', 8, { eachSide: true })),
+            sets(3, 60, reps('dumbbell-shoulder-press', 10)),
+            superset(3, 60, reps('dumbbell-curl', 10), reps('skull-crusher', 12)),
+            heading('Core'),
+            superset(
+                3,
+                60,
+                reps('dead-bug', 10),
+                reps('crunch', 15),
+                timed('side-plank', 30, { eachSide: true }),
+                timed('plank', 45)
+            ),
+        ],
+    },
+    {
+        id: 'builtin:gym-push-and-pull',
+        title: 'Gym push and pull',
+        description:
+            'A long upper-body day: deadlifts and presses while fresh, then lighter pairs.',
+        group: 'gym',
+        repeats: 1,
+        blocks: [
+            heading('Main lifts'),
+            sets(3, 150, reps('deadlift', 5)),
+            sets(4, 120, reps('bench-press', 8)),
+            sets(3, 90, reps('lat-pulldown', 10)),
+            sets(3, 120, reps('overhead-press', 8)),
+            heading('Accessories'),
+            sets(3, 90, reps('seated-cable-row', 10)),
+            sets(3, 90, reps('incline-dumbbell-press', 10)),
+            superset(3, 60, reps('lateral-raise', 12), reps('triceps-pushdown', 12)),
+            superset(3, 60, reps('face-pull', 15), reps('dumbbell-curl', 10)),
+        ],
+    },
 ];
 
 /**

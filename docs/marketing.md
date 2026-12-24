@@ -97,8 +97,8 @@ Check a claim here before using it anywhere new.
 - **Don't mention the founding members' offer** (a first year free) until it's announced. Don't promise a cut-off date, a price or a launch date either.
 - **Runs the whole workout:** timed steps, rep steps that wait for you to tap Done, rests, sets, supersets, rounds or "until I stop", and a time limit for as many rounds as possible, with your score at the end.
 - **Remembers and suggests:** every set is logged; a rep step shows what you did last time; the summary celebrates personal bests and suggests what to step up next time (more weight, or another rep); each exercise has a chart and its bests; and it suggests a next workout for the muscles you've worked least.
-- **For kettlebells:** 33 built-in exercises use a kettlebell, and there are 10 ready-made kettlebell workouts (full body, a push and a pull day, a swing ladder and six AMRAPs), a 3-day kettlebell plan and a 4-day plan of kettlebell AMRAPs.
-- **Built in:** 138 exercises, each with an animated 3D demo you can turn round, 31 ready-made workouts and 7 ready-made weekly plans.
+- **For kettlebells:** 33 built-in exercises use a kettlebell, and there are 11 ready-made kettlebell workouts (full body, a push day, a pull day, a long one of both, a swing ladder and six AMRAPs), a 3-day kettlebell plan and a 4-day plan of kettlebell AMRAPs.
+- **Built in:** 138 exercises, each with an animated 3D demo you can turn round, 35 ready-made workouts and 7 ready-made weekly plans.
 - **No app store, works offline:** it runs in the browser and can be added to the home screen. Everything is saved on the device first.
 - **No account needed:** signing in (email or Google) is optional, and only syncs between devices. Data is kept in Europe (Supabase and Resend).
 - **Accessible:** every page passes axe (WCAG 2.1 AA) in both themes, and works by keyboard and screen reader.

@@ -1,3 +1,4 @@
+@use 'glass' as *;
 @use 'interaction' as *;
 @use 'type' as *;
 
@@ -35,7 +36,7 @@
     @include sample-note;
 }
 
-// Steps: one card each, edged in the phase colour, like the workout itself
+// Steps: one card each, glass edged and tinted in the phase colour, like the workout itself
 .steps {
     display: flex;
     flex-direction: column;
@@ -50,10 +51,9 @@
     display: flex;
     flex-direction: column;
     padding: 0.75rem;
-    border: 1px solid var(--border);
+    @include glass-tint(var(--step-color), var(--card));
     border-left: 4px solid var(--step-color);
-    border-radius: 0.75rem;
-    background: var(--card);
+    border-radius: 1.25rem;
 
     &--rest {
         --step-color: var(--rest);
@@ -67,6 +67,7 @@
     &--heading {
         --step-color: var(--border-strong);
         background: transparent;
+        box-shadow: none;
     }
 }
 
@@ -96,7 +97,7 @@
 .step-placeholder {
     min-height: 4rem;
     border: 2px dashed var(--border-strong);
-    border-radius: 0.75rem;
+    border-radius: 1.25rem;
     background: var(--accent-soft);
 }
 

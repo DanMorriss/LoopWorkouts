@@ -1,3 +1,4 @@
+@use 'glass' as *;
 @use 'interaction' as *;
 @use 'type' as *;
 
@@ -18,7 +19,7 @@
     padding: 0 0.8rem;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background: var(--control);
+    @include glass-lit(var(--control));
     color: var(--text);
     font: inherit;
     font-size: 0.85rem;
@@ -29,11 +30,11 @@
     @include hit-area(5px);
 
     @include hover {
-        background: var(--control-hover);
+        background-color: var(--control-hover);
     }
 
     @include pressed {
-        background: var(--control-hover);
+        background-color: var(--control-hover);
     }
 
     &:focus-visible {
@@ -47,12 +48,11 @@
 }
 
 // The look of a picked one, for what's on without being a toggle: a chip that takes its filter
-// off, or the button with filters behind it
+// off, or the button with filters behind it. The same lens as the chosen tab's.
 @mixin chip-picked {
-    border-color: var(--glow-text);
-    background: var(--accent-soft);
+    @include glass-thumb(transparent);
     color: var(--text-strong);
-    box-shadow: inset 0 0 0 1px var(--glow-text);
+    box-shadow: inset 0 0 0 1px var(--glow);
 }
 
 // Chips in a Filters sheet, wrapping, with room between the rows for each one's 44px to a finger

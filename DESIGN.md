@@ -221,7 +221,7 @@ Depth comes from layers of glass more than from shadows. Each surface (panel, ca
 
 - **Main button** (`inset 0 1px 0 var(--cta-edge), inset 0 -2px 0 var(--cta-shade), 0 2px 4px var(--cta-near), 0 8px 18px -6px var(--cta-far)`): a lit top edge and a shaded bottom make it raised, and a tight and a wide teal shadow set it on the page. It deepens on hover and flattens when pressed.
 - **Dialog** (`0 18px 40px var(--shadow)`): lifts a dialog off its blurred overlay.
-- **Glass bars** (the `glass` mixin, `src/styles/_glass.scss`, on the workout page's note and Up next; and `glass-bar`, the same brighter along its top and foot, for the tabs, the run bar, Undo and Progress's tabs): a light blur, so shapes and colours show through as the page scrolls under, dimmed in the dark theme to keep the words readable.
+- **Glass bars** (the `glass-bar` mixin, `src/styles/_glass.scss`: the tabs, the run bar, Undo and Progress's tabs, and on the workout page your note and Up next, whose foot is lit in the next step's colour): a light blur, so shapes and colours show through as the page scrolls under, dimmed in the dark theme to keep the words readable.
 - **Cards** (`glass-card`): a lit top edge, a sheen down their first 6rem and a soft shadow under them (`0 14px 34px -8px var(--shadow)`), with no blur: only the page's still air is behind them, and a list may have a hundred. A list's rows (`glass-lit`) have the lit top alone.
 - **Glass with nothing behind it** (`glass-surface`, the same file: the workout page's header, ⌄, Skip and Later): the same lit edges and sheen with no blur, which would be drawn again each frame for nothing.
 - **Frosted top bar** (`backdrop-filter: blur(20px) saturate(180%)` on `--chrome`).
@@ -250,15 +250,15 @@ Tactile: each shrinks a little the moment it's pressed (`pressed-scale`), and sp
 
 ### Chips
 
-- **Style:** a 36px pill on `--control` with a `--border` edge, 44px to a finger.
-- **State:** picked (`aria-pressed`) has a `--glow-text` edge, an `--accent-soft` fill and a ✓. A filter that's on (`chip-picked`), under a page's search, has the same look and a ×, which takes it off. Tags (`tag`) are smaller, unpressable and edged in `--reps`. The **Ready-made** badge is a neutral tag, `--control` on a `--border` edge with `--text-muted` words, as it's on most workouts (in the accent's picked tint until 2026-11-24).
+- **Style:** a 36px pill on `--control`, lit along its top (`glass-lit`), with a `--border` edge, 44px to a finger.
+- **State:** picked (`aria-pressed`) has the chosen tab's lens (`glass-thumb`), with a 2px `--glow` edge, and a ✓. The setup's answers, on glass with 1.25rem corners, are picked the same way. A filter that's on (`chip-picked`), under a page's search, has the same look and a ×, which takes it off. Tags (`tag`) are smaller, unpressable and edged in `--reps`. The **Ready-made** badge is a neutral tag, `--control` on a `--border` edge with `--text-muted` words, as it's on most workouts (in the accent's picked tint until 2026-11-24).
 
 ### Cards / Containers
 
 - **Style:** a sheet of glass (`glass-card` in `src/styles/_glass.scss`, which `panel-card` and `showcase-card` are made of; since 2026-12-24): see-through `--card`, a sheen from its top left, a 1px `--glass-edge` and a soft shadow.
 - **Corner Style:** 1.5rem.
 - **Internal Padding:** 1rem (`panel-card`).
-- **The one to notice** (`glass-tint`): a slab tinted from the left in its colour, for today's workout in its plan colour, new bests, Sign in and an offer. One kind on a page.
+- **The one to notice** (`glass-tint`): a slab tinted from the left in its colour, for today's workout in its plan colour, new bests, Sign in and an offer. One kind on a page, but for Create's steps, each tinted in what it is: work pink, rest blue or reps violet (a superset grey, and a heading, only a label, plain).
 - **Held and dragged** (`showcase-card-solid`): solid, as it's over others.
 
 ### Inputs / Fields
@@ -272,7 +272,7 @@ Tactile: each shrinks a little the moment it's pressed (`pressed-scale`), and sp
 ### Navigation
 
 - **Tab bar:** a floating, frosted pill along the bottom with five tabs (Today, Workouts, Exercises, Progress and You). The selected tab sits on a lens (`glass-thumb`, as a picker's highlight and Progress's tabs have): an `--accent-soft` pill edged in `--glow` and lit cyan at its foot, which slides between tabs, stretching and squashing as a picker's highlight does.
-- **Workout progress bar:** a 44px pill along the top of the workout page, in `--card` edged in `--border`, with the title in the display face inside it over a fill of 36% `--glow`; the time done and left are under it, small and muted. No edge line or glow on the fill, as it runs behind the title.
+- **Workout progress bar:** a 44px pill along the top of the workout page, in glass (`glass-surface` and `glass-shine`), with the title in the display face inside it over a fill of 36% `--glow`, a line of light along the fill's top, clear of the title; the time done and left are under it, small and muted. No edge line or glow on the fill, as it runs behind the title.
 - **Tabs within a page** (`swipe-tabs`, on Progress): a picker's row (`.segmented`) on the bars' glass, kept under the top bar, over parts swiped between edge to edge. For a page whose parts are each looked at on their own; nothing inside a part swipes sideways too.
 - **Run bar:** a workout that's going floats above the tabs, like a music app's mini player but read like a stopwatch: the step over the workout's name, the time large at the right in `tabular-nums` (never cut short; the names give way), a flat dot in the phase colour (no glow), the one button to press now (Pause, Resume, ✓ Done or Start), and ⋯ for the rest, in a menu that opens upwards. Paused, the step and time go muted, as the ring greys out.
 - **Menu rows:** on You, grouped on `glass-card` sheets with a divider between rows: each 52px, its name, what it's set to under it where there's something to say, and a › (`app-account-row`). Its page slides in.

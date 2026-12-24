@@ -1,4 +1,5 @@
 @use 'bottom-actions' as *;
+@use 'glass' as *;
 @use 'interaction' as *;
 @use 'type' as *;
 
@@ -90,18 +91,23 @@
     min-height: 44px;
     padding: 0.8rem 1rem;
     border: 1px solid var(--border);
-    border-radius: 0.9rem;
-    background: var(--control);
+    @include glass-lit(var(--control));
     cursor: pointer;
 
     @include hover {
-        background: var(--control-hover);
+        background-color: var(--control-hover);
     }
 
+    // The lens the chosen tab has
     &:has(:checked) {
-        border-color: var(--glow-text);
-        background: var(--accent-soft);
-        box-shadow: inset 0 0 0 1px var(--glow-text);
+        @include glass-thumb(transparent);
+        box-shadow: inset 0 0 0 1px var(--glow);
+    }
+
+    // After the lens, which is a pill
+    &,
+    &:has(:checked) {
+        border-radius: 1.25rem;
     }
 
     &:has(:focus-visible) {

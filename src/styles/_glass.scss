@@ -37,14 +37,14 @@
     @include glass-surface;
 }
 
-// The bars floating over the page: brighter along the top, and the light glass gathers at its foot
-@mixin glass-bar {
-    @include glass;
+// Glass of either kind, brighter: lit more along its top, with the light glass gathers at its
+// foot, white or in a colour. After glass or glass-surface.
+@mixin glass-shine($foot: var(--glass-light)) {
     background:
         radial-gradient(70% 45% at 50% 0%, var(--card-sheen), transparent),
         radial-gradient(
             60% 16% at 50% 100%,
-            color-mix(in srgb, var(--glass-light) 45%, transparent),
+            color-mix(in srgb, #{$foot} 45%, transparent),
             transparent
         ),
         linear-gradient(var(--glass-sheen), transparent 55%), var(--glass);
@@ -52,6 +52,12 @@
     @media (prefers-reduced-transparency: reduce) {
         background: var(--raised);
     }
+}
+
+// The bars floating over the page, and what lies over the workout's ring
+@mixin glass-bar($foot: var(--glass-light)) {
+    @include glass;
+    @include glass-shine($foot);
 }
 
 // What slides to the one chosen of a few (a picker's, Progress's tabs' and the tab bar's
@@ -94,7 +100,7 @@
     background:
         radial-gradient(
             90% 140% at 0% 50%,
-            color-mix(in srgb, #{$color} 15%, transparent),
+            color-mix(in srgb, #{$color} 13%, transparent),
             transparent 70%
         ),
         linear-gradient(var(--card-sheen), transparent 50%),

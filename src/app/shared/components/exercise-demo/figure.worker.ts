@@ -33,8 +33,8 @@ scope.onmessage = ({ data }) => {
             scenes.get(data.id)?.setLook(data.look);
             break;
         case 'draw': {
-            const { id, request, pose, yaw, width, height, ratio } = data;
-            const picture = scenes.get(id)?.picture(pose, yaw, width, height, ratio) ?? null;
+            const { id, request, pose, yaw, width, height } = data;
+            const picture = scenes.get(id)?.picture(pose, yaw, width, height) ?? null;
             scope.postMessage({ type: 'drawn', request, picture }, picture ? [picture] : []);
             break;
         }

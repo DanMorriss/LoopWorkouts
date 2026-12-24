@@ -24,7 +24,6 @@ export type ToFigureWorker =
           readonly yaw: number;
           readonly width: number;
           readonly height: number;
-          readonly ratio: number;
       }
     | { readonly type: 'dispose'; readonly id: number };
 

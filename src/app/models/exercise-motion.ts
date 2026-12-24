@@ -214,6 +214,13 @@ export interface MotionFrame {
     readonly through?: boolean;
 }
 
+/**
+ * How the hands hold what's in them, in 3D: overhand (the backs of the hands up or forwards,
+ * the thumbs towards each other), underhand (a curl's, a chin-up's) or palms in, facing each
+ * other.
+ */
+export type Grip = 'over' | 'under' | 'in';
+
 export interface ExerciseMotion {
     readonly view: MotionView;
     /**
@@ -222,6 +229,8 @@ export interface ExerciseMotion {
      * side and 25 from the front.
      */
     readonly seenFrom?: number;
+    /** Overhand if not given, or palms in on parallel bars. */
+    readonly grip?: Grip;
     readonly props?: readonly Prop[];
     readonly kit?: readonly Kit[];
     readonly frames: readonly MotionFrame[];

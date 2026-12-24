@@ -260,12 +260,13 @@ const GOBLET_HOLD = { arms: both(touch(18, -10, 'cw')), handsApart: 10, heldBy: 
 const haloByEar = (side: -1 | 1): Pose => ({
     ...FRONT_STANDING,
     heldBy: 0.5,
-    handsForward: side < 0 ? [-6, 14] : [14, -6],
+    // Each side of the handle: any further apart and they'd let go of it
+    handsForward: side < 0 ? [-3, 11] : [11, -3],
     elbowsForward: 1,
     arms:
         side < 0
-            ? [reach(-30, -195, 'ccw'), reach(-14, -195, 'cw')]
-            : [reach(14, -195, 'ccw'), reach(30, -195, 'cw')],
+            ? [reach(-27, -195, 'ccw'), reach(-17, -195, 'cw')]
+            : [reach(17, -195, 'ccw'), reach(27, -195, 'cw')],
 });
 const HALO_IN_FRONT: Pose = {
     ...FRONT_STANDING,
@@ -376,6 +377,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:lateral-raise': {
         view: 'front',
+        grip: 'in',
         props: ['dumbbells'],
         frames: [
             {
@@ -510,6 +512,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     // A landmine: the bar pivots on the floor behind, between the legs, a V handle at its end
     'builtin:t-bar-row': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'landmine', at: [-120, -3] }],
         frames: [
             {
@@ -890,6 +893,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:dumbbell-curl': {
         view: 'side',
+        grip: 'under',
         props: ['dumbbells'],
         frames: [
             {
@@ -908,6 +912,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:dumbbell-lunge': {
         view: 'side',
+        grip: 'in',
         props: ['dumbbells'],
         frames: [
             {
@@ -969,6 +974,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:dumbbell-row': {
         view: 'side',
+        grip: 'in',
         props: ['dumbbell'],
         // The bench under the far knee and hand, beside the standing leg
         kit: [
@@ -1154,6 +1160,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:preacher-curl': {
         view: 'side',
+        grip: 'under',
         props: ['dumbbells'],
         kit: [
             frame([-10, -50], [-10, 0]),
@@ -1206,6 +1213,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:bulgarian-split-squat': {
         view: 'side',
+        grip: 'in',
         props: ['dumbbells'],
         kit: [
             frame([-92, -40], [-92, 0]),
@@ -1369,6 +1377,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:chin-up': {
         view: 'side',
+        grip: 'under',
         kit: PULL_UP_BAR,
         frames: [
             {
@@ -2338,6 +2347,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:seated-cable-row': {
         view: 'side',
+        grip: 'in',
         kit: [
             frame([-16, -32], [-16, 0]),
             pad([-36, -32], [4, -32]),
@@ -2553,6 +2563,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:face-pull': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'cable', from: [95, -160] }],
         frames: [
             {
@@ -2820,6 +2831,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:cable-curl': {
         view: 'side',
+        grip: 'under',
         kit: [{ kind: 'cable', from: [45, -8], each: true }],
         frames: [
             {
@@ -3346,6 +3358,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:kettlebell-curl': {
         view: 'side',
+        grip: 'under',
         props: ['kettlebell'],
         frames: [
             {
@@ -3666,6 +3679,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     // as a cable from where it's held to the hands
     'builtin:band-row': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'cable', from: [86, -14], each: true }],
         frames: [
             {
@@ -3733,6 +3747,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:band-face-pull': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'cable', from: [95, -160], each: true }],
         frames: [
             {
@@ -3751,6 +3766,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:band-curl': {
         view: 'side',
+        grip: 'under',
         kit: [{ kind: 'cable', from: [4, -3], each: true }],
         frames: [
             {
@@ -3769,6 +3785,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:band-triceps-pushdown': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'cable', from: [34, -225], each: true }],
         frames: [
             {
@@ -3787,6 +3804,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:band-squat': {
         view: 'side',
+        grip: 'in',
         // Under the feet, up outside them to the hands
         kit: [{ kind: 'cable', from: [4, -3], each: true, apart: 52 }],
         frames: [
@@ -3817,6 +3835,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:band-pull-through': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'cable', from: [-120, -24] }],
         frames: [
             {
@@ -3884,6 +3903,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     'builtin:pallof-press': {
         view: 'front',
         seenFrom: 35,
+        grip: 'in',
         kit: [{ kind: 'cable', from: [-95, -130] }],
         frames: [
             {

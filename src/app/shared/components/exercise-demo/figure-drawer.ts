@@ -134,7 +134,6 @@ interface DrawJob {
     readonly yaw: number;
     readonly width: number;
     readonly height: number;
-    readonly ratio: number;
 }
 
 /**
@@ -158,8 +157,7 @@ class WorkerFigure implements FigureDrawer {
     }
 
     draw(pose: Pose, yaw: number, canvas: HTMLCanvasElement) {
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        const job = { pose, yaw, width: canvas.width, height: canvas.height, ratio };
+        const job = { pose, yaw, width: canvas.width, height: canvas.height };
         if (this.waiting.has(canvas)) {
             this.waiting.set(canvas, job);
         } else {

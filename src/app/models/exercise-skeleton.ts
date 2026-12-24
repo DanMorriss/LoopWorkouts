@@ -458,3 +458,9 @@ export function flatPose(pose: Pose, motion: ExerciseMotion): SolvedPose {
     };
     return { ...solved, arms: [arm(0), arm(1)] };
 }
+
+/** Orthogonal to `along`, the part of `way` that is, made unit length; `fallback` if none. */
+export function square3(way: Vec3, along: Vec3, fallback: Vec3): Vec3 {
+    const off = sub3(way, scale3(along, dot3(way, along)));
+    return length3(off) > 1e-4 ? normalize3(off) : fallback;
+}

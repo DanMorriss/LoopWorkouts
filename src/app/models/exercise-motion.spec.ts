@@ -2,7 +2,7 @@ import { BUILT_IN_EXERCISE_MOTION } from './built-in-exercise-motion';
 import { BUILT_IN_EXERCISES } from './built-in-exercises';
 import { MUSCLE_LABELS } from './exercise';
 import { FIGURE_ART } from './exercise-figure-art';
-import { flatPose } from './exercise-skeleton';
+import { dot3, flatPose, length3, normalize3, skeletonOf, sub3 } from './exercise-skeleton';
 import {
     BODY,
     drawFigure,
@@ -313,16 +313,32 @@ describe('motionBox', () => {
     });
 });
 
+describe('a limb given differently in two positions', () => {
+    it('swings from one to the other, the short way round', () => {
+        const low: Pose = {
+            ...standing,
+            arms: [{ reach: [20, -90], bend: 'cw' }, standing.arms[1]],
+        };
+        const high: Pose = { ...standing, arms: [{ angles: [170, 175] }, standing.arms[1]] };
+        const motion: ExerciseMotion = {
+            view: 'side',
+            frames: [
+                { label: 'Low', pose: low, ms: 1000 },
+                { label: 'High', pose: high, ms: 1000 },
+            ],
+        };
+        const handAt = (elapsed: number) => skeletonOf(poseAt(motion, elapsed), motion).arms[0].end;
+
+        expect(handAt(1)[0]).toBeCloseTo(20, 0);
+        expect(handAt(1)[1]).toBeCloseTo(90, 0);
+        // Out in front on the way up, not straight past the shoulder
+        expect(handAt(500)[0]).toBeGreaterThan(40);
+        expect(handAt(999)[1]).toBeGreaterThan(195);
+    });
+});
+
 describe('BUILT_IN_EXERCISE_MOTION', () => {
     const motions = Object.entries(BUILT_IN_EXERCISE_MOTION) as [string, ExerciseMotion][];
-    const kindOf = (limb: Limb) =>
-        'angles' in limb
-            ? 'angles'
-            : 'touch' in limb
-              ? `touch ${limb.bend}`
-              : limb.reach === 'bar'
-                ? 'bar'
-                : `reach ${limb.bend}`;
 
     it('has a demo for every built-in exercise', () => {
         const missing = BUILT_IN_EXERCISES.filter(
@@ -352,18 +368,36 @@ describe('BUILT_IN_EXERCISE_MOTION', () => {
         expect([0, motion.frames.length]).toContain(setDown);
     });
 
-    it.each(motions)(
-        '%s gives each limb the same way in every position, so it moves smoothly',
-        (_, motion) => {
-            const first = motion.frames[0].pose;
-            for (const { pose } of motion.frames) {
-                for (const limbs of ['arms', 'legs'] as const) {
-                    expect(pose[limbs].map(kindOf)).toEqual(first[limbs].map(kindOf));
-                }
-                expect(pose.feet === undefined).toBe(first.feet === undefined);
-            }
+    it.each(motions)('%s moves every limb smoothly, never jumping', (_, motion) => {
+        const step = 20;
+        const steps = Math.round(loopLength(motion) / step);
+        const joints = Array.from({ length: steps + 1 }, (_, i) => {
+            const { arms, legs } = skeletonOf(poseAt(motion, (i % steps) * step), motion);
+            return [...arms, ...legs].flatMap(({ mid, end }) => [mid, end]);
+        });
+        const moved = joints
+            .slice(1)
+            .map((now, i) => now.map((joint, j) => length3(sub3(joint, joints[i][j]))));
+        for (let i = 1; i < moved.length - 1; i++) {
+            // How much further each joint goes in this step than in those either side, in cm
+            const jumps = moved[i].map((by, j) => by - Math.max(moved[i - 1][j], moved[i + 1][j]));
+            expect(Math.max(...jumps)).toBeLessThan(3);
         }
-    );
+    });
+
+    it.each(motions)('%s never folds a foot back into its shin', (_, motion) => {
+        const steps = 40;
+        for (let i = 0; i < steps; i++) {
+            const { legs, feet } = skeletonOf(
+                poseAt(motion, (loopLength(motion) * i) / steps),
+                motion
+            );
+            legs.forEach((leg, j) => {
+                const upShin = normalize3(sub3(leg.mid, leg.end));
+                expect(dot3(upShin, feet[j])).toBeLessThan(0.9);
+            });
+        }
+    });
 
     it.each(motions)('%s keeps the figure on the floor, not through it', (_, motion) => {
         const steps = 40;

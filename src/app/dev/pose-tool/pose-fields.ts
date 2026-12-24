@@ -41,6 +41,7 @@ export const SOLID_FIELDS: readonly PoseField[] = [
     { key: 'handsForward', index: 1, label: 'Far hand fwd', min: -40, max: 40, optional: true },
     { key: 'wristBend', index: 0, label: 'Near wrist back', min: -90, max: 90, optional: true },
     { key: 'wristBend', index: 1, label: 'Far wrist back', min: -90, max: 90, optional: true },
+    { key: 'fingersIn', label: 'Fingers in', min: 0, max: 60, optional: true },
     { key: 'elbowsOut', label: 'Elbows out', ...SHARE },
     { key: 'elbowsDown', label: 'Elbows down', ...SHARE },
     { key: 'elbowsForward', label: 'Elbows fwd', ...SHARE },

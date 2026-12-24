@@ -2,9 +2,11 @@ import { ExerciseMotion, Grip, Kit } from '../../../models/exercise-motion';
 import {
     add3,
     cross3,
+    dot3,
     length3,
     Limb3,
     normalize3,
+    rotateAbout,
     scale3,
     Skeleton,
     square3,
@@ -35,22 +37,35 @@ export function gripOf({ grip, props = [], kit = [] }: ExerciseMotion): Grip | n
     return grip ?? (kit.some(({ kind }) => kind === 'bars') ? 'in' : 'over');
 }
 
+const smooth = (t: number) => {
+    const clamped = Math.min(1, Math.max(0, t));
+    return clamped * clamped * (3 - 2 * clamped);
+};
+
+/**
+ * `way` made square to `forearm`, turning to straight up as the forearm comes to point out to
+ * the side, where nothing's left of `way`: the thumb goes over the top, rather than flipping.
+ */
+function steady(way: Vec3, forearm: Vec3): Vec3 {
+    const square = (to: Vec3) => sub3(to, scale3(forearm, dot3(to, forearm)));
+    const flat = square(way);
+    return normalize3(add3(flat, scale3(square([0, 1, 0]), 1 - smooth(length3(flat) / 0.5))));
+}
+
 /**
  * The way the thumb of `arm`'s hand points along what it holds, square to the forearm: in
  * towards the other hand (overhand), out from it (underhand), or, palms in, forwards for a
  * hanging arm and up for one held out in front. Dumbbells turn between them (`Pose.palmsIn`).
  */
 export function thumbWay(skeleton: Skeleton, arm: Limb3, grip: Grip): Vec3 {
-    const { right, forward } = skeleton;
+    const { right } = skeleton;
     const forearm = normalize3(sub3(arm.end, arm.mid));
-    const across = square3(right, forearm, square3(forward, forearm, [0, 1, 0]));
     const palmsIn = grip === 'in' ? 1 : skeleton.palmsIn;
-    const sideways = scale3(across, grip === 'under' ? arm.side : -arm.side);
+    const sideways = steady(scale3(right, grip === 'under' ? arm.side : -arm.side), forearm);
     if (!palmsIn) {
         return sideways;
     }
-    const ahead = cross3(right, forearm);
-    const neutral = length3(ahead) > 0.1 ? normalize3(ahead) : square3(forward, forearm, across);
+    const neutral = steady(cross3(right, forearm), forearm);
     return square3(add3(scale3(sideways, 1 - palmsIn), scale3(neutral, palmsIn)), forearm, neutral);
 }
 
@@ -61,11 +76,6 @@ export function holds({ props = [], kit = [] }: ExerciseMotion, skeleton: Skelet
     }
     return index === 0 || !props.includes('dumbbell') || kit.some(({ kind }) => kind === 'cable');
 }
-
-const smooth = (t: number) => {
-    const clamped = Math.min(1, Math.max(0, t));
-    return clamped * clamped * (3 - 2 * clamped);
-};
 
 /** How high what's under `point` is: the floor, or a level bench or box it's just over. */
 export function heightUnder(point: Vec3, { kit = [], view }: ExerciseMotion): number {
@@ -94,12 +104,18 @@ export interface Planted {
 export function planted(skeleton: Skeleton, arm: Limb3, height: number): Planted {
     const way = normalize3(sub3(arm.end, arm.mid));
     const level = ([x, , z]: Vec3): Vec3 => [x, 0, z];
-    const out = length3(level(way));
-    // On along the forearm if it's lying down; under one coming down, towards the head
-    const fingers = add3(
-        scale3(level(way), 3 * out),
-        add3(scale3(level(skeleton.up), 1 - out), scale3(level(skeleton.forward), 0.2))
+    // On along the forearm if it's lying down, the elbow on the floor too; otherwise the way the
+    // body would face standing up, whichever way the forearm leans, so the hand stays put as the
+    // elbow bends or the chest turns
+    const lying = skeleton.fingersIn ? 0 : 1 - smooth((arm.mid[1] - height - 7) / 7);
+    const right = rotateAbout(skeleton.right, [0, 0, 0], skeleton.up, -skeleton.twist);
+    const ahead = cross3([0, 1, 0], right);
+    const inwards = (skeleton.fingersIn * Math.PI) / 180;
+    const turned = add3(
+        scale3(normalize3(ahead), Math.cos(inwards)),
+        scale3(right, -arm.side * Math.sin(inwards))
     );
+    const fingers = add3(scale3(level(way), lying), scale3(level(turned), 1 - lying));
     return {
         flat: smooth((height + 13 - arm.end[1]) / 8),
         wrist: [arm.end[0], height + 2.2, arm.end[2]],

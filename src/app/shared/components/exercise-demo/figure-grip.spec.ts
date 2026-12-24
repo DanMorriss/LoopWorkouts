@@ -1,6 +1,6 @@
 import { BUILT_IN_EXERCISE_MOTION } from '../../../models/built-in-exercise-motion';
-import { ExerciseMotion } from '../../../models/exercise-motion';
-import { dot3, normalize3, skeletonOf, sub3 } from '../../../models/exercise-skeleton';
+import { ExerciseMotion, loopLength, poseAt } from '../../../models/exercise-motion';
+import { dot3, length3, normalize3, skeletonOf, sub3 } from '../../../models/exercise-skeleton';
 import { gripOf, heightUnder, holds, planted, thumbWay } from './figure-grip';
 
 const motionOf = (id: string) =>
@@ -25,7 +25,7 @@ describe('gripOf', () => {
 
 describe('thumbWay', () => {
     it('points the thumbs in overhand, out underhand and ahead palms in', () => {
-        const skeleton = skeletonAt('deadlift', 1);
+        const skeleton = skeletonAt('deadlift', 2);
         for (const arm of skeleton.arms) {
             const out = (grip: 'over' | 'under' | 'in') =>
                 dot3(thumbWay(skeleton, arm, grip), skeleton.right) * arm.side;
@@ -79,6 +79,32 @@ describe('planted', () => {
         expect(flat('push-up', 0, 0)).toBeGreaterThan(0.9);
         expect(flat('dumbbell-row', 0, 1)).toBeGreaterThan(0.9);
         expect(flat('bodyweight-squat', 0, 0)).toBe(0);
+    });
+
+    it.each(['push-up', 'diamond-push-up', 'pike-push-up', 'cobra-stretch', 'cat-cow'])(
+        'keeps the hands still on the floor through a %s',
+        (id) => {
+            const motion = motionOf(id);
+            const handsAt = (part: number) => {
+                const skeleton = skeletonOf(poseAt(motion, loopLength(motion) * part), motion);
+                return skeleton.arms.map((arm) => planted(skeleton, arm, 0));
+            };
+            const first = handsAt(0);
+            for (const part of [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]) {
+                handsAt(part).forEach(({ fingers, wrist }, i) => {
+                    expect(dot3(fingers, first[i].fingers)).toBeGreaterThan(0.99);
+                    expect(length3(sub3(wrist, first[i].wrist))).toBeLessThan(1);
+                });
+            }
+        }
+    );
+
+    it("turns a diamond push-up's fingers in towards each other", () => {
+        const skeleton = skeletonAt('diamond-push-up');
+        for (const arm of skeleton.arms) {
+            const { fingers } = planted(skeleton, arm, 0);
+            expect(dot3(fingers, skeleton.right) * arm.side).toBeLessThan(-0.5);
+        }
     });
 
     it("points a push-up's fingers towards its head", () => {

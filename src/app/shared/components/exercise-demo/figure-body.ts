@@ -408,10 +408,22 @@ export const restHand = (model: BodyModel, side: 1 | -1): Vec3 => {
 
 /** How far a limb part rounds off beyond each end, in cm, into the part it joins. */
 const ENDS = {
-    upperArm: [2.5, 2.5],
-    forearm: [2.5, 1],
+    upperArm: [2.5, 3.6],
+    forearm: [3.6, 1],
     thigh: [2.5, 3],
     shin: [3, 1.5],
+} as const;
+
+/**
+ * Where along each part, from joint to joint, its measured rows are used. An arm's stop at the
+ * elbow, where both parts round off about the joint by about its own width: carried on past it,
+ * each showed as a ball on the end of a sharply bent elbow.
+ */
+const USED = {
+    upperArm: [-Infinity, 1],
+    forearm: [0, 1],
+    thigh: [-Infinity, Infinity],
+    shin: [-Infinity, Infinity],
 } as const;
 
 const WHOLE = { wide: 1, front: 1, back: 1 };
@@ -472,7 +484,8 @@ function limbPart(
     const way = normalize3(along);
     // Square to the bone in the drawing, to the figure's right for a bone going down
     const across: Vec3 = normalize3([0, way[2], -way[1]]);
-    const rows = smoothed(model[part].rows, 1);
+    const [first, last] = USED[part];
+    const rows = smoothed(model[part].rows, 3).filter(([t]) => t >= first && t <= last);
     const [startBy, endBy] = ENDS[part];
     const turns = [80, 62, 44, 26, 10].map((degrees) => (degrees * Math.PI) / 180);
     const end = (row: LimbRow, by: number, angle: number): LimbRow => [

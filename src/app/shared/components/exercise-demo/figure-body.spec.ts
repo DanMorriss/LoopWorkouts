@@ -1,6 +1,8 @@
+import { BufferGeometry } from 'three';
 import { BODY_MODELS } from '../../../models/body-model';
 import { BODY_FIGURE_CHOICES, MuscleGroup } from '../../../models/exercise';
 import { muscleTone } from '../../../models/exercise-motion';
+import { dot3, normalize3, sub3, Vec3 } from '../../../models/exercise-skeleton';
 import { buildBody, paintDrawings, paintRelief, PAINT_SIZE, restJoint } from './figure-body';
 
 describe('buildBody', () => {
@@ -48,6 +50,29 @@ describe('buildBody', () => {
             expect(restJoint(model, 'wrist', -1)[2]).toBe(-wrist[2]);
             expect(ankle[1]).toBeLessThan(20);
             expect(model.levels.headTop).toBeGreaterThan(170);
+        }
+    );
+});
+
+describe("a figure's elbow", () => {
+    it.each(BODY_FIGURE_CHOICES)(
+        'is one round joint on the %s figure, however it bends',
+        (figure) => {
+            const body = buildBody(figure);
+            const model = BODY_MODELS[figure];
+            const elbow = restJoint(model, 'elbow', 1);
+            /** How far `part` sticks out past the elbow, away from `from`: a ball on a bent arm. */
+            const past = (part: BufferGeometry, from: Vec3) => {
+                const way = normalize3(sub3(elbow, from));
+                const points = part.getAttribute('position');
+                return Math.max(
+                    ...Array.from({ length: points.count }, (_, i) =>
+                        dot3(sub3([points.getX(i), points.getY(i), points.getZ(i)], elbow), way)
+                    )
+                );
+            };
+            expect(past(body.upperArms[0], restJoint(model, 'shoulder', 1))).toBeLessThan(4);
+            expect(past(body.forearms[0], restJoint(model, 'wrist', 1))).toBeLessThan(4);
         }
     );
 });

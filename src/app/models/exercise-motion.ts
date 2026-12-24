@@ -90,8 +90,10 @@ export interface Pose {
      */
     readonly elbowsDown?: number;
     /**
-     * Only for the 3D figure: how far the elbows point forwards rather than the way they're
-     * drawn, from 0 to 1, the hands staying put (round the head, as in a kettlebell halo).
+     * Only for the 3D figure: how far the elbows point the way they do as the arms go up in
+     * front (back with the hands low, down with them in front, forwards with them overhead)
+     * rather than the way they're drawn, from 0 to 1, the hands staying put (round the head, as
+     * in a kettlebell halo).
      */
     readonly elbowsForward?: number;
     /**
@@ -106,6 +108,11 @@ export interface Pose {
      * side only.
      */
     readonly handsOut?: readonly [near: number, far: number];
+    /**
+     * Only for the 3D figure: how far the fingers of hands flat on the floor are turned in
+     * towards each other, in degrees (as in a diamond push-up).
+     */
+    readonly fingersIn?: number;
     /**
      * Only for the 3D figure: how far each hand is bent back at the wrist, in degrees, the
      * fingers turning towards the back of the hand (as a wrist stretch pulls them); negative
@@ -693,7 +700,29 @@ export function itemBounds(item: FigureItem): readonly [number, number, number, 
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 
-function lerpLimb(a: Limb, b: Limb, t: number): Limb {
+/** A placed limb by its angles, wherever it was given to reach. */
+function asAngles({ root, mid, end, upperScale, lowerScale }: SolvedLimb) {
+    const angle = ([x, y]: Point) => (Math.atan2(x, y) * 180) / Math.PI;
+    return {
+        angles: [angle(sub(mid, root)), angle(sub(end, mid))],
+        scale: [upperScale, lowerScale],
+    } as const;
+}
+
+/** `angle`, or the same way round the circle, within half a turn of `from`. */
+const nearest = (angle: number, from: number) => angle - 360 * Math.round((angle - from) / 360);
+
+/**
+ * The limb `t` of the way from `a` to `b`. Given differently (one by its angles, one by where
+ * it reaches, say, or bent the other way), `placed` works out where each is, and it swings from
+ * one to the other.
+ */
+function lerpLimb(
+    a: Limb,
+    b: Limb,
+    t: number,
+    placed: () => readonly [SolvedLimb, SolvedLimb]
+): Limb {
     if ('angles' in a && 'angles' in b) {
         const angles = [
             lerp(a.angles[0], b.angles[0], t),
@@ -708,17 +737,25 @@ function lerpLimb(a: Limb, b: Limb, t: number): Limb {
             scale: [lerp(scaleA[0], scaleB[0], t), lerp(scaleA[1], scaleB[1], t)],
         };
     }
-    if ('touch' in a && 'touch' in b) {
+    if ('touch' in a && 'touch' in b && a.bend === b.bend) {
         return { touch: lerpPoint(a.touch, b.touch, t), bend: a.bend };
     }
-    if ('reach' in a && 'reach' in b) {
-        if (a.reach === 'bar' || b.reach === 'bar') {
-            return t < 0.5 ? a : b;
+    if ('reach' in a && 'reach' in b && a.bend === b.bend) {
+        if (a.reach !== 'bar' && b.reach !== 'bar') {
+            return { reach: lerpPoint(a.reach, b.reach, t), bend: a.bend };
         }
-        return { reach: lerpPoint(a.reach, b.reach, t), bend: a.bend };
+        if (a.reach === b.reach) {
+            return a;
+        }
     }
-    // Given differently in the two positions, so it can't move smoothly between them
-    return t < 0.5 ? a : b;
+    const [from, to] = placed().map(asAngles);
+    return {
+        angles: [
+            lerp(from.angles[0], nearest(to.angles[0], from.angles[0]), t),
+            lerp(from.angles[1], nearest(to.angles[1], from.angles[1]), t),
+        ],
+        scale: [lerp(from.scale[0], to.scale[0], t), lerp(from.scale[1], to.scale[1], t)],
+    };
 }
 
 /** One value or one for each hand, `t` of the way from `a` to `b`. */
@@ -740,12 +777,17 @@ export function lerpPose(a: Pose, b: Pose, t: number, view: MotionView): Pose {
     const footAngle = VIEWS[view].footAngle;
     const feetA = a.feet ?? [footAngle, footAngle];
     const feetB = b.feet ?? [footAngle, footAngle];
+    const limb = (limbs: 'arms' | 'legs', i: 0 | 1) =>
+        lerpLimb(a[limbs][i], b[limbs][i], t, () => [
+            solvePose(a, view)[limbs][i],
+            solvePose(b, view)[limbs][i],
+        ]);
     return {
         hips: lerpPoint(a.hips, b.hips, t),
         torso: lerp(a.torso, b.torso, t),
         head: lerp(a.head ?? a.torso, b.head ?? b.torso, t),
-        arms: [lerpLimb(a.arms[0], b.arms[0], t), lerpLimb(a.arms[1], b.arms[1], t)],
-        legs: [lerpLimb(a.legs[0], b.legs[0], t), lerpLimb(a.legs[1], b.legs[1], t)],
+        arms: [limb('arms', 0), limb('arms', 1)],
+        legs: [limb('legs', 0), limb('legs', 1)],
         feet: [lerp(feetA[0], feetB[0], t), lerp(feetA[1], feetB[1], t)],
         ...(a.shrug || b.shrug ? { shrug: lerp(a.shrug ?? 0, b.shrug ?? 0, t) } : {}),
         ...(a.twist || b.twist ? { twist: lerp(a.twist ?? 0, b.twist ?? 0, t) } : {}),
@@ -777,6 +819,9 @@ export function lerpPose(a: Pose, b: Pose, t: number, view: MotionView): Pose {
                       lerp(a.handsOut?.[1] ?? 0, b.handsOut?.[1] ?? 0, t),
                   ],
               }
+            : {}),
+        ...(a.fingersIn || b.fingersIn
+            ? { fingersIn: lerp(a.fingersIn ?? 0, b.fingersIn ?? 0, t) }
             : {}),
         ...(a.wristBend || b.wristBend
             ? {

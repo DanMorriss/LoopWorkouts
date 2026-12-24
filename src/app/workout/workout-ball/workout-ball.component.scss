@@ -1,0 +1,82 @@
+// The glass ball, a hair's breadth inside the ring, and its shadow
+:host {
+    position: absolute;
+    inset: 5.5%;
+    // Its layers are its own, all under the face
+    isolation: isolate;
+    border-radius: 50%;
+    background: var(--page-bg);
+    box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--bubble-shade) 75%, transparent),
+        0 10px 22px color-mix(in srgb, var(--bubble-shade) 55%, transparent);
+    pointer-events: none;
+}
+
+// Rest breathes, with the words on it (workout-steps.scss)
+:host(.workout-ball--rest) {
+    animation: breathe 4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+    50% {
+        transform: scale(1.015);
+    }
+}
+
+// Its middle's colour is under each picture, for the words to be read on before it's loaded.
+// The one that's on fades in over the last, which stays put under it until it's covered.
+.workout-ball__glass {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: center / 100% 100% no-repeat;
+    opacity: 0;
+    transition: opacity 0s 0.45s;
+
+    &--on {
+        z-index: 1;
+        opacity: 1;
+        transition: opacity 0.45s ease-out;
+    }
+
+    @each $phase in work, rest, reps {
+        &--#{$phase} {
+            background-color: var(--ball-#{$phase});
+            background-image: url('/glass/#{$phase}-dark.webp');
+
+            :host-context([data-theme='light']) & {
+                background-image: url('/glass/#{$phase}-light.webp');
+            }
+        }
+    }
+}
+
+// The window's reflection, which slides round to its place as a step starts, once
+.workout-ball__window {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: url('/glass/reflection.webp') center / 100% 100% no-repeat;
+    animation: window-glide 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes window-glide {
+    from {
+        transform: rotate(50deg);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :host(.workout-ball--rest) {
+        animation: none;
+    }
+
+    .workout-ball__glass {
+        transition: none;
+    }
+
+    .workout-ball__window {
+        animation: none;
+    }
+}

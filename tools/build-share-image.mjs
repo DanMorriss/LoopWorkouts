@@ -15,6 +15,7 @@ const phone = await browser.newPage({
 await phone.goto('http://localhost:4400/home');
 await phone.evaluate(() => {
     localStorage.setItem('welcomed', 'guest');
+    localStorage.setItem('tour-workout', 'seen');
     localStorage.setItem('settings', JSON.stringify({ theme: 'dark' }));
 });
 await phone.goto('http://localhost:4400/library');

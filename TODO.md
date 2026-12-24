@@ -86,6 +86,7 @@ How to keep the codebase from degrading is in `CLAUDE.md`.
 
 ## 2. Known issues
 
+- [ ] **The glass workout page is untried on a phone (2026-12-24):** Up next and your note blur the ring's foot under them as it fills, for the length of the workout, so check it on an iPhone for warmth, battery and dropped frames; if it's a cost, have them solid there again (`glass-surface` over `--page-bg`). Check too that work, rest and reps still tell apart from two metres, now that the ball is deeper in the dark theme.
 - **Two tabs pressed very fast:** pressing Today and then the tab you were on, before Today has loaded, stays on Today: the router still counts the first tab as where you are, so ignores the press. Found by REG-PRG-09 on 2026-12-23.
 - **Push or pull for your own exercises (LIB-13):** it's worked out from their main muscles, as they have no movement, so one for the rear shoulders alone counts as a push, and one with legs or both sides in it as neither. Letting you say which would need a new field, saved and synced.
 - [ ] **The workout page can still scroll with a note on a short screen:** with a two-line note on an exercise, Safari on an iPhone 13 (664px between its bars) is about 65px short, as the height kept for the ring is already at its smallest (220px). Pause, Done and Skip stay at the foot.

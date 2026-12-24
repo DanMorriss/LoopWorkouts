@@ -1,5 +1,6 @@
 @use 'type' as *;
 @use 'interaction' as *;
+@use 'glass' as *;
 
 :host {
     display: block;
@@ -9,8 +10,9 @@
     container-type: inline-size;
 }
 
-// A card in the next step's colour: its kind's icon in a disc, then "Up next", the name and
-// the set, and an (i) when it opens the next exercise's details
+// A card of glass, over the ring's foot on a phone, edged in the next step's colour: its kind's
+// icon in a disc, then "Up next", the name and the set, and an (i) when it opens the next
+// exercise's details
 .up-next {
     position: relative;
     display: grid;
@@ -22,10 +24,7 @@
     min-height: 44px;
     margin: 0;
     padding: min(0.6rem, 12px) 12px;
-    border: 2px solid var(--next-color);
-    border-radius: 1rem;
-    // Not see-through: the ring's foot is under it on a phone
-    background: color-mix(in srgb, var(--next-color) 12%, var(--page-bg));
+    border-radius: 1.5rem;
     color: var(--text-strong);
     font: inherit;
     text-align: left;
@@ -56,7 +55,7 @@
     &::before {
         content: '';
         position: absolute;
-        inset: -2px;
+        inset: -1px;
         border-radius: inherit;
         box-shadow: 0 0 14px var(--next-color);
         opacity: 0;
@@ -71,13 +70,16 @@
     @media (prefers-reduced-motion: reduce) {
         transition: none;
     }
+
+    @include glass;
+    border-color: var(--next-color);
 }
 
 button.up-next {
     cursor: pointer;
 
     @include hover {
-        background: color-mix(in srgb, var(--next-color) 22%, var(--page-bg));
+        background-color: color-mix(in srgb, var(--next-color) 16%, var(--glass));
     }
 
     @include pressed-scale;
@@ -127,7 +129,15 @@ button.up-next {
     width: min(2.5rem, 13cqi);
     height: min(2.5rem, 13cqi);
     border-radius: 50%;
-    background: var(--next-color);
+    // A bead of the same glass, lit from the top left
+    background:
+        radial-gradient(
+            circle at 30% 20%,
+            color-mix(in srgb, var(--bubble-light) 55%, transparent),
+            transparent 45%
+        ),
+        var(--next-color);
+    box-shadow: inset 0 -2px 5px color-mix(in srgb, var(--bubble-shade) 30%, transparent);
     color: var(--page-bg);
 }
 

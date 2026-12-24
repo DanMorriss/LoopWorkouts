@@ -1,4 +1,5 @@
 @use 'type' as *;
+@use 'glass' as *;
 
 // The back link beside the title, which on a phone has all the rest of the width
 .nav {
@@ -7,6 +8,10 @@
     padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 6px;
     grid-template-columns: 44px minmax(0, 1fr);
     align-items: start;
+}
+
+.nav__back {
+    @include glass-surface;
 }
 
 .nav__balance {

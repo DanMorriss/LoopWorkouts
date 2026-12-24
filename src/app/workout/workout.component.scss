@@ -1,18 +1,16 @@
 @use 'type' as *;
 @use 'interaction' as *;
-@use 'workout-colours' as *;
 
 // Everything that animates for the length of a workout only animates `transform`
 // or `opacity`, which the browser can run without repainting each frame.
 
-// The face: a steady tint in the phase colour, on a layer of its own so its opacity can
-// pulse in a step's last seconds (workout-motion.scss) without repainting the background
-
+// The face is clear, over the ring's glass ball. Its edge flares in the step's colour in a
+// step's last seconds (workout-motion.scss), clear of the words in its middle: a layer of its
+// own, so only its opacity changes.
 .flash-fade,
 .flash-fade-blue {
     position: relative;
     isolation: isolate;
-    background-color: $face-color;
 
     &::before {
         content: '';
@@ -20,32 +18,23 @@
         inset: 0;
         z-index: -1;
         border-radius: inherit;
-        background: var(--flash-color);
-        opacity: 0.5;
+        background: radial-gradient(closest-side, transparent 68%, var(--step-color));
+        opacity: 0;
     }
-}
-
-.flash-fade {
-    --flash-color: #{$work-color};
-}
-
-.flash-fade-blue {
-    --flash-color: #{$rest-color};
 }
 
 .workout-inner {
     position: relative;
-    // Leaves a 15px ring showing at full size
-    width: calc(100% - 30px);
-    height: calc(100% - 30px);
+    // Over the ball: all but the ring and the gap inside it (workout-ring)
+    width: 89%;
+    height: 89%;
     border-radius: 50%;
-    background: var(--face);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-// The whole of the circle, with no white rim round it
+// The whole of the circle
 .workout-face {
     width: 100%;
     height: 100%;
@@ -55,20 +44,14 @@
     // Its words clear of the card over the ring's foot, less the band, which has none
     padding-bottom: max(0px, var(--ring-covered) - 11px);
     color: var(--face-ink);
-}
-
-// Finished: pale blue
-.workout-face--done {
-    background: var(--face-done);
+    // The ball's own colour round the words, where they cross light caught in it
+    text-shadow:
+        0 0 0.12em var(--ball-color, transparent),
+        0 0 0.4em var(--ball-color, transparent);
 }
 
 .workout-face__content {
     grid-area: 1 / 1;
-}
-
-// Steady rather than flashing: nothing is running out
-.workout-face--reps {
-    background-color: $reps-face;
 }
 
 .workout-page {
@@ -255,7 +238,6 @@
     animation: paused-in 0.2s ease-out;
 }
 
-// On the face, which is light in both themes
 .workout-paused__label {
     margin: 0;
     color: var(--face-ink);
@@ -268,7 +250,7 @@
 }
 
 .workout-paused__end {
-    border-color: $track-color;
+    border-color: color-mix(in srgb, var(--face-ink) 60%, transparent);
     color: var(--face-ink);
     font-size: min(0.9rem, 5cqi);
 

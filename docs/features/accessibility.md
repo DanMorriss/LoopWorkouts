@@ -52,7 +52,7 @@
 - Nothing needs dragging (WCAG 2.5.7): the 3D demo figure turns round when dragged, and **Turn** beside Pause does the same with a press (EXR-13). The figure's canvas is hidden from screen readers, as the steps say the same in words.
 - **Pressing** a button shows at once, while the finger or mouse button is still down: buttons shrink a little, switches' knobs swell, and menu and list rows light up. Hover looks only show where there's a mouse or trackpad, so on a phone they don't stick after a tap.
 - Controls drawn smaller than a fingertip (chips, the chart's range buttons, an exercise's name on the workout's face, the ⓘ and step-kind buttons, a muscle's ✕) take presses **44px** across, without changing how they look.
-- With **reduced transparency**, panels and cards are solid and the dimming behind dialogs is darker with no blur; with **more contrast**, panels and cards get a control's border. The bars along the bottom do both too.
+- With **reduced transparency**, panels and cards are solid and the dimming behind dialogs is darker with no blur; with **more contrast**, panels and cards get a control's border. The bars along the bottom, and the workout page's glass card, header and buttons, do both too, and with more contrast that page has no tint behind it.
 - Every page meets **WCAG 2.1 AA** in both themes: text at least 4.5:1 against what it sits on, controls and the ring at least 3:1. Nothing relies on colour alone (e.g. switches say On or Off, and each kind of step has its own icon as well as its colour).
 
 ## Acceptance criteria

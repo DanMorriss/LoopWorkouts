@@ -443,7 +443,7 @@
       "Don't go gym-bro: no black and neon red, shouty capitals or \"beast mode\" energy.",
       "Don't make it a clinical dashboard: no dense grey tables or walls of charts that turn training into admin. A chart has a job and a Show as a table.",
       "Don't add glows that light up the page, or motion that asks for attention after it has it (the main button's band crosses once).",
-      "Don't add motion to the workout page beyond its own cues: the ring, the pulse before the next step and the drum roll.",
+      "Don't add motion to the workout page beyond its own cues: the ring, the pulse before the next step, the drum roll and the reflection that glides with it.",
       "Don't use raw hex or `rgba()` in a component, or a second meaning for one class name.",
       "Don't change the ∞ logo, the ring's phase colours or Audiowide: `PRODUCT.md` keeps them."
     ]

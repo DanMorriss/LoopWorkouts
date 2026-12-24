@@ -1,16 +1,13 @@
-// The glass of the bars floating over the bottom of the page (the tabs, the workout's bar and
-// Undo): clear enough for the page's colours to come through as it scrolls under, with light
-// caught along its edge. The filter also dims what's behind in the dark theme, and brightens it
-// in the light one, so the words on it stay readable over anything (theme-contrast.spec.ts).
-//
-// Solid where the system asks for less see-through, and with a firmer edge for more contrast.
-// Include it last, after the bar's own declarations.
-@mixin glass {
-    --text-muted: var(--glass-text);
-    --glow-text: var(--glass-accent);
+// The app's glass: the bars floating over the bottom of the page (the tabs, the workout's bar and
+// Undo), and the workout page's card, header and buttons. Include either last, after the
+// element's own declarations. Both are solid where the system asks for less see-through, and
+// have a firmer edge for more contrast.
+
+// Glass with nothing moving behind it: lit along its edges, with no blur, which would be drawn
+// again with each frame for nothing.
+@mixin glass-surface {
     border: 1px solid var(--glass-edge);
     background: linear-gradient(var(--glass-sheen), transparent 55%), var(--glass);
-    backdrop-filter: var(--glass-filter);
     box-shadow:
         inset 0 1px 0 var(--glass-light),
         inset 0 -1px 1px var(--glass-sheen),
@@ -18,10 +15,24 @@
 
     @media (prefers-reduced-transparency: reduce) {
         background: var(--raised);
-        backdrop-filter: none;
     }
 
     @media (prefers-contrast: more) {
         border-color: var(--border-strong);
     }
+}
+
+// Glass over something: clear enough for the page's colours to come through as it scrolls
+// under. The filter also dims what's behind in the dark theme, and brightens it in the light
+// one, so the words on it stay readable over anything (theme-contrast.spec.ts).
+@mixin glass {
+    --text-muted: var(--glass-text);
+    --glow-text: var(--glass-accent);
+    backdrop-filter: var(--glass-filter);
+
+    @media (prefers-reduced-transparency: reduce) {
+        backdrop-filter: none;
+    }
+
+    @include glass-surface;
 }

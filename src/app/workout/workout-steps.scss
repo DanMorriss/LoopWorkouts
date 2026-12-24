@@ -1,5 +1,4 @@
 @use 'interaction' as *;
-@use 'workout-colours' as *;
 @use 'workout-face-link' as *;
 
 // Each kind of step's own look, on top of its colour: timed work hurries you through its last
@@ -51,7 +50,7 @@
     margin: -0.5rem 0 -1rem;
     padding-block: 0.5rem;
     overflow: hidden;
-    color: $face-muted;
+    color: var(--face-muted);
     // As the label under it, by the ring (cqi of .workout-paused), so large text stays inside
     font-size: min(1.125rem, 5.4cqi);
 

@@ -39,10 +39,8 @@
     }
     <!-- A rep step's full ring, held a moment after Done as it swells and fades: finish() -->
     <div #flash class="workout-ring__flash" aria-hidden="true"></div>
-    <!-- Light and shade over the band, so it reads as a rounded tube; it never moves -->
+    <!-- Light and shade over the band, so it reads as a glass tube; it never moves -->
     <div class="workout-ring__shine" aria-hidden="true"></div>
+    <app-workout-ball [phase]="phase()" [step]="step()" />
     <ng-content />
-    <!-- Over the face it holds, inside the band: the light and shade that make it a glossy
-         ball. It never moves, and lets presses through to the face -->
-    <div class="workout-ring__gloss" aria-hidden="true"></div>
 </div>

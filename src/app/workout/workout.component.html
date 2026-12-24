@@ -1,8 +1,10 @@
 <div
     class="workout-page flex flex-col items-center justify-center"
     [class.workout-page--paused]="view.isPaused()"
+    [attr.data-phase]="view.ringPhase()"
 >
     @if (view.workout()) {
+        <div class="workout-air" aria-hidden="true"></div>
         <!-- Fixed-height slot, so the ring doesn't jump when this line changes -->
         <!-- Read out by screen readers when the phase changes; the countdown itself stays quiet -->
         <div class="sr-only" aria-live="polite" aria-atomic="true">{{ view.announcement() }}</div>
@@ -52,6 +54,7 @@
                 [paused]="view.isPaused()"
                 [sweeps]="view.ringSweeps()"
                 [percent]="view.progressPercent()"
+                [step]="view.stepKey()"
             >
                 <div class="workout-inner">
                     <div
@@ -60,8 +63,6 @@
                             'flash-fade': view.isWorkActive(),
                             'flash-fade-blue': view.isRestActive(),
                             'workout-face--rest': view.isRestActive(),
-                            'workout-face--done': view.isComplete(),
-                            'workout-face--reps': view.isRepsActive(),
                             'workout-face--paused': view.isPaused(),
                             'workout-face--soon': view.nextSoon(),
                             'workout-face--new-round': view.newRound(),

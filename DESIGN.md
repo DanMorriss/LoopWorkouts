@@ -199,7 +199,7 @@ The palette is cool and night-time: navy and slate neutrals, sky and cyan for wh
 
 ## Layout
 
-Phones come first, in one column with a 0.75rem gutter (or the safe area, if it's wider). The page reaches the screen's edges (`viewport-fit=cover`) and keeps clear of the notch and rounded corners. Below 640px, dialogs become sheets from the bottom; at 640px and up they sit in the middle of the page. On a short phone (740px tall or less) the workout's ring may go down to 15rem, so Up next and the controls always fit under it. On any phone the ring is up to 72px bigger than the height left for it, with your note and Up next lying over its foot, solid rather than see-through. From 640px wide the workout's ring grows to 30rem, its words with it. On a wide landscape window (900px and up), the workout page is two columns: the ring on the left, up to 36rem and as tall as the window allows, and the rows above it, Up next and the controls beside it.
+Phones come first, in one column with a 0.75rem gutter (or the safe area, if it's wider). The page reaches the screen's edges (`viewport-fit=cover`) and keeps clear of the notch and rounded corners. Below 640px, dialogs become sheets from the bottom; at 640px and up they sit in the middle of the page. On a short phone (740px tall or less) the workout's ring may go down to 15rem, so Up next and the controls always fit under it. On any phone the ring is up to 72px bigger than the height left for it, with your note and Up next lying over its foot, in glass its colour shows through. From 640px wide the workout's ring grows to 30rem, its words with it. On a wide landscape window (900px and up), the workout page is two columns: the ring on the left, up to 36rem and as tall as the window allows, and the rows above it, Up next and the controls beside it.
 
 The bars float over the bottom of the page: the tab bar (3.75rem), the run bar above it while a workout's going (3.5rem), and Undo above that after a delete (3.25rem), each 0.5rem apart. `--bars-height` adds up what's showing, so pages leave room for them. A page's own top bar (`src/app/nav/top-bar/`) stays at the top, and focus scrolls clear of both.
 
@@ -219,12 +219,13 @@ Depth comes from layers of glass more than from shadows. Each surface (panel, ca
 
 - **Main button** (`inset 0 1px 0 var(--cta-edge), inset 0 -2px 0 var(--cta-shade), 0 2px 4px var(--cta-near), 0 8px 18px -6px var(--cta-far)`): a lit top edge and a shaded bottom make it raised, and a tight and a wide teal shadow set it on the page. It deepens on hover and flattens when pressed.
 - **Dialog** (`0 18px 40px var(--shadow)`): lifts a dialog off its blurred overlay.
-- **Glass bars** (the `glass` mixin, `src/styles/_glass.scss`: the tabs, the run bar and Undo): a light blur, so shapes and colours show through as the page scrolls under, dimmed in the dark theme to keep the words readable.
+- **Glass bars** (the `glass` mixin, `src/styles/_glass.scss`: the tabs, the run bar and Undo, and on the workout page your note and Up next): a light blur, so shapes and colours show through as the page scrolls under, dimmed in the dark theme to keep the words readable.
+- **Glass with nothing behind it** (`glass-surface`, the same file: the workout page's header, ⌄, Skip and Later): the same lit edges and sheen with no blur, which would be drawn again each frame for nothing.
 - **Frosted top bar** (`backdrop-filter: blur(20px) saturate(180%)` on `--chrome`).
 
 ### Named Rules
 
-**The Glass, Not Glow Rule.** Depth is glass and a soft shadow, never a glow lighting up the page around a button. A glow under the main button was tried and was too much. The one glow is the ring's own flash as Done is pressed, a cue of the workout's, not decoration (a plan's marks and the switch's knob glowed until 2026-11-24); the step strip's current segment is told by being filled and taller, not by a glow.
+**The Glass, Not Glow Rule.** Depth is glass and a soft shadow, never a glow lighting up the page around a button. A glow under the main button was tried and was too much. The one glow is the ring's own flash as Done is pressed, a cue of the workout's, not decoration (a plan's marks and the switch's knob glowed until 2026-11-24); the step strip's current segment is told by being filled and taller, not by a glow. The workout page's air, two faint patches of the step's colour behind everything (since 2026-12-24), is there for its glass to be seen against, not a light on the page: keep it under a fifth.
 
 **The Honest Fallback Rule.** With reduced transparency, the glass goes solid in the colour it showed, and blurs drop. With more contrast, every surface gets a defined edge.
 
@@ -285,7 +286,7 @@ On `--raised`, with 0.9rem corners and the dialog shadow over a blurred `--overl
 
 ### The workout ring (signature)
 
-A glassy bubble whose ring fills as each step goes by, clockwise in work pink and anticlockwise in rest blue, and full and still in reps violet. Its fill has rounded ends, and the bubble is lit from the top left (`--bubble-light`, `--bubble-shade`) in both themes. The step's kind and name are on its face, and the big thing is the time on a timed step or a rest and the count on a rep step, each at `min(4rem, 17.4cqi)`, with the name a step smaller over a clock. Each step rolls in like a drum, and a timed step's last 3 seconds pop.
+A glass ball in a glass tube, which fills as each step goes by, clockwise in work pink and anticlockwise in rest blue, and is full and still in reps violet. The fill has rounded ends. The ball (since 2026-12-24) is a picture of light traced through a real sphere (`tools/build-glass.mjs`): a window reflected at its top left, a strip of light down its right, and the light it gathers at its foot, all kept to the rim. It's deep in the phase colour in the middle, for white words, and bright at the edge in the dark theme; in the light theme it's pale, with dark words (`--ball-work`, `--ball-rest`, `--ball-reps`, `--face-ink`, `--face-muted`). The window's reflection glides round to its place once as a step starts; otherwise the glass is still. The ring's track is dark in both themes, as the phase colours need it to stand out. The step's kind and name are on its face, and the big thing is the time on a timed step or a rest and the count on a rep step, each at `min(4rem, 17.4cqi)`, with the name a step smaller over a clock. Each step rolls in like a drum, and a timed step's last 3 seconds pop.
 
 ## Do's and Don'ts
 
@@ -304,6 +305,6 @@ A glassy bubble whose ring fills as each step goes by, clockwise in work pink an
 - **Don't** go gym-bro: no black and neon red, shouty capitals or "beast mode" energy.
 - **Don't** make it a clinical dashboard: no dense grey tables or walls of charts that turn training into admin. A chart has a job and a Show as a table.
 - **Don't** add glows that light up the page, or motion that asks for attention after it has it (the main button's band crosses once).
-- **Don't** add motion to the workout page beyond its own cues: the ring, the pulse before the next step and the drum roll.
+- **Don't** add motion to the workout page beyond its own cues: the ring, the pulse before the next step, the drum roll and the reflection that glides with it.
 - **Don't** use raw hex or `rgba()` in a component, or a second meaning for one class name.
 - **Don't** change the ∞ logo, the ring's phase colours or Audiowide: `PRODUCT.md` keeps them.

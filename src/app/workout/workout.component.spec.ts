@@ -516,7 +516,8 @@ describe('WorkoutComponent', () => {
             return {
                 track: getComputedStyle(ring).backgroundColor,
                 fill: getComputedStyle(fill).backgroundColor,
-                flash: getComputedStyle(face, '::before').backgroundColor,
+                ball: getComputedStyle(el.querySelector('.workout-ball__glass--on')!)
+                    .backgroundColor,
                 text: getComputedStyle(face).color,
             };
         }
@@ -534,12 +535,12 @@ describe('WorkoutComponent', () => {
                 fixture.destroy();
             });
 
-            it(`keeps the countdown readable on the ${phase} flash colour (at least 4.5:1)`, () => {
+            it(`keeps the countdown readable on the ${phase} ball (at least 4.5:1)`, () => {
                 start(makeWorkout({ workSeconds: 3, restSeconds: 2 }));
                 advance(elapsedMs);
-                const { flash, text } = colours();
+                const { ball, text } = colours();
 
-                expect(contrastRatio(text, flash)).toBeGreaterThanOrEqual(4.5);
+                expect(contrastRatio(text, ball)).toBeGreaterThanOrEqual(4.5);
                 fixture.destroy();
             });
         }
@@ -3226,13 +3227,13 @@ describe('WorkoutComponent', () => {
             fixture.destroy();
         });
 
-        it('holds the face at a steady tint, pulsing it only with "Next:"', () => {
+        it('holds the ball still, flaring its edge only with "Next:"', () => {
             start(makeWorkout({ workSeconds: 20, restSeconds: 30 }));
             const faceAnimation = () => getComputedStyle(face(), '::before').animationName;
 
             advance(16_000);
             expect(faceAnimation()).toBe('none');
-            expect(getComputedStyle(face(), '::before').opacity).toBe('0.5');
+            expect(getComputedStyle(face(), '::before').opacity).toBe('0');
 
             advance(1000);
             expect(pulsing()).toBe(true);

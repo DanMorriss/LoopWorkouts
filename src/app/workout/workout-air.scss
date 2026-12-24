@@ -1,0 +1,46 @@
+@use 'workout-colours' as *;
+
+// The step's colour (--step-color) and the page's air. Kept apart from workout.component.scss,
+// which is near its size budget.
+
+// The page's air: a faint tint of the step's colour behind everything, for the glass to be seen
+// against. Two soft patches, whose colour only changes with the step.
+.workout-air {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--step-color, transparent);
+    opacity: 0.17;
+    mask-image:
+        radial-gradient(circle at 24% 26%, black, transparent 46%),
+        radial-gradient(circle at 88% 74%, black, transparent 44%);
+    transition:
+        background-color 0.45s ease,
+        opacity 0.3s ease;
+    pointer-events: none;
+
+    .workout-page--paused & {
+        opacity: 0;
+    }
+
+    @media (prefers-contrast: more) {
+        display: none;
+    }
+}
+
+.workout-page {
+    &[data-phase='work'] {
+        --step-color: #{$work-color};
+        --ball-color: var(--ball-work);
+    }
+
+    &[data-phase='rest'] {
+        --step-color: #{$rest-color};
+        --ball-color: var(--ball-rest);
+    }
+
+    &[data-phase='reps'] {
+        --step-color: #{$reps-color};
+        --ball-color: var(--ball-reps);
+    }
+}

@@ -71,7 +71,8 @@
         transition: none;
     }
 
-    @include glass;
+    // Lit at its foot in the next step's colour
+    @include glass-bar(var(--next-color));
     border-color: var(--next-color);
 }
 
@@ -132,9 +133,9 @@ button.up-next {
     // A bead of the same glass, lit from the top left
     background:
         radial-gradient(
-            circle at 30% 20%,
+            circle at 28% 12%,
             color-mix(in srgb, var(--bubble-light) 55%, transparent),
-            transparent 45%
+            transparent 30%
         ),
         var(--next-color);
     box-shadow: inset 0 -2px 5px color-mix(in srgb, var(--bubble-shade) 30%, transparent);

@@ -64,12 +64,20 @@
 }
 
 // Quieter than the chosen week, which is in its time's colour; still 3:1 on the card
-.weeks__bar {
-    fill: color-mix(in srgb, var(--accent) 75%, transparent);
+.weeks__tube--bar {
+    --tube: color-mix(in srgb, var(--accent) 75%, var(--page-bg));
 }
 
-.weeks__bar--shown {
-    fill: var(--glow-text);
+.weeks__tube--shown {
+    --tube: var(--glow-text);
+}
+
+.weeks__tube-edge {
+    stop-color: var(--tube);
+}
+
+.weeks__tube-light {
+    stop-color: color-mix(in srgb, var(--tube) 60%, var(--bubble-light));
 }
 
 .weeks__table {

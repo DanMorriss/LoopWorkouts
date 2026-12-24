@@ -13,6 +13,11 @@ const BACKDROPS: Record<string, string[]> = {
     page: ['--page-bg'],
     panel: ['--page-bg', '--panel'],
     card: ['--page-bg', '--card'],
+    // Where the page's air is strongest, on the page and through a card lit along its top
+    'page in its cyan air': ['--page-bg', '--page-glow-1'],
+    'page in its blue air': ['--page-bg', '--page-glow-2'],
+    'card in its cyan air': ['--page-bg', '--page-glow-1', '--card', '--card-sheen'],
+    'card in its blue air': ['--page-bg', '--page-glow-2', '--card', '--card-sheen'],
     control: ['--page-bg', '--panel', '--control'],
     raised: ['--page-bg', '--raised'],
 };
@@ -68,8 +73,15 @@ for (const theme of ['dark', 'light'] as const) {
 
         for (const behind of ['--page-bg', '--glow', '--work', '--rest', '--reps']) {
             it(`the bars' words are readable on their glass over ${behind} (at least 4.5:1)`, () => {
-                const glass = throughGlass(behind, []);
-                const chosen = throughGlass(behind, ['--glass-chosen', '--accent-soft']);
+                // Along its top, where it's lit most (glass-bar and glass-thumb, _glass.scss)
+                const lit = ['--glass-sheen', '--card-sheen'];
+                const glass = throughGlass(behind, lit);
+                const chosen = throughGlass(behind, [
+                    ...lit,
+                    '--glass-chosen',
+                    '--accent-soft',
+                    '--card-sheen',
+                ]);
                 for (const words of ['--glass-text', '--glass-accent', '--text', '--text-strong']) {
                     expect(contrastRatio(token(words), glass)).toBeGreaterThanOrEqual(4.5);
                 }
@@ -181,6 +193,24 @@ for (const theme of ['dark', 'light'] as const) {
                 expect(contrastRatio(token('--plan-ink'), colour)).toBeGreaterThanOrEqual(4.5);
                 expect(
                     contrastRatio(colour, flatten(['--page-bg', '--card']))
+                ).toBeGreaterThanOrEqual(3);
+            }
+        });
+
+        // The middle of a day's bead on Today and Plan, as glass-bead (_glass.scss) mixes it
+        it("keeps the icon on each plan colour's bead clear (at least 3:1)", () => {
+            for (const n of [1, 2, 3, 4]) {
+                const probe = document.createElement('i');
+                probe.style.color = `color-mix(in srgb, var(--plan-${n}) 50%, var(--bead-deep))`;
+                document.body.append(probe);
+                const context = document.createElement('canvas').getContext('2d')!;
+                context.fillStyle = getComputedStyle(probe).color;
+                context.fillRect(0, 0, 1, 1);
+                probe.remove();
+                const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+
+                expect(
+                    contrastRatio(token('--bead-ink'), `rgb(${r}, ${g}, ${b})`)
                 ).toBeGreaterThanOrEqual(3);
             }
         });

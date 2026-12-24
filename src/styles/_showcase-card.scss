@@ -1,7 +1,8 @@
+@use 'glass' as *;
 @use 'type' as *;
 
 // The look the ready-made cards share, plans and workouts alike, so they read as one family: a
-// card lit faintly from its top right, with its title and what it's for at the left. A mixin
+// sheet of glass (glass-card), with its title and what it's for at the left. A mixin
 // rather than a global class, so it's only in those pages' own styles. Its count, muscles and
 // tags are components (shared/components/showcase).
 //
@@ -13,19 +14,12 @@
 
 @mixin showcase-card {
     padding: 1rem;
-    border: 1px solid var(--border-soft);
-    border-radius: 0.9rem;
-    background:
-        radial-gradient(120% 80% at 100% 0%, var(--accent-soft), transparent 60%), var(--control);
+    @include glass-card;
 }
 
-// The same, solid under the light, for a card that passes over others: held and dragged, or
-// with a menu open over the card below
+// The same with nothing showing through, for one held and dragged over the others
 @mixin showcase-card-solid {
-    @include showcase-card;
-    background:
-        radial-gradient(120% 80% at 100% 0%, var(--accent-soft), transparent 60%),
-        linear-gradient(var(--control), var(--control)), var(--card);
+    background: linear-gradient(var(--card-sheen), transparent 6rem), var(--raised);
 }
 
 // The title and what it's for at the left, the count at the right

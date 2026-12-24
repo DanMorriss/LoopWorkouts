@@ -1,3 +1,4 @@
+@use 'glass' as *;
 @use 'interaction' as *;
 @use 'swipe-track' as *;
 
@@ -16,7 +17,7 @@
 }
 
 .swipe-tabs__list {
-    background: var(--raised);
+    @include glass-bar;
 }
 
 .swipe-tabs__tab {

@@ -1,4 +1,5 @@
 @use 'chip' as *;
+@use 'glass' as *;
 
 :host {
     display: block;
@@ -17,7 +18,7 @@
 }
 
 .filter-bar__open {
-    background: var(--control);
+    @include glass-lit(var(--control));
 }
 
 .filter-bar__open--on {

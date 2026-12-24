@@ -1,3 +1,4 @@
+@use 'glass' as *;
 @use 'panel-card' as *;
 
 :host {
@@ -10,9 +11,7 @@
     flex-direction: column;
     gap: 0.4rem;
     @include panel-card;
-    border-color: var(--accent-line);
-    background:
-        radial-gradient(120% 90% at 100% 0%, var(--accent-soft), transparent 65%), var(--card);
+    @include glass-tint(var(--glow), var(--card));
 }
 
 .offer__title {

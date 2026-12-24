@@ -1,3 +1,4 @@
+@use 'glass' as *;
 @use 'interaction' as *;
 @use 'type' as *;
 
@@ -24,19 +25,18 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 0.5rem;
-    padding: 0.65rem 0.75rem;
-    border: 1px solid color-mix(in srgb, var(--glow) 55%, transparent);
-    border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--glow) 9%, transparent);
+    padding: 0.7rem 0.9rem;
+    border-radius: 1.25rem;
+    @include glass-tint(var(--glow));
     color: var(--text);
     text-decoration: none;
 
     @include hover {
-        background: color-mix(in srgb, var(--glow) 15%, transparent);
+        background-color: color-mix(in srgb, var(--glow) 10%, transparent);
     }
 
     @include pressed {
-        background: color-mix(in srgb, var(--glow) 15%, transparent);
+        background-color: color-mix(in srgb, var(--glow) 10%, transparent);
     }
 
     &:focus-visible {

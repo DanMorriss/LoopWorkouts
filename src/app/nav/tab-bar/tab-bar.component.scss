@@ -22,7 +22,7 @@
     padding: var(--gap);
     border-radius: 999px;
 
-    @include glass;
+    @include glass-bar;
 }
 
 // Skip to tabs's target (#tabs), for axe and without script; it moves focus on to a tab
@@ -38,10 +38,8 @@
     bottom: var(--gap);
     left: var(--gap);
     width: calc((100% - 2 * var(--gap)) / var(--count));
-    border: 1px solid var(--glow);
-    border-radius: 999px;
-    // The lighter tint, on a backing of its own, so the label keeps 4.5:1 over anything
-    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--glass-chosen);
+    // On a backing of its own, so the label keeps 4.5:1 over anything
+    @include glass-thumb(var(--glass-chosen));
     translate: calc(var(--slide-at) * 100%);
     pointer-events: none;
 }

@@ -17,6 +17,7 @@
     border-radius: 22px;
 
     @include glass-surface;
+    @include glass-shine;
 }
 
 .progress__track {
@@ -28,7 +29,14 @@
 .progress__fill {
     position: absolute;
     inset: 0;
-    background: color-mix(in srgb, var(--glow) 36%, transparent);
+    // With a line of light along its top, over the title, as colour in a glass tube has
+    background:
+        linear-gradient(
+            transparent 4%,
+            color-mix(in srgb, var(--bubble-light) 38%, transparent) 13%,
+            transparent 27%
+        ),
+        color-mix(in srgb, var(--glow) 36%, transparent);
     transform-origin: left;
     transition: scale 0.6s ease-out;
 

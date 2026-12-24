@@ -1,7 +1,7 @@
-// The app's glass: the bars floating over the bottom of the page (the tabs, the workout's bar and
-// Undo), and the workout page's card, header and buttons. Include either last, after the
-// element's own declarations. Both are solid where the system asks for less see-through, and
-// have a firmer edge for more contrast.
+// The app's glass: the bars floating over the page (the tabs, the workout's bar and Undo, and
+// Progress's own tabs), the workout page's card, header and buttons, and the cards on every
+// page. Include each last, after the element's own declarations. All are solid where the system
+// asks for less see-through, and have a firmer edge for more contrast.
 
 // Glass with nothing moving behind it: lit along its edges, with no blur, which would be drawn
 // again with each frame for nothing.
@@ -35,4 +35,111 @@
     }
 
     @include glass-surface;
+}
+
+// Glass of either kind, brighter: lit more along its top, with the light glass gathers at its
+// foot, white or in a colour. After glass or glass-surface.
+@mixin glass-shine($foot: var(--glass-light)) {
+    background:
+        radial-gradient(70% 45% at 50% 0%, var(--card-sheen), transparent),
+        radial-gradient(
+            60% 16% at 50% 100%,
+            color-mix(in srgb, #{$foot} 45%, transparent),
+            transparent
+        ),
+        linear-gradient(var(--glass-sheen), transparent 55%), var(--glass);
+
+    @media (prefers-reduced-transparency: reduce) {
+        background: var(--raised);
+    }
+}
+
+// The bars floating over the page, and what lies over the workout's ring
+@mixin glass-bar($foot: var(--glass-light)) {
+    @include glass;
+    @include glass-shine($foot);
+}
+
+// What slides to the one chosen of a few (a picker's, Progress's tabs' and the tab bar's
+// highlight): a lens over its base, edged in cyan and lit in it at its foot
+@mixin glass-thumb($base) {
+    border: 1px solid var(--glow);
+    border-radius: 999px;
+    background:
+        radial-gradient(
+            ellipse 60% 34% at 50% 108%,
+            color-mix(in srgb, var(--glow) 45%, transparent),
+            transparent
+        ),
+        linear-gradient(var(--card-sheen), transparent 60%),
+        linear-gradient(var(--accent-soft), var(--accent-soft)) #{$base};
+}
+
+// A card on the page: a sheet of glass, lit along its top and set on the page by a soft shadow.
+// No blur, as only the page's own still air is behind it and there may be a hundred of them.
+@mixin glass-card {
+    border: 1px solid var(--glass-edge);
+    border-radius: 1.5rem;
+    background:
+        radial-gradient(130% 9rem at 0% 0%, var(--card-sheen), transparent 60%),
+        linear-gradient(var(--card-sheen), transparent 6rem), var(--card);
+    box-shadow:
+        inset 0 1px 0 var(--glass-light),
+        inset 0 -1px 1px var(--glass-sheen),
+        0 14px 34px -8px var(--shadow);
+
+    @media (prefers-contrast: more) {
+        border-color: var(--border-strong);
+    }
+}
+
+// The one part of a page to notice, such as today's workout: a slab tinted in its colour from
+// the left. Over a base, for one that's a card itself.
+@mixin glass-tint($color, $base: transparent) {
+    border: 1px solid color-mix(in srgb, #{$color} 42%, var(--glass-edge));
+    background:
+        radial-gradient(
+            90% 140% at 0% 50%,
+            color-mix(in srgb, #{$color} 13%, transparent),
+            transparent 70%
+        ),
+        linear-gradient(var(--card-sheen), transparent 50%),
+        #{$base};
+    box-shadow:
+        inset 0 1px 0 var(--glass-light),
+        0 10px 22px -10px var(--shadow);
+
+    @media (prefers-contrast: more) {
+        border-color: #{$color};
+    }
+}
+
+// Light along the top of something small to press, over its own colour
+@mixin glass-lit($base: transparent) {
+    background: linear-gradient(var(--card-sheen), transparent 60%) #{$base};
+    box-shadow: inset 0 1px 0 var(--glass-sheen);
+}
+
+// A small ball of glass in a colour, for an icon in --bead-ink: a light at its top left, the
+// light it gathers at its foot, and darker in the middle, behind the icon
+@mixin glass-bead($color) {
+    border-radius: 50%;
+    background:
+        radial-gradient(
+            ellipse 42% 15% at 40% 9%,
+            color-mix(in srgb, var(--bubble-light) 85%, transparent),
+            transparent
+        ),
+        radial-gradient(
+            ellipse 56% 16% at 58% 100%,
+            color-mix(in srgb, #{$color} 40%, var(--bubble-light)),
+            transparent
+        ),
+        radial-gradient(
+            circle at 46% 44%,
+            color-mix(in srgb, #{$color} 50%, var(--bead-deep)) 58%,
+            #{$color} 100%
+        );
+    box-shadow: 0 4px 10px -3px var(--shadow);
+    color: var(--bead-ink);
 }

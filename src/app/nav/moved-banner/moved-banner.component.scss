@@ -1,3 +1,5 @@
+@use 'glass' as *;
+
 :host {
     display: block;
     padding-inline: 1rem;
@@ -8,9 +10,8 @@
     max-width: 42rem;
     margin: 1rem auto 0;
     padding: 1rem;
-    border: 1px solid var(--accent-line);
-    border-radius: 0.9rem;
-    background: var(--card);
+    border-radius: 1.5rem;
+    @include glass-tint(var(--glow), var(--card));
 }
 
 .moved__title {

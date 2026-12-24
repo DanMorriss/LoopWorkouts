@@ -65,7 +65,7 @@
 
 .bars__track {
     position: relative;
-    height: 0.6rem;
+    height: 0.75rem;
     overflow: hidden;
     border-radius: 999px;
     background: var(--muscle-idle);
@@ -76,7 +76,14 @@
     inset-block: 0;
     left: 0;
     border-radius: 999px;
-    background: var(--balance-in);
+    // A line of light along it, as colour in a glass tube has
+    background:
+        linear-gradient(
+            transparent 10%,
+            color-mix(in srgb, var(--bubble-light) 45%, transparent) 30%,
+            transparent 52%
+        ),
+        var(--bar-color, var(--balance-in));
     // Grows in once the list is scrolled to (MuscleBarsComponent.grown), each row a moment
     // after the one above: slid in from the left of the track, which cuts it off, rather than
     // widened, so it moves without laying the page out again each frame, its round end intact
@@ -92,7 +99,7 @@
     }
 
     .bars__row--under & {
-        background: var(--balance-under);
+        --bar-color: var(--balance-under);
     }
 }
 

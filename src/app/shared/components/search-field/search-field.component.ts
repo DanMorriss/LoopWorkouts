@@ -43,6 +43,7 @@ import { IconComponent } from '../icon/icon.component';
         </div>
     `,
     styles: `
+        @use 'glass' as *;
         @use 'interaction' as *;
 
         .search-field {
@@ -60,6 +61,8 @@ import { IconComponent } from '../icon/icon.component';
         }
 
         .search-field__input {
+            @include glass-lit(var(--control));
+            border-radius: 999px;
             padding-left: 2.6rem;
             padding-right: 2.75rem;
 

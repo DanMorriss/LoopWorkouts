@@ -1,3 +1,4 @@
+@use 'glass' as *;
 @use 'type' as *;
 @use 'interaction' as *;
 
@@ -58,7 +59,9 @@
 
     &[aria-selected='true'] {
         border-color: color-mix(in srgb, var(--c, var(--text-muted)) 60%, transparent);
-        background: color-mix(in srgb, var(--c, var(--text-muted)) 16%, transparent);
+        background:
+            linear-gradient(var(--card-sheen), transparent 60%),
+            color-mix(in srgb, var(--c, var(--text-muted)) 16%, transparent);
     }
 }
 
@@ -86,14 +89,14 @@
     }
 }
 
-// The ring round the day's icon: a segment for each workout, in its colour (--ring, from
+// The rim of the day's bead: a segment for each workout, in its colour (--ring, from
 // ringFor()); a rest day has none
 .week-day__ring {
     position: relative;
     display: grid;
     width: 1.9rem;
     height: 1.9rem;
-    padding: 2.5px;
+    padding: 1.5px;
     border-radius: 50%;
     background: var(--ring, transparent);
 }
@@ -101,9 +104,7 @@
 .week-day__icon {
     display: grid;
     place-items: center;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--c, transparent) 14%, var(--raised));
-    color: var(--c, var(--text-muted));
+    color: var(--text-muted);
 
     .icon {
         width: 17px;
@@ -111,16 +112,17 @@
         font-size: 17px;
     }
 
-    .week-day--rest & {
-        background: transparent;
+    // A bead of glass in the first workout's colour
+    .week-day:not(.week-day--rest) & {
+        @include glass-bead(var(--c));
     }
 }
 
 // All done: a tick; something missed: an empty ring
 .week-day__badge {
     position: absolute;
-    right: -5px;
-    bottom: -3px;
+    right: -6px;
+    bottom: -4px;
     display: grid;
     place-items: center;
     width: 15px;

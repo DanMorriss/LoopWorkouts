@@ -86,6 +86,7 @@ How to keep the codebase from degrading is in `CLAUDE.md`.
 
 ## 2. Known issues
 
+- [ ] **The glass on the other pages is untried on a phone (2026-12-24):** check that a long list (Exercises has 137 cards, Progress's log) still scrolls smoothly on an iPhone, that Progress's tabs, which blur the page scrolling under them, don't drop frames, and that the page's cyan and blue air isn't too strong; it's `--page-glow-1` and `--page-glow-2` in `src/styles.scss`.
 - [ ] **The glass workout page is untried on a phone (2026-12-24):** Up next and your note blur the ring's foot under them as it fills, for the length of the workout, so check it on an iPhone for warmth, battery and dropped frames; if it's a cost, have them solid there again (`glass-surface` over `--page-bg`). Check too that work, rest and reps still tell apart from two metres, now that the ball is deeper in the dark theme.
 - **Two tabs pressed very fast:** pressing Today and then the tab you were on, before Today has loaded, stays on Today: the router still counts the first tab as where you are, so ignores the press. Found by REG-PRG-09 on 2026-12-23.
 - **Push or pull for your own exercises (LIB-13):** it's worked out from their main muscles, as they have no movement, so one for the rear shoulders alone counts as a push, and one with legs or both sides in it as neither. Letting you say which would need a new field, saved and synced.

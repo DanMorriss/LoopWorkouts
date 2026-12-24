@@ -7,7 +7,7 @@ colors:
     frost-text-strong: '#f0f9ff'
     slate-muted: '#bfccdd'
     panel-glass: 'rgba(15, 23, 42, 0.35)'
-    card-glass: 'rgba(15, 23, 42, 0.42)'
+    card-glass: 'rgba(51, 65, 85, 0.22)'
     control-glass: 'rgba(15, 23, 42, 0.75)'
     raised-navy: '#0f172a'
     slate-line: 'rgba(148, 163, 184, 0.45)'
@@ -58,7 +58,9 @@ typography:
 rounded:
     sm: '0.5rem'
     control: '0.75rem'
-    card: '0.9rem'
+    card: '1.5rem'
+    row: '1.25rem'
+    dialog: '0.9rem'
     sheet: '1rem'
     pill: '999px'
 spacing:
@@ -110,7 +112,7 @@ components:
         height: '44px'
     dialog:
         backgroundColor: '{colors.raised-navy}'
-        rounded: '{rounded.card}'
+        rounded: '{rounded.dialog}'
 ---
 
 # Design System: Loop Workouts
@@ -127,7 +129,7 @@ Dark is the default theme. Light is the same set of roles, each retuned for cont
 
 **Key Characteristics:**
 
-- A dark navy page with two soft glows, under see-through panels and cards.
+- A dark navy page with a faint patch of cyan and one of blue, under cards of clear glass lit along their tops.
 - The ring's phase colours carry meaning: work pink, rest blue and reps violet.
 - One raised cyan pill per screen for the main action.
 - Clear glass, floating pill bars at the bottom (the tabs, the run bar and Undo).
@@ -152,15 +154,15 @@ The palette is cool and night-time: navy and slate neutrals, sky and cyan for wh
 
 ### Tertiary
 
-- **Plan colours** (`--plan-1` to `--plan-4`: cyan, amber, green and orange): to tell a ready-made plan's workouts apart on its week, each numbered too. Never a phase colour, which would say work, rest or reps (until 2026-11-24 the second and third were the reps violet and work pink); `theme-contrast.spec.ts` checks it.
+- **Plan colours** (`--plan-1` to `--plan-4`: cyan, amber, green and orange): to tell a ready-made plan's workouts apart on its week, each numbered too. Never a phase colour, which would say work, rest or reps (until 2026-11-24 the second and third were the reps violet and work pink); `theme-contrast.spec.ts` checks it. On the week they're **beads**: small balls of glass (`glass-bead`) with a white icon (`--bead-ink`), darkened in the middle for it (`--bead-deep`).
 - **Danger Red** (`--danger`, `--danger-soft`, `--danger-strong`): deleting, and a swipe about to delete.
 - **Favourite Red** (`--favourite`; `#dc2626` in the light theme): a favourite's filled heart, so it isn't taken for a workout card's ▶ beside it (it was the accent until 2026-12-07).
 
 ### Neutral
 
-- **Night Page** (`--page-bg`, and `--page-paint`'s two glows and gradient): the page itself, painted on a layer fixed to the screen.
+- **Night Page** (`--page-bg`, and `--page-paint`'s air and gradient): the page itself, painted on a layer fixed to the screen. Its air (`--page-glow-1` cyan and `--page-glow-2` blue, since 2026-12-24) is there for the glass to be seen against; the workout page has its own instead, in the step's colour.
 - **Frost Text** (`--text`, `--text-strong`) and **Slate Muted** (`--text-muted`): body text, titles and hints.
-- **Glass surfaces** (`--panel`, `--card`, `--control`, `--control-hover` and `--raised`), from the page up: each is a touch more solid than the one under it. Dialogs use the near-solid `--raised`.
+- **Glass surfaces** (`--panel`, `--card`, `--control`, `--control-hover` and `--raised`), from the page up: each is a touch more solid than the one under it, and cards and controls are lit along their tops (`--card-sheen`). Dialogs use the near-solid `--raised`.
 - **Chrome** (`--chrome`): the frosted bar at the top of a page.
 - **Glass** (`--glass` and its `--glass-…` tokens): the bars floating over the bottom, clear, with a bright edge where light catches them. Words on it use `--glass-text` and `--glass-accent`, which hold 4.5:1 over anything.
 - **Slate Lines** (`--border-soft`, `--border`, `--border-strong`): dividers, control edges and pressed edges.
@@ -219,19 +221,20 @@ Depth comes from layers of glass more than from shadows. Each surface (panel, ca
 
 - **Main button** (`inset 0 1px 0 var(--cta-edge), inset 0 -2px 0 var(--cta-shade), 0 2px 4px var(--cta-near), 0 8px 18px -6px var(--cta-far)`): a lit top edge and a shaded bottom make it raised, and a tight and a wide teal shadow set it on the page. It deepens on hover and flattens when pressed.
 - **Dialog** (`0 18px 40px var(--shadow)`): lifts a dialog off its blurred overlay.
-- **Glass bars** (the `glass` mixin, `src/styles/_glass.scss`: the tabs, the run bar and Undo, and on the workout page your note and Up next): a light blur, so shapes and colours show through as the page scrolls under, dimmed in the dark theme to keep the words readable.
+- **Glass bars** (the `glass-bar` mixin, `src/styles/_glass.scss`: the tabs, the run bar, Undo and Progress's tabs, and on the workout page your note and Up next, whose foot is lit in the next step's colour): a light blur, so shapes and colours show through as the page scrolls under, dimmed in the dark theme to keep the words readable.
+- **Cards** (`glass-card`): a lit top edge, a sheen down their first 6rem and a soft shadow under them (`0 14px 34px -8px var(--shadow)`), with no blur: only the page's still air is behind them, and a list may have a hundred. A list's rows (`glass-lit`) have the lit top alone.
 - **Glass with nothing behind it** (`glass-surface`, the same file: the workout page's header, ⌄, Skip and Later): the same lit edges and sheen with no blur, which would be drawn again each frame for nothing.
 - **Frosted top bar** (`backdrop-filter: blur(20px) saturate(180%)` on `--chrome`).
 
 ### Named Rules
 
-**The Glass, Not Glow Rule.** Depth is glass and a soft shadow, never a glow lighting up the page around a button. A glow under the main button was tried and was too much. The one glow is the ring's own flash as Done is pressed, a cue of the workout's, not decoration (a plan's marks and the switch's knob glowed until 2026-11-24); the step strip's current segment is told by being filled and taller, not by a glow. The workout page's air, two faint patches of the step's colour behind everything (since 2026-12-24), is there for its glass to be seen against, not a light on the page: keep it under a fifth.
+**The Glass, Not Glow Rule.** Depth is glass and a soft shadow, never a glow lighting up the page around a button. A glow under the main button was tried and was too much. The one glow is the ring's own flash as Done is pressed, a cue of the workout's, not decoration (a plan's marks and the switch's knob glowed until 2026-11-24); the step strip's current segment is told by being filled and taller, not by a glow. The workout page's air, two faint patches of the step's colour behind everything (since 2026-12-24), is there for its glass to be seen against, not a light on the page: keep it under a fifth. So is every other page's, a patch of cyan and one of blue (the same day), and text must hold 4.5:1 where it's strongest (`theme-contrast.spec.ts`).
 
 **The Honest Fallback Rule.** With reduced transparency, the glass goes solid in the colour it showed, and blurs drop. With more contrast, every surface gets a defined edge.
 
 ## Shapes
 
-Soft and friendly: pills for anything tappable and short, and gently rounded cards. Corners are 999px for buttons, chips, tags and the bars; 0.75rem for fields and add buttons; 0.9rem for cards, panels and dialogs; and 1rem across the top of a sheet. Nothing has square corners. The ring and the round Pause button are full circles.
+Soft and friendly: pills for anything tappable and short, and gently rounded cards. Corners are 999px for buttons, chips, tags and the bars; 0.75rem for fields and add buttons (a search is a pill); 1.5rem for cards; 1.25rem for a list's rows and what's inside a card; 0.9rem for dialogs; and 1rem across the top of a sheet. Nothing has square corners. The ring and the round Pause button are full circles.
 
 ## Components
 
@@ -239,24 +242,24 @@ Soft and friendly: pills for anything tappable and short, and gently rounded car
 
 Tactile: each shrinks a little the moment it's pressed (`pressed-scale`), and springs back.
 
-- **Main** (`.btn-main`): a raised pill with a cyan gradient, 52px tall, its label in `--cta-ink` at 1.0625rem and 600. A band of light crosses it once, soon after the screen opens, and then rests. `--small` is 44px, beside a page's title; `--round` is an 80px circle for the workout's big button, whichever is the one to press now (Pause, ✓ Done on a rep step, ▶ Start while waiting), and Resume, with a deeper press and no band.
-- **Pill** (`.btn-pill`): any smaller action, outlined in `--border` on no fill, 44px tall. On hover or press, its edge strengthens and it fills with `--control`. `--danger` is for Delete.
-- **Icon** (`.btn-icon`): a 44px outlined circle on `--control`, for an icon on its own. `--accent` edges it in `--accent` with a `--glow-text` icon, for the one that starts something in a list of them: a workout card's ▶, 60px, which was a lit `.btn-main--round` on every card until 2026-11-24.
+- **Main** (`.btn-main`): a raised lens of cyan glass, light pooled along its top and at its foot, 52px tall, its label in `--cta-ink` at 1.0625rem and 600. A band of light crosses it once, soon after the screen opens, and then rests. `--small` is 44px, beside a page's title; `--round` is an 80px circle for the workout's big button, whichever is the one to press now (Pause, ✓ Done on a rep step, ▶ Start while waiting), and Resume, with a deeper press and no band.
+- **Pill** (`.btn-pill`): any smaller action, outlined in `--border` with a faint sheen on no fill, 44px tall. On hover or press, its edge strengthens and it fills with `--control`. `--danger` is for Delete.
+- **Icon** (`.btn-icon`): a 44px outlined circle on `--control`, for an icon on its own. `--accent` is clear glass lit cyan at its rim and foot, with a `--glow-text` icon, for the one that starts something in a list of them: a workout card's ▶, 60px, which was a lit `.btn-main--round` on every card until 2026-11-24.
 - **Add** (`.btn-add`): a dashed 0.75rem box in the colour of what it adds (work, rest, reps or a heading).
 - **Focus:** a 2px `--accent` outline, offset 2 to 4px.
 
 ### Chips
 
-- **Style:** a 36px pill on `--control` with a `--border` edge, 44px to a finger.
-- **State:** picked (`aria-pressed`) has a `--glow-text` edge, an `--accent-soft` fill and a ✓. A filter that's on (`chip-picked`), under a page's search, has the same look and a ×, which takes it off. Tags (`tag`) are smaller, unpressable and edged in `--reps`. The **Ready-made** badge is a neutral tag, `--control` on a `--border` edge with `--text-muted` words, as it's on most workouts (in the accent's picked tint until 2026-11-24).
+- **Style:** a 36px pill on `--control`, lit along its top (`glass-lit`), with a `--border` edge, 44px to a finger.
+- **State:** picked (`aria-pressed`) has the chosen tab's lens (`glass-thumb`), with a 2px `--glow` edge, and a ✓. The setup's answers, on glass with 1.25rem corners, are picked the same way. A filter that's on (`chip-picked`), under a page's search, has the same look and a ×, which takes it off. Tags (`tag`) are smaller, unpressable and edged in `--reps`. The **Ready-made** badge is a neutral tag, `--control` on a `--border` edge with `--text-muted` words, as it's on most workouts (in the accent's picked tint until 2026-11-24).
 
 ### Cards / Containers
 
-- **Corner Style:** 0.9rem.
-- **Background:** `--card` on the page's `--panel`, both see-through (solid in the light theme, so it keeps its edge).
-- **Shadow Strategy:** none; see Elevation & Depth.
-- **Border:** 1px `--panel-border`.
+- **Style:** a sheet of glass (`glass-card` in `src/styles/_glass.scss`, which `panel-card` and `showcase-card` are made of; since 2026-12-24): see-through `--card`, a sheen from its top left, a 1px `--glass-edge` and a soft shadow.
+- **Corner Style:** 1.5rem.
 - **Internal Padding:** 1rem (`panel-card`).
+- **The one to notice** (`glass-tint`): a slab tinted from the left in its colour, for today's workout in its plan colour, new bests, Sign in and an offer. One kind on a page, but for Create's steps, each tinted in what it is: work pink, rest blue or reps violet (a superset grey, and a heading, only a label, plain).
+- **Held and dragged** (`showcase-card-solid`): solid, as it's over others.
 
 ### Inputs / Fields
 
@@ -268,11 +271,11 @@ Tactile: each shrinks a little the moment it's pressed (`pressed-scale`), and sp
 
 ### Navigation
 
-- **Tab bar:** a floating, frosted pill along the bottom with five tabs (Today, Workouts, Exercises, Progress and You). The selected tab sits on an `--accent-soft` pill edged in `--glow`, which slides between tabs, stretching and squashing as a picker's highlight does.
-- **Workout progress bar:** a 44px pill along the top of the workout page, in `--card` edged in `--border`, with the title in the display face inside it over a fill of 36% `--glow`; the time done and left are under it, small and muted. No edge line or glow on the fill, as it runs behind the title.
-- **Tabs within a page** (`swipe-tabs`, on Progress): a picker's row (`.segmented`) on `--raised`, kept under the top bar, over parts swiped between edge to edge. For a page whose parts are each looked at on their own; nothing inside a part swipes sideways too.
+- **Tab bar:** a floating, frosted pill along the bottom with five tabs (Today, Workouts, Exercises, Progress and You). The selected tab sits on a lens (`glass-thumb`, as a picker's highlight and Progress's tabs have): an `--accent-soft` pill edged in `--glow` and lit cyan at its foot, which slides between tabs, stretching and squashing as a picker's highlight does.
+- **Workout progress bar:** a 44px pill along the top of the workout page, in glass (`glass-surface` and `glass-shine`), with the title in the display face inside it over a fill of 36% `--glow`, a line of light along the fill's top, clear of the title; the time done and left are under it, small and muted. No edge line or glow on the fill, as it runs behind the title.
+- **Tabs within a page** (`swipe-tabs`, on Progress): a picker's row (`.segmented`) on the bars' glass, kept under the top bar, over parts swiped between edge to edge. For a page whose parts are each looked at on their own; nothing inside a part swipes sideways too.
 - **Run bar:** a workout that's going floats above the tabs, like a music app's mini player but read like a stopwatch: the step over the workout's name, the time large at the right in `tabular-nums` (never cut short; the names give way), a flat dot in the phase colour (no glow), the one button to press now (Pause, Resume, ✓ Done or Start), and ⋯ for the rest, in a menu that opens upwards. Paused, the step and time go muted, as the ring greys out.
-- **Menu rows:** on You, grouped in `--card` boxes with 1rem corners and a divider between rows: each 52px, its name, what it's set to under it where there's something to say, and a › (`app-account-row`). Its page slides in.
+- **Menu rows:** on You, grouped on `glass-card` sheets with a divider between rows: each 52px, its name, what it's set to under it where there's something to say, and a › (`app-account-row`). Its page slides in.
 - **Top bar:** a page's ‹ and title, kept at the top.
 
 ### Dialogs

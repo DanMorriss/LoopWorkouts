@@ -78,7 +78,7 @@
         "role": "neutral",
         "displayName": "Card Glass",
         "token": "--card",
-        "light": "#fcfdfe"
+        "light": "rgba(255, 255, 255, 0.55)"
       },
       "control-glass": {
         "role": "neutral",
@@ -118,7 +118,7 @@
         "role": "primary",
         "displayName": "Cyan Glow",
         "token": "--glow",
-        "light": "#0891b2",
+        "light": "#0887a6",
         "tonalRamp": [
           "#133439",
           "#195c66",
@@ -356,9 +356,9 @@
       "name": "Panel Card",
       "kind": "card",
       "refersTo": "panel-card",
-      "description": "A card on a page's panel, as on Today and Progress.",
+      "description": "A card on the page, a sheet of glass lit along its top, as on Today and Progress.",
       "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">This week</h3><p class=\"ds-card-hint\">3 workouts, 1h 12m</p></div>",
-      "css": ".ds-card{padding:1rem;border:1px solid var(--panel-border,rgba(51,65,85,.6));border-radius:.9rem;background:var(--card,rgba(15,23,42,.42));color:var(--text,#e5ebf5)}.ds-card-title{margin:0 0 .25rem;font-size:1rem;font-weight:600}.ds-card-hint{margin:0;color:var(--text-muted,#bfccdd);font-size:.85rem}"
+      "css": ".ds-card{padding:1rem;border:1px solid var(--glass-edge,rgba(203,213,225,.28));border-radius:1.5rem;background:linear-gradient(var(--card-sheen,rgba(255,255,255,.06)),transparent 6rem),var(--card,rgba(51,65,85,.22));box-shadow:inset 0 1px 0 var(--glass-light,rgba(255,255,255,.32)),0 14px 34px -8px var(--shadow,rgba(2,6,23,.45));color:var(--text,#e5ebf5)}.ds-card-title{margin:0 0 .25rem;font-size:1rem;font-weight:600}.ds-card-hint{margin:0;color:var(--text-muted,#bfccdd);font-size:.85rem}"
     },
     {
       "name": "Picker Field",
@@ -381,7 +381,7 @@
     "northStar": "The Training Partner",
     "overview": "Loop Workouts should feel like someone who trains with you: it counts you through, tells you what's next, and remembers what you did last time. Warmth beats gadgetry. The look is a dark navy night with a soft sky-and-cyan glow, glassy panels the page shows through, and frosted bars floating over the bottom. At its centre is the workout's ring, whose pink, blue and violet tell you at a glance whether you're working, resting or on reps.\n\nThe system is tactile and physical, close to iOS. The main button is a raised, lit pill, every button shrinks a little as it's pressed, things move on a critically damped spring, and the bars are frosted glass. Physical doesn't mean busy: motion answers a touch or marks a change in the workout, and nothing moves just to be looked at. Hierarchy comes from size and weight in the system's own face. Audiowide, the display face, is kept for page titles and the workout's big numbers, and gives the app its character.\n\nDark is the default theme. Light is the same set of roles, each retuned for contrast on a pale page rather than inverted. Both meet WCAG AA, checked in tests.",
     "keyCharacteristics": [
-      "A dark navy page with two soft glows, under see-through panels and cards.",
+      "A dark navy page with a faint patch of cyan and one of blue, under cards of clear glass lit along their tops.",
       "The ring's phase colours carry meaning: work pink, rest blue and reps violet.",
       "One raised cyan pill per screen for the main action.",
       "Frosted, floating pill bars at the bottom (the tabs, the run bar and Undo).",

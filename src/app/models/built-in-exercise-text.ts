@@ -1728,7 +1728,7 @@ export const BUILT_IN_EXERCISE_TEXT: Readonly<Record<BuiltInExercise['id'], Exer
         steps: [
             'Stand with your feet wider than your hips, holding the kettlebell upside down by its horns.',
             'Hinge down and bring the bell to the floor in front of one foot, without putting it down.',
-            'Stand and lift it up and round your head in a halo, close to it, elbows pointing forwards.',
+            'Stand and lift it across to your opposite ear, then round behind your head in a halo, close to it, elbows pointing forwards.',
             'Bring it down to the floor in front of your other foot. Then back the other way: each is one rep.',
         ],
         tips: [

@@ -299,7 +299,7 @@ const DEVILS_HALO_LEGS = {
 
 /**
  * A devil's halo's bell passing in front of the chest, from the front, between its low point and
- * the ear on that side (-1 your left, 1 your right), the elbows bent under it.
+ * the opposite ear (from -1 your left, 1 your right), the elbows bent under it.
  */
 const devilsHaloPastChest = (side: -1 | 1): Pose => ({
     ...DEVILS_HALO_LEGS,
@@ -4524,6 +4524,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
         ],
     },
     // Down by one foot, up and round the head as a halo, and down by the other foot, then back
+    // Up across the body to the ear opposite the foot, round behind the head, and down the other side
     'builtin:devils-halo': {
         view: 'front',
         props: ['kettlebell'],
@@ -4541,10 +4542,10 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: devilsHaloPastChest(-1),
             },
             {
-                label: 'By one ear',
+                label: 'By the opposite ear',
                 through: true,
                 ms: 500,
-                pose: { ...haloByEar(-1), ...DEVILS_HALO_LEGS },
+                pose: { ...haloByEar(1), ...DEVILS_HALO_LEGS },
             },
             {
                 label: 'Behind the head',
@@ -4553,10 +4554,10 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: { ...HALO_BEHIND, ...DEVILS_HALO_LEGS },
             },
             {
-                label: 'By the other ear',
+                label: 'By the first ear',
                 through: true,
                 ms: 450,
-                pose: { ...haloByEar(1), ...DEVILS_HALO_LEGS },
+                pose: { ...haloByEar(-1), ...DEVILS_HALO_LEGS },
             },
             {
                 label: 'Down past the chest',
@@ -4577,10 +4578,10 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: devilsHaloPastChest(1),
             },
             {
-                label: 'Back by the other ear',
+                label: 'Back by the first ear',
                 through: true,
                 ms: 500,
-                pose: { ...haloByEar(1), ...DEVILS_HALO_LEGS },
+                pose: { ...haloByEar(-1), ...DEVILS_HALO_LEGS },
             },
             {
                 label: 'Behind the head again',
@@ -4589,10 +4590,10 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: { ...HALO_BEHIND, ...DEVILS_HALO_LEGS },
             },
             {
-                label: 'By the first ear',
+                label: 'By the opposite ear again',
                 through: true,
                 ms: 450,
-                pose: { ...haloByEar(-1), ...DEVILS_HALO_LEGS },
+                pose: { ...haloByEar(1), ...DEVILS_HALO_LEGS },
             },
             {
                 label: 'Back down past the chest',

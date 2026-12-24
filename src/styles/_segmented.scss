@@ -1,3 +1,5 @@
+@use 'glass' as *;
+
 // A choice of a few options as a row of pills, the chosen one under a highlight that slides
 // across: a <fieldset class="segmented"> of real radio buttons, hidden but focusable. Set
 // --count to how many options there are (3 if not set) on .segmented__options, and give the
@@ -30,7 +32,7 @@
     grid-template-columns: repeat(var(--count), minmax(0, 1fr));
     border: 1px solid var(--border);
     border-radius: 999px;
-    background: var(--control);
+    @include glass-lit(var(--control));
     padding: var(--gap);
     gap: var(--gap);
 
@@ -51,10 +53,8 @@
     bottom: var(--gap);
     left: var(--gap);
     width: calc((100% - (var(--count) + 1) * var(--gap)) / var(--count));
-    border: 1px solid var(--glow);
-    border-radius: 999px;
     // The lighter tint, so the label keeps 4.5:1 in the light theme
-    background: var(--accent-soft);
+    @include glass-thumb(transparent);
     translate: calc(var(--slide-at) * (100% + var(--gap)));
     pointer-events: none;
 

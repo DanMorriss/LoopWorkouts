@@ -67,7 +67,7 @@
     position: relative;
     -webkit-touch-callout: none;
 
-    @include glass;
+    @include glass-bar;
 
     &[data-phase='rest'] {
         --dot: var(--rest);

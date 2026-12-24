@@ -32,6 +32,16 @@
                 (pointermove)="onPointer($event)"
                 (pointerleave)="hovered.set(null)"
             >
+                <!-- Lit down their left, as glass tubes are -->
+                <defs>
+                    @for (tube of ['bar', 'shown']; track tube) {
+                        <linearGradient [id]="id + '-' + tube" [class]="'weeks__tube--' + tube">
+                            <stop offset="0" class="weeks__tube-edge" />
+                            <stop offset="0.32" class="weeks__tube-light" />
+                            <stop offset="0.62" class="weeks__tube-edge" />
+                        </linearGradient>
+                    }
+                </defs>
                 @for (tick of ticks(); track tick.label) {
                     <line
                         class="weeks__grid"
@@ -55,6 +65,7 @@
                         <rect
                             class="weeks__bar"
                             [class.weeks__bar--shown]="bar === week"
+                            [attr.fill]="'url(#' + id + (bar === week ? '-shown)' : '-bar)')"
                             [attr.x]="bar.x"
                             [attr.y]="bar.y"
                             [attr.width]="barWidth()"

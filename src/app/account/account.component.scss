@@ -1,3 +1,4 @@
+@use 'glass' as *;
 @use 'type' as *;
 
 .account__title {
@@ -16,14 +17,17 @@
     color: var(--text-muted);
 }
 
-// A group of rows, as on a phone
+// A group of rows, as on a phone, on one sheet of glass
 .account__card {
     display: block;
     margin: 0;
     overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    background: var(--card);
+    @include glass-card;
+}
+
+// The way to sign in, tinted, as it's the one thing here to act on
+.account__card--sign-in {
+    @include glass-tint(var(--glow), var(--card));
 }
 
 .account__card--text {

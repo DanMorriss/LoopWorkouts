@@ -17,8 +17,9 @@
 
     // Page
     --page-bg: #070b12;
-    --page-glow-1: rgba(44, 74, 112, 0.25);
-    --page-glow-2: rgba(28, 44, 69, 0.35);
+    // The page's air: a patch of cyan and one of blue, for the glass to be seen against
+    --page-glow-1: rgba(34, 211, 238, 0.14);
+    --page-glow-2: rgba(109, 139, 255, 0.15);
     --page-from: #0b111b;
     --page-via: #090f17;
     --page-to: #060a11;
@@ -32,7 +33,9 @@
     // Surfaces, from the page up
     --panel: rgba(15, 23, 42, 0.35);
     --panel-border: rgba(51, 65, 85, 0.6);
-    --card: rgba(15, 23, 42, 0.42);
+    --card: rgba(51, 65, 85, 0.22);
+    // The light along a card's top (_glass.scss, glass-card)
+    --card-sheen: rgba(255, 255, 255, 0.06);
     --control: rgba(15, 23, 42, 0.75);
     --control-hover: rgba(30, 41, 59, 0.78);
     --raised: #0f172a;
@@ -43,7 +46,7 @@
     // The bars floating over the bottom of the page: clear glass (_glass.scss). What's behind
     // is dimmed, so light words on it stay readable over something bright.
     --glass: rgba(51, 65, 85, 0.42);
-    --glass-filter: blur(5px) saturate(180%) brightness(0.45);
+    --glass-filter: blur(5px) saturate(180%) brightness(0.3);
     // Quiet words on it, and the accent's: as the page's here, and stronger in the light theme
     --glass-text: #bfccdd;
     --glass-accent: #a5f3fc;
@@ -93,6 +96,10 @@
     --plan-3: #34d399;
     --plan-4: #fb923c;
     --plan-ink: #04121a;
+    // A bead of glass in a plan's colour (_glass.scss): its icon, and what darkens its middle
+    // for it
+    --bead-ink: #ffffff;
+    --bead-deep: #04101f;
 
     // The main button (.btn-main): a gradient pill, its label, and the light and shadow on it
     --cta-top: #67e8f9;
@@ -135,8 +142,8 @@
     color-scheme: light;
 
     --page-bg: #eef3f9;
-    --page-glow-1: rgba(125, 211, 252, 0.25);
-    --page-glow-2: rgba(196, 181, 253, 0.2);
+    --page-glow-1: rgba(34, 185, 220, 0.17);
+    --page-glow-2: rgba(125, 155, 255, 0.15);
     --page-from: #f8fbff;
     --page-via: #eef3f9;
     --page-to: #e3eaf3;
@@ -148,9 +155,8 @@
 
     --panel: rgba(255, 255, 255, 0.6);
     --panel-border: rgba(148, 163, 184, 0.5);
-    // Solid, as it sits on the see-through panel: a light see-through layer on another loses
-    // its edge. The same white the see-through one made there.
-    --card: #fcfdfe;
+    --card: rgba(255, 255, 255, 0.55);
+    --card-sheen: rgba(255, 255, 255, 0.75);
     --control: rgba(255, 255, 255, 0.9);
     --control-hover: rgba(226, 232, 240, 0.9);
     --raised: #ffffff;
@@ -174,9 +180,9 @@
     --accent: #0369a1;
     --accent-soft: rgba(3, 105, 161, 0.08);
     --accent-line: rgba(3, 105, 161, 0.55);
-    --glow: #0891b2;
+    --glow: #0887a6;
     --glow-soft: rgba(8, 145, 178, 0.2);
-    --glow-text: #0e7490;
+    --glow-text: #0c6780;
     --glow-dot: #155e75;
     --control-off: #64748b;
     --danger: rgba(220, 38, 38, 0.6);
@@ -252,12 +258,14 @@
 }
 
 // Where the system asks for more contrast: the panels' and cards' edges as strong as a
-// control's, so every surface has a defined border
+// control's, so every surface has a defined border, and no tint behind them
 @media (prefers-contrast: more) {
     :root,
     :root[data-theme='light'] {
         --panel-border: var(--border-strong);
         --border-soft: var(--border);
+        --page-glow-1: transparent;
+        --page-glow-2: transparent;
     }
 }
 
@@ -390,9 +398,16 @@ body::before {
 // (styles/_page-slide.scss), which has no card of its own to hide the one under it
 :root {
     --page-paint:
-        radial-gradient(circle at 15% 20%, var(--page-glow-1), transparent 45%),
-        radial-gradient(circle at 80% 0%, var(--page-glow-2), transparent 42%),
+        radial-gradient(circle at 12% 22%, var(--page-glow-1), transparent 44%),
+        radial-gradient(circle at 96% 68%, var(--page-glow-2), transparent 46%),
         linear-gradient(165deg, var(--page-from) 0%, var(--page-via) 45%, var(--page-to) 100%);
+}
+
+// The workout page has its own air, in the step's colour (workout-air.scss), and no other: colour
+// there means work, rest or reps
+:root:has(.workout-page) {
+    --page-glow-1: transparent;
+    --page-glow-2: transparent;
 }
 
 // Type (see styles/_type.scss): the system's face for reading, Audiowide for display

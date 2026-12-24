@@ -34,7 +34,7 @@
     border-radius: 999px;
     animation: undo-bar-in var(--spring-duration) var(--ease-spring);
 
-    @include glass;
+    @include glass-bar;
 }
 
 .undo-bar--leaving {

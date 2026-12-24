@@ -53,9 +53,9 @@
 .plan__day {
     margin: 0.25rem -0.75rem;
     padding: 0.25rem 0.75rem 0.5rem;
-    border: 1px solid var(--border-soft);
-    border-radius: 0.9rem;
-    background: var(--card);
+    border: 1px solid var(--glass-edge);
+    border-radius: 1.25rem;
+    background: linear-gradient(var(--card-sheen), transparent 6rem), var(--card);
     // Brought into view clear of the top bar and the tab bar
     scroll-margin-block: 4.5rem 6.5rem;
 }

@@ -89,7 +89,13 @@
     min-width: 1px;
     height: 16px;
     border-radius: 3px;
-    background: var(--text-muted);
+    background:
+        linear-gradient(
+            100deg,
+            color-mix(in srgb, var(--bubble-light) 45%, transparent),
+            transparent 55%
+        ),
+        var(--text-muted);
 }
 
 // A timed set's pip is hollow, so the two differ in shape as well as name. Quiet, not the

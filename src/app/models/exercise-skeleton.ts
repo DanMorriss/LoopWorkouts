@@ -60,6 +60,8 @@ export interface Skeleton {
     readonly bar: Vec3;
     /** How far the dumbbells are turned palms in (`Pose.palmsIn`). */
     readonly palmsIn: number;
+    /** How far the fingers of hands on the floor are turned in, in degrees (`Pose.fingersIn`). */
+    readonly fingersIn: number;
     /** How far each hand is bent back at the wrist, in degrees (`Pose.wristBend`). */
     readonly wristBend: readonly [near: number, far: number];
     /**
@@ -224,7 +226,11 @@ export function skeletonOf(pose: Pose, motion: ExerciseMotion): Skeleton {
         }
         if (pose.elbowsForward) {
             const along = normalize3(sub3(end, placed.root));
-            const forwards = sub3(forward, scale3(along, dot3(forward, along)));
+            // The way an elbow points as the arm goes up in front: back with the hand down by the
+            // hip, down with it out in front, and forwards with it overhead
+            const swung = add3(scale3(forward, dot3(along, up)), scale3(up, -dot3(along, forward)));
+            const natural = add3(swung, scale3(right, placed.side * 0.4));
+            const forwards = sub3(natural, scale3(along, dot3(natural, along)));
             towards = add3(
                 scale3(normalize3(towards), 1 - pose.elbowsForward),
                 scale3(normalize3(forwards), pose.elbowsForward)
@@ -341,6 +347,7 @@ export function skeletonOf(pose: Pose, motion: ExerciseMotion): Skeleton {
         feet: [foot(0), foot(1)],
         bar: raise(turn(lift(view, solved.bar))),
         palmsIn: pose.palmsIn ?? 0,
+        fingersIn: pose.fingersIn ?? 0,
         wristBend: [pose.wristBend?.[0] ?? 0, pose.wristBend?.[1] ?? 0],
         bell: bellAt
             ? add3(lift(view, [bellAt[0], bellAt[1]]), scale3(right, bellAt[2]))
@@ -381,16 +388,17 @@ function clearLegs(
             [leg.mid, leg.end, BAR_CLEARS.shin],
         ] as const) {
             const [low, high] = from[1] < to[1] ? [from, to] : [to, from];
+            const tall = high[1] - low[1];
             // Only a leg more upright than not: a bar resting on the hips over flat thighs (a hip
             // thrust) is where it should be
-            const steep = high[1] - low[1] > Math.abs(high[0] - low[0]);
-            if (!steep || barY < low[1] || barY > high[1]) {
-                continue;
-            }
+            const steep = smooth((tall - Math.abs(high[0] - low[0])) / 12);
+            // Coming to and leaving the leg's height, eased, so the bar never jumps
+            const beyond = Math.max(0, low[1] - barY, barY - high[1]);
+            const near = 1 - smooth(beyond / 12);
             // Where the leg is, front to back, at the bar's height
-            const t = (barY - low[1]) / (high[1] - low[1]);
+            const t = Math.min(1, Math.max(0, (barY - low[1]) / (tall || 1)));
             const x = low[0] + (high[0] - low[0]) * t;
-            needed = Math.max(needed, x + clear - barX);
+            needed = Math.max(needed, (x + clear - barX) * steep * near);
         }
     }
     if (needed <= 0) {
@@ -457,4 +465,10 @@ export function flatPose(pose: Pose, motion: ExerciseMotion): SolvedPose {
         };
     };
     return { ...solved, arms: [arm(0), arm(1)] };
+}
+
+/** Orthogonal to `along`, the part of `way` that is, made unit length; `fallback` if none. */
+export function square3(way: Vec3, along: Vec3, fallback: Vec3): Vec3 {
+    const off = sub3(way, scale3(along, dot3(way, along)));
+    return length3(off) > 1e-4 ? normalize3(off) : fallback;
 }

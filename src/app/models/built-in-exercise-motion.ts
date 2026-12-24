@@ -29,6 +29,14 @@ const ON_BAR = {
     elbowsOut: 0.6,
 } as const;
 
+/** Arms crossed on the chest, a hand by each opposite shoulder, one forearm in front of the other. */
+const CROSSED_ARMS = {
+    arms: [touch(17, -3, 'cw'), touch(12.5, -8, 'cw')],
+    handsApart: -16,
+    elbowsDown: 0.65,
+    elbowsOut: 1,
+} as const;
+
 /** Feet flat under the hips, from the side, the far one a little behind. */
 const FEET = [reach(0, -4, 'ccw'), reach(-3, -4, 'ccw')] as const;
 /** Standing, from the front, the feet under the hips. */
@@ -134,7 +142,7 @@ const HALF_KNEELING = {
     hips: [0, -50],
     torso: 180,
     legs: [reach(34, -4, 'ccw'), angles(0, -90)],
-    feet: [90, -90],
+    feet: [90, -76],
 } as const;
 
 /** Kneeling tall on both knees, from the side, the shins flat on the floor behind. */
@@ -142,7 +150,7 @@ const TALL_KNEELING = {
     hips: [0, -50],
     torso: 180,
     legs: both(angles(0, -90)),
-    feet: [-90, -90],
+    feet: [-76, -76],
 } as const;
 
 /** On the hands and knees, from the side: the hands under the shoulders, the knees under the hips. */
@@ -151,7 +159,7 @@ const ALL_FOURS = {
     torso: 107,
     arms: both(reach(46, -5, 'cw')),
     legs: both(reach(-44, -6, 'ccw')),
-    feet: [-90, -90],
+    feet: [-76, -76],
 } as const;
 // Thread the needle's near hand passing by the shoulder, between up and under
 const THREAD_HAND_DOWN: Pose = {
@@ -198,7 +206,7 @@ const HALF_KNEELING_NEAR = {
     torso: 132,
     head: 145,
     legs: [angles(0, -90), reach(34, -4, 'ccw')],
-    feet: [-90, 90],
+    feet: [-76, 90],
 } as const;
 
 /** A ballistic row's hinge, wide-footed, the bell under the chest. */
@@ -260,12 +268,13 @@ const GOBLET_HOLD = { arms: both(touch(18, -10, 'cw')), handsApart: 10, heldBy: 
 const haloByEar = (side: -1 | 1): Pose => ({
     ...FRONT_STANDING,
     heldBy: 0.5,
-    handsForward: side < 0 ? [-6, 14] : [14, -6],
+    // Each side of the handle: any further apart and they'd let go of it
+    handsForward: side < 0 ? [-3, 11] : [11, -3],
     elbowsForward: 1,
     arms:
         side < 0
-            ? [reach(-30, -195, 'ccw'), reach(-14, -195, 'cw')]
-            : [reach(14, -195, 'ccw'), reach(30, -195, 'cw')],
+            ? [reach(-27, -192, 'ccw'), reach(-17, -192, 'cw')]
+            : [reach(17, -192, 'ccw'), reach(27, -192, 'cw')],
 });
 const HALO_IN_FRONT: Pose = {
     ...FRONT_STANDING,
@@ -283,10 +292,24 @@ const HALO_BEHIND: Pose = {
 };
 /** A devil's halo's stance, from the front: feet wide, standing tall between the low points. */
 const DEVILS_HALO_LEGS = {
-    hips: [0, -97],
+    hips: [0, -98.8],
     kneesForward: 1,
     legs: [reach(-18, -11.5, 'cw'), reach(18, -11.5, 'ccw')],
 } as const;
+
+/**
+ * A devil's halo's bell passing in front of the chest, from the front, between its low point and
+ * the ear on that side (-1 your left, 1 your right), the elbows bent under it.
+ */
+const devilsHaloPastChest = (side: -1 | 1): Pose => ({
+    ...DEVILS_HALO_LEGS,
+    hips: [0, -93],
+    torso: 180 + side * -8,
+    heldBy: 0.5,
+    handsForward: 34,
+    elbowsForward: 1,
+    arms: [reach(side * 8 - 5, -154, 'ccw'), reach(side * 8 + 5, -154, 'cw')],
+});
 
 /**
  * A devil's halo's low point, from the front: a half squat leaning down to one side (-1 your
@@ -298,6 +321,7 @@ const devilsHaloLow = (side: -1 | 1): Pose => ({
     torso: 180 + side * -24,
     heldBy: 0.5,
     handsForward: 24,
+    elbowsForward: 1,
     arms: [reach(side * 30 - 6, -74, 'ccw'), reach(side * 30 + 6, -74, 'cw')],
 });
 
@@ -376,6 +400,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:lateral-raise': {
         view: 'front',
+        grip: 'in',
         props: ['dumbbells'],
         frames: [
             {
@@ -486,11 +511,12 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 hold: 300,
                 ms: 1300,
                 pose: {
-                    hips: [0, -42],
+                    hips: [0, -48],
                     torso: 180,
-                    arms: frontHands(13, -36),
+                    arms: frontHands(15, -36),
                     handsForward: 22,
-                    legs: [reach(-51, -11.5, 'cw'), reach(51, -11.5, 'ccw')],
+                    legs: [reach(-38, -11.5, 'cw'), reach(38, -11.5, 'ccw')],
+                    kneesForward: 0.35,
                 },
             },
             {
@@ -498,11 +524,12 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 hold: 300,
                 ms: 1300,
                 pose: {
-                    hips: [0, -88],
+                    hips: [0, -93],
                     torso: 180,
-                    arms: frontHands(19, -78),
+                    arms: frontHands(17, -83),
                     handsForward: 12,
-                    legs: [reach(-51, -11.5, 'cw'), reach(51, -11.5, 'ccw')],
+                    legs: [reach(-38, -11.5, 'cw'), reach(38, -11.5, 'ccw')],
+                    kneesForward: 0.35,
                 },
             },
         ],
@@ -510,6 +537,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     // A landmine: the bar pivots on the floor behind, between the legs, a V handle at its end
     'builtin:t-bar-row': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'landmine', at: [-120, -3] }],
         frames: [
             {
@@ -582,7 +610,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
             {
                 label: 'Bar on the floor',
                 hold: 300,
-                ms: 1300,
+                ms: 650,
                 pose: {
                     hips: [-26, -60],
                     torso: 112,
@@ -592,10 +620,36 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 },
             },
             {
+                label: 'Past the knees',
+                through: true,
+                ms: 650,
+                // The knees back, out of the bar's way, so it goes straight up
+                pose: {
+                    hips: [-28, -78],
+                    torso: 130,
+                    head: 160,
+                    arms: both(reach(12, -50, 'cw')),
+                    legs: FEET,
+                },
+            },
+            {
                 label: 'Standing',
                 hold: 300,
-                ms: 1300,
+                ms: 650,
                 pose: { hips: [0, -92], torso: 180, arms: both(reach(3, -81, 'cw')), legs: FEET },
+            },
+            {
+                label: 'Back past the knees',
+                through: true,
+                ms: 650,
+                // The knees back, out of the bar's way, so it goes straight up
+                pose: {
+                    hips: [-28, -78],
+                    torso: 130,
+                    head: 160,
+                    arms: both(reach(12, -50, 'cw')),
+                    legs: FEET,
+                },
             },
         ],
     },
@@ -890,6 +944,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:dumbbell-curl': {
         view: 'side',
+        grip: 'under',
         props: ['dumbbells'],
         frames: [
             {
@@ -908,6 +963,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:dumbbell-lunge': {
         view: 'side',
+        grip: 'in',
         props: ['dumbbells'],
         frames: [
             {
@@ -969,6 +1025,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:dumbbell-row': {
         view: 'side',
+        grip: 'in',
         props: ['dumbbell'],
         // The bench under the far knee and hand, beside the standing leg
         kit: [
@@ -987,6 +1044,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     head: 105,
                     arms: [reach(38, -32, 'cw'), reach(40, -42, 'cw')],
                     legs: [reach(10, -4, 'ccw'), angles(0, -90)],
+                    feet: [90, -80],
                 },
             },
             {
@@ -999,6 +1057,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     head: 105,
                     arms: [reach(14, -80, 'cw'), reach(40, -42, 'cw')],
                     legs: [reach(10, -4, 'ccw'), angles(0, -90)],
+                    feet: [90, -80],
                 },
             },
         ],
@@ -1154,6 +1213,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:preacher-curl': {
         view: 'side',
+        grip: 'under',
         props: ['dumbbells'],
         kit: [
             frame([-10, -50], [-10, 0]),
@@ -1206,6 +1266,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:bulgarian-split-squat': {
         view: 'side',
+        grip: 'in',
         props: ['dumbbells'],
         kit: [
             frame([-92, -40], [-92, 0]),
@@ -1221,8 +1282,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     hips: [-8, -84],
                     torso: 180,
                     arms: both(angles(0, 0)),
-                    legs: [reach(28, -4, 'ccw'), reach(-70, -52, 'ccw')],
-                    feet: [90, -110],
+                    legs: [reach(28, -4, 'ccw'), reach(-66, -48, 'ccw')],
+                    feet: [90, -82],
                 },
             },
             {
@@ -1233,8 +1294,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     hips: [-18, -50],
                     torso: 172,
                     arms: both(angles(0, 0)),
-                    legs: [reach(28, -4, 'ccw'), reach(-70, -52, 'ccw')],
-                    feet: [90, -110],
+                    legs: [reach(28, -4, 'ccw'), reach(-66, -48, 'ccw')],
+                    feet: [90, -82],
                 },
             },
         ],
@@ -1302,7 +1363,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     hips: [0, -91],
                     torso: 180,
                     arms: both(angles(0, 0)),
-                    legs: [reach(0, -4, 'ccw'), angles(-4, -4)],
+                    legs: [reach(0, -4, 'ccw'), angles(16, -40)],
+                    feet: [90, 70],
                 },
             },
             {
@@ -1315,6 +1377,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     head: 110,
                     arms: both(angles(0, 0)),
                     legs: [reach(0, -4, 'ccw'), angles(-85, -85)],
+                    feet: [90, -10],
                 },
             },
         ],
@@ -1369,6 +1432,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:chin-up': {
         view: 'side',
+        grip: 'under',
         kit: PULL_UP_BAR,
         frames: [
             {
@@ -1809,7 +1873,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     hips: [82.9, -47.5],
                     torso: 109.55,
                     arms: both(reach(118, -5.5, 'cw')),
-                    handsApart: 2,
+                    handsApart: 14,
+                    fingersIn: 40,
                     elbowsOut: 0.85,
                     legs: both(angles(-70.45, -70.45)),
                     feet: [15, 15],
@@ -1823,7 +1888,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     hips: [88, -19.3],
                     torso: 90.82,
                     arms: both(reach(118, -5.5, 'cw')),
-                    handsApart: 2,
+                    handsApart: 14,
+                    fingersIn: 40,
                     elbowsOut: 0.85,
                     legs: both(angles(-89.18, -89.18)),
                     feet: [5, 5],
@@ -1873,7 +1939,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 ms: 450,
                 pose: {
                     ...STANDING,
-                    arms: both(reach(2, -80, 'cw')),
+                    arms: both(angles(0, 4)),
                     feet: [90, 90],
                 },
             },
@@ -1896,7 +1962,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 112,
                     arms: both(reach(38, -5, 'cw')),
                     legs: [reach(-50, -30, 'ccw'), reach(-48, -30, 'ccw')],
-                    feet: [40, 40],
+                    feet: [-10, -10],
                 },
             },
             {
@@ -1919,16 +1985,28 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 112,
                     arms: both(reach(38, -5, 'cw')),
                     legs: [reach(-50, -30, 'ccw'), reach(-48, -30, 'ccw')],
-                    feet: [40, 40],
+                    feet: [-10, -10],
                 },
             },
             {
                 label: 'Feet in',
-                ms: 450,
+                ms: 250,
                 pose: {
                     hips: [-10, -40],
                     torso: 115,
                     arms: both(reach(38, -5, 'cw')),
+                    legs: FEET,
+                    feet: [90, 90],
+                },
+            },
+            {
+                label: 'Taking off',
+                through: true,
+                ms: 200,
+                pose: {
+                    hips: [-4, -86],
+                    torso: 170,
+                    arms: both(angles(15, 50)),
                     legs: FEET,
                     feet: [90, 90],
                 },
@@ -1940,7 +2018,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: {
                     hips: [0, -128],
                     torso: 180,
-                    arms: both(reach(4, -220, 'cw')),
+                    arms: both(angles(172, 178)),
                     legs: [reach(0, -40, 'ccw'), reach(-3, -40, 'ccw')],
                     feet: [25, 25],
                 },
@@ -1951,7 +2029,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: {
                     hips: [-8, -82],
                     torso: 168,
-                    arms: both(reach(14, -84, 'cw')),
+                    arms: both(angles(15, 30)),
                     legs: FEET,
                     feet: [90, 90],
                 },
@@ -1968,8 +2046,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     hips: [82.9, -49],
                     torso: 109.55,
                     arms: [reach(128, -5.5, 'cw'), reach(125, -5.5, 'cw')],
-                    legs: [reach(62, -13, 'ccw'), reach(-5, -18, 'ccw')],
-                    feet: [60, 15],
+                    legs: [reach(62, -18, 'ccw'), reach(1, -18, 'ccw')],
+                    feet: [25, 15],
                 },
             },
             {
@@ -1979,8 +2057,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     hips: [82.9, -49],
                     torso: 109.55,
                     arms: [reach(128, -5.5, 'cw'), reach(125, -5.5, 'cw')],
-                    legs: [reach(-5, -18, 'ccw'), reach(62, -13, 'ccw')],
-                    feet: [15, 60],
+                    legs: [reach(1, -18, 'ccw'), reach(62, -18, 'ccw')],
+                    feet: [15, 25],
                 },
             },
         ],
@@ -2317,7 +2395,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 190,
                     handsApart: 90,
                     elbowsOut: 0.8,
-                    arms: both(reach(6, -163, 'cw')),
+                    arms: both(reach(6, -155, 'cw')),
                     legs: [reach(30, -4, 'ccw'), reach(27, -4, 'ccw')],
                 },
             },
@@ -2338,6 +2416,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:seated-cable-row': {
         view: 'side',
+        grip: 'in',
         kit: [
             frame([-16, -32], [-16, 0]),
             pad([-36, -32], [4, -32]),
@@ -2553,6 +2632,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:face-pull': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'cable', from: [95, -160] }],
         frames: [
             {
@@ -2644,8 +2724,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: {
                     hips: [0, -78],
                     torso: 135,
-                    arms: both(touch(10, -6, 'cw')),
-                    handsApart: -26,
+                    ...CROSSED_ARMS,
                     legs: both(angles(-45, -45)),
                     feet: [45, 45],
                 },
@@ -2657,8 +2736,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: {
                     hips: [0, -78],
                     torso: 50,
-                    arms: both(touch(10, -6, 'cw')),
-                    handsApart: -26,
+                    ...CROSSED_ARMS,
                     legs: both(angles(-45, -45)),
                     feet: [45, 45],
                 },
@@ -2820,6 +2898,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:cable-curl': {
         view: 'side',
+        grip: 'under',
         kit: [{ kind: 'cable', from: [45, -8], each: true }],
         frames: [
             {
@@ -2901,12 +2980,23 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
         frames: [
             {
                 label: 'Bell between the legs',
-                ms: 500,
+                ms: 250,
                 pose: {
                     hips: [-24, -84],
                     torso: 110,
                     head: 135,
                     arms: [reach(-6, -52, 'cw'), angles(-10, 0)],
+                    legs: FEET,
+                },
+            },
+            {
+                label: 'Past the hips',
+                through: true,
+                ms: 250,
+                pose: {
+                    hips: [-5, -91],
+                    torso: 170,
+                    arms: [reach(36, -102, 'cw'), angles(-6, 0)],
                     legs: FEET,
                 },
             },
@@ -2997,6 +3087,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     ...ON_FLOOR,
                     arms: [angles(180, 180), reach(10, -8, 'ccw')],
                     legs: [reach(36, -4, 'ccw'), reach(86, -8, 'ccw')],
+                    feet: [90, 90],
                 },
             },
             {
@@ -3008,50 +3099,103 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: -135,
                     arms: [angles(180, 180), reach(-40, -8, 'ccw')],
                     legs: [reach(36, -4, 'ccw'), reach(86, -8, 'ccw')],
+                    feet: [90, 90],
                 },
             },
             {
                 label: 'Up on the hand',
                 hold: 200,
-                ms: 1000,
+                ms: 500,
                 pose: {
                     ...ON_FLOOR,
                     torso: -160,
                     arms: [angles(180, 180), reach(-45, -8, 'ccw')],
                     legs: [reach(36, -4, 'ccw'), reach(86, -8, 'ccw')],
+                    feet: [90, 90],
+                },
+            },
+            {
+                label: 'Leg swept under',
+                through: true,
+                ms: 500,
+                pose: {
+                    hips: [-6, -36],
+                    torso: -170,
+                    arms: [angles(180, 180), reach(-36, -14, 'ccw')],
+                    legs: [reach(30, -4, 'ccw'), reach(4, -24, 'ccw')],
+                    feet: [90, 5],
                 },
             },
             {
                 label: 'Kneeling',
                 hold: 200,
-                ms: 1000,
+                ms: 500,
                 pose: {
                     hips: [-10, -50],
                     torso: -180,
                     arms: [angles(180, 180), reach(-12, -40, 'ccw')],
                     legs: [reach(24, -4, 'ccw'), reach(-54, -6, 'ccw')],
+                    feet: [90, -76],
+                },
+            },
+            {
+                label: 'Stepping up',
+                through: true,
+                ms: 500,
+                pose: {
+                    hips: [-4, -74],
+                    torso: -180,
+                    arms: [angles(180, 180), reach(-6, -64, 'ccw')],
+                    legs: [reach(12, -4, 'ccw'), reach(-32, -24, 'ccw')],
+                    feet: [90, 15],
                 },
             },
             {
                 label: 'Standing',
                 hold: 400,
-                ms: 1000,
+                ms: 500,
                 pose: {
                     hips: [0, -92],
                     torso: -180,
                     arms: [angles(180, 180), reach(2, -82, 'ccw')],
                     legs: [reach(0, -4, 'ccw'), reach(-3, -4, 'ccw')],
+                    feet: [90, 90],
+                },
+            },
+            {
+                label: 'Stepping back',
+                through: true,
+                ms: 500,
+                pose: {
+                    hips: [-4, -74],
+                    torso: -180,
+                    arms: [angles(180, 180), reach(-6, -64, 'ccw')],
+                    legs: [reach(12, -4, 'ccw'), reach(-32, -24, 'ccw')],
+                    feet: [90, 15],
                 },
             },
             {
                 label: 'Kneeling',
                 hold: 200,
-                ms: 1000,
+                ms: 500,
                 pose: {
                     hips: [-10, -50],
                     torso: -180,
                     arms: [angles(180, 180), reach(-12, -40, 'ccw')],
                     legs: [reach(24, -4, 'ccw'), reach(-54, -6, 'ccw')],
+                    feet: [90, -76],
+                },
+            },
+            {
+                label: 'Leg swept back out',
+                through: true,
+                ms: 500,
+                pose: {
+                    hips: [-6, -36],
+                    torso: -170,
+                    arms: [angles(180, 180), reach(-36, -14, 'ccw')],
+                    legs: [reach(30, -4, 'ccw'), reach(4, -24, 'ccw')],
+                    feet: [90, 5],
                 },
             },
             {
@@ -3063,6 +3207,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: -160,
                     arms: [angles(180, 180), reach(-45, -8, 'ccw')],
                     legs: [reach(36, -4, 'ccw'), reach(86, -8, 'ccw')],
+                    feet: [90, 90],
                 },
             },
             {
@@ -3074,6 +3219,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: -135,
                     arms: [angles(180, 180), reach(-40, -8, 'ccw')],
                     legs: [reach(36, -4, 'ccw'), reach(86, -8, 'ccw')],
+                    feet: [90, 90],
                 },
             },
         ],
@@ -3088,13 +3234,14 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 hold: 200,
                 ms: 900,
                 pose: {
-                    hips: [0, -57],
+                    hips: [0, -62],
                     torso: 180,
-                    arms: [reach(-4, -54, 'cw'), reach(4, -54, 'ccw')],
+                    arms: [reach(-4, -56, 'cw'), reach(4, -56, 'ccw')],
                     elbowsOut: 1,
                     handsForward: 18,
                     heldBy: 0.5,
-                    legs: [reach(-52, -11.5, 'cw'), reach(52, -11.5, 'ccw')],
+                    legs: [reach(-38, -11.5, 'cw'), reach(38, -11.5, 'ccw')],
+                    kneesForward: 0.55,
                 },
             },
             {
@@ -3102,13 +3249,14 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 hold: 300,
                 ms: 1000,
                 pose: {
-                    hips: [0, -87],
+                    hips: [0, -93],
                     torso: 180,
-                    arms: [reach(-4, -140, 'cw'), reach(4, -140, 'ccw')],
+                    arms: [reach(-4, -134, 'cw'), reach(4, -134, 'ccw')],
                     handsForward: 22,
                     elbowsOut: 1,
                     heldBy: 0.5,
-                    legs: [reach(-52, -11.5, 'cw'), reach(52, -11.5, 'ccw')],
+                    legs: [reach(-38, -11.5, 'cw'), reach(38, -11.5, 'ccw')],
+                    kneesForward: 0.55,
                 },
             },
         ],
@@ -3346,6 +3494,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:kettlebell-curl': {
         view: 'side',
+        grip: 'under',
         props: ['kettlebell'],
         frames: [
             {
@@ -3447,8 +3596,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 90,
                     head: 100,
                     arms: both(reach(44, -4, 'cw')),
-                    legs: both(angles(-90, -90)),
-                    feet: [-90, -90],
+                    legs: both(angles(-88, -87)),
+                    feet: [-72, -72],
                 },
             },
             {
@@ -3460,8 +3609,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 140,
                     head: 150,
                     arms: both(reach(44, -4, 'cw')),
-                    legs: both(angles(-90, -90)),
-                    feet: [-90, -90],
+                    legs: both(angles(-88, -87)),
+                    feet: [-72, -72],
                 },
             },
         ],
@@ -3479,7 +3628,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 180,
                     arms: both(angles(-4, 0)),
                     legs: [reach(40, -4, 'ccw'), angles(0, -90)],
-                    feet: [90, -90],
+                    feet: [90, -76],
                 },
             },
             {
@@ -3491,7 +3640,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     torso: 180,
                     arms: both(angles(-4, 0)),
                     legs: [reach(40, -4, 'ccw'), angles(-18.4, -90)],
-                    feet: [90, -90],
+                    feet: [90, -76],
                 },
             },
         ],
@@ -3584,7 +3733,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     // The near hand outside the front foot: inside, the arm goes through the leg
                     handsOut: [20, 0],
                     legs: [reach(62.5, -4, 'ccw'), reach(-34.5, -12, 'ccw')],
-                    feet: [90, 55],
+                    feet: [90, 52],
                 },
             },
             {
@@ -3599,7 +3748,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     arms: [reach(90, -4, 'cw'), reach(60, -5, 'cw')],
                     handsOut: [5, 0],
                     legs: [reach(62.5, -4, 'ccw'), reach(-34.5, -12, 'ccw')],
-                    feet: [90, 55],
+                    feet: [90, 52],
                 },
             },
             { label: 'Arm out', through: true, ms: 500, pose: WORLDS_GREATEST_ARM_OUT },
@@ -3615,7 +3764,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     arms: [reach(97.2, -110, 'cw'), reach(51, -26, 'cw')],
                     handsOut: [40, 20],
                     legs: [reach(62.5, -4, 'ccw'), reach(-34.5, -12, 'ccw')],
-                    feet: [90, 55],
+                    feet: [90, 52],
                 },
             },
             { label: 'Arm out', through: true, ms: 550, pose: WORLDS_GREATEST_ARM_OUT },
@@ -3666,6 +3815,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     // as a cable from where it's held to the hands
     'builtin:band-row': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'cable', from: [86, -14], each: true }],
         frames: [
             {
@@ -3727,12 +3877,13 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 label: 'Overhead',
                 hold: 300,
                 ms: 1300,
-                pose: { ...FRONT_STANDING, arms: frontHandsUp(14, -207), handsForward: 14 },
+                pose: { ...FRONT_STANDING, arms: frontHandsUp(14, -204), handsForward: 14 },
             },
         ],
     },
     'builtin:band-face-pull': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'cable', from: [95, -160], each: true }],
         frames: [
             {
@@ -3751,6 +3902,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:band-curl': {
         view: 'side',
+        grip: 'under',
         kit: [{ kind: 'cable', from: [4, -3], each: true }],
         frames: [
             {
@@ -3769,6 +3921,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:band-triceps-pushdown': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'cable', from: [34, -225], each: true }],
         frames: [
             {
@@ -3787,6 +3940,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:band-squat': {
         view: 'side',
+        grip: 'in',
         // Under the feet, up outside them to the hands
         kit: [{ kind: 'cable', from: [4, -3], each: true, apart: 52 }],
         frames: [
@@ -3817,6 +3971,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:band-pull-through': {
         view: 'side',
+        grip: 'in',
         kit: [{ kind: 'cable', from: [-120, -24] }],
         frames: [
             {
@@ -3884,6 +4039,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     'builtin:pallof-press': {
         view: 'front',
         seenFrom: 35,
+        grip: 'in',
         kit: [{ kind: 'cable', from: [-95, -130] }],
         frames: [
             {
@@ -4379,6 +4535,12 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: devilsHaloLow(-1),
             },
             {
+                label: 'Up past the chest',
+                through: true,
+                ms: 450,
+                pose: devilsHaloPastChest(-1),
+            },
+            {
                 label: 'By one ear',
                 through: true,
                 ms: 500,
@@ -4393,14 +4555,26 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
             {
                 label: 'By the other ear',
                 through: true,
-                ms: 700,
+                ms: 450,
                 pose: { ...haloByEar(1), ...DEVILS_HALO_LEGS },
+            },
+            {
+                label: 'Down past the chest',
+                through: true,
+                ms: 700,
+                pose: devilsHaloPastChest(1),
             },
             {
                 label: 'By the other foot',
                 hold: 150,
                 ms: 700,
                 pose: devilsHaloLow(1),
+            },
+            {
+                label: 'Back up past the chest',
+                through: true,
+                ms: 450,
+                pose: devilsHaloPastChest(1),
             },
             {
                 label: 'Back by the other ear',
@@ -4417,8 +4591,14 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
             {
                 label: 'By the first ear',
                 through: true,
-                ms: 700,
+                ms: 450,
                 pose: { ...haloByEar(-1), ...DEVILS_HALO_LEGS },
+            },
+            {
+                label: 'Back down past the chest',
+                through: true,
+                ms: 700,
+                pose: devilsHaloPastChest(-1),
             },
         ],
     },

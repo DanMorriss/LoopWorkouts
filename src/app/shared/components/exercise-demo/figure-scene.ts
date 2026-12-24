@@ -1,11 +1,9 @@
 import {
-    BackSide,
     BoxGeometry,
     BufferGeometry,
     CanvasTexture,
     Color,
     CylinderGeometry,
-    DirectionalLight,
     Group,
     Material,
     Matrix4,
@@ -17,7 +15,6 @@ import {
     Quaternion,
     RingGeometry,
     Scene,
-    ShaderMaterial,
     ShadowMaterial,
     SphereGeometry,
     SRGBColorSpace,
@@ -27,7 +24,7 @@ import {
 } from 'three';
 import { BodyModel } from '../../../models/body-model';
 import { BodyFigure, MuscleGroup } from '../../../models/exercise';
-import { BODY, ExerciseMotion, muscleTone, Pose } from '../../../models/exercise-motion';
+import { BODY, ExerciseMotion, Grip, muscleTone, Pose } from '../../../models/exercise-motion';
 import {
     add3,
     cross3,
@@ -42,16 +39,28 @@ import {
     SHOULDER_SPREAD,
     Skeleton,
     skeletonOf,
+    square3,
     sub3,
     Vec3,
 } from '../../../models/exercise-skeleton';
-import { Body, frame, paintDrawings, restHand, restJoint, sharedBody } from './figure-body';
+import { gripOf, heightUnder, holds, planted, thumbWay } from './figure-grip';
+import { addReach, Fit, fitted, LOOKING_DOWN, Turned } from './figure-fit';
+import { EdgeLight, satin, StudioLights } from './figure-studio';
+import {
+    Body,
+    frame,
+    paintDrawings,
+    paintRelief,
+    restHand,
+    restJoint,
+    sharedBody,
+} from './figure-body';
 
 /**
- * The 3D figure of an exercise's demo (EXR-13), drawn with three.js to look as the body map
- * does: the body map's figure, painted with its own drawings (see `figure-body.ts`), flat and
- * outlined, with its kit, on a floor. Loaded only when a demo is shown. See
- * `exercise-skeleton.ts` for how it's posed.
+ * The 3D figure of an exercise's demo (EXR-13), drawn with three.js: the body map's figure,
+ * painted with its own drawings (see `figure-body.ts`), as a satin model lit in a studio (see
+ * `figure-studio.ts`), with its kit in its hands (`figure-grip.ts`), on a floor. Loaded only
+ * when a demo is shown. See `exercise-skeleton.ts` for how it's posed.
  */
 
 /** The page's colours to draw with, as CSS colours, as the body map uses them. */
@@ -67,9 +76,6 @@ export interface FigureColors {
     readonly metal: string;
 }
 
-/** How thick the outline round the figure and its kit is, in CSS pixels, as the body map's. */
-const OUTLINE_PX = 1.5;
-
 /** A canvas to draw on: on the page, or an offscreen one in a worker (figure.worker.ts). */
 export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
 
@@ -79,6 +85,25 @@ const inWorker = typeof document === 'undefined';
 function blankCanvas(): AnyCanvas {
     return inWorker ? new OffscreenCanvas(1, 1) : document.createElement('canvas');
 }
+
+const reliefs = new Map<BodyFigure, CanvasTexture<AnyCanvas>>();
+
+/** The muscles' relief for `figure`, made once, as it's the same for every exercise. */
+function reliefOf(figure: BodyFigure): CanvasTexture<AnyCanvas> {
+    const made = reliefs.get(figure);
+    if (made) {
+        return made;
+    }
+    const canvas = blankCanvas();
+    paintRelief(canvas, figure);
+    const relief = new CanvasTexture(canvas);
+    relief.anisotropy = 4;
+    reliefs.set(figure, relief);
+    return relief;
+}
+
+/** A cool steel, which the muscles not worked lean towards, so they don't look brown when lit. */
+const STEEL = '#7fb0d0';
 
 let renderer: WebGLRenderer | null | undefined;
 
@@ -158,16 +183,10 @@ export async function prepareScene(
 
 const v = (point: Vec3) => new Vector3(point[0], point[1], point[2]);
 
-/** Orthogonal to `along`, the part of `way` that is, made unit length; `fallback` if none. */
-function square(way: Vec3, along: Vec3, fallback: Vec3): Vec3 {
-    const off = sub3(way, scale3(along, dot3(way, along)));
-    return length3(off) > 1e-4 ? normalize3(off) : fallback;
-}
-
 /** Turns `object` so its +y points along `y` and its +z along `z` (square to `y`). */
 function orient(object: Object3D, y: Vec3, z: Vec3) {
     const yAxis = normalize3(y);
-    const zAxis = square(z, yAxis, square([1, 0, 0], yAxis, [0, 0, 1]));
+    const zAxis = square3(z, yAxis, square3([1, 0, 0], yAxis, [0, 0, 1]));
     const xAxis: Vec3 = [
         yAxis[1] * zAxis[2] - yAxis[2] * zAxis[1],
         yAxis[2] * zAxis[0] - yAxis[0] * zAxis[2],
@@ -207,31 +226,6 @@ function moveMatrix(
         .multiply(new Matrix4().makeTranslation(-restAt[0], -restAt[1], -restAt[2]));
 }
 
-/**
- * The outline drawn round a mesh: its back faces, pushed out along their normals by
- * `thickness` and filled with the outline's colour, show round its edges.
- */
-function outlineMaterial() {
-    return new ShaderMaterial({
-        uniforms: { thickness: { value: 1 }, color: { value: new Color() } },
-        vertexShader: `
-            uniform float thickness;
-            void main() {
-                vec3 pushed = position + normalize(normal) * thickness;
-                gl_Position = projectionMatrix * modelViewMatrix * vec4(pushed, 1.0);
-            }
-        `,
-        fragmentShader: `
-            uniform vec3 color;
-            void main() {
-                gl_FragColor = vec4(color, 1.0);
-                #include <colorspace_fragment>
-            }
-        `,
-        side: BackSide,
-    });
-}
-
 /** A CSS colour as it shows over `under`, so a see-through one can be drawn solid. */
 function over(color: string, under: string): Color {
     const context = blankCanvas().getContext('2d') as
@@ -258,18 +252,26 @@ export class FigureScene {
     readonly scene = new Scene();
     readonly camera: PerspectiveCamera;
     private readonly target: Vector3;
-    /** How far the figure and its kit reach round the upright line through `target`. */
-    private readonly radius: number;
-    private readonly height: number;
+    /** How far everything drawn reaches in every position, and where that puts the camera. */
+    private readonly turned: Turned = new Map();
+    private fit: (Fit & { readonly aspect: number }) | null = null;
 
     private readonly body: Body;
     private readonly model: BodyModel;
     private readonly painting = blankCanvas();
     readonly texture = new CanvasTexture(this.painting);
-    private readonly bodyMaterial = new MeshBasicMaterial({ map: this.texture });
-    private readonly kitMaterial = new MeshBasicMaterial();
-    private readonly metalMaterial = new MeshBasicMaterial();
-    private readonly outline = outlineMaterial();
+    private readonly edge: EdgeLight = {
+        color: { value: new Color() },
+        strength: { value: 0 },
+        studioTurn: { value: 0 },
+        studioStrength: { value: 0 },
+    };
+    private readonly bodyMaterial = satin(this.edge, 0.52);
+    private readonly kitMaterial = satin(this.edge, 0.42);
+    /** Benches, boxes and pads: matt, so a flat one doesn't glare. */
+    private readonly padMaterial = satin(this.edge, 0.9);
+    private readonly metalMaterial = satin(this.edge, 0.22, 0.95);
+    private readonly lights: StudioLights;
     private readonly floorMaterial = new MeshBasicMaterial();
     private readonly shadowMaterial = new ShadowMaterial({ opacity: 0.18 });
     /** Geometry and textures made for it, to free with it. */
@@ -282,6 +284,8 @@ export class FigureScene {
         readonly upperArms: readonly Mesh[];
         readonly forearms: readonly Mesh[];
         readonly hands: readonly Mesh[];
+        /** The hands round what they hold, shown instead of the open ones when they do. */
+        readonly grips: readonly Mesh[];
         readonly thighs: readonly Mesh[];
         readonly shins: readonly Mesh[];
         readonly feet: readonly Mesh[];
@@ -290,6 +294,8 @@ export class FigureScene {
     private readonly torsoRest: { position: Float32Array; normal: Float32Array };
     /** What the torso was last shaped for, so it's only shaped again when that changes. */
     private torsoShapedFor = '';
+    /** How the hands hold what's in them, or null if they're open. */
+    private readonly grip: Grip | null;
     /** Kit that moves with the figure, placed each frame. */
     private readonly carried: ((skeleton: Skeleton) => void)[] = [];
 
@@ -305,13 +311,16 @@ export class FigureScene {
     ) {
         this.texture.colorSpace = SRGBColorSpace;
         this.texture.anisotropy = 4;
+        this.bodyMaterial.map = this.texture;
+        this.bodyMaterial.normalMap = reliefOf(figure);
+        this.grip = gripOf(motion);
         this.body = sharedBody(figure);
         this.model = this.body.model;
         const body = this.body;
         // The body's parts are shared with every other figure, so not this one's to dispose of,
         // apart from the torso, which is reshaped for each pose and so copied for this figure
         const placed = (geometry: BufferGeometry, owned: boolean) => {
-            const mesh = this.mesh(geometry, this.bodyMaterial, this.scene, true, owned);
+            const mesh = this.mesh(geometry, this.bodyMaterial, this.scene, owned);
             mesh.matrixAutoUpdate = false;
             return mesh;
         };
@@ -323,6 +332,7 @@ export class FigureScene {
             upperArms: body.upperArms.map(part),
             forearms: body.forearms.map(part),
             hands: body.hands.map(part),
+            grips: body.grips.map(part),
             thighs: body.thighs.map(part),
             shins: body.shins.map(part),
             feet: body.feet.map(part),
@@ -344,7 +354,7 @@ export class FigureScene {
             (minY + maxY) / 2,
             (Math.min(...zs) + Math.max(...zs)) / 2,
         ];
-        // Round the upright line through the middle, so turning it never takes it out of view
+        // Round the upright line through the middle, which it's turned round
         const radius =
             Math.max(
                 ...all.map((point) => Math.hypot(point[0] - middle[0], point[2] - middle[2]))
@@ -352,13 +362,15 @@ export class FigureScene {
         const height = maxY - minY + 12;
         this.aspect = Math.min(2, Math.max(0.8, (2 * radius) / height));
         this.target = v(middle);
-        this.radius = radius;
-        this.height = height;
         this.camera = new PerspectiveCamera(28, this.aspect, 10, 4000);
 
-        this.buildFloor(middle, radius);
+        const floor = this.buildFloor(middle, radius);
         this.buildCarried();
-        this.light(radius);
+        for (const { pose } of motion.frames) {
+            this.place(skeletonOf(pose, motion));
+            addReach(this.turned, this.scene, [middle[0], middle[2]], floor);
+        }
+        this.lights = new StudioLights(this.scene, v(middle), radius + 60);
     }
 
     /**
@@ -376,11 +388,19 @@ export class FigureScene {
         this.colors = colors;
         this.main = main;
         this.supporting = supporting;
-        const outline = over(colors.outline, colors.page);
-        (this.outline.uniforms['color'].value as Color).copy(outline);
-        this.kitMaterial.color = over(colors.other, colors.page);
-        this.metalMaterial.color = over(colors.metal, colors.page);
-        this.floorMaterial.color = outline;
+        const page = over(colors.page, colors.page);
+        const dark = page.getHSL({ h: 0, s: 0, l: 0 }).l < 0.5;
+        // Iron and dark upholstery, on either page
+        this.kitMaterial.color = new Color(dark ? 0x46546a : 0x55647a);
+        this.padMaterial.color = new Color(dark ? 0x35435a : 0x64748b);
+        this.metalMaterial.color = new Color(dark ? 0xc3cede : 0x8693a6);
+        this.floorMaterial.color = over(colors.outline, colors.page);
+        this.edge.color.value.set(dark ? 0x9adcf2 : 0x5b7088);
+        this.edge.strength.value = dark ? 0.5 : 0.45;
+        this.bodyMaterial.emissive.set(0xffffff);
+        this.bodyMaterial.emissiveIntensity = dark ? 0.15 : 0.04;
+        this.lights.setTheme(dark);
+        this.edge.studioStrength.value = dark ? 0.55 : 0.6;
         this.stale = true;
     }
 
@@ -398,8 +418,7 @@ export class FigureScene {
      */
     draw(pose: Pose, yaw: number, canvas: HTMLCanvasElement): boolean {
         const context = canvas.getContext('2d');
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        const drawn = this.render(pose, yaw, canvas.width, canvas.height, ratio);
+        const drawn = this.render(pose, yaw, canvas.width, canvas.height);
         if (!context || !drawn) {
             return false;
         }
@@ -409,28 +428,24 @@ export class FigureScene {
     }
 
     /**
-     * Draws the figure as draw() does, `width` by `height` device pixels on a screen of `ratio`
-     * of them to a CSS pixel, and gives the picture to send to the page: in a worker, as it
-     * can't draw on the page's canvas itself. Null if it couldn't be drawn.
+     * Draws the figure as draw() does, `width` by `height` device pixels, and gives the
+     * picture to send to the page: in a worker, as it can't draw on the page's canvas itself.
+     * Null if it couldn't be drawn.
      */
-    picture(pose: Pose, yaw: number, width: number, height: number, ratio: number) {
-        const drawn = this.render(pose, yaw, width, height, ratio);
+    picture(pose: Pose, yaw: number, width: number, height: number) {
+        const drawn = this.render(pose, yaw, width, height);
         return drawn instanceof OffscreenCanvas ? drawn.transferToImageBitmap() : null;
     }
 
     /** Renders the figure onto the shared renderer's canvas, and gives it; null if it can't. */
-    private render(pose: Pose, yaw: number, width: number, height: number, ratio: number) {
+    private render(pose: Pose, yaw: number, width: number, height: number) {
         const gl = sharedRenderer();
         if (!gl || width === 0 || height === 0) {
             return null;
         }
         this.paintIfStale();
         this.place(skeletonOf(pose, this.motion));
-        const distance = this.aim(yaw, width / height);
-        // The outline as thick as the body map's lines, however big the canvas is
-        const visible = 2 * distance * Math.tan(((this.camera.fov / 2) * Math.PI) / 180);
-        const pixelsPerCm = height / visible;
-        this.outline.uniforms['thickness'].value = (OUTLINE_PX * ratio) / pixelsPerCm;
+        this.aim(yaw, width / height);
         gl.setSize(width, height, false);
         gl.render(this.scene, this.camera);
         return gl.domElement as AnyCanvas;
@@ -442,8 +457,8 @@ export class FigureScene {
         [
             this.bodyMaterial,
             this.kitMaterial,
+            this.padMaterial,
             this.metalMaterial,
-            this.outline,
             this.floorMaterial,
             this.shadowMaterial,
         ].forEach((material) => material.dispose());
@@ -455,7 +470,19 @@ export class FigureScene {
         if (!colors) {
             return;
         }
-        paintDrawings(this.painting, this.figure, colors, (muscle) =>
+        const mix = (from: string, to: string, share: number) =>
+            `#${over(from, colors.page).lerp(over(to, colors.page), share).getHexString()}`;
+        const dark = over(colors.page, colors.page).getHSL({ h: 0, s: 0, l: 0 }).l < 0.5;
+        const lit = {
+            // Held back a little, so the light on it still shows its shape
+            main: mix(colors.main, colors.page, dark ? 0.3 : 0),
+            supporting: colors.supporting,
+            idle: mix(colors.idle, STEEL, dark ? 0.17 : 0.1),
+            other: mix(colors.other, STEEL, dark ? 0.12 : 0),
+            between: mix(colors.idle, STEEL, dark ? 0.07 : 0.3),
+            crease: dark ? 'rgba(3, 10, 22, 0.55)' : 'rgba(51, 72, 98, 0.35)',
+        };
+        paintDrawings(this.painting, this.figure, lit, (muscle) =>
             muscleTone(muscle, this.main, this.supporting)
         );
         this.texture.needsUpdate = true;
@@ -463,47 +490,31 @@ export class FigureScene {
 
     /**
      * Where the camera is: as the motion says (`seenFrom`), turned `yaw` further, looking a
-     * little down. Returns how far it is from what it looks at.
+     * little down, with the lights and what the metal reflects going round with it.
      */
-    private aim(yaw: number, aspect: number): number {
+    private aim(yaw: number, aspect: number) {
         // Near enough to fill the canvas, whichever way round it's turned
         const camera = this.camera;
         const tan = Math.tan(((camera.fov / 2) * Math.PI) / 180);
-        const distance =
-            Math.max(this.height / 2 / tan, this.radius / (tan * aspect)) + this.radius * 0.25;
+        if (this.fit?.aspect !== aspect) {
+            this.fit = { aspect, ...fitted(this.turned, aspect, tan) };
+        }
+        const { distance, y } = this.fit;
+        this.target.y = y;
         camera.aspect = aspect;
         camera.far = distance * 4;
         camera.updateProjectionMatrix();
         const start = this.motion.seenFrom ?? (this.motion.view === 'side' ? 60 : 25);
         const round = ((start + yaw) * Math.PI) / 180;
-        const down = (10 * Math.PI) / 180;
         const offset = new Vector3(
-            Math.cos(round) * Math.cos(down),
-            Math.sin(down),
-            Math.sin(round) * Math.cos(down)
+            Math.cos(round) * Math.cos(LOOKING_DOWN),
+            Math.sin(LOOKING_DOWN),
+            Math.sin(round) * Math.cos(LOOKING_DOWN)
         ).multiplyScalar(distance);
         camera.position.copy(this.target).add(offset);
         camera.lookAt(this.target);
-        return distance;
-    }
-
-    /** A light from above, only to cast a soft shadow: the figure itself is flat, as the body map is. */
-    private light(radius: number) {
-        const key = new DirectionalLight(0xffffff, 1);
-        key.position.copy(this.target).add(new Vector3(60, 400, 90));
-        key.target.position.copy(this.target);
-        key.castShadow = true;
-        key.shadow.mapSize.set(1024, 1024);
-        const reach = radius + 60;
-        Object.assign(key.shadow.camera, {
-            left: -reach,
-            right: reach,
-            top: reach,
-            bottom: -reach,
-        });
-        key.shadow.camera.far = 800;
-        key.shadow.bias = -0.0005;
-        this.scene.add(key, key.target);
+        this.lights.follow(round);
+        this.edge.studioTurn.value = round;
     }
 
     /** A floor line round the figure, as the flat demo's, and its shadow on it. */
@@ -518,27 +529,24 @@ export class FigureScene {
         shadow.position.set(middle[0], 0.05, middle[2]);
         shadow.receiveShadow = true;
         this.scene.add(floor, shadow);
+        return [floor, shadow];
     }
 
     /**
-     * A mesh of `geometry`, in the scene or in `into`, outlined as the body map's shapes are
-     * unless it's a thin rod or cable. The geometry's disposed of with the scene if it's `owned`.
+     * A mesh of `geometry`, in the scene or in `into`. The geometry's disposed of with the scene
+     * if it's `owned`.
      */
     private mesh(
         geometry: BufferGeometry,
         material: Material,
         into: Object3D = this.scene,
-        outlined = material !== this.metalMaterial,
         owned = true
     ) {
         if (owned) {
             this.owned.push(geometry);
         }
         const mesh = new Mesh(geometry, material);
-        mesh.castShadow = true;
-        if (outlined) {
-            mesh.add(new Mesh(geometry, this.outline));
-        }
+        mesh.castShadow = mesh.receiveShadow = true;
         into.add(mesh);
         return mesh;
     }
@@ -577,7 +585,7 @@ export class FigureScene {
                     // A cushion 7 thick along its line, square to the drawing
                     const pad = this.mesh(
                         new BoxGeometry(length3(along), 7, width),
-                        this.kitMaterial
+                        this.padMaterial
                     );
                     pad.position.copy(v(add3(from, scale3(along, 0.5))));
                     const way = normalize3(along);
@@ -590,7 +598,7 @@ export class FigureScene {
                         view === 'side'
                             ? new BoxGeometry(x, y, width)
                             : new BoxGeometry(width, y, z);
-                    this.mesh(shape, this.kitMaterial).position.copy(
+                    this.mesh(shape, this.padMaterial).position.copy(
                         v(add3(from, scale3(along, 0.5)))
                     );
                 }
@@ -696,8 +704,7 @@ export class FigureScene {
     }
 
     /**
-     * A length of band, outlined, 1 long, to stretch along its y. Open ended, as its outline's
-     * ends would be stretched with it, to float away from the band's ends.
+     * A length of band, 1 long, to stretch along its y. Open ended, as its ends don't show.
      */
     private band(thick: number) {
         return this.mesh(new CylinderGeometry(thick, thick, 1, 10, 1, true), this.kitMaterial);
@@ -717,9 +724,9 @@ export class FigureScene {
         this.carried.push((skeleton) => {
             const at = skeleton.legs.map((leg) => {
                 const thigh = normalize3(sub3(leg.mid, leg.root));
-                const ahead = square(skeleton.forward, thigh, skeleton.forward);
-                const outwards = square(scale3(skeleton.right, leg.side), thigh, skeleton.right);
-                const out = square(outwards, ahead, outwards);
+                const ahead = square3(skeleton.forward, thigh, skeleton.forward);
+                const outwards = square3(scale3(skeleton.right, leg.side), thigh, skeleton.right);
+                const out = square3(outwards, ahead, outwards);
                 return { middle: lerp3(leg.root, leg.mid, 0.8), ahead, out };
             });
             at.forEach(({ middle, ahead, out }, i) => {
@@ -769,26 +776,6 @@ export class FigureScene {
             this.scene.add(group);
             return group;
         };
-        /**
-         * The way a dumbbell's handle lies in the hand: across the forearm, side to side, or
-         * turned palms in (`Pose.palmsIn`), square to the forearm and to the sides.
-         */
-        const grip = (skeleton: Skeleton, arm: Limb3) => {
-            const forearm = normalize3(sub3(arm.end, arm.mid));
-            const across = square(
-                skeleton.right,
-                forearm,
-                square(skeleton.forward, forearm, [0, 1, 0])
-            );
-            if (!skeleton.palmsIn) {
-                return across;
-            }
-            const facing = cross3(forearm, skeleton.right);
-            const palmsIn = length3(facing) > 0.1 ? normalize3(facing) : skeleton.forward;
-            return normalize3(
-                add3(scale3(across, 1 - skeleton.palmsIn), scale3(palmsIn, skeleton.palmsIn))
-            );
-        };
         const handsMiddle = (skeleton: Skeleton) =>
             scale3(add3(skeleton.arms[0].end, skeleton.arms[1].end), 0.5);
 
@@ -808,16 +795,26 @@ export class FigureScene {
                 this.carried.push((skeleton) => {
                     const arm = skeleton.arms[i];
                     bell.position.copy(v(arm.end));
-                    orient(bell, grip(skeleton, arm), sub3(arm.end, arm.mid));
+                    orient(
+                        bell,
+                        thumbWay(skeleton, arm, this.grip ?? 'over'),
+                        sub3(arm.end, arm.mid)
+                    );
                 });
             }
         }
         if (props.has('kettlebell')) {
             const bell = new Group();
-            const ball = this.mesh(new SphereGeometry(8, 24, 16), this.kitMaterial, bell);
-            ball.position.y = -11;
-            const handle = this.mesh(new TorusGeometry(4.5, 1.1, 8, 24), this.metalMaterial, bell);
-            handle.position.y = -2;
+            const ball = this.mesh(new SphereGeometry(8, 48, 32), this.kitMaterial, bell);
+            ball.position.y = -12;
+            const handle = this.mesh(
+                new TorusGeometry(4.3, 1.25, 16, 40),
+                this.metalMaterial,
+                bell
+            );
+            // Its top where the hands are, wide enough for both
+            handle.scale.x = 1.25;
+            handle.position.y = -4.3;
             this.scene.add(bell);
             const smooth = (t: number) => {
                 const clamped = Math.min(1, Math.max(0, t));
@@ -836,7 +833,7 @@ export class FigureScene {
                     scale3(skeleton.forward, 0.6)
                 );
                 const rest = normalize3(
-                    add3(scale3(along, -0.35), square(outwards, along, skeleton.forward))
+                    add3(scale3(along, -0.35), square3(outwards, along, skeleton.forward))
                 );
                 const up = smooth((along[1] + 0.1) / 0.5);
                 return normalize3(add3(scale3(hang, 1 - up), scale3(rest, up)));
@@ -845,7 +842,7 @@ export class FigureScene {
                 bell.position.copy(v(skeleton.bell));
                 if (skeleton.bellDown) {
                     // Standing on the floor, or lying on its side
-                    orient(bell, skeleton.bellUp, skeleton.right);
+                    orient(bell, skeleton.bellUp, cross3(skeleton.right, skeleton.bellUp));
                     return;
                 }
                 // In one hand, or held in both, between them, hanging straight down
@@ -859,7 +856,11 @@ export class FigureScene {
                 );
                 const both = smooth(1 - Math.abs(share - 0.5) / 0.3);
                 const way = normalize3(add3(scale3(oneHand, 1 - both), [0, -both, 0]));
-                orient(bell, scale3(way, -1), skeleton.right);
+                // Its handle's bar runs along the hand holding it, or side to side for both
+                const arm = share < 0.5 ? near : far;
+                const held = thumbWay(skeleton, arm, this.grip ?? 'over');
+                const bar = lerp3(scale3(held, -arm.side), skeleton.right, both);
+                orient(bell, scale3(way, -1), cross3(bar, scale3(way, -1)));
             });
         }
         if (props.has('ab-wheel')) {
@@ -887,7 +888,7 @@ export class FigureScene {
             this.carried.push((skeleton) => {
                 const leg = skeleton.legs[0];
                 const shin = normalize3(sub3(leg.end, leg.mid));
-                const ahead = square(skeleton.forward, shin, [1, 0, 0]);
+                const ahead = square3(skeleton.forward, shin, [1, 0, 0]);
                 const at = add3(
                     add3(leg.mid, scale3(shin, BODY.shin - 8)),
                     scale3(ahead, front * 9)
@@ -905,11 +906,11 @@ export class FigureScene {
             });
         }
         if (props.has('pad-on-knees')) {
-            const pad = this.mesh(new BoxGeometry(40, 7, 22), this.kitMaterial);
+            const pad = this.mesh(new BoxGeometry(40, 7, 22), this.padMaterial);
             this.carried.push((skeleton) => {
                 const leg = skeleton.legs[0];
                 const thigh = normalize3(sub3(leg.mid, leg.root));
-                const top = square(skeleton.up, thigh, [0, 1, 0]);
+                const top = square3(skeleton.up, thigh, [0, 1, 0]);
                 // On top of both thighs, its front edge at the knees
                 const at = add3(add3(leg.mid, scale3(thigh, -11)), scale3(top, 11));
                 pad.position.copy(
@@ -925,11 +926,11 @@ export class FigureScene {
             });
         }
         if (props.has('foot-plate')) {
-            const plate = this.mesh(new BoxGeometry(50, 4, 40), this.kitMaterial);
+            const plate = this.mesh(new BoxGeometry(50, 4, 40), this.padMaterial);
             this.carried.push((skeleton) => {
                 const leg = skeleton.legs[0];
                 const foot = skeleton.feet[0];
-                const sole = square(sub3(leg.end, leg.mid), foot, [0, -1, 0]);
+                const sole = square3(sub3(leg.end, leg.mid), foot, [0, -1, 0]);
                 const middle = add3(add3(leg.end, scale3(foot, 7)), scale3(sole, 6));
                 plate.position.copy(
                     v(
@@ -985,7 +986,7 @@ export class FigureScene {
             )
         );
 
-        const face = square(skeleton.forward, skeleton.headUp, skeleton.forward);
+        const face = square3(skeleton.forward, skeleton.headUp, skeleton.forward);
         const headFrame = frame(skeleton.headUp, face);
         const neckAt = add3(hips, scale3(up, (model.levels.neckBase - restHipY) * tall));
         parts.neck.matrix.copy(moveMatrix([0, model.levels.neckBase, 0], still, neckAt, headFrame));
@@ -1005,20 +1006,53 @@ export class FigureScene {
             const shoulder = restJoint(model, 'shoulder', arm.side);
             const elbow = restJoint(model, 'elbow', arm.side);
             const hand = restHand(model, arm.side);
+            const grip = holds(this.motion, skeleton, i) ? this.grip : null;
+            const bend = skeleton.wristBend[i];
+            const down =
+                grip || bend ? null : planted(skeleton, arm, heightUnder(arm.end, this.motion));
+            const wrist = restJoint(model, 'wrist', arm.side);
+            // A forearm whose hand is flat on the floor reaches down to its wrist there, not to
+            // the middle of a hand in line with it
+            const toWrist = length3(sub3(wrist, elbow));
+            const share = toWrist / (toWrist + length3(sub3(hand, wrist)));
+            const reached = down
+                ? lerp3(
+                      arm.end,
+                      add3(arm.mid, scale3(sub3(down.wrist, arm.mid), 1 / share)),
+                      down.flat
+                  )
+                : arm.end;
+            const placed: Limb3 = { ...arm, end: reached };
             const front = this.placeLimb(
                 [parts.upperArms[i], parts.forearms[i], parts.hands[i]],
                 [shoulder, elbow, hand],
-                arm,
-                [BODY.upperArm, BODY.forearm],
+                placed,
+                [BODY.upperArm, length3(sub3(reached, arm.mid))],
                 { forward, up, right },
                 pivot
             );
-            this.bendWrist(
-                parts.hands[i],
-                restJoint(model, 'wrist', arm.side),
-                arm,
-                front,
-                skeleton.wristBend[i]
+            parts.hands[i].visible = !grip;
+            parts.grips[i].visible = !!grip;
+            if (bend) {
+                this.bendWrist(parts.hands[i], wrist, arm, front, bend);
+                return;
+            }
+            const way = normalize3(sub3(reached, arm.mid));
+            const thumb = thumbWay(skeleton, placed, grip ?? 'in');
+            // Third, across the hand, is away from a right hand's thumb and towards a left's
+            const palm = normalize3(cross3(scale3(thumb, arm.side), way));
+            const fingers = down ? normalize3(lerp3(way, down.fingers, down.flat)) : way;
+            const facing = square3(down ? lerp3(palm, [0, -1, 0], down.flat) : palm, fingers, palm);
+            (grip ? parts.grips : parts.hands)[i].matrix.copy(
+                moveMatrix(
+                    wrist,
+                    frame(
+                        normalize3(sub3(restJoint(model, 'fingertip', arm.side), wrist)),
+                        [1, 0, 0]
+                    ),
+                    lerp3(arm.mid, reached, share),
+                    frame(fingers, facing)
+                )
             );
         });
         skeleton.legs.forEach((leg, i) => {
@@ -1039,7 +1073,7 @@ export class FigureScene {
             const foot = skeleton.feet[i];
             // The top of the foot faces up the shin, or, with the foot pointed in line with it
             // (kneeling), the way the front of the shin does
-            const top = square(
+            const top = square3(
                 add3(normalize3(sub3(leg.mid, leg.end)), scale3(shinFront, 0.5)),
                 foot,
                 up
@@ -1166,7 +1200,7 @@ export class FigureScene {
             if (hip > 0 && point.x < 0) {
                 // Flatter behind as the hip bends, around the glutes
                 const glutes = smooth((hipY + 14 - y) / 8);
-                point.x *= 1 - 0.4 * Math.min(1, hip / 100) * glutes;
+                point.x *= 1 - 0.36 * Math.min(1, hip / 100) * glutes;
             }
             if (seat > 0) {
                 const angle = (hip * seat * Math.PI) / 180;

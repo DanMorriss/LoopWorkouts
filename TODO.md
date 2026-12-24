@@ -56,9 +56,9 @@ Every built-in exercise has an animated figure, first under its name (see The an
 
 ### Ready-made workouts (LIB-6)
 
-Twenty-seven ready-made workouts are listed on Workouts, under your own (see `docs/features/library.md`), written in `src/app/models/built-in-workouts.ts`.
+Twenty-nine ready-made workouts are listed on Workouts, under your own (see `docs/features/library.md`), written in `src/app/models/built-in-workouts.ts`.
 
-- [ ] **More batches, once there are exercises for them:** rings, which need new built-in exercises first (see `docs/writing-exercises.md`). A push and a pull day for home too: Gym push is the only ready-made one the Push filter finds, and it needs a gym (LIB-13). Each must pass `built-in-workouts.spec.ts`.
+- [ ] **More batches, once there are exercises for them:** rings, which need new built-in exercises first (see `docs/writing-exercises.md`). Each must pass `built-in-workouts.spec.ts`.
 
 ### Help (NAV-7)
 

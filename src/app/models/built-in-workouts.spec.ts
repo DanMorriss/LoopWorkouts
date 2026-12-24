@@ -6,6 +6,8 @@ import { canDoWith } from './exercise';
 import { allSteps, copyOf, groupKind, MAX_HEADINGS, MAX_STEPS } from './workout';
 import { readWorkout } from '../shared/state/workout-store.service';
 import { nextWait } from './wait-to-start';
+import { estimateMinutes, estimateWorkout } from './workout-estimate';
+import { workoutLength } from './workout-length';
 
 const byTitle = (title: string) => BUILT_IN_WORKOUTS.find((w) => w.title === title)!;
 
@@ -107,6 +109,23 @@ describe('BUILT_IN_WORKOUTS', () => {
         for (const exercise of banded) {
             expect(used.has(exercise.id), exercise.name).toBe(true);
         }
+    });
+
+    it('has some over 45 minutes for each kind of kit, needing no more than its name says', () => {
+        const long = BUILT_IN_WORKOUTS.filter((w) => {
+            const estimate = estimateWorkout({ ...w, sides: undefined }, []);
+            return estimate && workoutLength(estimateMinutes(estimate)) === 'over-45';
+        });
+        expect(long.map((w) => w.group)).toEqual(['bodyweight', 'kettlebell', 'dumbbells', 'gym']);
+        expect(builtInWorkoutEquipment(byTitle('Kettlebell push and pull'))).toEqual([
+            'kettlebell',
+        ]);
+        expect(
+            canDoWith(
+                { equipment: builtInWorkoutEquipment(byTitle('Dumbbell full body and core')) },
+                ['dumbbells', 'bench']
+            )
+        ).toBe(true);
     });
 
     it('counts only workouts of stretches alone as active rest', () => {

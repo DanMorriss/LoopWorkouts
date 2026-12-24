@@ -382,6 +382,7 @@ describe('WorkoutLibraryComponent', () => {
                     'Gym legs',
                     'Gym pull',
                     'Gym push',
+                    'Gym push and pull',
                 ]);
                 // One place at a time
                 click(filterChip('At home'));

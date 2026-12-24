@@ -289,6 +289,24 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
             once(reps('push-up', 10)),
         ],
     },
+    // Another of Dan's (2026-12-24)
+    {
+        id: 'builtin:kettlebell-core',
+        title: 'Kettlebell core',
+        description: 'As many rounds as you can in 15 minutes: seven moves for your whole middle.',
+        group: 'kettlebell',
+        repeats: UNTIL_STOPPED,
+        timeLimitSeconds: 15 * 60,
+        blocks: [
+            once(reps('kettlebell-reverse-crunch', 10)),
+            once(reps('kettlebell-pullover', 10)),
+            once(reps('kettlebell-russian-twist', 10)),
+            once(reps('plank-pull-through', 10)),
+            once(reps('kettlebell-wood-chop', 10)),
+            once(reps('devils-halo', 10)),
+            once(reps('kettlebell-around-the-world-dead-stop', 10)),
+        ],
+    },
     // A push and a pull day for home, on one kettlebell (2026-12-24)
     {
         id: 'builtin:kettlebell-push',
@@ -455,6 +473,20 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
             sets(3, 90, reps('chin-up', 6)),
             sets(2, 60, reps('diamond-push-up', 10)),
             superset(3, 60, reps('hanging-leg-raise', 10), timed('dead-hang', 30)),
+        ],
+    },
+    // The well-known benchmark, asked for by Dan (2026-12-24)
+    {
+        id: 'builtin:cindy',
+        title: 'Cindy',
+        description: 'As many rounds as you can in 20 minutes: 5 pull-ups, 10 push-ups, 15 squats.',
+        group: 'other',
+        repeats: UNTIL_STOPPED,
+        timeLimitSeconds: 20 * 60,
+        blocks: [
+            once(reps('pull-up', 5)),
+            once(reps('push-up', 10)),
+            once(reps('bodyweight-squat', 15)),
         ],
     },
     {

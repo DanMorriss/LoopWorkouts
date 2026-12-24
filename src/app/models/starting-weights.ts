@@ -79,6 +79,7 @@ const STARTING_KG: Readonly<Record<string, number>> = {
     'builtin:kettlebell-pullover': 8,
     'builtin:kneeling-kettlebell-pullover': 8,
     'builtin:kettlebell-reverse-crunch': 8,
+    'builtin:kettlebell-russian-twist': 8,
     // Cable
     'builtin:seated-cable-row': 20,
     'builtin:triceps-pushdown': 10,

@@ -4650,4 +4650,24 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
             },
         ],
     },
+    // The Russian twist, with the bell held by its horns in front of the chest
+    'builtin:kettlebell-russian-twist': {
+        view: 'side',
+        seenFrom: 20,
+        props: ['kettlebell'],
+        frames: [
+            {
+                label: 'Bell to one side',
+                hold: 150,
+                ms: 1000,
+                pose: { ...V_SIT, ...BOTH_HANDS, twist: 50 },
+            },
+            {
+                label: 'Then the other',
+                hold: 150,
+                ms: 1000,
+                pose: { ...V_SIT, ...BOTH_HANDS, twist: -50 },
+            },
+        ],
+    },
 };

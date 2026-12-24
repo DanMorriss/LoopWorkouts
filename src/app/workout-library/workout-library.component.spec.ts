@@ -132,11 +132,7 @@ describe('WorkoutLibraryComponent', () => {
                     t.textContent!.trim()
                 );
             expect(headings()).toEqual(['For your equipment', 'More ready-made', 'Stretches']);
-            expect(forYou()).toEqual([
-                'Kettlebell AMRAP',
-                'Kettlebell burner',
-                'Kettlebell full body',
-            ]);
+            expect(forYou()).toEqual(['Kettlebell AMRAP', 'Kettlebell burner', 'Kettlebell core']);
 
             // Searched, it's one list again
             search('swing');

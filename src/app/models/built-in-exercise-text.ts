@@ -1764,4 +1764,19 @@ export const BUILT_IN_EXERCISE_TEXT: Readonly<Record<BuiltInExercise['id'], Exer
             'Only take it as far back as your shoulders let you.',
         ],
     },
+    // Asked for by Dan, for Kettlebell core
+    'builtin:kettlebell-russian-twist': {
+        description:
+            'Sitting leaning back, you turn a kettlebell from one side to the other. Works the sides of your middle harder than with no weight.',
+        steps: [
+            'Sit with your knees bent, holding the kettlebell by its horns in front of your chest.',
+            'Lean back until your body is at about 45 degrees, and lift your feet a little off the floor.',
+            'Turn your shoulders to one side, bringing the bell across with them.',
+            'Turn back through the middle and over to the other side. Each turn is one rep.',
+        ],
+        tips: [
+            'Turn your chest with the bell, slowly: swinging it with your arms lets your middle off.',
+            'Too hard? Keep your heels on the floor, or use a lighter bell.',
+        ],
+    },
 };

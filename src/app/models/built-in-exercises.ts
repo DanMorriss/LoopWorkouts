@@ -1302,4 +1302,14 @@ export const BUILT_IN_EXERCISES: readonly BuiltInExercise[] = [
         mainMuscles: ['upper-back', 'chest'],
         supportingMuscles: ['triceps', 'abs', 'shoulders'],
     },
+    // Asked for by Dan, for Kettlebell core
+    {
+        id: 'builtin:kettlebell-russian-twist',
+        name: 'Kettlebell Russian twist',
+        otherNames: ['KB Russian twist', 'Kettlebell seated twist', 'Weighted Russian twist'],
+        equipment: ['kettlebell'],
+        measuredBy: 'reps',
+        mainMuscles: ['obliques', 'abs'],
+        supportingMuscles: ['lower-back', 'shoulders', 'forearms'],
+    },
 ];

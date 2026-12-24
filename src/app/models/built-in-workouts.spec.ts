@@ -116,7 +116,14 @@ describe('BUILT_IN_WORKOUTS', () => {
             const estimate = estimateWorkout({ ...w, sides: undefined }, []);
             return estimate && workoutLength(estimateMinutes(estimate)) === 'over-45';
         });
-        expect(long.map((w) => w.group)).toEqual(['bodyweight', 'kettlebell', 'dumbbells', 'gym']);
+        expect(new Set(long.map((w) => w.group))).toEqual(
+            new Set(['bodyweight', 'kettlebell', 'dumbbells', 'gym', 'other'])
+        );
+        expect(long).toHaveLength(7);
+        expect(builtInWorkoutEquipment(byTitle('Cindy and kettlebells'))).toEqual([
+            'pull-up bar',
+            'kettlebell',
+        ]);
         expect(builtInWorkoutEquipment(byTitle('Kettlebell push and pull'))).toEqual([
             'kettlebell',
         ]);

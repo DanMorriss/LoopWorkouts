@@ -85,6 +85,50 @@ function heading(text: string): Block {
     return { kind: 'heading', text };
 }
 
+// One round of the AMRAPs that are also parts of longer workouts, for a number of rounds
+const KETTLEBELL_UPPER_AND_CORE: readonly Step[] = [
+    reps('half-kneeling-kettlebell-row', 10, { eachSide: true }),
+    reps('half-kneeling-kettlebell-press', 6, { eachSide: true }),
+    reps('kneeling-kettlebell-pullover', 10),
+    reps('kettlebell-curl', 10),
+    reps('kettlebell-wood-chop', 10),
+    reps('kettlebell-around-the-world-dead-stop', 10),
+];
+
+const KETTLEBELL_SEVEN: readonly Step[] = [
+    reps('kettlebell-swing', 10),
+    reps('kettlebell-romanian-deadlift', 10),
+    reps('kettlebell-press', 10, { eachSide: true }),
+    reps('goblet-squat', 10),
+    reps('kettlebell-bent-over-row', 10),
+    reps('kettlebell-halo', 10),
+    reps('push-up', 10),
+];
+
+const KETTLEBELL_POWER: readonly Step[] = [
+    reps('kettlebell-clean-and-thruster', 10, { eachSide: true }),
+    reps('kettlebell-ballistic-row', 20),
+    reps('kettlebell-push-up', 10),
+    reps('devils-halo', 10),
+    reps('kettlebell-reverse-lunge', 10, { eachSide: true }),
+];
+
+const KETTLEBELL_CORE: readonly Step[] = [
+    reps('kettlebell-reverse-crunch', 10),
+    reps('kettlebell-pullover', 10),
+    reps('kettlebell-russian-twist', 10),
+    reps('plank-pull-through', 10),
+    reps('kettlebell-wood-chop', 10),
+    reps('devils-halo', 10),
+    reps('kettlebell-around-the-world-dead-stop', 10),
+];
+
+const CINDY: readonly Step[] = [
+    reps('pull-up', 5),
+    reps('push-up', 10),
+    reps('bodyweight-squat', 15),
+];
+
 /**
  * The ready-made workouts, in the order they're listed in each group. Ids never change once
  * released. In batches; each reviewed before the next is written.
@@ -228,14 +272,7 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
         group: 'kettlebell',
         repeats: UNTIL_STOPPED,
         timeLimitSeconds: 15 * 60,
-        blocks: [
-            once(reps('half-kneeling-kettlebell-row', 10, { eachSide: true })),
-            once(reps('half-kneeling-kettlebell-press', 6, { eachSide: true })),
-            once(reps('kneeling-kettlebell-pullover', 10)),
-            once(reps('kettlebell-curl', 10)),
-            once(reps('kettlebell-wood-chop', 10)),
-            once(reps('kettlebell-around-the-world-dead-stop', 10)),
-        ],
+        blocks: KETTLEBELL_UPPER_AND_CORE.map(once),
     },
     {
         id: 'builtin:kettlebell-seven',
@@ -245,15 +282,7 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
         group: 'kettlebell',
         repeats: UNTIL_STOPPED,
         timeLimitSeconds: 20 * 60,
-        blocks: [
-            once(reps('kettlebell-swing', 10)),
-            once(reps('kettlebell-romanian-deadlift', 10)),
-            once(reps('kettlebell-press', 10, { eachSide: true })),
-            once(reps('goblet-squat', 10)),
-            once(reps('kettlebell-bent-over-row', 10)),
-            once(reps('kettlebell-halo', 10)),
-            once(reps('push-up', 10)),
-        ],
+        blocks: KETTLEBELL_SEVEN.map(once),
     },
     {
         id: 'builtin:kettlebell-power-amrap',
@@ -263,13 +292,7 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
         group: 'kettlebell',
         repeats: UNTIL_STOPPED,
         timeLimitSeconds: 15 * 60,
-        blocks: [
-            once(reps('kettlebell-clean-and-thruster', 10, { eachSide: true })),
-            once(reps('kettlebell-ballistic-row', 20)),
-            once(reps('kettlebell-push-up', 10)),
-            once(reps('devils-halo', 10)),
-            once(reps('kettlebell-reverse-lunge', 10, { eachSide: true })),
-        ],
+        blocks: KETTLEBELL_POWER.map(once),
     },
     {
         id: 'builtin:kettlebell-burner',
@@ -297,15 +320,7 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
         group: 'kettlebell',
         repeats: UNTIL_STOPPED,
         timeLimitSeconds: 15 * 60,
-        blocks: [
-            once(reps('kettlebell-reverse-crunch', 10)),
-            once(reps('kettlebell-pullover', 10)),
-            once(reps('kettlebell-russian-twist', 10)),
-            once(reps('plank-pull-through', 10)),
-            once(reps('kettlebell-wood-chop', 10)),
-            once(reps('devils-halo', 10)),
-            once(reps('kettlebell-around-the-world-dead-stop', 10)),
-        ],
+        blocks: KETTLEBELL_CORE.map(once),
     },
     // A push and a pull day for home, on one kettlebell (2026-12-24)
     {
@@ -483,11 +498,7 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
         group: 'other',
         repeats: UNTIL_STOPPED,
         timeLimitSeconds: 20 * 60,
-        blocks: [
-            once(reps('pull-up', 5)),
-            once(reps('push-up', 10)),
-            once(reps('bodyweight-squat', 15)),
-        ],
+        blocks: CINDY.map(once),
     },
     {
         id: 'builtin:step-circuit',
@@ -714,6 +725,52 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
             sets(3, 90, reps('incline-dumbbell-press', 10)),
             superset(3, 60, reps('lateral-raise', 12), reps('triceps-pushdown', 12)),
             superset(3, 60, reps('face-pull', 15), reps('dumbbell-curl', 10)),
+        ],
+    },
+    // AMRAPs as parts of a longer workout, each for a number of rounds rather than a time
+    // (2026-12-24, Dan's idea)
+    {
+        id: 'builtin:kettlebell-seven-and-core',
+        title: 'Kettlebell seven and core',
+        description:
+            'Four rounds of Kettlebell seven, then four of Kettlebell core. One kettlebell.',
+        group: 'kettlebell',
+        repeats: 1,
+        blocks: [
+            heading('Seven'),
+            superset(4, 120, ...KETTLEBELL_SEVEN),
+            heading('Core'),
+            superset(4, 120, ...KETTLEBELL_CORE),
+        ],
+    },
+    {
+        id: 'builtin:kettlebell-power-upper-and-core',
+        title: 'Kettlebell power, upper and core',
+        description:
+            'Four rounds of fast, whole-body moves, then four for your upper body and core.',
+        group: 'kettlebell',
+        repeats: 1,
+        blocks: [
+            heading('Power'),
+            superset(4, 120, ...KETTLEBELL_POWER),
+            heading('Upper and core'),
+            superset(4, 120, ...KETTLEBELL_UPPER_AND_CORE),
+        ],
+    },
+    {
+        id: 'builtin:cindy-and-kettlebells',
+        title: 'Cindy and kettlebells',
+        description:
+            'Four rounds of Cindy, then three each of Kettlebell seven and Kettlebell core.',
+        group: 'other',
+        repeats: 1,
+        blocks: [
+            heading('Cindy'),
+            superset(4, 90, ...CINDY),
+            heading('Seven'),
+            superset(3, 120, ...KETTLEBELL_SEVEN),
+            heading('Core'),
+            superset(3, 120, ...KETTLEBELL_CORE),
         ],
     },
 ];

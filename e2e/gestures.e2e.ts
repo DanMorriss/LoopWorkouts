@@ -35,27 +35,41 @@ test.describe('swiping', () => {
         await app.goto('/exercises');
         await page.getByRole('link', { name: /^Back squat / }).click();
         await expect(page).toHaveURL('/exercises/back-squat');
-        const main = page.getByRole('main');
+        // In place first: a press as it slides in is a gesture of its own
+        await expect(page.locator('html')).not.toHaveClass(/page-sliding/);
+        // Clear of the figure over it, which a finger turns
+        const kit = page.getByRole('list', { name: "Equipment and how it's measured" });
 
         // A short, slow swipe springs back
+        await finger.drag(await Finger.within(kit, 0.1), await Finger.within(kit, 0.3), {
+            ms: 800,
+            settle: 200,
+        });
+        await expect(page).toHaveURL('/exercises/back-squat');
+
+        // Past its first tab, a swipe right goes to the tab before, not back
+        const muscles = page.getByRole('tab', { name: 'Muscles' });
+        await muscles.click();
+        await expect(page).toHaveURL('/exercises/back-squat?tab=muscles');
+        const part = page.getByRole('tabpanel', { name: 'Muscles' });
+        await expect(part).toBeInViewport({ ratio: 0.9 });
         await finger.drag(
-            await Finger.within(main, 0.1, 0.3),
-            await Finger.within(main, 0.3, 0.3),
+            await Finger.within(part, 0.1, 0.5),
+            await Finger.within(part, 0.9, 0.5),
             {
-                ms: 800,
-                settle: 200,
+                ms: 300,
             }
+        );
+        await expect(page.getByRole('tab', { name: 'How to' })).toHaveAttribute(
+            'aria-selected',
+            'true'
         );
         await expect(page).toHaveURL('/exercises/back-squat');
 
         // Past halfway, the page goes back
-        await finger.drag(
-            await Finger.within(main, 0.1, 0.3),
-            await Finger.within(main, 0.8, 0.3),
-            {
-                ms: 600,
-            }
-        );
+        await finger.drag(await Finger.within(kit, 0.1), await Finger.within(kit, 0.8), {
+            ms: 600,
+        });
         await expect(page).toHaveURL('/exercises');
     });
 

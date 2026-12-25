@@ -1,10 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
-import {
-    CarouselComponent,
-    SlideDirective,
-} from '../../../shared/components/carousel/carousel.component';
 import { formatDuration } from '../../../history/history-format';
 import {
     exerciseBests,
@@ -65,18 +61,16 @@ interface ChartPoint {
  * An exercise's progress (PRG-4): its personal bests, a chart of one value per workout over
  * time, and its recent workouts, each linking to its workout in the history. The chart's
  * values can be read by hovering, by stepping through them with the arrow keys, or in a
- * table swiped to beside it. With nothing logged, it offers Add to workout (`added`).
+ * table at the end. With nothing logged, it offers Add to workout (`added`).
  */
 @Component({
     selector: 'app-exercise-progress',
     imports: [
-        CarouselComponent,
         DatePipe,
         IconComponent,
         ProgressBestsComponent,
         ProgressTooltipComponent,
         RecentSessionsComponent,
-        SlideDirective,
     ],
     templateUrl: './exercise-progress.component.html',
     styleUrl: './exercise-progress.component.scss',

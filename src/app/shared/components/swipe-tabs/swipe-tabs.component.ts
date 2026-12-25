@@ -48,6 +48,8 @@ export class SwipeTabsComponent {
     readonly label = input.required<string>();
     /** The chosen tab. */
     readonly chosen = model(0);
+    /** Whether swiping right on the first tab is left to the page, to go back (`appSwipeBack`). */
+    readonly backFromFirst = input(false);
 
     protected readonly parts = contentChildren(SlideDirective);
     protected readonly id = `swipe-tabs-${nextId++}`;

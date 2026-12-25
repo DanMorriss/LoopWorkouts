@@ -42,13 +42,8 @@
 <!-- The buttons that go with it, e.g. Edit, under the description and note -->
 <ng-content />
 
-@if (!brief()) {
-    <!-- data-tour: what the tour of an exercise's page lights up -->
-    <section
-        class="exercise__section"
-        [attr.aria-labelledby]="id + '-muscles'"
-        data-tour="exercise-muscles"
-    >
+@if (!brief() && withMuscles()) {
+    <section class="exercise__section" [attr.aria-labelledby]="id + '-muscles'">
         <h3 [id]="id + '-muscles'" class="exercise__heading">Muscles worked</h3>
         <!-- With a demo, its figure shows them shaded, so just the list -->
         <app-body-map
@@ -84,9 +79,4 @@
 <!-- Not while a built-in exercise's words are loading -->
 @if (emptyHint() && words && words.steps.length === 0 && words.tips.length === 0) {
     <p class="exercise__empty">{{ emptyHint() }}</p>
-}
-
-<!-- What goes at the end, after how to do it, e.g. the exercise page's progress -->
-@if (!brief()) {
-    <ng-content select="[atEnd]" />
 }

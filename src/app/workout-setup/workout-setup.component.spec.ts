@@ -561,6 +561,14 @@ describe('WorkoutSetupComponent', () => {
             expect(backLink().getAttribute('href')).toBe(from);
         });
 
+        it("goes to an exercise's page under a workout, on the tab it was left on", async () => {
+            const from = '/library/legs/back-squat?from=plan&tab=progress';
+            await opened({ from });
+
+            expect(backLink().textContent).toContain('Exercise');
+            expect(backLink().getAttribute('href')).toBe(from);
+        });
+
         it('slides back without saving', async () => {
             await opened({});
             const saved = store.workouts().length;

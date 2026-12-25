@@ -171,29 +171,31 @@ describe('ExerciseProgressComponent', () => {
         expect(all('.progress__empty')).toEqual(['Not done in the last 4 weeks.']);
     });
 
-    it('has a table of the same workouts beside the chart, a dot for each to go to it', async () => {
-        logged(20, [squat(5, 70)]);
+    it("has a table of the chart's workouts at the end, for the range picked", async () => {
+        logged(60, [squat(5, 70)]);
         logged(10, [squat(5, 80)]);
         await create();
+        const table = () => el().querySelector('.progress__table')!;
+        const title = () =>
+            document.getElementById(table().getAttribute('aria-labelledby')!)!.textContent!.trim();
+        const rows = () =>
+            Array.from(table().querySelectorAll('tbody tr')).map((row) =>
+                Array.from(row.querySelectorAll('td'))
+                    .slice(1)
+                    .map((cell) => cell.textContent!.trim())
+            );
 
-        const slides = [...el().querySelectorAll('.carousel__slide')];
-        expect(slides.map((slide) => slide.getAttribute('aria-label'))).toEqual([
-            'Chart 1 of 2',
-            'Table 2 of 2',
+        expect(el().querySelector('.progress')!.lastElementChild).toBe(table());
+        expect(title()).toBe('Heaviest weight, all time');
+        expect(rows()).toEqual([
+            ['Legs', '70 kg'],
+            ['Legs', '80 kg'],
         ]);
-        expect(slides[0].querySelector('.progress__chart')).not.toBeNull();
-        expect(
-            [...slides[1].querySelectorAll('.progress__table tbody td')]
-                .slice(1, 3)
-                .map((cell) => cell.textContent!.trim())
-        ).toEqual(['Legs', '70 kg']);
 
-        const dot = el().querySelector<HTMLButtonElement>(
-            '.carousel__dot[aria-label="Table 2 of 2"]'
-        )!;
-        dot.click();
+        button('4 weeks').click();
         await render();
-        expect(dot.getAttribute('aria-current')).toBe('true');
+        expect(title()).toBe('Heaviest weight, the last 4 weeks');
+        expect(rows()).toEqual([['Legs', '80 kg']]);
     });
 
     it('charts the reps of one weight, always the same, as a kettlebell is', async () => {

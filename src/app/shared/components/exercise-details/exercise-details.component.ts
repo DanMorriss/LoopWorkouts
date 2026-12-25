@@ -12,7 +12,7 @@ let nextId = 0;
  * note on it, the muscles it works (listed, and on the body map when there's no demo to show
  * them), how to do it and tips. Everything but its name, which goes in whatever holds it: its
  * page, or the details dialog. Buttons for it (e.g. Edit) can be put inside, and show under
- * the description and note; anything marked `atEnd` (e.g. progress) shows after the tips.
+ * the description and note.
  *
  * `brief`, mid-workout (RUN-9), leaves out the names, chips and muscles, for just how it's
  * done: the demo, the description, your note, the steps and tips.
@@ -29,6 +29,8 @@ export class ExerciseDetailsComponent {
     readonly emptyHint = input('');
     /** Just how it's done, mid-workout (RUN-9): no other names, chips or muscles. */
     readonly brief = input(false);
+    /** The muscles it works; its page has them on a tab of their own. */
+    readonly withMuscles = input(true);
 
     private readonly exercises = inject(ExerciseStore);
     protected readonly id = `exercise-details-${nextId++}`;

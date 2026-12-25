@@ -438,14 +438,14 @@ const EXERCISE_STOPS: readonly TourStop[] = [
         text: 'Keep a note of your own on an exercise, e.g. a machine setting. It shows here, and under the ring as you do it.',
     },
     {
-        title: 'Muscles worked',
+        title: 'Muscles and progress',
         parts: [
             {
-                part: 'exercise-muscles',
-                text: 'What it works, main and supporting. Once you’ve done it, your last time and best show under its name, and a chart at the bottom of the page.',
+                part: 'page-tabs',
+                text: 'Tap a tab, or swipe: Muscles shows what it works. Once you’ve done it, Progress has your bests and a chart, and your last time shows under its name.',
             },
         ],
-        text: 'What it works, and once you’ve done it, your last time, your best and a chart.',
+        text: 'Muscles shows what it works. Once you’ve done it, Progress has your bests and a chart, and your last time shows under its name.',
     },
 ];
 

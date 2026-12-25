@@ -6,8 +6,8 @@ import { prefersReducedMotion } from '../shared/reduced-motion';
 
 /**
  * Where a swipe can't start: things a finger moves sideways on for their own sake (a
- * carousel's slides, swiped between, such as an exercise's progress chart and its table;
- * anything dragged, by its handle or marked `data-drags`, such as a ready-made plan's days),
+ * carousel's slides, swiped between; anything dragged, by its handle or marked `data-drags`,
+ * such as a ready-made plan's days, or a page's tabs past the first, swiped back between),
  * and anything typed in. Safari goes on sending a finger's moves while it scrolls a carousel,
  * so without this a swipe back to its first slide took the page instead.
  */

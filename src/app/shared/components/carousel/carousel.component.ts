@@ -4,7 +4,6 @@ import {
     computed,
     contentChildren,
     Directive,
-    effect,
     ElementRef,
     inject,
     input,
@@ -32,9 +31,7 @@ export class SlideDirective {
  * `dotsFirst`, for slides too tall for dots under them to be seen). With one slide, it's shown
  * alone, with no dots. Tabbing into a slide off to the side scrolls it into view.
  *
- * Slides are as tall as the tallest, and what's in each is stretched to fill it; or, with
- * `fitShown`, each keeps its own height and the carousel is as tall as the one in view, so a
- * short slide beside a long one doesn't leave a gap over the dots.
+ * Slides are as tall as the tallest, and what's in each is stretched to fill it.
  */
 @Component({
     selector: 'app-carousel',
@@ -49,13 +46,7 @@ export class SlideDirective {
             @if (dotsFirst()) {
                 <ng-container *ngTemplateOutlet="dots" />
             }
-            <div
-                #track
-                class="carousel__track"
-                [class.carousel__track--fit]="fitShown()"
-                [style.height.px]="fitShown() ? shownHeight() : null"
-                (scroll)="onScroll()"
-            >
+            <div #track class="carousel__track" (scroll)="onScroll()">
                 @for (slide of slides(); track slide; let i = $index) {
                     <div
                         #slide
@@ -97,8 +88,6 @@ export class CarouselComponent {
     readonly label = input.required<string>();
     /** What each slide is, for its dot and screen readers: "Plan" gives "Plan 2 of 5". */
     readonly itemName = input.required<string>();
-    /** Whether the carousel is as tall as the slide in view, rather than the tallest. */
-    readonly fitShown = input(false);
     /** Whether the dots go over the slides, rather than under them. */
     readonly dotsFirst = input(false);
 
@@ -110,21 +99,6 @@ export class CarouselComponent {
     private readonly current = signal(0);
     /** The slide in view: the last, if slides have gone from after it. */
     readonly shown = computed(() => Math.min(this.current(), this.slides().length - 1));
-
-    /** With `fitShown`, the height of the slide in view, followed as it changes. */
-    protected readonly shownHeight = signal<number | null>(null);
-
-    constructor() {
-        effect((onCleanup) => {
-            const slide = this.slideElements()[this.shown()]?.nativeElement;
-            if (!this.fitShown() || !slide) {
-                return;
-            }
-            const observer = new ResizeObserver(() => this.shownHeight.set(slide.offsetHeight));
-            observer.observe(slide);
-            onCleanup(() => observer.disconnect());
-        });
-    }
 
     protected position(index: number): string {
         const name = this.slides()[index]?.name() || this.itemName();

@@ -54,6 +54,8 @@ describe('ExercisePageComponent', () => {
     }
 
     const el = (): HTMLElement => fixture.nativeElement;
+    /** The part of the tab chosen, the only one in reach. */
+    const shown = () => el().querySelector<HTMLElement>('[role="tabpanel"]:not([inert])')!;
     const undo = () => TestBed.inject(UndoService);
     const text = (selector: string) => el().querySelector(selector)?.textContent!.trim();
     const all = (selector: string) =>
@@ -69,6 +71,53 @@ describe('ExercisePageComponent', () => {
         expect(el().querySelector('.back-link')!.getAttribute('href')).toBe(
             '/exercises?movement=push,pull&muscles=quads&from=plan'
         );
+    });
+
+    describe('its tabs', () => {
+        it('opens on How to, with Muscles and Progress beside it', async () => {
+            await open('/exercises/back-squat');
+
+            expect(all('[role="tab"]')).toEqual(['How to', 'Muscles', 'Progress']);
+            expect(shown().querySelector('app-exercise-details')).not.toBeNull();
+            expect(shown().querySelector('#exercise-page-hide')).not.toBeNull();
+        });
+
+        it('keeps the tab chosen in its address, with where it goes back to', async () => {
+            await open('/exercises/back-squat?q=squat&muscles=quads');
+            const router = TestBed.inject(Router);
+
+            await click('[role="tab"]:last-child');
+            await vi.waitFor(() =>
+                expect(router.url).toBe('/exercises/back-squat?q=squat&muscles=quads&tab=progress')
+            );
+            await render();
+            expect(shown().querySelector('app-exercise-progress')).not.toBeNull();
+            expect(el().querySelector('.back-link')!.getAttribute('href')).toBe(
+                '/exercises?q=squat&muscles=quads'
+            );
+
+            await click('[role="tab"]');
+            await vi.waitFor(() =>
+                expect(router.url).toBe('/exercises/back-squat?q=squat&muscles=quads')
+            );
+        });
+
+        it('opens on the tab its address names, or How to for one there is not', async () => {
+            await open('/exercises/back-squat?tab=progress');
+            expect(shown().querySelector('app-exercise-progress')).not.toBeNull();
+
+            await harness.navigateByUrl('/exercises/back-squat?tab=nope');
+            await render();
+            expect(shown().querySelector('app-exercise-details')).not.toBeNull();
+        });
+
+        it('leaves a swipe right to the page on the first tab alone', async () => {
+            await open('/exercises/back-squat');
+            expect(el().querySelector('.swipe-tabs__track[data-drags]')).toBeNull();
+
+            await click('[role="tab"]:last-child');
+            expect(el().querySelector('.swipe-tabs__track[data-drags]')).not.toBeNull();
+        });
     });
 
     describe("from a ready-made plan's workout", () => {
@@ -158,7 +207,7 @@ describe('ExercisePageComponent', () => {
             expect(tour.stop()).toBe(0);
             expect(localStorage.getItem(EXERCISE_TOUR_KEY)).toBe('seen');
             // What it lights up, and where focus goes as it ends
-            for (const part of ['exercise-add', 'exercise-note', 'exercise-muscles']) {
+            for (const part of ['exercise-add', 'exercise-note', 'page-tabs']) {
                 expect(el().querySelector(`[data-tour="${part}"]`), part).not.toBeNull();
             }
             expect(el().querySelector('#exercise-page-title')!.getAttribute('tabindex')).toBe('-1');
@@ -205,29 +254,16 @@ describe('ExercisePageComponent', () => {
             const details = el().querySelector('app-exercise-details')!;
             expect(details.firstElementChild!.tagName).toBe('APP-EXERCISE-DEMO');
             expect(details.querySelector('.exercise__chips')).not.toBeNull();
-            expect(details.querySelector('app-body-map')).not.toBeNull();
         });
 
-        it('lists the muscles without the body map figure when it has a demo', async () => {
-            await open('/exercises/back-squat');
+        it('has the muscles on a tab of their own, drawn on the body map', async () => {
+            await open('/exercises/back-squat?tab=muscles');
             await exercises.loadMotion();
             await render();
 
             expect(all('.body-map__label--main')).toEqual(['Quads', 'Glutes']);
-            expect(el().querySelector('.body-map__figures')).toBeNull();
-        });
-
-        it('shows its progress last, after how to do it and tips', async () => {
-            await open('/exercises/back-squat');
-            await exercises.loadText();
-            await render();
-
-            const details = el().querySelector('app-exercise-details')!;
-            const tips = details.querySelector('.exercise__tips')!;
-            const progress = details.querySelector('app-exercise-progress')!;
-            expect(
-                tips.compareDocumentPosition(progress) & Node.DOCUMENT_POSITION_FOLLOWING
-            ).toBeTruthy();
+            expect(shown().querySelector('.body-map__figures')).not.toBeNull();
+            expect(el().querySelector('app-exercise-details app-body-map')).toBeNull();
         });
 
         it('reads a choice across two needs as one', async () => {
@@ -491,7 +527,7 @@ describe('ExercisePageComponent', () => {
         });
 
         it("offers it under Progress while it's never been done, focus going back there", async () => {
-            await open('/exercises/back-squat');
+            await open('/exercises/back-squat?tab=progress');
 
             await click('#exercise-progress-add');
             expect(text('.choice__title')).toBe('Add Back squat to');

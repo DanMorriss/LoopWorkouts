@@ -151,14 +151,6 @@ test.describe("an exercise's page", () => {
         ).toHaveText(['Barbell', 'Rack', 'Reps']);
         await expect(page.getByRole('button', { name: 'Add to workout' }).first()).toBeVisible();
         await expect(page.getByRole('button', { name: 'Add note' })).toBeVisible();
-        const muscles = page.getByRole('region', { name: 'Muscles worked' });
-        await expect(muscles.getByRole('list', { name: 'Main' }).getByRole('listitem')).toHaveText([
-            'Quads',
-            'Glutes',
-        ]);
-        await expect(
-            muscles.getByRole('list', { name: 'Supporting' }).getByRole('listitem')
-        ).toHaveText(['Hamstrings', 'Adductors', 'Lower back']);
         const how = page.getByRole('region', { name: 'How to do it' });
         await expect(how.getByRole('listitem')).toHaveCount(4);
         await expect(page.getByRole('region', { name: 'Tips' })).toBeVisible();
@@ -173,6 +165,19 @@ test.describe("an exercise's page", () => {
             .boundingBox();
         expect(still!.y).toBeLessThan(chips!.y);
         await expect(page.getByRole('button', { name: 'Pause the demo' })).toHaveCount(0);
+
+        // Its muscles on a tab of their own, which its address keeps
+        await page.getByRole('tab', { name: 'Muscles' }).click();
+        await expect(page).toHaveURL('/exercises/back-squat?tab=muscles');
+        const muscles = page.getByRole('tabpanel', { name: 'Muscles' });
+        await expect(muscles.getByRole('list', { name: 'Main' }).getByRole('listitem')).toHaveText([
+            'Quads',
+            'Glutes',
+        ]);
+        await expect(
+            muscles.getByRole('list', { name: 'Supporting' }).getByRole('listitem')
+        ).toHaveText(['Hamstrings', 'Adductors', 'Lower back']);
+        await expect(how).not.toBeInViewport();
 
         await app.goto('/exercises/plank');
         await expect(page.getByRole('main').getByText('Hold', { exact: true })).toBeVisible();
@@ -435,7 +440,7 @@ test.describe("the tour of an exercise's page", () => {
             const tour = page.getByRole('dialog', { name: 'How to do it' });
             await expect(tour).toBeVisible();
             await expect(tour).toContainText('1 of 4');
-            const titles = ['How to do it', 'Add to workout', 'Your note', 'Muscles worked'];
+            const titles = ['How to do it', 'Add to workout', 'Your note', 'Muscles and progress'];
             for (const [stop, title] of titles.entries()) {
                 const card = page.getByRole('dialog', { name: title });
                 await expect(card).toBeVisible();

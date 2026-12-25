@@ -23,7 +23,11 @@
                 {{ lastWeek().workouts === 1 ? 'workout' : 'workouts' }} · {{ lastWeek().time }}
             </p>
 
-            <app-swipe-tabs label="Progress" [chosen]="tab()" (chosenChange)="show($event)">
+            <app-swipe-tabs
+                label="Progress"
+                [chosen]="tabs.tab()"
+                (chosenChange)="tabs.show($event)"
+            >
                 <!-- What's improved first: beating your last time is what the app is for -->
                 <ng-template appSlide="Bests">
                     <app-week-bests

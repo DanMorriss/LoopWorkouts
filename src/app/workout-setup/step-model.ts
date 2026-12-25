@@ -114,10 +114,10 @@ export const padded = (n: number) => n.toString().padStart(2, '0');
 /**
  * A page Create can go back to, with a workout's id captured for its details: /library/<id>, or
  * an exercise's page, /library/<id>/<name>, /ready-made-plans/<workout>/<name> or
- * /exercises/<name> (with the list's filter or where it goes back to).
+ * /exercises/<name> (with its tab, the list's filter or where it goes back to).
  */
 export const BACK_PAGE =
-    /^(?:\/library\/([^/?#]+)|\/library\/[^/?#]+\/[^/?#]+|(?:\/exercises|\/ready-made-plans\/[^/?#]+)\/[^/?#]+(?:\?[^#]*)?)$/;
+    /^(?:\/library\/([^/?#]+)|(?:\/exercises|\/library\/[^/?#]+|\/ready-made-plans\/[^/?#]+)\/[^/?#]+(?:\?[^#]*)?)$/;
 
 /** What the name box suggests for each kind of step. */
 export const NAME_EXAMPLES: Record<StepKind, string> = {

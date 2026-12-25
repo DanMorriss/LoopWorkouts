@@ -1125,16 +1125,16 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 - **Preconditions:** `guest()`, clock Wed 11 Nov. History of Back squat: 100 kg × 5 on 1 Nov; 80 kg × 10 then 60 kg × 12 on 9 Nov; and 5 lighter sessions in August and September (all under 80 kg and under 10 reps), so there are 7 and the latest is 9 Nov.
 - **Steps:**
     1. Open Exercises; find Back squat's card.
-    2. Open it; read Progress.
+    2. Open it; press its **Progress** tab.
     3. Focus the chart; press Home, ArrowRight.
-    4. Pick **4 weeks**; then swipe to the table (or press its dot, **Table 2 of 2**).
+    4. Pick **4 weeks**; read the table at the end.
     5. Press **Show all 7**.
     6. Switch to pounds.
 - **Expected:**
     1. The card says "Latest 10 @ 80, 12 @ 60 kg · 9 Nov" (the history's set wording) and "Best 100 kg".
     2. Bests: Heaviest "100 kg × 5", Most reps "60 kg × 12"; a chart "Heaviest weight".
     3. Focus starts on the latest point, read out as value, date and workout; Home goes to the first.
-    4. Two points (1 Nov and 9 Nov); the table lists date, workout and value.
+    4. Two points (1 Nov and 9 Nov); the table, "Heaviest weight, the last 4 weeks", lists date, workout and value.
     5. All seven sessions, each linking to `/history?run=<id>`.
     6. Heaviest reads "220.5 lb × 5".
 - **Not done yet:** an exercise never done says "Nothing logged yet. Do it in a workout and its bests and progress show up here."
@@ -1235,11 +1235,11 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 - **Stories:** EXR-7, EXR-8, EXR-13 · **Priority:** P1
 - **Preconditions:** `guest()`. Run once with reduced motion and once without.
 - **Steps:**
-    1. Open `/exercises/back-squat`.
+    1. Open `/exercises/back-squat`; press **Muscles**.
     2. Without reduced motion: press **Pause the demo**, then **Play the demo**.
     3. Open `/exercises/plank`, `/exercises/inverted-row` and `/exercises/nope`.
 - **Expected:**
-    1. ‹ Exercises; "Back squat"; the demo, above the chips; chips for its kit and **Reps**; the description; **Add to workout** and **Add note**; Muscles worked with Quads and Glutes as Main, Hamstrings and Lower back as Supporting; How to do it with numbered steps and Tips. With reduced motion, the demo shows its stills side by side, labelled "Standing" and "Bottom", with no Pause.
+    1. ‹ Exercises; "Back squat"; the demo, above the chips; chips for its kit and **Reps**; the description; **Add to workout** and **Add note**; How to do it with numbered steps and Tips. Its **Muscles** tab has Quads and Glutes as Main, Hamstrings, Adductors and Lower back as Supporting, and the address ends `?tab=muscles`. With reduced motion, the demo shows its stills side by side, labelled "Standing" and "Bottom", with no Pause.
     2. Pause becomes Play and back. (The 3D figure needs WebGL: headless Chromium falls back to software rendering, which is slow, so keep this to one page; CLAUDE.md warns the 3D demos starve other tests of frames.)
     3. Plank's demo is one still labelled "Hold" with no Pause; inverted row's kit reads "Barbell and rack, Smith machine, or rings"; the last says "Exercise not found" with a link to all exercises.
 - **Manual:** dragging the 3D figure and **Turn the figure**; the look of the figure.
@@ -1300,7 +1300,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 - **Stories:** EXR-6, EXR-10, EXR-12, EXR-13 · **Priority:** P2
 - **Preconditions:** `guest()` with `tour-exercise` removed (the fixtures mark it seen).
 - **Steps:** From the Exercises list, open Back squat. Press Next three times, then Done. Then open Plank.
-- **Expected:** "1 of 4", then How to do it, Add to workout, Your note and Muscles worked; after Done the card's gone, focus is on the name "Back squat", and `tour-exercise` is `seen`. Plank's page opens with no tour.
+- **Expected:** "1 of 4", then How to do it, Add to workout, Your note and Muscles and progress; after Done the card's gone, focus is on the name "Back squat", and `tour-exercise` is `seen`. Plank's page opens with no tour.
 
 ---
 
@@ -1627,11 +1627,11 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - **Stories:** NAV-1, CTL-2 · **Priority:** P3 · **[Gesture]**
 - **Preconditions:** `guest()`, `hasTouch: true`, reduced motion off; a workout running.
 - **Steps:**
-    1. On Exercises → Back squat, swipe right past halfway; then a short slow swipe.
+    1. On Exercises → Back squat, a short slow swipe right, clear of the figure; then press **Muscles** and swipe right; then swipe right past halfway.
     2. On Progress, swipe the run bar right past halfway; then (with a new run) a short swipe; then drag it with the mouse.
     3. Workout "Gym" (10 push-ups, 0:20 rest, 10 squats): start; Skip the push-ups; ⌄; `runFor` 21000; Done on the bar; swipe it right past halfway; Done.
 - **Expected:**
-    1. Past halfway the page slides off and the list is back; short, it springs back and stays.
+    1. Short, it springs back and stays; from Muscles it goes to How to, still on the page; past halfway from there the page slides off and the list is back.
     2. Past halfway: the bar slides off, the workout ends and its summary opens, with Back to workout. Short: it springs back and the run carries on. A mouse drag does nothing.
     3. The bar says "1 skipped exercise left", with no button. Swiped, the summary is Workout ended, with the squats and no push-ups, and no "Do Push-up before you finish?" over it; the history says "ended in round 1 of 1", not finished (it was logged as finished until 2026-12-03).
 - **Manual (Known issues):** "Try a tap and a swipe mid page-slide on an iPhone" and "Try the summary's drag from its content on an iPhone": both tested only in Chromium; keep them as manual Safari checks.

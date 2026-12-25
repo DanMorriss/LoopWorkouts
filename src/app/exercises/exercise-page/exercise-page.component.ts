@@ -2,6 +2,10 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
+import { BodyMapComponent } from '../../shared/components/body-map/body-map.component';
+import { SlideDirective } from '../../shared/components/carousel/carousel.component';
+import { SwipeTabsComponent } from '../../shared/components/swipe-tabs/swipe-tabs.component';
+import { injectTabInAddress } from '../../shared/navigation/tab-in-address';
 import { ExerciseDetailsComponent } from '../../shared/components/exercise-details/exercise-details.component';
 import { ExerciseEditorComponent } from '../../shared/components/exercise-editor/exercise-editor.component';
 import { ExerciseProgressComponent } from './exercise-progress/exercise-progress.component';
@@ -27,22 +31,30 @@ import { UndoService } from '../../shared/undo/undo.service';
 import { counted } from '../../shared/format-count';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 
+/** Its tabs, in order, as its address has them: `/exercises/back-squat?tab=progress`. */
+const EXERCISE_TABS = ['how-to', 'muscles', 'progress'] as const;
+
 /**
  * One exercise (EXR-7, EXR-8): once done, its latest sets and best under its name (PRG-3),
- * then what it needs, its description and your note on it, the muscles it works on the body
- * map, how to do it and tips, and its progress at the end (PRG-4). It can be added to a workout,
+ * then its own tabs, tapped or swiped between: How to, with its demo, what it needs, its
+ * description, your note on it, the steps and tips; the muscles it works on the body map; and
+ * its progress (PRG-4). The tab chosen is kept in its address. It can be added to a workout,
  * new or in the library, which opens in Create with it at the end (EXR-12). A built-in one takes a note;
  * your own can be edited. Either can be hidden from the picker, and your own deleted unless a
  * workout uses it (one with history is hidden instead, so its history keeps its name).
  *
  * Built-in exercises are at /exercises/<name>, e.g. /exercises/back-squat, and your own at
- * /exercises/<id>. It slides in over the list, and back off with ‹ Exercises or a swipe right.
+ * /exercises/<id>. It slides in over the list, and back off with ‹ Exercises, or a swipe right
+ * on the first tab (on the others, that goes to the tab before).
  * From a workout's details it's at /library/<workout>/<name>, and goes back to them instead; from a ready-made plan's workout, at
  * /ready-made-plans/<workout>/<name>, back to that.
  */
 @Component({
     selector: 'app-exercise-page',
     imports: [
+        BodyMapComponent,
+        SlideDirective,
+        SwipeTabsComponent,
         IconComponent,
         WorkoutChoiceDialogComponent,
         TopBarComponent,
@@ -71,6 +83,8 @@ export class ExercisePageComponent {
     protected readonly backUrl = this.back.url;
     protected readonly backLabel = this.back.label;
     protected readonly slide = inject(PageSlide);
+    /** The tab chosen; the rest of the address says where to go back to. */
+    protected readonly tabs = injectTabInAddress(EXERCISE_TABS, { keepRest: true });
 
     constructor() {
         // The first time an exercise's page opens on this device, a tour of it, unless a link

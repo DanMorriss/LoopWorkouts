@@ -64,6 +64,13 @@
     margin-bottom: -6rem;
 }
 
+// Swiped right, there's no tab to go to, so the browser leaves it to the page, and doesn't pull
+// the parts along with it
+.swipe-tabs__track--back {
+    overscroll-behavior-x: none;
+    touch-action: pan-right pan-y;
+}
+
 // Drawn, for swiping to, but with no height of its own
 .swipe-tabs__part {
     @include swipe-page;

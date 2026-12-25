@@ -131,7 +131,8 @@ test.describe("an exercise's progress", () => {
             await expect(card.first()).toContainText('Best 100 kg');
 
             await app.goto('/exercises/back-squat');
-            const progress = page.getByRole('region', { name: 'Progress' });
+            await page.getByRole('tab', { name: 'Progress' }).click();
+            const progress = page.getByRole('tabpanel', { name: 'Progress' });
             const best = (term: string) =>
                 progress.getByRole('term').filter({ hasText: term }).locator('+ dd');
             await expect(best('Heaviest')).toContainText('100 kg × 5');
@@ -151,9 +152,10 @@ test.describe("an exercise's progress", () => {
 
             await progress.getByRole('button', { name: '4 weeks' }).click();
             await expect(chart).toContainText('2 workouts');
-            await progress.getByRole('button', { name: 'Table 2 of 2' }).click();
-            await expect(progress.getByRole('table')).toBeInViewport();
-            await expect(progress.getByRole('table').getByRole('row')).toHaveCount(3);
+            const table = progress.getByRole('table', {
+                name: 'Heaviest weight, the last 4 weeks',
+            });
+            await expect(table.getByRole('row')).toHaveCount(3);
 
             const sessions = progress
                 .getByRole('list', { name: 'Recent workouts' })
@@ -165,16 +167,16 @@ test.describe("an exercise's progress", () => {
 
             await app.goto('/account/weights');
             await page.getByRole('radio', { name: 'Pounds (lb)' }).check();
-            await app.goto('/exercises/back-squat');
+            await app.goto('/exercises/back-squat?tab=progress');
             await expect(best('Heaviest')).toContainText('220.5 lb × 5');
         }
     );
 
     test('REG-PRG-02 an exercise never done', { tag: '@p2' }, async ({ app, page }) => {
-        await app.goto('/exercises/plank');
+        await app.goto('/exercises/plank?tab=progress');
         await expect(
             page
-                .getByRole('region', { name: 'Progress' })
+                .getByRole('tabpanel', { name: 'Progress' })
                 .getByText(
                     'Nothing logged yet. Do it in a workout and its bests and progress show up here.'
                 )

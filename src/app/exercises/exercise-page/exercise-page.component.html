@@ -12,81 +12,99 @@
                 {{ exercise.name }}
             </h2>
             <!-- At rest, what to beat comes first; the details mid-workout leave it out -->
-            <app-exercise-last-time
-                [exerciseId]="exercise.id"
-                progressId="exercise-progress-heading"
-            />
-            <app-exercise-details
-                [exercise]="exercise"
-                [emptyHint]="builtIn() ? '' : 'No how-to steps or tips yet. Add them with Edit.'"
-            >
-                <div class="exercise__actions">
-                    <button
-                        type="button"
-                        id="exercise-page-add"
-                        class="btn-pill"
-                        data-tour="exercise-add"
-                        aria-haspopup="dialog"
-                        (click)="openAdding('exercise-page-add')"
-                    >
-                        <app-icon>playlist_add</app-icon>
-                        Add to workout
-                    </button>
-                    <button
-                        type="button"
-                        id="exercise-page-edit"
-                        class="btn-pill"
-                        data-tour="exercise-note"
-                        (click)="openEditor()"
-                    >
-                        <app-icon>{{ builtIn() ? 'edit_note' : 'edit' }}</app-icon>
-                        @if (!builtIn()) {
-                            Edit
-                        } @else if (note()) {
-                            Edit note
-                        } @else {
-                            Add note
-                        }
-                    </button>
-                </div>
-                <app-exercise-progress
-                    atEnd
-                    [exerciseId]="exercise.id"
-                    (added)="openAdding('exercise-progress-add')"
-                />
-            </app-exercise-details>
+            <app-exercise-last-time [exerciseId]="exercise.id" />
 
-            <div class="exercise__manage">
-                <button
-                    type="button"
-                    id="exercise-page-hide"
-                    class="btn-pill"
-                    (click)="toggleHidden()"
-                >
-                    <app-icon>{{ hidden() ? 'visibility' : 'visibility_off' }}</app-icon>
-                    {{ hidden() ? 'Show in the picker' : 'Hide from the picker' }}
-                </button>
-                @if (!builtIn()) {
-                    <button
-                        type="button"
-                        id="exercise-page-delete"
-                        class="btn-pill btn-pill--danger"
-                        (click)="delete()"
+            <app-swipe-tabs
+                label="Exercise"
+                [backFromFirst]="true"
+                [chosen]="tabs.tab()"
+                (chosenChange)="tabs.show($event)"
+            >
+                <ng-template appSlide="How to">
+                    <app-exercise-details
+                        [exercise]="exercise"
+                        [withMuscles]="false"
+                        [emptyHint]="
+                            builtIn() ? '' : 'No how-to steps or tips yet. Add them with Edit.'
+                        "
                     >
-                        <app-icon>delete</app-icon>
-                        Delete
-                    </button>
-                }
-            </div>
-            <div class="exercise__status" role="status">
-                @if (inUse()) {
-                    <p class="exercise__in-use">
-                        {{ exercise.name }} is in {{ usedIn() }}, so it can't be deleted. Take it
-                        out of {{ usage().workouts.length === 1 ? 'that workout' : 'those' }}
-                        first, or hide it from the picker.
-                    </p>
-                }
-            </div>
+                        <div class="exercise__actions">
+                            <button
+                                type="button"
+                                id="exercise-page-add"
+                                class="btn-pill"
+                                data-tour="exercise-add"
+                                aria-haspopup="dialog"
+                                (click)="openAdding('exercise-page-add')"
+                            >
+                                <app-icon>playlist_add</app-icon>
+                                Add to workout
+                            </button>
+                            <button
+                                type="button"
+                                id="exercise-page-edit"
+                                class="btn-pill"
+                                data-tour="exercise-note"
+                                (click)="openEditor()"
+                            >
+                                <app-icon>{{ builtIn() ? 'edit_note' : 'edit' }}</app-icon>
+                                @if (!builtIn()) {
+                                    Edit
+                                } @else if (note()) {
+                                    Edit note
+                                } @else {
+                                    Add note
+                                }
+                            </button>
+                        </div>
+                    </app-exercise-details>
+
+                    <div class="exercise__manage">
+                        <button
+                            type="button"
+                            id="exercise-page-hide"
+                            class="btn-pill"
+                            (click)="toggleHidden()"
+                        >
+                            <app-icon>{{ hidden() ? 'visibility' : 'visibility_off' }}</app-icon>
+                            {{ hidden() ? 'Show in the picker' : 'Hide from the picker' }}
+                        </button>
+                        @if (!builtIn()) {
+                            <button
+                                type="button"
+                                id="exercise-page-delete"
+                                class="btn-pill btn-pill--danger"
+                                (click)="delete()"
+                            >
+                                <app-icon>delete</app-icon>
+                                Delete
+                            </button>
+                        }
+                    </div>
+                    <div class="exercise__status" role="status">
+                        @if (inUse()) {
+                            <p class="exercise__in-use">
+                                {{ exercise.name }} is in {{ usedIn() }}, so it can't be deleted.
+                                Take it out of
+                                {{ usage().workouts.length === 1 ? 'that workout' : 'those' }}
+                                first, or hide it from the picker.
+                            </p>
+                        }
+                    </div>
+                </ng-template>
+                <ng-template appSlide="Muscles">
+                    <app-body-map
+                        [main]="exercise.mainMuscles"
+                        [supporting]="exercise.supportingMuscles"
+                    />
+                </ng-template>
+                <ng-template appSlide="Progress">
+                    <app-exercise-progress
+                        [exerciseId]="exercise.id"
+                        (added)="openAdding('exercise-progress-add')"
+                    />
+                </ng-template>
+            </app-swipe-tabs>
 
             @if (adding()) {
                 <app-workout-choice-dialog

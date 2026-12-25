@@ -1,4 +1,5 @@
 import { ParamMap } from '@angular/router';
+import { namedTab } from '../shared/navigation/tab-in-address';
 
 /** Progress's tabs, in order, as its address has them: `/history?tab=time`. */
 export const PROGRESS_TABS = ['bests', 'time', 'muscles', 'exercises', 'log'] as const;
@@ -14,5 +15,5 @@ export function tabFrom(params: ParamMap): number {
     if (params.has('exercise')) {
         return PROGRESS_TABS.indexOf('exercises');
     }
-    return Math.max(0, (PROGRESS_TABS as readonly (string | null)[]).indexOf(params.get('tab')));
+    return namedTab(PROGRESS_TABS, params);
 }

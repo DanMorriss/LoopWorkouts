@@ -8,23 +8,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 describe('ExerciseLastTimeComponent', () => {
     let fixture: ComponentFixture<ExerciseLastTimeComponent>;
-    let heading: HTMLElement;
 
     beforeEach(() => {
         localStorage.clear();
         localStorage.setItem('data-version', '4');
         TestBed.configureTestingModule({ providers: [provideRouter([])] });
-        heading = document.createElement('h3');
-        heading.id = 'progress-heading';
-        heading.tabIndex = -1;
-        document.body.append(heading);
     });
     afterEach(() => {
         fixture.destroy();
-        heading.remove();
         localStorage.clear();
-        // Stops a glide to the heading still going, which would scroll the next file's tests
-        window.scrollTo({ top: 0, behavior: 'instant' });
     });
 
     const swing = (reps: number, weight: number): LoggedSet => ({
@@ -55,7 +47,6 @@ describe('ExerciseLastTimeComponent', () => {
     async function create() {
         fixture = TestBed.createComponent(ExerciseLastTimeComponent);
         fixture.componentRef.setInput('exerciseId', 'builtin:kettlebell-swing');
-        fixture.componentRef.setInput('progressId', 'progress-heading');
         fixture.detectChanges();
         await fixture.whenStable();
     }
@@ -71,7 +62,7 @@ describe('ExerciseLastTimeComponent', () => {
         expect(el().textContent!.trim()).toBe('');
     });
 
-    it('shows its latest sets and best, and goes down to its progress', async () => {
+    it('shows its latest sets and best', async () => {
         logged(9, [swing(12, 16)]);
         logged(2, [swing(15, 16), swing(15, 16)]);
         await create();
@@ -79,8 +70,5 @@ describe('ExerciseLastTimeComponent', () => {
         expect(text('dt')).toEqual(['Last time', 'Best']);
         expect(text('dd')[0]).toContain('2 × 15 @ 16 kg');
         expect(text('dd')[1]).toBe('16 kg × 15');
-
-        el().querySelector<HTMLButtonElement>('.last-time__more')!.click();
-        expect(document.activeElement).toBe(heading);
     });
 });

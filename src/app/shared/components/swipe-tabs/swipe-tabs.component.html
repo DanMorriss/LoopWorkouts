@@ -1,7 +1,9 @@
 <div #tabs class="segmented swipe-tabs__bar">
+    <!-- data-tour: what the tour of an exercise's page lights up -->
     <div
         class="segmented__options swipe-tabs__list"
         role="tablist"
+        data-tour="page-tabs"
         [attr.aria-label]="label()"
         [style.--count]="parts().length"
         (keydown)="onKeydown($event)"
@@ -28,6 +30,8 @@
 <div
     #track
     class="swipe-tabs__track"
+    [class.swipe-tabs__track--back]="backFromFirst() && chosen() === 0"
+    [attr.data-drags]="chosen() === 0 ? null : ''"
     [style.min-height.px]="room()"
     (scroll)="onScroll()"
     (touchstart)="takeOver()"

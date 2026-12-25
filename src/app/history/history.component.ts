@@ -1,10 +1,10 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { inLastSevenDays } from '../models/history';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
 import { SlideDirective } from '../shared/components/carousel/carousel.component';
 import { SwipeTabsComponent } from '../shared/components/swipe-tabs/swipe-tabs.component';
+import { injectTabInAddress } from '../shared/navigation/tab-in-address';
 import { ExercisesThisWeekComponent } from './exercises-this-week/exercises-this-week.component';
 import { formatDuration } from './history-format';
 import { LogComponent } from './log/log.component';
@@ -43,15 +43,10 @@ import { WeekBestsComponent } from './week-bests/week-bests.component';
 export class HistoryComponent {
     /** What's listed: the history, or examples while the tour shows the page. */
     protected readonly shown = inject(ShownHistory);
-    private readonly router = inject(Router);
-    private readonly route = inject(ActivatedRoute);
     private readonly now = Date.now();
 
-    private readonly params = toSignal(this.route.queryParamMap, {
-        initialValue: this.route.snapshot.queryParamMap,
-    });
     /** The tab chosen, by its place in PROGRESS_TABS. */
-    protected readonly tab = linkedSignal(() => tabFrom(this.params()));
+    protected readonly tabs = injectTabInAddress(PROGRESS_TABS, { tabFrom });
 
     /** Workouts and time spent over the last seven days. */
     protected readonly lastWeek = computed(() => {
@@ -61,14 +56,4 @@ export class HistoryComponent {
             time: formatDuration(recent.reduce((total, entry) => total + entry.activeSeconds, 0)),
         };
     });
-
-    /** Shows a tab, in place of the page's address, so coming back to it comes back to the tab. */
-    protected show(tab: number) {
-        this.tab.set(tab);
-        void this.router.navigate([], {
-            relativeTo: this.route,
-            queryParams: tab === 0 ? {} : { tab: PROGRESS_TABS[tab] },
-            replaceUrl: true,
-        });
-    }
 }

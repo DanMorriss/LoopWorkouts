@@ -3,16 +3,17 @@ import { isActiveRest } from '../models/active-rest';
 import { MuscleGroup } from '../models/exercise';
 import { aToZ, Workout } from '../models/workout';
 import { PUSH_PULL_CHOICES, PushPull } from '../models/push-pull';
-import {
-    canDoWorkoutWith,
-    filterWorkouts,
-    WORKOUT_PLACE_CHOICES,
-    WorkoutFilters,
-    WorkoutPlace,
-} from '../models/workout-filter';
+import { Place, PLACE_CHOICES } from '../models/place';
+import { canDoWorkoutWith, filterWorkouts, WorkoutFilters } from '../models/workout-filter';
 import { WorkoutKind } from '../models/workout-kind';
 import { WORKOUT_LENGTH_CHOICES, WorkoutLength } from '../models/workout-length';
-import { choicesOn, FilterOn, kitOn, musclesOn } from '../shared/components/filter-bar/filter-on';
+import {
+    choicesOn,
+    FilterOn,
+    kindOn,
+    kitOn,
+    musclesOn,
+} from '../shared/components/filter-bar/filter-on';
 import { counted } from '../shared/format-count';
 import { ExerciseStore } from '../shared/state/exercise-store.service';
 import { Favourites } from '../shared/state/favourites.service';
@@ -30,12 +31,6 @@ export interface LibrarySection {
     heading: string | null;
     workouts: Workout[];
 }
-
-export const WORKOUT_KIND_CHOICES: readonly { value: WorkoutKind; label: string }[] = [
-    { value: 'all', label: 'All' },
-    { value: 'training', label: 'Training' },
-    { value: 'stretches', label: 'Stretches' },
-];
 
 /**
  * What the Workouts page is searched and filtered by, and the workouts it leaves: yours, your
@@ -60,7 +55,7 @@ export class LibraryFilters {
     readonly query = signal('');
     readonly favourites = signal(false);
     /** At home or Gym (LIB-12), or neither for both: one at most. */
-    readonly place = signal<WorkoutPlace[]>([]);
+    readonly place = signal<Place[]>([]);
     /** How long it takes (LIB-9), any of. */
     readonly lengths = signal<WorkoutLength[]>([]);
     /** Mostly pushes, pulls, or with both picked the two together (LIB-13). */
@@ -209,11 +204,7 @@ export class LibraryFilters {
 
     /** Each filter that's on, in the order the sheet has them; the search isn't one. */
     readonly on = computed((): FilterOn[] => {
-        const kind = WORKOUT_KIND_CHOICES.find(({ value }) => value === this.kind());
-        const on: FilterOn[] = [];
-        if (kind && kind.value !== 'all') {
-            on.push({ id: 'kind', label: kind.label, off: () => this.setKind('all') });
-        }
+        const on = kindOn(this.kind(), () => this.setKind('all'));
         if (this.favourites()) {
             const off = () => this.favourites.set(false);
             on.push({ id: 'favourites', label: 'Favourites', off });
@@ -222,7 +213,7 @@ export class LibraryFilters {
             on.push({ id: 'mine', label: 'My own', off: () => this.mine.set(false) });
         }
         on.push(
-            ...choicesOn(WORKOUT_PLACE_CHOICES, this.place(), (left) => this.place.set(left)),
+            ...choicesOn(PLACE_CHOICES, this.place(), (left) => this.place.set(left)),
             ...choicesOn(WORKOUT_LENGTH_CHOICES, this.lengths(), (left) => this.lengths.set(left)),
             ...choicesOn(PUSH_PULL_CHOICES, this.pushPull(), (left) => this.pushPull.set(left))
         );

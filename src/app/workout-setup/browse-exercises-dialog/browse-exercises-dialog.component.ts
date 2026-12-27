@@ -72,10 +72,13 @@ export class BrowseExercisesDialogComponent {
     protected readonly cards = computed(() => {
         return filterExercises(this.exercises.shownFor(this.query().trim()), {
             query: this.query(),
+            kind: 'all',
+            place: null,
             pushPull: [],
             muscles: this.muscles(),
             onlyMine: this.onlyMine(),
             myEquipment: this.settings.myEquipment(),
+            trainsAtHome: this.settings.trainAt() === 'home',
         }).map(({ exercise, otherName }) => exerciseCard(exercise, otherName));
     });
 

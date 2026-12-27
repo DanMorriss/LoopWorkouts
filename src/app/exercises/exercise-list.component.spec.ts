@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { BUILT_IN_EXERCISES } from '../models/built-in-exercises';
+import { isStretch } from '../models/built-in-stretches';
 import { ExerciseStore } from '../shared/state/exercise-store.service';
 import { HistoryStore } from '../shared/state/history-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
@@ -159,6 +160,61 @@ describe('ExerciseListComponent', () => {
         await render();
         expect(button('Pull').getAttribute('aria-pressed')).toBe('false');
         expect(names()).toHaveLength(BUILT_IN_EXERCISES.length);
+    });
+
+    it('cuts the list down to stretches, or all but them', async () => {
+        await create();
+        await openFilters();
+        const stretches = BUILT_IN_EXERCISES.filter((e) => isStretch(e.id)).length;
+        const pick = async (kind: string) => {
+            el().querySelector<HTMLInputElement>(`input[value="${kind}"]`)!.click();
+            await render();
+        };
+
+        await pick('stretches');
+        expect(names()).toHaveLength(stretches);
+        expect(names()).toContain('Cat-cow');
+        expect(el().querySelector('.exercise-card')!.getAttribute('href')).toContain(
+            '?kind=stretches'
+        );
+
+        await pick('training');
+        expect(names()).toHaveLength(BUILT_IN_EXERCISES.length - stretches);
+        expect(names()).not.toContain('Cat-cow');
+
+        // Its chip goes back to all
+        el().querySelector<HTMLButtonElement>('#exercise-filter-kind')!.click();
+        await render();
+        expect(names()).toHaveLength(BUILT_IN_EXERCISES.length);
+    });
+
+    it("cuts the list down to what's done at home, or needs a gym", async () => {
+        await create();
+        await openFilters();
+
+        button('Gym').click();
+        await render();
+        expect(names()).toContain('Back squat');
+        expect(names()).not.toContain('Push-up');
+        const gym = names().length;
+
+        // One at a time
+        button('At home').click();
+        await render();
+        expect(button('Gym').getAttribute('aria-pressed')).toBe('false');
+        expect(names()).toContain('Push-up');
+        expect(names()).toContain('Goblet squat');
+        expect(names()).not.toContain('Back squat');
+        expect(names()).toHaveLength(BUILT_IN_EXERCISES.length - gym);
+
+        // Someone who trains only at home has their own rack there
+        TestBed.inject(SettingsStore).update({
+            trainAt: 'home',
+            myEquipment: ['barbell', 'rack'],
+            onlyMyEquipment: false,
+        });
+        await render();
+        expect(names()).toContain('Back squat');
     });
 
     it('folds the body map away until asked, with its toggle saying so', async () => {
@@ -486,6 +542,29 @@ describe('ExerciseListComponent, by its address: its search, and from the Plan p
         await vi.waitFor(() =>
             expect(TestBed.inject(Router).url).toBe('/exercises?muscles=triceps')
         );
+    });
+
+    it('opens with the kind and where from the address, and Clear all takes every one off', async () => {
+        const page = await open('/exercises?kind=training&where=gym&movement=push&muscles=chest');
+
+        const chips = page.querySelectorAll<HTMLElement>('.filter-bar__chip');
+        expect([...chips].map((chip) => chip.id)).toEqual([
+            'exercise-filter-kind',
+            'exercise-filter-gym',
+            'exercise-filter-push',
+            'exercise-filter-chest',
+        ]);
+
+        [...page.querySelectorAll('button')]
+            .find((b) => b.textContent!.trim() === 'Clear all')!
+            .click();
+        await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/exercises'));
+    });
+
+    it("ignores a kind or place it doesn't know", async () => {
+        const page = await open('/exercises?kind=yoga&where=beach');
+
+        expect(page.querySelector('.filter-bar__chip')).toBeNull();
     });
 
     it.each(['/exercises', '/exercises?from=elsewhere'])(

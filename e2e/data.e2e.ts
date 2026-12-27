@@ -105,7 +105,9 @@ test.describe('import', () => {
 
             await app.undoBar.getByRole('link', { name: 'View workouts' }).click();
             await expect(page).toHaveURL('/library');
-            await expect(page.getByRole('link', { name: 'Details of Push' })).toBeVisible();
+            await expect(
+                page.getByRole('link', { name: 'Details of Push', exact: true })
+            ).toBeVisible();
             await expect(app.undoBar).toBeHidden();
 
             await app.goto('/account/backup');

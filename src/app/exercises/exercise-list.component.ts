@@ -2,22 +2,26 @@ import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ExerciseEditorComponent } from '../shared/components/exercise-editor/exercise-editor.component';
 import { FilterBarComponent } from '../shared/components/filter-bar/filter-bar.component';
-import { choicesOn, kitOn, musclesOn } from '../shared/components/filter-bar/filter-on';
+import { choicesOn, kindOn, kitOn, musclesOn } from '../shared/components/filter-bar/filter-on';
 import { FilterChoicesComponent } from '../shared/components/filter-choices/filter-choices.component';
 import { FilterSheetComponent } from '../shared/components/filter-sheet/filter-sheet.component';
+import { KindSwitchComponent } from '../shared/components/kind-switch/kind-switch.component';
 import { BodyMapComponent } from '../shared/components/body-map/body-map.component';
 import { Exercise, exercisePath, MuscleGroup } from '../models/exercise';
+import { Place, PLACE_CHOICES } from '../models/place';
 import { sessionsByExercise } from '../models/progress';
 import { PUSH_PULL_CHOICES, PushPull } from '../models/push-pull';
+import { WorkoutKind } from '../models/workout-kind';
 import { HistoryStore } from '../shared/state/history-store.service';
 import { latestAndBest } from './progress-format';
 import { blankOwnExercise, ExerciseStore } from '../shared/state/exercise-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
 import {
     listQueryParams,
+    parseKindParam,
     parseMovementParam,
     parseMusclesParam,
-    serialiseListParam,
+    parsePlaceParam,
 } from './filter-query';
 import { listBackLink } from './list-from';
 import { TopBarComponent } from '../nav/top-bar/top-bar.component';
@@ -29,8 +33,8 @@ import { IconComponent } from '../shared/components/icon/icon.component';
 
 /**
  * Every exercise, built-in and your own, to browse and search (EXR-6). The list can be cut
- * down to pushes or pulls, to picked main muscles, and to what you can do with your equipment,
- * which is remembered.
+ * down to stretches or all but them, to those for home or a gym, to pushes or pulls, to picked
+ * main muscles, and to what you can do with your equipment, which is remembered.
  * Hidden exercises are kept apart at the end. New makes an exercise of your own.
  */
 @Component({
@@ -40,6 +44,7 @@ import { IconComponent } from '../shared/components/icon/icon.component';
         FilterBarComponent,
         FilterChoicesComponent,
         FilterSheetComponent,
+        KindSwitchComponent,
         BodyMapComponent,
         ExerciseEditorComponent,
         ExerciseCardsComponent,
@@ -62,6 +67,13 @@ export class ExerciseListComponent {
     protected readonly selectedMuscles = signal(
         parseMusclesParam(this.route.snapshot.queryParamMap.get('muscles'))
     );
+    /** All, Training or Stretches, kept in the address too (`?kind=`). */
+    protected readonly kind = signal(parseKindParam(this.route.snapshot.queryParamMap.get('kind')));
+    /** At home or Gym, one at most, kept there too (`?where=`), or empty for both. */
+    protected readonly place = signal(
+        parsePlaceParam(this.route.snapshot.queryParamMap.get('where'))
+    );
+    protected readonly placeChoices = PLACE_CHOICES;
     /** Push, pull or both, kept in the address too (`?movement=`), or empty for all. */
     protected readonly movement = signal(
         parseMovementParam(this.route.snapshot.queryParamMap.get('movement'))
@@ -77,6 +89,8 @@ export class ExerciseListComponent {
     protected readonly listQueryParams = computed(() =>
         listQueryParams({
             query: this.query(),
+            kind: this.kind(),
+            place: this.place(),
             movement: this.movement(),
             muscles: this.selectedMuscles(),
             from: this.back && this.from,
@@ -104,10 +118,13 @@ export class ExerciseListComponent {
         const unit = this.settings.weightUnit();
         return filterExercises(this.exercises.exercises(), {
             query: this.query(),
+            kind: this.kind(),
+            place: this.place()[0] ?? null,
             pushPull: this.movement(),
             muscles: this.selectedMuscles(),
             onlyMine: this.onlyMyEquipment(),
             myEquipment: this.myEquipment(),
+            trainsAtHome: this.settings.trainAt() === 'home',
         }).map(({ exercise, otherName }) => {
             const sessions = this.sessions().get(exercise.id);
             return {
@@ -125,6 +142,8 @@ export class ExerciseListComponent {
     );
     /** Each filter that's on; the search isn't one. */
     protected readonly filtersOn = computed(() => [
+        ...kindOn(this.kind(), () => this.setKind('all')),
+        ...choicesOn(PLACE_CHOICES, this.place(), (left) => this.setPlace(left)),
         ...choicesOn(PUSH_PULL_CHOICES, this.movement(), (left) => this.setMovement(left)),
         ...musclesOn(this.selectedMuscles(), (left) => this.setMuscles(left)),
         ...(this.onlyMyEquipment() ? [kitOn(() => this.setOnlyMine(false))] : []),
@@ -142,25 +161,35 @@ export class ExerciseListComponent {
 
     protected setQuery(next: string) {
         this.query.set(next);
-        this.keepInAddress({ q: next || null });
+        this.keepInAddress();
     }
 
     protected setMuscles(next: MuscleGroup[]) {
         this.selectedMuscles.set(next);
-        this.keepInAddress({ muscles: serialiseListParam(next) });
+        this.keepInAddress();
+    }
+
+    protected setKind(next: WorkoutKind) {
+        this.kind.set(next);
+        this.keepInAddress();
+    }
+
+    protected setPlace(next: Place[]) {
+        this.place.set(next);
+        this.keepInAddress();
     }
 
     protected setMovement(next: PushPull[]) {
         this.movement.set(next);
-        this.keepInAddress({ movement: serialiseListParam(next) });
+        this.keepInAddress();
     }
 
-    // In place of the list's address, so its page and the browser's Back come back to it as it is
-    private keepInAddress(queryParams: Record<string, string | null>) {
+    // In place of the list's address, so its page and the browser's Back come back to it as it
+    // is. All of it each time, as Clear all changes several at once and only the last one lands
+    private keepInAddress() {
         void this.router.navigate([], {
             relativeTo: this.route,
-            queryParams,
-            queryParamsHandling: 'merge',
+            queryParams: this.listQueryParams(),
             replaceUrl: true,
         });
     }
@@ -171,6 +200,8 @@ export class ExerciseListComponent {
 
     /** Takes every filter off, leaving the search. */
     protected clearFilters() {
+        this.setKind('all');
+        this.setPlace([]);
         this.setMovement([]);
         this.setMuscles([]);
         this.setOnlyMine(false);

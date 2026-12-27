@@ -303,7 +303,7 @@ test.describe('only a keyboard', () => {
     test('REG-A11Y-03 a workout with only a keyboard', { tag: '@p1' }, async ({ app, page }) => {
         const run = new WorkoutPage(page);
         await app.goto('/library');
-        await page.getByRole('button', { name: 'Start Push' }).focus();
+        await page.getByRole('button', { name: 'Start Push', exact: true }).focus();
         await page.keyboard.press('Enter');
         await expect(page).toHaveURL('/workout');
         await expect(run.done).toBeVisible();

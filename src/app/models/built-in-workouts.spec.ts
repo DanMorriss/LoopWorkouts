@@ -135,6 +135,23 @@ describe('BUILT_IN_WORKOUTS', () => {
         ).toBe(true);
     });
 
+    it('takes one push-up off each kind every round in Push-up pyramid', () => {
+        const [group, ...others] = byTitle('Push-up pyramid').blocks;
+        expect(others).toEqual([]);
+        expect(group).toMatchObject({ kind: 'group', rounds: 10, restSeconds: 60 });
+        const steps = allSteps(byTitle('Push-up pyramid'));
+        expect(steps.map((step) => step.name)).toEqual([
+            'Wide push-up',
+            'Push-up',
+            'Diamond push-up',
+        ]);
+        for (const step of steps) {
+            expect(step.kind === 'reps' && step.sets?.map(({ reps }) => reps)).toEqual([
+                10, 9, 8, 7, 6, 5, 4, 3, 2, 1,
+            ]);
+        }
+    });
+
     it('counts only workouts of stretches alone as active rest', () => {
         expect(BUILT_IN_WORKOUTS.filter(isActiveRest).map((w) => w.title)).toEqual([
             'Mobility flow',

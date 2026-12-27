@@ -4670,4 +4670,38 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
             },
         ],
     },
+    // The push-up, hands wider: straight arms reach less far down, so its top is a little lower
+    'builtin:wide-push-up': {
+        view: 'side',
+        frames: [
+            {
+                label: 'Top',
+                hold: 300,
+                ms: 1300,
+                pose: {
+                    hips: [84, -44.2],
+                    torso: 107.3,
+                    elbowsOut: 0.8,
+                    handsApart: 84,
+                    arms: both(reach(128, -5.5, 'cw')),
+                    legs: both(angles(-72.7, -72.7)),
+                    feet: [14, 14],
+                },
+            },
+            {
+                label: 'Bottom',
+                hold: 100,
+                ms: 1000,
+                pose: {
+                    hips: [88, -19.3],
+                    torso: 90.82,
+                    elbowsOut: 0.8,
+                    handsApart: 84,
+                    arms: both(reach(128, -5.5, 'cw')),
+                    legs: both(angles(-89.18, -89.18)),
+                    feet: [5, 5],
+                },
+            },
+        ],
+    },
 };

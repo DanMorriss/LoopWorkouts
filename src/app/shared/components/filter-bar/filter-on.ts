@@ -1,4 +1,5 @@
 import { MUSCLE_LABELS, MuscleGroup } from '../../../models/exercise';
+import { WORKOUT_KIND_CHOICES, WorkoutKind } from '../../../models/workout-kind';
 
 /** A filter that's on, as a page shows it: what it's called, and how to take it off. */
 export interface FilterOn {
@@ -32,6 +33,13 @@ export function musclesOn(
         label: MUSCLE_LABELS[muscle],
         off: () => set(picked.filter((m) => m !== muscle)),
     }));
+}
+
+/** Training or Stretches, as a filter that's on; All is none. */
+export function kindOn(kind: WorkoutKind, off: () => void): FilterOn[] {
+    return WORKOUT_KIND_CHOICES.filter(({ value }) => value === kind && value !== 'all').map(
+        ({ label }) => ({ id: 'kind', label, off })
+    );
 }
 
 /** Only what I have, as a filter that's on. */

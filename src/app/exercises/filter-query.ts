@@ -1,5 +1,7 @@
 import { MUSCLE_LABELS, MuscleGroup } from '../models/exercise';
+import { Place, PLACE_CHOICES } from '../models/place';
 import { PUSH_PULL_CHOICES, PushPull } from '../models/push-pull';
+import { WORKOUT_KINDS, WorkoutKind } from '../models/workout-kind';
 
 const ALL_MUSCLES = Object.keys(MUSCLE_LABELS) as MuscleGroup[];
 const PUSH_PULL = PUSH_PULL_CHOICES.map(({ value }) => value);
@@ -14,15 +16,29 @@ export function parseMovementParam(value: string | null): PushPull[] {
     return parseList(value, PUSH_PULL);
 }
 
+/** Reads ?kind=stretches; anything else is all. */
+export function parseKindParam(value: string | null): WorkoutKind {
+    return WORKOUT_KINDS.find((kind) => kind === value) ?? 'all';
+}
+
+/** Reads ?where=home, one place at most. */
+export function parsePlaceParam(value: string | null): Place[] {
+    return PLACE_CHOICES.map((choice) => choice.value).filter((place) => place === value);
+}
+
 /** What the Exercises list is cut down to and where it was opened from, as its address has it. */
 export function listQueryParams(list: {
     query: string | null;
+    kind: WorkoutKind;
+    place: readonly Place[];
     movement: readonly PushPull[];
     muscles: readonly MuscleGroup[];
     from: string | null;
 }): Record<string, string> {
     const params = {
         q: list.query,
+        kind: list.kind === 'all' ? null : list.kind,
+        where: serialiseListParam(list.place),
         movement: serialiseListParam(list.movement),
         muscles: serialiseListParam(list.muscles),
         from: list.from,
@@ -33,7 +49,7 @@ export function listQueryParams(list: {
 }
 
 /** Writes what's picked for the URL query, or null to clear it. */
-export function serialiseListParam(picked: readonly string[]): string | null {
+function serialiseListParam(picked: readonly string[]): string | null {
     return picked.length > 0 ? picked.join(',') : null;
 }
 

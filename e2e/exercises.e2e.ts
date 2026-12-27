@@ -122,6 +122,27 @@ test.describe('the list', () => {
             await expect(page).toHaveURL('/exercises');
             await expect(cards).toHaveCount(all);
 
+            // Stretches alone; then the rest that need a gym, kept the same way
+            filters = await openFilters(page);
+            await filters.getByRole('radio', { name: 'Stretches' }).check();
+            await expect(page).toHaveURL('/exercises?kind=stretches');
+            await expect(cards.and(page.getByRole('link', { name: /^Cat-cow / }))).toHaveCount(1);
+            await expect(cards.and(page.getByRole('link', { name: /^Push-up / }))).toHaveCount(0);
+            await filters.getByRole('radio', { name: 'Training' }).check();
+            await filters.getByRole('button', { name: 'Gym', exact: true }).click();
+            await expect(page).toHaveURL('/exercises?kind=training&where=gym');
+            await page.keyboard.press('Escape');
+            await expect(filters).toBeHidden();
+            await expect(cards.and(page.getByRole('link', { name: /^Cat-cow / }))).toHaveCount(0);
+            await expect(cards.and(page.getByRole('link', { name: /^Push-up / }))).toHaveCount(0);
+            await cards.and(page.getByRole('link', { name: /^Back squat / })).click();
+            await expect(page).toHaveURL('/exercises/back-squat?kind=training&where=gym');
+            await app.backLink('Exercises').click();
+            await expect(page).toHaveURL('/exercises?kind=training&where=gym');
+            await page.getByRole('button', { name: 'Clear all' }).click();
+            await expect(page).toHaveURL('/exercises');
+            await expect(cards).toHaveCount(all);
+
             await search.fill('zzzz');
             await expect(page.getByText('No exercises match.')).toBeVisible();
             await page.getByRole('button', { name: 'Clear all' }).click();

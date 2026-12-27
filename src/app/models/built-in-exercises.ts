@@ -1312,4 +1312,14 @@ export const BUILT_IN_EXERCISES: readonly BuiltInExercise[] = [
         mainMuscles: ['obliques', 'abs'],
         supportingMuscles: ['lower-back', 'shoulders', 'forearms'],
     },
+    // Asked for by Dan, for Push-up pyramid
+    {
+        id: 'builtin:wide-push-up',
+        name: 'Wide push-up',
+        otherNames: ['Wide press-up', 'Wide pushup', 'Wide-grip push-up', 'Wide-arm push-up'],
+        equipment: ['none'],
+        measuredBy: 'reps',
+        mainMuscles: ['chest'],
+        supportingMuscles: ['shoulders', 'triceps', 'abs'],
+    },
 ];

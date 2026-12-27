@@ -1,12 +1,12 @@
-import { Component, computed, inject, output } from '@angular/core';
+import { Component, inject, output } from '@angular/core';
+import { PLACE_CHOICES } from '../../models/place';
 import { PUSH_PULL_CHOICES } from '../../models/push-pull';
-import { WORKOUT_PLACE_CHOICES } from '../../models/workout-filter';
 import { WORKOUT_LENGTH_CHOICES } from '../../models/workout-length';
 import { FilterChoicesComponent } from '../../shared/components/filter-choices/filter-choices.component';
 import { FilterSheetComponent } from '../../shared/components/filter-sheet/filter-sheet.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
-import { LibraryFilters, WORKOUT_KIND_CHOICES } from '../library-filters.service';
-import { StretchSlideDirective } from '../../shared/stretch-slide.directive';
+import { KindSwitchComponent } from '../../shared/components/kind-switch/kind-switch.component';
+import { LibraryFilters } from '../library-filters.service';
 
 /**
  * Every filter on the Workouts page but its search (LIB-8, LIB-10), in one sheet: which kind of
@@ -14,7 +14,7 @@ import { StretchSlideDirective } from '../../shared/stretch-slide.directive';
  */
 @Component({
     selector: 'app-library-filters-sheet',
-    imports: [StretchSlideDirective, FilterChoicesComponent, FilterSheetComponent, IconComponent],
+    imports: [FilterChoicesComponent, FilterSheetComponent, IconComponent, KindSwitchComponent],
     template: `
         <app-filter-sheet
             idPrefix="library"
@@ -27,32 +27,11 @@ import { StretchSlideDirective } from '../../shared/stretch-slide.directive';
             (cleared)="filters.clearFilters()"
             (closed)="closed.emit()"
         >
-            <fieldset class="segmented">
-                <legend class="sr-only">Show</legend>
-                <div class="segmented__options" [style.--count]="kinds.length">
-                    <span
-                        class="segmented__thumb"
-                        [appStretchSlide]="chosenKind()"
-                        aria-hidden="true"
-                    ></span>
-                    @for (kind of kinds; track kind.value; let i = $index) {
-                        <label
-                            class="segmented__option"
-                            [class.segmented__option--chosen]="i === chosenKind()"
-                        >
-                            <input
-                                type="radio"
-                                name="libraryKind"
-                                class="segmented__input"
-                                [value]="kind.value"
-                                [checked]="filters.kind() === kind.value"
-                                (change)="filters.setKind(kind.value)"
-                            />
-                            <span class="segmented__label">{{ kind.label }}</span>
-                        </label>
-                    }
-                </div>
-            </fieldset>
+            <app-kind-switch
+                name="libraryKind"
+                [kind]="filters.kind()"
+                (kindChange)="filters.setKind($event)"
+            />
             <div class="filters-sheet__row">
                 <button
                     type="button"
@@ -116,11 +95,7 @@ export class LibraryFiltersSheetComponent {
     readonly closed = output<void>();
 
     protected readonly filters = inject(LibraryFilters);
-    protected readonly kinds = WORKOUT_KIND_CHOICES;
-    protected readonly places = WORKOUT_PLACE_CHOICES;
+    protected readonly places = PLACE_CHOICES;
     protected readonly lengths = WORKOUT_LENGTH_CHOICES;
     protected readonly pushPull = PUSH_PULL_CHOICES;
-    protected readonly chosenKind = computed(() =>
-        this.kinds.findIndex((kind) => kind.value === this.filters.kind())
-    );
 }

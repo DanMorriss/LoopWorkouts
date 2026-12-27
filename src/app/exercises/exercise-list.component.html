@@ -64,6 +64,14 @@
         (cleared)="clearFilters()"
         (closed)="filterBar().close()"
     >
+        <app-kind-switch name="exerciseKind" [kind]="kind()" (kindChange)="setKind($event)" />
+        <app-filter-choices
+            heading="Where"
+            [choices]="placeChoices"
+            [one]="true"
+            [selected]="place()"
+            (selectedChange)="setPlace($event)"
+        />
         <app-filter-choices
             heading="Push or pull"
             [choices]="pushPullChoices"

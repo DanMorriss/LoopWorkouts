@@ -129,6 +129,9 @@ const CINDY: readonly Step[] = [
     reps('bodyweight-squat', 15),
 ];
 
+/** Push-up pyramid's reps, one fewer each round. */
+const PYRAMID = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+
 /**
  * The ready-made workouts, in the order they're listed in each group. Ids never change once
  * released. In batches; each reviewed before the next is written.
@@ -619,6 +622,23 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
             once(timed('butterfly-stretch', 45)),
             once(timed('pigeon-stretch', 45, { eachSide: true })),
             once(timed('downward-dog', 45)),
+        ],
+    },
+    // Asked for by Dan (2026-12-27)
+    {
+        id: 'builtin:push-up-pyramid',
+        title: 'Push-up pyramid',
+        description: 'Wide, normal, then diamond push-ups: 10 of each, then 9, all the way to 1.',
+        group: 'bodyweight',
+        repeats: 1,
+        blocks: [
+            superset(
+                PYRAMID.length,
+                60,
+                repsEachSet('wide-push-up', PYRAMID),
+                repsEachSet('push-up', PYRAMID),
+                repsEachSet('diamond-push-up', PYRAMID)
+            ),
         ],
     },
     // Over 45 minutes (2026-12-24): the shorter ones put together, with one warmup and the

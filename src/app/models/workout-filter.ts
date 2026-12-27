@@ -1,13 +1,7 @@
 import { isActiveRest } from './active-rest';
 import { workoutEquipment } from './built-in-workouts';
-import {
-    canDoWith,
-    Equipment,
-    EQUIPMENT_CHOICES,
-    Exercise,
-    GYM_EQUIPMENT,
-    MuscleGroup,
-} from './exercise';
+import { canDoWith, Equipment, Exercise, MuscleGroup } from './exercise';
+import { homeKit, isAtPlace, Place } from './place';
 import { isMostly, PushPull } from './push-pull';
 import { allSteps, stepExercises, Workout } from './workout';
 import { WorkoutKind } from './workout-kind';
@@ -17,17 +11,6 @@ import { musclesWorked } from './workout-muscles';
 /** A workout of your own or a ready-made one (with its description): what it's filtered on. */
 type Filterable = Pick<Workout, 'id' | 'title' | 'blocks'> & { description?: string };
 
-/** Where a workout can be done: with what people have at home, or only with a gym's kit. */
-export type WorkoutPlace = 'home' | 'gym';
-
-export const WORKOUT_PLACE_CHOICES: readonly { value: WorkoutPlace; label: string }[] = [
-    { value: 'home', label: 'At home' },
-    { value: 'gym', label: 'Gym' },
-];
-
-/** What people can have at home: everything but a gym's kit. */
-const HOME_KIT = EQUIPMENT_CHOICES.filter((piece) => !GYM_EQUIPMENT.includes(piece));
-
 /** What the Workouts page is cut down by. */
 export interface WorkoutFilters {
     kind: WorkoutKind;
@@ -36,7 +19,7 @@ export interface WorkoutFilters {
     /** Only favourites (`isFavourite`). */
     favourites: boolean;
     /** At home or at a gym; null for both. */
-    place: WorkoutPlace | null;
+    place: Place | null;
     /** How long it takes, any of; empty for all. */
     lengths: readonly WorkoutLength[];
     /** Mostly pushes, pulls, or the two together (`isMostly()`); empty for all. */
@@ -72,10 +55,10 @@ export function filterWorkouts<T extends Filterable>(
     { byId, isFavourite, minutesOf }: FilterLookups<T>
 ): T[] {
     const words = filters.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const homeKit = filters.trainsAtHome ? [...HOME_KIT, ...filters.myEquipment] : HOME_KIT;
+    const atHome = homeKit(filters.trainsAtHome, filters.myEquipment);
     const isPlace = (workout: T) =>
         filters.place === null ||
-        canDoWorkoutWith(workout, homeKit, byId) === (filters.place === 'home');
+        isAtPlace({ equipment: workoutEquipment(workout, byId) }, filters.place, atHome);
     const isLength = (workout: T) => {
         const minutes = minutesOf(workout);
         return minutes !== null && filters.lengths.includes(workoutLength(minutes));

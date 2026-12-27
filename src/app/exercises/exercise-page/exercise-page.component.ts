@@ -23,7 +23,13 @@ import { BUILT_IN_WORKOUTS } from '../../models/built-in-workouts';
 import { Exercise, exercisePath, isBuiltIn } from '../../models/exercise';
 import { exerciseUsage } from '../../models/exercise-links';
 import { allSteps, MAX_STEPS } from '../../models/workout';
-import { listQueryParams, parseMovementParam, parseMusclesParam } from '../filter-query';
+import {
+    listQueryParams,
+    parseKindParam,
+    parseMovementParam,
+    parseMusclesParam,
+    parsePlaceParam,
+} from '../filter-query';
 import { ExerciseStore } from '../../shared/state/exercise-store.service';
 import { HistoryStore } from '../../shared/state/history-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
@@ -144,6 +150,8 @@ export class ExercisePageComponent {
                 this.router.createUrlTree(['/exercises'], {
                     queryParams: listQueryParams({
                         query: queryParamMap.get('q'),
+                        kind: parseKindParam(queryParamMap.get('kind')),
+                        place: parsePlaceParam(queryParamMap.get('where')),
                         movement: parseMovementParam(queryParamMap.get('movement')),
                         muscles: parseMusclesParam(queryParamMap.get('muscles')),
                         from: listBackLink(from) && from,

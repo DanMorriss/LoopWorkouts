@@ -1779,4 +1779,19 @@ export const BUILT_IN_EXERCISE_TEXT: Readonly<Record<BuiltInExercise['id'], Exer
             'Too hard? Keep your heels on the floor, or use a lighter bell.',
         ],
     },
+    // Asked for by Dan, for Push-up pyramid
+    'builtin:wide-push-up': {
+        description:
+            'A push-up with your hands well outside your shoulders. Puts more of the work on your chest and less on the backs of your arms.',
+        steps: [
+            'Put your hands on the floor about a hand wider than your shoulders on each side, fingers forwards.',
+            'Step your feet back so your body makes a straight line from head to heels.',
+            'Lower yourself until your chest is just above the floor, elbows bending out over your hands.',
+            'Push back up until your arms are straight, keeping your body in one straight line.',
+        ],
+        tips: [
+            'If your shoulders pinch, bring your hands in a little.',
+            'Too hard? Do them from your knees, or with your hands on a bench.',
+        ],
+    },
 };

@@ -56,7 +56,7 @@ Every built-in exercise has an animated figure, first under its name (see The an
 
 ### Ready-made workouts (LIB-6)
 
-Thirty-eight ready-made workouts are listed on Workouts, under your own (see `docs/features/library.md`), written in `src/app/models/built-in-workouts.ts`.
+Thirty-nine ready-made workouts are listed on Workouts, under your own (see `docs/features/library.md`), written in `src/app/models/built-in-workouts.ts`.
 
 - [ ] **More batches, once there are exercises for them:** rings, which need new built-in exercises first (see `docs/writing-exercises.md`). Each must pass `built-in-workouts.spec.ts`.
 
@@ -86,7 +86,7 @@ How to keep the codebase from degrading is in `CLAUDE.md`.
 
 ## 2. Known issues
 
-- [ ] **The glass on the other pages is untried on a phone (2026-12-24):** check that a long list (Exercises has 138 cards, Progress's log) still scrolls smoothly on an iPhone, that Progress's tabs, which blur the page scrolling under them, don't drop frames, and that the page's cyan and blue air isn't too strong; it's `--page-glow-1` and `--page-glow-2` in `src/styles.scss`.
+- [ ] **The glass on the other pages is untried on a phone (2026-12-24):** check that a long list (Exercises has 139 cards, Progress's log) still scrolls smoothly on an iPhone, that Progress's tabs, which blur the page scrolling under them, don't drop frames, and that the page's cyan and blue air isn't too strong; it's `--page-glow-1` and `--page-glow-2` in `src/styles.scss`.
 - [ ] **The glass workout page is untried on a phone (2026-12-24):** Up next and your note blur the ring's foot under them as it fills, for the length of the workout, so check it on an iPhone for warmth, battery and dropped frames; if it's a cost, have them solid there again (`glass-surface` over `--page-bg`). Check too that work, rest and reps still tell apart from two metres, now that the ball is deeper in the dark theme.
 - [ ] **Swiping an exercise's tabs is untried on an iPhone (2026-12-25):** on How to, a swipe right should take the whole page back to the list, without its part moving under it, and on Muscles and Progress go to the tab before; and turning the demo's figure shouldn't change tab. Only tried with Chromium's touch, which isn't Safari's (REG-GES-01).
 - [ ] **A page touched as it slides in can stick part way across (2026-12-25):** in Chromium's touch, the finger's moves after the press go to `<html>`, not the page (`SwipeBackDirective`), so it neither follows the finger nor springs back until it's swiped again. Found by REG-GES-01, on an exercise's page, and there before its tabs.

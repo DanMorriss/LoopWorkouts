@@ -118,15 +118,15 @@ test.describe('planning by hand', () => {
         await expect(add).toBeFocused();
 
         await add.click();
-        await dialog.getByRole('button', { name: /^Push/ }).click();
+        await dialog.getByRole('button', { name: /^Push(?!-up)/ }).click();
         await expect(thursday.getByRole('listitem')).toHaveCount(1);
         await expect(thursday.getByRole('listitem')).toContainText('Push');
         await expect(add).toBeFocused();
         await expect.poll(() => app.announcements()).toContain('Push planned on Thursday');
 
         await add.click();
-        await expect(dialog.getByRole('button', { name: /^Push/ })).toBeDisabled();
-        await expect(dialog.getByRole('button', { name: /^Push/ })).toContainText('Planned');
+        await expect(dialog.getByRole('button', { name: /^Push(?!-up)/ })).toBeDisabled();
+        await expect(dialog.getByRole('button', { name: /^Push(?!-up)/ })).toContainText('Planned');
         await dialog.getByRole('button', { name: 'Back', exact: true }).click();
         await thursday.getByRole('button', { name: 'Take Push off Thursday' }).click();
         await expect(thursday).toContainText('Nothing planned');
@@ -315,7 +315,7 @@ test.describe('how the week is going', () => {
                 .click();
             await page
                 .getByRole('dialog', { name: 'Plan on Monday' })
-                .getByRole('button', { name: /^Push/ })
+                .getByRole('button', { name: /^Push(?!-up)/ })
                 .click();
             await expect(
                 day(page, 'Monday').getByRole('listitem').filter({ hasText: 'Push' })

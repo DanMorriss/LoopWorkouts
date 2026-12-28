@@ -28,8 +28,15 @@ export class LeavingComponent {
     protected readonly notesKept = inject(ConsentService).notesKept;
 
     private readonly membership = inject(MembershipService).current;
-    /** It has a membership being paid for, which has to stop before the account goes (MEM-4). */
-    protected readonly paying = computed(() => !!this.membership()?.paid?.renews);
+    /** Who's taking payments for its membership, if anyone. */
+    private readonly payingBy = computed(() => {
+        const paid = this.membership()?.paid;
+        return paid?.renews ? paid.by : null;
+    });
+    /** Paid for on the website, which has to stop before the account goes (MEM-4). */
+    protected readonly paying = computed(() => this.payingBy() === 'web');
+    /** Through Apple, which we can't stop, and goes on without the account (MEM-6). */
+    protected readonly payingApple = computed(() => this.payingBy() === 'apple');
 
     protected readonly signedIn = computed(() => this.account.state().status === 'signed-in');
     /** Waiting on the server, so the buttons can't be pressed twice. */

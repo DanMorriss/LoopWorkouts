@@ -1,0 +1,223 @@
+import { Type } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import {
+    FakeAccountClient,
+    fakeAccountClient,
+    provideFakeAccountClient,
+} from '../../shared/testing/fake-account-client';
+import { fakeAppStore, provideFakeAppStore } from '../../shared/testing/fake-app-store';
+import { fakeSyncStarter, provideFakeSyncStarter } from '../../shared/testing/fake-sync';
+import { AccountComponent } from '../account.component';
+import { AccountService } from '../account.service';
+import { LeavingComponent } from '../leaving/leaving.component';
+import type { Membership } from '../membership.service';
+import { MembershipComponent } from './membership.component';
+
+const UNTIL = Date.UTC(2027, 0, 4, 12);
+const APPLE = { until: UNTIL, renews: true, status: 'trialing' };
+const WEB = { until: UNTIL, renews: true, status: 'active', by: 'web' as const };
+const TRIAL_ENDS =
+    "Your free trial ends on 4 January 2027, when you'll be charged for the first time.";
+
+describe('paying in the iPhone app (MEM-6)', () => {
+    let fixture: ComponentFixture<unknown>;
+    let element: HTMLElement;
+    let client: FakeAccountClient;
+    let store: ReturnType<typeof fakeAppStore>;
+
+    async function create({
+        email = null as string | null,
+        membership = null as Membership | null,
+        page = MembershipComponent as Type<unknown>,
+    } = {}) {
+        (globalThis as { Capacitor?: unknown }).Capacitor = {
+            isNativePlatform: () => true,
+            getPlatform: () => 'ios',
+        };
+        client = fakeAccountClient(email, { membership });
+        TestBed.configureTestingModule({
+            providers: [
+                provideRouter([]),
+                provideFakeAccountClient(client),
+                provideFakeAppStore(store),
+                provideFakeSyncStarter(fakeSyncStarter()),
+            ],
+        });
+        fixture = TestBed.createComponent(page);
+        element = fixture.nativeElement;
+        document.body.appendChild(element);
+        await settle();
+    }
+    async function settle() {
+        for (let i = 0; i < 8; i++) {
+            await fixture.whenStable();
+            await new Promise((resolve) => setTimeout(resolve));
+        }
+    }
+    async function press(label: string) {
+        const button = [...element.querySelectorAll('button')].find(
+            (each) => each.textContent?.trim() === label
+        );
+        expect(button, label).toBeDefined();
+        button!.click();
+        await settle();
+    }
+    const text = () => element.textContent!.replace(/\s+/g, ' ');
+    const status = () => element.querySelector('#membership-status')?.textContent?.trim();
+    const alert = () => element.querySelector('[role="alert"]')?.textContent?.trim();
+
+    beforeEach(() => {
+        store = fakeAppStore();
+    });
+
+    afterEach(() => {
+        fixture.destroy();
+        element.remove();
+        delete (globalThis as { Capacitor?: unknown }).Capacitor;
+        localStorage.clear();
+        sessionStorage.clear();
+    });
+
+    it("sells at Apple's prices with no account, saying nothing of codes or the website", async () => {
+        await create();
+        expect(text()).toContain('£2.99 a month after 7 days free');
+        expect(text()).toContain('Restore purchases');
+        expect(element.querySelector('a[href^="/terms"]')).not.toBeNull();
+        expect(element.querySelector('a[href^="/privacy"]')).not.toBeNull();
+        expect(text()).not.toMatch(/\bcode for\b|website|Stripe|Onelink/);
+
+        element.querySelector<HTMLInputElement>('input[value="yearly"]')!.click();
+        await settle();
+        expect(text()).toContain("That's about £2.08 a month.");
+        store.buy.mockImplementation(async () => {
+            store.set(APPLE);
+            return 'bought';
+        });
+        await press('Start free, then pay £24.99 a year');
+
+        expect(store.buy).toHaveBeenCalledWith('yearly');
+        expect(status()).toBe(TRIAL_ENDS);
+        expect(document.activeElement?.id).toBe('membership-status');
+        expect(element.querySelector('app-app-store-join')).toBeNull();
+        expect(element.querySelector('app-sign-in')).not.toBeNull();
+    });
+
+    it("says nothing when Apple's sheet is closed, and what to do when it fails or waits", async () => {
+        await create();
+        const pay = () => press('Start free, then pay £2.99 a month');
+        await pay();
+        expect(alert()).toBeUndefined();
+
+        store.buy.mockResolvedValue('failed');
+        await pay();
+        expect(alert()).toContain("The App Store couldn't finish that.");
+
+        store.buy.mockResolvedValue('waiting');
+        await pay();
+        expect(alert()).toBeUndefined();
+        expect(text()).toContain('Waiting for this to be approved.');
+
+        store.change(APPLE);
+        await settle();
+        expect(status()).toBe(TRIAL_ENDS);
+    });
+
+    it('restores one bought before, or says there is none', async () => {
+        await create();
+        await press('Restore purchases');
+        expect(alert()).toBe("There's no membership on this Apple Account to restore.");
+
+        store.restore.mockRejectedValueOnce(new Error('offline'));
+        await press('Restore purchases');
+        expect(alert()).toContain("Your purchases couldn't be restored.");
+
+        store.set({ ...APPLE, renews: false });
+        await press('Restore purchases');
+        expect(status()).toContain('Your membership is cancelled.');
+        expect(document.activeElement?.id).toBe('membership-status');
+    });
+
+    it('can try again when the App Store could not be reached', async () => {
+        store.plans.mockRejectedValueOnce(new Error('offline'));
+        await create();
+        expect(alert()).toContain("The App Store couldn't be reached.");
+        await press('Try again');
+        expect(text()).toContain('£2.99 a month');
+    });
+
+    it('sells to an account with no membership, but not to one with', async () => {
+        await create({ email: 'me@example.com' });
+        expect(store.follow).toHaveBeenLastCalledWith(expect.any(String));
+        expect(element.querySelector('app-app-store-join')).not.toBeNull();
+        fixture.destroy();
+        element.remove();
+        TestBed.resetTestingModule();
+
+        await create({ email: 'me@example.com', membership: { until: UNTIL, paid: WEB } });
+        expect(element.querySelector('app-app-store-join')).toBeNull();
+        expect(status()).toBe('Your membership renews on 4 January 2027.');
+        expect(text()).not.toContain('paying Apple too');
+    });
+
+    it('says so to someone paying twice', async () => {
+        store = fakeAppStore(APPLE);
+        await create({ email: 'me@example.com', membership: { until: UNTIL, paid: WEB } });
+        expect(status()).toBe('Your membership renews on 4 January 2027.');
+        expect(text()).toContain("You're paying Apple too");
+        expect(element.querySelector('#membership-apple-status')?.textContent).toContain(
+            TRIAL_ENDS
+        );
+    });
+
+    it('sends people to Apple to cancel, on any device', async () => {
+        const paid = { ...APPLE, by: 'apple' as const };
+        await create({ email: 'me@example.com', membership: { until: UNTIL, paid } });
+        expect(
+            element.querySelector('a[href="https://apps.apple.com/account/subscriptions"]')
+        ).not.toBeNull();
+        expect(text()).not.toContain('Cancel membership');
+    });
+
+    it('has a row in You with no membership', async () => {
+        await create({ page: AccountComponent });
+        expect(text()).toContain('Membership');
+    });
+
+    it('deletes an account paying Apple, saying first that Apple goes on charging', async () => {
+        const paid = { ...APPLE, by: 'apple' as const };
+        await create({
+            email: 'me@example.com',
+            membership: { until: UNTIL, paid },
+            page: LeavingComponent,
+        });
+        await press('Delete account');
+        expect(element.querySelector('#account-delete-apple')?.textContent).toContain(
+            'Apple goes on charging you'
+        );
+        expect(document.activeElement?.getAttribute('aria-describedby')).toBe(
+            'account-delete-apple'
+        );
+        expect(text()).toContain('Delete my account');
+    });
+
+    it("asks RevenueCat nothing until Membership's been opened, then as the app opens", async () => {
+        await create({ email: 'me@example.com', page: AccountComponent });
+        expect(store.follow).not.toHaveBeenCalled();
+        fixture.destroy();
+        element.remove();
+        TestBed.resetTestingModule();
+
+        await create({ email: 'me@example.com' });
+        fixture.destroy();
+        element.remove();
+        TestBed.resetTestingModule();
+        store = fakeAppStore(APPLE);
+
+        await create({ email: 'me@example.com', page: AccountComponent });
+        expect(store.follow).toHaveBeenLastCalledWith(expect.any(String));
+        await TestBed.inject(AccountService).signOut();
+        await settle();
+        expect(store.follow).toHaveBeenLastCalledWith(null);
+    });
+});

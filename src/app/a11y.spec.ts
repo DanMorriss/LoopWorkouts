@@ -1,4 +1,5 @@
 import { BUILT_IN_PLANS } from './models/built-in-plans';
+import { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import axe from 'axe-core';
@@ -11,6 +12,7 @@ import {
     provideFakeAccountClient,
     sessionFor,
 } from './shared/testing/fake-account-client';
+import { fakeAppStore, provideFakeAppStore } from './shared/testing/fake-app-store';
 import { provideFakeSyncStarter } from './shared/testing/fake-sync';
 import { makeWorkout, reps, rest, work } from './shared/testing/make-workout';
 import { ExerciseStore } from './shared/state/exercise-store.service';
@@ -83,18 +85,24 @@ for (const theme of ['dark', 'light'] as const) {
             localStorage.setItem(EXERCISE_TOUR_KEY, 'seen');
             localStorage.setItem(WORKOUT_TOUR_KEY, 'seen');
             localStorage.setItem(PLAN_TOUR_KEY, 'seen');
+            start();
+        });
+
+        /** Starts the app, with `providers` as well as the usual fakes. */
+        function start(providers: Provider[] = []) {
             accountClient = fakeAccountClient();
             TestBed.configureTestingModule({
                 providers: [
                     provideRouter(routes),
                     provideFakeAccountClient(accountClient),
                     provideFakeSyncStarter(),
+                    providers,
                 ],
             });
             router = TestBed.inject(Router);
             store = TestBed.inject(WorkoutStore);
             fixture = TestBed.createComponent(AppComponent);
-        });
+        }
 
         afterEach(() => {
             fixture.destroy();
@@ -1048,6 +1056,23 @@ for (const theme of ['dark', 'light'] as const) {
                 expect(
                     fixture.nativeElement.querySelector('#membership-code-error')
                 ).not.toBeNull();
+                await expectNoViolations();
+            });
+
+            it('joining in the iPhone app, and paying Apple (MEM-6)', async () => {
+                fixture.destroy();
+                TestBed.resetTestingModule();
+                const appStore = fakeAppStore();
+                start([provideFakeAppStore(appStore)]);
+                await open('/account/membership');
+                await vi.waitFor(() =>
+                    expect(fixture.nativeElement.querySelector('app-join-form')).not.toBeNull()
+                );
+                await expectNoViolations();
+
+                appStore.change({ until: 1_800_000_000_000, renews: true, status: 'trialing' });
+                await settle();
+                expect(fixture.nativeElement.querySelector('app-apple-membership')).not.toBeNull();
                 await expectNoViolations();
             });
 

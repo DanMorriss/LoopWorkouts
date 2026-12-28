@@ -34,6 +34,8 @@ export function databaseOf(client: SupabaseClient): Database {
                 .select('id')
                 .eq('user_id', account)
                 .or(`ends_at.is.null,ends_at.gt.${now}`)
+                // A pretend purchase from TestFlight isn't one here (my_membership())
+                .or('source.neq.apple,live.is.true')
                 .limit(1);
             if (error) {
                 throw error;

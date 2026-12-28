@@ -64,7 +64,24 @@
             </p>
         } @else if (confirmingDelete()) {
             <div class="leaving__ask" role="group" aria-labelledby="account-delete-warning">
-                <p class="leaving__warning" id="account-delete-warning" tabindex="-1">
+                @if (payingApple()) {
+                    <p class="leaving__warning" id="account-delete-apple">
+                        Apple goes on charging you for your membership until you
+                        <a
+                            class="leaving__link"
+                            href="https://apps.apple.com/account/subscriptions"
+                            target="_blank"
+                            rel="noopener"
+                            >cancel it with Apple</a
+                        >. Do that first, as deleting your account doesn't.
+                    </p>
+                }
+                <p
+                    class="leaving__warning"
+                    id="account-delete-warning"
+                    tabindex="-1"
+                    [attr.aria-describedby]="payingApple() ? 'account-delete-apple' : null"
+                >
                     This deletes your account and everything of yours, on the server and on this
                     device. It can't be undone. To keep a copy, export a backup first.
                 </p>

@@ -16,6 +16,7 @@ import { hasSignInTokens } from './sign-in-landing';
 import { ConsentService } from './consent.service';
 import { MembershipService, RedeemResult } from './membership.service';
 import { takeSignInReturn } from './sign-in-return';
+import { AppStoreService } from './app-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
 
 export type AccountState =
@@ -71,6 +72,7 @@ export class AccountService {
     private readonly undo = inject(UndoService);
     private readonly consent = inject(ConsentService);
     private readonly membership = inject(MembershipService);
+    private readonly appStore = inject(AppStoreService);
     private readonly settings = inject(SettingsStore);
     /** Where Google and Apple open in the iPhone and Android apps; null in a browser. */
     private readonly sheet = inject(SIGN_IN_SHEET);
@@ -97,6 +99,7 @@ export class AccountService {
             // No account on this device, and none coming back in the address: signed out,
             // without loading Supabase's code (59 KiB) until something needs it, so a first
             // visit's welcome screen doesn't wait on it
+            void this.appStore.follow(null);
             this._state.set({ status: 'signed-out' });
         }
     }
@@ -132,6 +135,7 @@ export class AccountService {
                 // Offline with the code not loaded yet, say: as if signed out, until it's back
                 this.client = null;
                 if (this._state().status === 'loading') {
+                    void this.appStore.follow(undefined);
                     this._state.set({ status: 'signed-out' });
                 }
                 throw error;
@@ -162,6 +166,9 @@ export class AccountService {
             this.sync.start();
         }
         this.lookUp(client, session);
+        // With no session but one still saved here, it's only offline: whose purchases these
+        // are hasn't changed
+        void this.appStore.follow(session?.user.id ?? (this.mightBeSignedIn() ? undefined : null));
         this._state.set(
             session
                 ? { status: 'signed-in', email: session.user.email ?? '' }

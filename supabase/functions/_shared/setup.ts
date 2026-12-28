@@ -1,7 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
+import { appleDatabaseOf } from './apple-database.ts';
 import { databaseOf } from './database.ts';
 import { type Emails, resend } from './emails.ts';
+import { revenueCat } from './revenuecat.ts';
 
 // The part that needs Supabase's own servers (Deno): kept to reading what's set there and
 // making the clients, as the tests, run by Node, leave it out.
@@ -23,6 +25,11 @@ export const supabase = createClient(
     { auth: { persistSession: false, autoRefreshToken: false } }
 );
 export const database = databaseOf(supabase);
+export const appleDatabase = appleDatabaseOf(supabase, database);
+
+const appleKey = optional('REVENUECAT_SECRET_KEY');
+/** RevenueCat, which knows who's paid Apple; null until it's set up (docs/iphone-payments.md). */
+export const appleStore = appleKey ? revenueCat(appleKey) : null;
 
 const key = setting('STRIPE_SECRET_KEY');
 export const stripe = new Stripe(key, { httpClient: Stripe.createFetchHttpClient() });

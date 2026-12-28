@@ -462,6 +462,11 @@
       // The database asks for it, with a key of its own
       "verify_jwt": false
     },
+    "revenuecat-webhook": {
+      "import_map": "./functions/revenuecat-webhook/deno.json",
+      // RevenueCat has no sign-in: a password it sends is checked instead
+      "verify_jwt": false
+    },
     "stripe-webhook": {
       "import_map": "./functions/stripe-webhook/deno.json",
       // Stripe has no sign-in: its signature is checked instead

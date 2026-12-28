@@ -1,3 +1,4 @@
+import type { StorePlan } from '../../shared/native/app-store';
 import type { Plan, PlanName } from './billing.service';
 
 /** How often each plan is paid for. */
@@ -27,7 +28,8 @@ function reminders({ plan }: Plan, trialDays: number): string {
     return `We'll email you ${trialDays ? first : ''}${later}.`;
 }
 
-const day = (date: Date) =>
+/** e.g. "4 January 2027". */
+export const longDay = (date: Date) =>
     date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** What a plan costs and how it goes on, in the words the page says it in (MEM-3). */
@@ -40,6 +42,41 @@ export interface PlanTerms {
     points: { name: string; text: string }[];
 }
 
+/** A plan's price and the points it always has, on the website and in the App Store alike. */
+function payingFor(
+    plan: PlanName,
+    amount: string,
+    trialDays: number,
+    now: Date,
+    /** Said after what's paid, e.g. about tax. */
+    more: string
+) {
+    const { period } = EVERY[plan];
+    const price = `${amount} a ${period}`;
+    const first = new Date(now);
+    first.setDate(first.getDate() + trialDays);
+    return {
+        price,
+        button: trialDays ? `Start free, then pay ${price}` : `Join and pay ${price}`,
+        first: longDay(first),
+        points: [
+            {
+                name: 'What you pay',
+                text: trialDays
+                    ? `Nothing for ${trialDays} days. Then ${amount} on ${longDay(first)}, and every ${period} after that.${more}`
+                    : `${amount} today, and every ${period} after that.${more}`,
+            },
+            {
+                name: 'How long it lasts',
+                text: 'It renews by itself until you cancel.',
+            },
+        ],
+    };
+}
+
+/** What a price comes to a month, for one that's paid less often. */
+const eachMonth = (amount: string) => ` That's about ${amount} a month.`;
+
 /**
  * What has to be said, all together, before someone joins (docs/payments.md): what's
  * paid, when and how often, that it goes on until it's cancelled, how to do that, and the right
@@ -48,28 +85,23 @@ export interface PlanTerms {
 export function planTerms(plan: Plan, trialDays: number, now: Date): PlanTerms {
     const { months, period } = EVERY[plan.plan];
     const amount = money(plan, plan.amount);
-    const price = `${amount} a ${period}`;
-    const first = new Date(now);
-    first.setDate(first.getDate() + trialDays);
-    const each = months > 1 ? ` That's about ${money(plan, plan.amount / months)} a month.` : '';
+    const each = months > 1 ? eachMonth(money(plan, plan.amount / months)) : '';
+    const { price, button, first, points } = payingFor(
+        plan.plan,
+        amount,
+        trialDays,
+        now,
+        ` Tax is included.${each}`
+    );
     return {
         price,
-        button: trialDays ? `Start free, then pay ${price}` : `Join and pay ${price}`,
+        button,
         points: [
-            {
-                name: 'What you pay',
-                text: trialDays
-                    ? `Nothing for ${trialDays} days. Then ${amount} on ${day(first)}, and every ${period} after that. Tax is included.${each}`
-                    : `${amount} today, and every ${period} after that. Tax is included.${each}`,
-            },
-            {
-                name: 'How long it lasts',
-                text: 'It renews by itself until you cancel.',
-            },
+            ...points,
             {
                 name: 'The least you can pay',
                 text: trialDays
-                    ? `Nothing, if you cancel before ${day(first)}. After that, ${amount}.`
+                    ? `Nothing, if you cancel before ${first}. After that, ${amount}.`
                     : `${amount}, for the first ${period}.`,
             },
             {
@@ -87,6 +119,44 @@ export function planTerms(plan: Plan, trialDays: number, now: Date): PlanTerms {
                           ].join(' and ')}`
                         : ''
                 }. Email dan@loopworkouts.com for a refund.`,
+            },
+        ],
+    };
+}
+
+/**
+ * The same for the App Store (MEM-6), before Apple's own sheet: Apple takes the money, sends
+ * the receipts and gives the refunds, and wants a day's notice before the next payment.
+ */
+export function appStoreTerms(
+    { plan, price: amount, perMonth, trialDays }: StorePlan,
+    now: Date
+): PlanTerms {
+    const { price, button, first, points } = payingFor(
+        plan,
+        amount,
+        trialDays,
+        now,
+        perMonth ? eachMonth(perMonth) : ''
+    );
+    return {
+        price,
+        button,
+        points: [
+            ...points,
+            {
+                name: 'The least you can pay',
+                text: trialDays
+                    ? `Nothing, if you cancel at least a day before ${first}. After that, ${amount}.`
+                    : `${amount}, for the first ${EVERY[plan].period}.`,
+            },
+            {
+                name: 'Cancelling',
+                text: `Any time, in your iPhone's Settings, under your name, then Subscriptions. Do it at least a day before the next payment. You keep it until the end of the time you have.`,
+            },
+            {
+                name: 'Changing your mind',
+                text: 'Apple gives the refunds. Ask at reportaproblem.apple.com.',
             },
         ],
     };

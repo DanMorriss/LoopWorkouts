@@ -8,7 +8,7 @@ Drafts for the day Loop Workouts starts charging: the [terms](terms.md) and the 
 - A workout app, on the web and for iPhone. An account needs an email address, and can be made from age 13.
 - One membership: £2.99 a month or £24.99 a year, tax included, with a 7-day free trial and the card given first. It renews until it's cancelled.
 - On the website, Stripe takes the payment through Managed Payments, and appears to the customer as Onelink. In the iPhone app, Apple does.
-- The website's side is built, and closed to everyone but testers. The iPhone app's side isn't built yet, so what the drafts say of it is a plan.
+- The website's side is built, and closed to everyone but testers. The iPhone app's side is built and off, and hasn't been tried with Apple yet.
 - What we send and say, and when, is in [payments](../payments.md).
 
 ## What's different from today's
@@ -31,7 +31,7 @@ Drafts for the day Loop Workouts starts charging: the [terms](terms.md) and the 
 
 1. Stripe's [terms](https://stripe.com/legal/managed-payments) (28 September 2026) call it the "merchant of record" but not the "seller of record" (2.1), and leave the product, refunds and disputes with us (3.3, 8, 9). So we've taken Dan to be the trader who owes the duties on subscriptions. Is that right, and is "you buy the membership from us, and the payment is taken by Stripe" the right way to put it?
 2. [Onelink's terms](https://onelink.com/terms) give UK consumers 14 days to cancel, and Stripe may refund within 60 days whatever our terms say. Does ours sit properly beside that?
-3. Through the App Store, who owes the reminders and notices: Apple or us? Apple's terms say it isn't a party to the sale.
+3. Through the App Store, who owes the reminders and notices: Apple or us? Apple's terms say it isn't a party to the sale. The app sends none of its own, and before paying says only that Apple gives refunds, not the 14 days.
 
 **Subscriptions** (Digital Markets, Competition and Consumers Act 2024, and S.I. 2026/1275)
 

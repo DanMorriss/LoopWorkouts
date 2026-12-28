@@ -41,13 +41,13 @@ How the app goes from a free beta to a paid membership: what's decided, how it f
 
 These are for a UK buyer, after 20% VAT, which both take off and pay for you.
 
-- **Why Managed Payments:** Stripe becomes the seller, and works out and pays the sales tax in each country. Without it, selling to the EU from the UK means dealing with EU VAT yourself. **Check** it's open to UK sole traders. If it isn't, Paddle does the same for 5% + 50¢, which takes a bigger bite of £2.99.
+- **Why Managed Payments:** Stripe becomes the merchant of record, and works out and pays the sales tax in each country. Without it, selling to the EU from the UK means dealing with EU VAT yourself. **Check** it's open to UK sole traders. If it isn't, Paddle does the same for 5% + 50¢, which takes a bigger bite of £2.99.
 - **Why RevenueCat:** it handles Apple's receipts, renewals and refunds, and later Google's, and tells Supabase when something changes. It's free up to $2,500 of sales a month.
 - Stripe's sandbox is set up; its live account isn't verified yet, and RevenueCat isn't opened. Each is a new company handling people's data, so both go in the privacy notice.
 
 ## The law on subscriptions
 
-New UK rules start on **1 January 2027**. What they ask for, and what's built and what isn't, is in [payments](payments.md). Have a solicitor look over the new terms.
+New UK rules start on **1 January 2027**. What they ask for, and what's built and what isn't, is in [payments](payments.md). The new terms and privacy notice are [drafted](legal/README.md), for a solicitor to look over.
 
 ## What to build, in order
 

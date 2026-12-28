@@ -112,6 +112,10 @@ for (const theme of ['dark', 'light'] as const) {
         async function settle(ms = 50) {
             fixture.detectChanges();
             await new Promise((resolve) => setTimeout(resolve, ms));
+            // Two frames as well, however slow they are: a wheel that's just been shown says a frame
+            // later that it's scrolled to its number, which would undo one pressed before then
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
             fixture.detectChanges();
         }
 

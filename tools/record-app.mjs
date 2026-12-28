@@ -8,6 +8,18 @@ import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import {
+    done,
+    goTo,
+    main,
+    onStep,
+    phone,
+    prepare,
+    skipRest,
+    start,
+    summary,
+    wait,
+} from './phone.mjs';
 
 // Not 4300, the end-to-end tests' (see CLAUDE.md)
 const PORT = 4410;
@@ -15,159 +27,6 @@ const ORIGIN = `http://127.0.0.1:${PORT}`;
 const FPS = 30;
 const SCALE = 2.5;
 const [WIDTH, HEIGHT] = [1080, 1920];
-const DAY = 24 * 60 * 60 * 1000;
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// What's on the phone before a clip starts
-
-/** Last week's Kettlebell full body, all with one 16 kg kettlebell. */
-function lastWeek() {
-    const exercises = [
-        ['kettlebell-halo', 'Kettlebell halo', 8, 1],
-        ['goblet-squat', 'Goblet squat', 10, 3],
-        ['kettlebell-swing', 'Kettlebell swing', 15, 3],
-        ['kettlebell-press', 'Kettlebell press', 8, 3, 'each side'],
-        ['chainsaw-row', 'Chainsaw row', 10, 3, 'each side'],
-        ['kettlebell-floor-press', 'Kettlebell floor press', 10, 3, 'each side'],
-    ];
-    const sets = exercises.flatMap(([id, name, reps, count, eachSide], step) =>
-        Array.from({ length: count }, (_, set) =>
-            (eachSide ? ['left', 'right'] : [undefined]).map((side) => ({
-                round: 0,
-                step,
-                set,
-                ...(side && { side }),
-                name,
-                reps,
-                weight: 16,
-                exerciseId: `builtin:${id}`,
-            }))
-        ).flat()
-    );
-    const activeSeconds = 31 * 60;
-    const startedAt = Date.now() - 7 * DAY;
-    const endedAt = startedAt + activeSeconds * 1000;
-    return {
-        id: `${startedAt}-builtin:kettlebell-full-body`,
-        workoutId: 'builtin:kettlebell-full-body',
-        title: 'Kettlebell full body',
-        startedAt,
-        endedAt,
-        updatedAt: endedAt,
-        activeSeconds,
-        roundsCompleted: 1,
-        totalRounds: 1,
-        outcome: 'finished',
-        sets,
-    };
-}
-
-/** A phone past the welcome screen, the setup and the tours, with a 20 kg kettlebell. */
-function phone() {
-    const seen = ['tour', 'tour-create', 'tour-workout', 'tour-plan', 'tip-join', 'tour-exercise'];
-    return {
-        'data-version': '6',
-        welcomed: 'guest',
-        'name-asked': 'asked',
-        ...Object.fromEntries(seen.map((key) => [key, 'seen'])),
-        settings: JSON.stringify({
-            theme: 'dark',
-            weightUnit: 'kg',
-            kettlebellWeight: 20,
-        }),
-        'history-pending': JSON.stringify([lastWeek()]),
-    };
-}
-
-/** Runs in the page before the app: fills its storage, and adds the clock and the tap ring. */
-function prepare(storage) {
-    if (!localStorage.getItem('data-version')) {
-        Object.entries(storage).forEach(([key, value]) => localStorage.setItem(key, value));
-    }
-    const RealDate = Date;
-    let ahead = 0;
-    window.moveClockOn = (seconds) => (ahead += seconds * 1000);
-    window.Date = class extends RealDate {
-        constructor(...args) {
-            super(...(args.length ? args : [RealDate.now() + ahead]));
-        }
-        static now() {
-            return RealDate.now() + ahead;
-        }
-    };
-    addEventListener(
-        'pointerdown',
-        ({ clientX, clientY }) => {
-            const ring = document.createElement('div');
-            Object.assign(ring.style, {
-                position: 'fixed',
-                left: `${clientX - 32}px`,
-                top: `${clientY - 32}px`,
-                width: '64px',
-                height: '64px',
-                borderRadius: '50%',
-                background: 'rgb(255 255 255 / 45%)',
-                zIndex: 99999,
-                pointerEvents: 'none',
-            });
-            document.body.append(ring);
-            ring.animate(
-                [
-                    { transform: 'scale(0.6)', opacity: 1 },
-                    { transform: 'scale(1.25)', opacity: 0 },
-                ],
-                { duration: 450, easing: 'ease-out' }
-            ).onfinish = () => ring.remove();
-        },
-        true
-    );
-}
-
-// Getting about the app
-
-const main = (page) => page.getByRole('main');
-const done = (page) => main(page).getByRole('button', { name: /^Done\. Next/ });
-const skipRest = (page) => main(page).getByRole('button', { name: 'Skip rest', exact: true });
-const summary = (page) => page.getByRole('dialog', { name: 'Workout finished' });
-const moveClockOn = (page, seconds) => page.evaluate((s) => window.moveClockOn(s), seconds);
-
-/** Starts a ready-made workout from Workouts. */
-async function start(page, title) {
-    await page.goto(`${ORIGIN}/library`);
-    // The history's saved as the app loads, and the workout looks for last time in it
-    await wait(1000);
-    await page.getByRole('button', { name: `Start ${title}`, exact: true }).tap();
-    await done(page).waitFor();
-}
-
-/** Does a set off camera, 45 seconds' worth, or the rest of a rest. */
-async function nextStep(page) {
-    if (await skipRest(page).isVisible()) {
-        await moveClockOn(page, 55);
-        await skipRest(page).tap({ timeout: 1000 });
-    } else {
-        await moveClockOn(page, 45);
-        await done(page).tap({ timeout: 1000 });
-    }
-    await wait(60);
-}
-
-/** Goes through the workout off camera until `there()`. */
-async function goTo(page, there) {
-    for (let steps = 0; steps < 150; steps++) {
-        if (await there()) {
-            await wait(900);
-            return;
-        }
-        // A button can go as it's pressed, when its step ends
-        await nextStep(page).catch(() => undefined);
-    }
-    throw new Error('The workout never got there');
-}
-
-const onStep = (page, name) => () =>
-    main(page).locator('app-workout-face-slide').first().getByText(name).isVisible();
 
 /**
  * Each clip: how to get to it, off camera, then what's filmed. `zoom` moves in on a point
@@ -179,7 +38,7 @@ const CLIPS = {
         // On "Last time", under the weight
         zoom: { scale: 1.8, x: 0.5, y: 0.52, from: 1.2, to: 2.8 },
         async before(page) {
-            await start(page, 'Kettlebell full body');
+            await start(page, ORIGIN, 'Kettlebell full body');
             await goTo(page, onStep(page, 'Kettlebell swing'));
         },
         async film() {
@@ -190,7 +49,7 @@ const CLIPS = {
         // On the first of the bests, once the summary's open
         zoom: { scale: 1.5, x: 0.04, y: 0.42, from: 3, to: 4.6 },
         async before(page) {
-            await start(page, 'Kettlebell full body');
+            await start(page, ORIGIN, 'Kettlebell full body');
             // Stops on the last set, whose Done opens the summary
             const last = main(page).getByRole('button', { name: /^Done\. Next: finish/i });
             await goTo(page, () => last.isVisible());
@@ -204,7 +63,7 @@ const CLIPS = {
     },
     '2-waits-then-rests': {
         async before(page) {
-            await start(page, 'Kettlebell full body');
+            await start(page, ORIGIN, 'Kettlebell full body');
             await goTo(page, onStep(page, 'Kettlebell swing'));
         },
         async film(page) {
@@ -215,7 +74,7 @@ const CLIPS = {
     },
     '3-pyramid': {
         async before(page) {
-            await start(page, 'Push-up pyramid');
+            await start(page, ORIGIN, 'Push-up pyramid');
             await wait(900);
         },
         async film(page) {

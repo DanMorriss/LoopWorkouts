@@ -20,6 +20,8 @@ npm run e2e                                   # end-to-end, on the production bu
 npm run e2e:p1                                # just the P1 regression tests
 ```
 
+`npm run build:site` is what Vercel runs: the build, then the sales page (`src/sales/`) put at `/`, with the app's page as `app.html` for every other address. The apps' build leaves it out.
+
 `npm run native` builds the app and copies it into the iPhone and Android projects (`docs/native-apps.md`); CI doesn't run it.
 
 `npm run e2e` builds the app first; `E2E_NO_BUILD=1 npm run e2e` reuses the last build when only the tests have changed, and `npm run e2e:ui` opens Playwright's UI. End-to-end specs are `e2e/*.e2e.ts` and import `test` from `e2e/fixtures.ts`, never from `@playwright/test`.
@@ -33,7 +35,7 @@ The compiler fails on unused locals and parameters, and the build on its budgets
 - **The iPhone and Android apps:** this same code in a native shell (Capacitor, `capacitor.config.ts`, `ios/` and `android/`); `docs/native-apps.md` says how to build and try them. There's no second codebase: a feature for the apps is written here, with a plugin where the web can't do it.
 - **Marketing:** `docs/marketing.md`, the brand voice, audience and what's true to say, for the marketing skills and any copy in the app.
 - **Design:** `PRODUCT.md`, who the app is for and the scene it's used in, and `DESIGN.md`, the look (its tokens, type, components and rules), which the Impeccable skill (`/impeccable`) reads before any design work. Change `DESIGN.md` when the look changes. Its design hook (`.claude/settings.json`) checks UI files as they're edited.
-- **Code:** `src/app/models/` is pure logic and data with no Angular in it; `src/app/shared/` is what several features use, and must not import from a feature; each other folder is a feature.
+- **Code:** `src/app/models/` is pure logic and data with no Angular in it; `src/app/shared/` is what several features use, and must not import from a feature; each other folder is a feature. The sales page is plain HTML in `src/sales/`, apart from the app.
 
 ## Reuse before you write
 
@@ -60,7 +62,7 @@ Helpers that aren't about one component don't belong in a component's file, as i
 
 ## Styling
 
-- **Every colour is a token** in `src/styles.scss`, set for both dark and light themes; `theme-contrast.spec.ts` checks them. For a see-through version use `color-mix(in srgb, var(--token) 30%, transparent)`. No raw hex or `rgba()` in a component's styles.
+- **Every colour is a token** in `src/styles/_tokens.scss`, set for both dark and light themes; `theme-contrast.spec.ts` checks them. For a see-through version use `color-mix(in srgb, var(--token) 30%, transparent)`. No raw hex or `rgba()` in a component's styles.
 - **Each class means one thing in a file.** A class name is on one kind of element, and defined in one place. Using the same name for two things lets the styles of one leak onto the other, and a parent's class beats a child's `:host` styles. The same goes for classes on a child component's element: only set spacing there.
 - **Mixins, not global classes,** for what only some pages need: the global styles are part of the first download.
 - **Budgets:** a component's styles fail the build over 4 kB, and the initial bundle over 500 kB. Fix that by moving a part into a child component rather than raising the limit. Icons are `app-icon` (Angular Material isn't used: its icon module brought its HTTP client into the first download, and its theme 17 kB into the global styles). The icon font (`public/fonts`, served from the app, not Google) has only the icons the app uses: after using a new icon, or the last of one, run `npm run icons` to rebuild it (`npm run lint` says when), and use `icon-outline` rather than an `_outline` or `_border` name.

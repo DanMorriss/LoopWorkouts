@@ -13,6 +13,12 @@
             "runtimeArgs": ["ng", "serve", "--port", "4400"],
             "port": 4400,
             "autoPort": false
+        },
+        {
+            "name": "site",
+            "runtimeExecutable": "node",
+            "runtimeArgs": ["e2e/serve.mts", "4401"],
+            "port": 4401
         }
     ]
 }

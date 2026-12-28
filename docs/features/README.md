@@ -156,6 +156,9 @@ Status: ✅ done, ◐ partly, — not started. The native apps run the same code
 | CAL-5  | Use my heart rate from a watch for calories                                  | —   | [calories](calories.md)                       |
 | CAL-6  | Agree to keeping my body weight with my account                              | ✅  | [calories](calories.md)                       |
 | CAL-7  | See about how much more I'll burn over the next day, as I recover            | ✅  | [calories](calories.md)                       |
+| SAL-1  | See what Loop Workouts is and costs, before trying it                        | ✅  | [sales page](sales-page.md)                   |
+| SAL-2  | Try a set on the sales page                                                  | ✅  | [sales page](sales-page.md)                   |
+| SAL-3  | Go straight to the app from loopworkouts.com, once I use it                  | ✅  | [sales page](sales-page.md)                   |
 
 What's saved on the device, and in what shape, is in [data](data.md). Where the app is heading, and why the planned stories are in the order they are, is in [direction](../direction.md).
 

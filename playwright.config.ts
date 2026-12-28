@@ -45,7 +45,7 @@ export default defineConfig({
         // tests quickly when only the tests have changed.
         command: process.env['E2E_NO_BUILD']
             ? `node e2e/serve.mts ${PORT}`
-            : `npm run build && node e2e/serve.mts ${PORT}`,
+            : `npm run build:site && node e2e/serve.mts ${PORT}`,
         url: `http://127.0.0.1:${PORT}`,
         reuseExistingServer: !ci,
         timeout: 5 * 60 * 1000,

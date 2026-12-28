@@ -1,0 +1,585 @@
+// The sales page's styles (index.html), put into the page by tools/build-sales-page.mjs. The
+// app's tokens, buttons and glass, always in the dark theme, as the app opens in.
+@use 'buttons';
+@use 'fonts';
+@use 'tokens';
+@use 'glass' as *;
+@use 'interaction' as *;
+@use 'ring-shine' as *;
+@use 'type' as *;
+@use '../app/workout/workout-colours' as *;
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+// Over a button's own display
+[hidden] {
+    display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+    background-color: var(--page-bg);
+    color: var(--text);
+    font: 1.0625rem/1.55 var(--font-text);
+
+    &::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background-image: var(--page-paint);
+    }
+}
+
+::selection {
+    background: var(--glow);
+    color: var(--cta-ink);
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul,
+figure {
+    margin: 0;
+    padding: 0;
+}
+
+h1,
+h2 {
+    @include display;
+    color: var(--text-strong);
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: clamp(1.85rem, 1.1rem + 3.1vw, 3.5rem);
+    line-height: 1.12;
+}
+
+h2 {
+    font-size: clamp(1.6rem, 1.2rem + 1.7vw, 2.5rem);
+    line-height: 1.18;
+}
+
+section p,
+dd {
+    max-width: 34rem;
+    text-wrap: pretty;
+}
+
+section a:not([class]),
+.foot a {
+    @include text-link;
+}
+
+.top,
+main,
+.foot {
+    max-width: 70rem;
+    margin-inline: auto;
+}
+
+main:focus {
+    outline: none;
+}
+
+.skip {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 2;
+    padding: 0.75rem 1rem;
+    border-radius: 999px;
+    background: var(--raised);
+    color: var(--text-strong);
+
+    &:focus {
+        top: 1rem;
+    }
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: calc(0.75rem + env(safe-area-inset-top)) 0.75rem;
+
+    &__name {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        @include display;
+        font-size: 1.05rem;
+        line-height: 1.2;
+        color: var(--text-strong);
+    }
+}
+
+// The headline and a set to try, side by side where there's room
+
+.hero {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 0.75rem 4rem;
+
+    &__lead {
+        margin-block: 0.8rem 1.1rem;
+        color: var(--text);
+    }
+
+    &__terms {
+        margin-top: 0.9rem;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+}
+
+.demo {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1rem;
+
+    &__button {
+        min-width: 10rem;
+        min-height: 52px;
+        border-color: var(--glow);
+        font-size: 1.0625rem;
+        font-weight: 600;
+        color: var(--glow-text);
+    }
+
+    // Two lines kept, so nothing under it moves as it changes
+    &__says {
+        max-width: 22rem;
+        min-height: 3.1em;
+        color: var(--text-muted);
+        text-align: center;
+    }
+}
+
+.ring {
+    position: relative;
+    container-type: inline-size;
+    // On a phone, with its button, above the fold
+    width: min(78vw, 21rem, 38svh);
+    min-width: 15rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+
+    &__band {
+        position: absolute;
+        inset: 0;
+        transform: rotate(-90deg);
+    }
+
+    &__track,
+    &__fill {
+        fill: none;
+        stroke-width: 9.4;
+    }
+
+    &__track {
+        stroke: $track-color;
+    }
+
+    &__fill {
+        stroke: $reps-color;
+        // Its length, a touch past the ring's 100 (pathLength), so no seam shows when it's full
+        stroke-dasharray: 102 200;
+        stroke-dashoffset: 0;
+    }
+
+    &__shine {
+        @include ring-shine(4.7%);
+    }
+
+    &__ball {
+        position: absolute;
+        inset: 5.5%;
+        border-radius: 50%;
+        opacity: 0;
+        transition: opacity 0.45s ease-out;
+
+        @each $phase in work, rest, reps {
+            &--#{$phase} {
+                background: var(--ball-#{$phase})
+                    url('/glass/#{$phase}-dark.webp')
+                    center /
+                    100%
+                    100%;
+            }
+        }
+    }
+
+    &__face {
+        position: absolute;
+        inset: 12%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.2cqi;
+        color: var(--face-ink);
+        text-align: center;
+        line-height: 1.15;
+    }
+
+    &__name,
+    &__big,
+    &__detail {
+        @include display;
+    }
+
+    &__name {
+        font-size: 7.6cqi;
+    }
+
+    &__big {
+        display: flex;
+        align-items: baseline;
+        gap: 0.2em;
+        font-size: 21cqi;
+        line-height: 1;
+    }
+
+    &__unit {
+        font-size: 7cqi;
+        letter-spacing: 0;
+    }
+
+    &__detail {
+        font-size: 6cqi;
+    }
+
+    &__last {
+        color: var(--face-muted);
+        font-size: 4.8cqi;
+    }
+}
+
+[data-step='reps'] .ring__ball--reps,
+[data-step='work'] .ring__ball--work,
+[data-step='rest'] .ring__ball--rest,
+[data-step='best'] .ring__ball--rest {
+    opacity: 1;
+}
+
+[data-step='work'] .ring__fill {
+    stroke: $work-color;
+}
+
+[data-step='rest'],
+[data-step='best'] {
+    .ring__fill {
+        stroke: $rest-color;
+    }
+}
+
+// Rest goes round the other way
+[data-step='rest'] .ring__band {
+    transform: rotate(-90deg) scaleY(-1);
+}
+
+// The three kinds of step, and a workout made of them
+
+.steps {
+    padding-block: 4rem;
+
+    &__intro {
+        margin-top: 0.9rem;
+    }
+
+    &__kinds {
+        display: grid;
+        gap: 1.75rem;
+        margin-block: 2.25rem;
+        list-style: none;
+    }
+}
+
+.kind {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    column-gap: 1.1rem;
+    align-items: center;
+
+    // The step's own glass ball
+    &::before {
+        content: '';
+        grid-row: 1 / 3;
+        width: 4.5rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: center / 100% 100%;
+    }
+
+    @each $phase in work, rest, reps {
+        &--#{$phase}::before {
+            background-image: url('/glass/#{$phase}-dark.webp');
+        }
+    }
+
+    h3 {
+        align-self: end;
+        font-size: 1.25rem;
+        line-height: 1.3;
+        color: var(--text-strong);
+    }
+
+    p {
+        align-self: start;
+        color: var(--text-muted);
+    }
+}
+
+.score {
+    &__line {
+        display: flex;
+        gap: 0.6rem;
+        height: 3.5rem;
+
+        // Three sets and the rests between; the warm-up's one set is on its own
+        b {
+            display: flex;
+            flex: 5;
+            gap: 2px;
+        }
+
+        i,
+        u {
+            flex: 2;
+            border-radius: 0.3rem;
+            background: linear-gradient(var(--glass-light), transparent 40%), var(--reps);
+        }
+
+        u {
+            flex: 1.4;
+            align-self: end;
+            height: 45%;
+            background-color: var(--rest);
+        }
+
+        > i {
+            flex: 1.3;
+        }
+    }
+
+    figcaption {
+        max-width: 44rem;
+        margin-top: 0.9rem;
+        color: var(--text-muted);
+        font-size: 0.95rem;
+    }
+
+    strong {
+        color: var(--text-strong);
+        font-weight: 600;
+    }
+}
+
+// The app's screens beside what they show
+
+.memory,
+.bell {
+    display: grid;
+    gap: 2.25rem;
+    padding-block: 4rem;
+
+    &__words {
+        display: grid;
+        gap: 1rem;
+        align-content: center;
+    }
+}
+
+.screen {
+    justify-self: center;
+    width: min(100%, 20rem);
+
+    // As much of the screen as makes the point, fading out at its foot
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 780 / 1240;
+        object-fit: cover;
+        object-position: top;
+        border: 1px solid var(--glass-edge);
+        border-bottom: 0;
+        border-radius: 2rem 2rem 0 0;
+        mask: linear-gradient(black 80%, transparent);
+    }
+
+    figcaption {
+        margin-top: 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    &--demo img {
+        aspect-ratio: 780 / 1130;
+    }
+}
+
+.bell__list {
+    border-block: 1px solid var(--border-soft);
+
+    > div {
+        padding-block: 0.8rem;
+
+        + div {
+            border-top: 1px solid var(--border-soft);
+        }
+    }
+
+    dt {
+        @include display;
+        color: var(--text-strong);
+    }
+
+    dd {
+        color: var(--text-muted);
+    }
+}
+
+.questions {
+    padding-block: 4rem;
+
+    dl {
+        display: grid;
+        gap: 1.75rem 3rem;
+        margin-top: 1.75rem;
+    }
+
+    dt {
+        margin-bottom: 0.25rem;
+        color: var(--text-strong);
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+
+    dd {
+        color: var(--text-muted);
+    }
+}
+
+.close {
+    display: grid;
+    justify-items: center;
+    gap: 1.4rem;
+    padding-block: 4.5rem 6rem;
+    text-align: center;
+
+    h2 {
+        max-width: 18em;
+        font-size: clamp(1.85rem, 1.1rem + 3.1vw, 3.25rem);
+    }
+
+    p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+}
+
+.foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    padding-block: 1rem calc(1rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-soft);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+
+    nav {
+        display: flex;
+        gap: 1.5rem;
+    }
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
+
+@media (min-width: 50rem) {
+    .hero,
+    .memory,
+    .bell {
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: center;
+    }
+
+    .hero {
+        min-height: min(46rem, calc(100svh - 5rem));
+        padding-block: 1rem 3rem;
+
+        &__lead {
+            margin-block: 1.4rem 1.9rem;
+            font-size: 1.2rem;
+        }
+    }
+
+    .ring {
+        width: min(100%, 27rem, 54svh);
+    }
+
+    .steps,
+    .memory,
+    .bell,
+    .questions {
+        padding-block: 5.5rem;
+    }
+
+    .steps__kinds {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.5rem;
+    }
+
+    .score__line {
+        height: 5rem;
+        gap: 1rem;
+    }
+
+    .screen {
+        width: 23rem;
+    }
+
+    .questions dl {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .ring__ball {
+        transition: none;
+    }
+
+    .btn-main::after {
+        display: none;
+    }
+}

@@ -5,5 +5,26 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "material symbols outlined",
+        "createdAt": "2026-12-28T14:40:19.715Z",
+        "reason": "Claude: DESIGN.md documents it under Typography as the Icon Font, for icons only"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "src/sales/index.html"
+        ],
+        "createdAt": "2026-12-28T14:40:19.748Z",
+        "reason": "Claude: sizes are in sales.scss, put in at build, which the detector can't see here; rendered h1 is 56px, h2 40px and body 17px on desktop"
+      }
+    ]
   }
 }

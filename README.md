@@ -44,7 +44,8 @@ Other commands:
 
 | Command                                   | What it does                                                        |
 | ----------------------------------------- | ------------------------------------------------------------------- |
-| `npm run build`                           | Production build into `dist/loop-workouts`                          |
+| `npm run build`                           | Production build of the app into `dist/loop-workouts`               |
+| `npm run build:site`                      | The same, with the sales page at `/`: what Vercel serves            |
 | `npm test`                                | Unit tests with Vitest in headless Chromium, re-running as you edit |
 | `npx ng test --watch=false`               | Run the tests once (what CI runs)                                   |
 | `npm run format:check` / `npm run format` | Check or apply Prettier formatting                                  |
@@ -95,7 +96,7 @@ src/app/
     state/history-store.service.ts  Saved workout history
     state/sync-clock.service.ts     Dates changes, by the server's clock once sync has heard it
     backup/backup.service.ts        Export and import, and the merge sync uses too
-    theme/theme.service.ts          Applies the theme (colour tokens are in src/styles.scss)
+    theme/theme.service.ts          Applies the theme (colour tokens are in src/styles/_tokens.scss)
     alarms/alarm.service.ts         Plays alarms on the audio clock, and vibrates
     components/wheel-picker/        iPhone-style number wheel (a Signal Forms control)
     components/infinity-switch/     The ∞ (until stopped) switch in setup

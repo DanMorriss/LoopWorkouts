@@ -59,8 +59,8 @@ Whatever the detail turns out to be, build these in:
 
 Each is its own PR. Nothing is locked until the last.
 
-1. **Memberships and codes.** The tables in Supabase, a page on the website to redeem a code, and a way for Dan to make codes and see which are used.
-2. **The sales page** at loopworkouts.com. People already using the app, and the installed app, still open on Today. It's built ahead as plain HTML, so it's quick and search engines can read it. Until launch it offers the beta; prices and the trial go on at launch.
+1. **Memberships and codes.** Done (2026-12-28): [membership](features/membership.md). The tables in Supabase, a page on the website to redeem a code, and a way for Dan to make codes and see which are used.
+2. **The sales page** at loopworkouts.com. Done (2026-12-28): [sales page](features/sales-page.md). People already using the app, and the installed app, still open on Today. It's built ahead as plain HTML, so it's quick and search engines can read it. Until launch it offers the beta; prices and the trial go on at launch.
 3. **Paying on the website:** Stripe's checkout, membership updated by its webhook, and managing or cancelling from You.
 4. **Paying in the iPhone app:** RevenueCat, a page showing both prices, Restore purchases, and the trial set up in App Store Connect.
 5. **Launch day:** the lock on starting a workout, the beta users' free year, the new terms and privacy notice, and every "Free while in beta" changed.

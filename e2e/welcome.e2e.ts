@@ -8,7 +8,7 @@ test('a new device is welcomed, goes on as a guest and can skip the setup', asyn
     page,
     network,
 }) => {
-    await app.goto('/');
+    await app.goto('/home');
 
     await expect(page).toHaveURL('/welcome');
     await expect(

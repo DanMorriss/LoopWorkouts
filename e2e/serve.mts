@@ -1,6 +1,7 @@
 // Serves the production build (dist/loop-workouts/browser) for the end-to-end tests, as Vercel
-// does: each file as it is, with the headers in vercel.json, and index.html for any other page,
-// so a deep link such as /history opens the app there. Node only, so it needs no package.
+// does: each file as it is, with the headers in vercel.json, the sales page (index.html) at /,
+// and app.html for any other page, so a deep link such as /history opens the app there. A build
+// without the sales page (`npm run build`) has the app at index.html instead. Node only, so it needs no package.
 // Run by playwright.config.ts once the app is built: `node e2e/serve.mts [port]`.
 import { readFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
@@ -18,6 +19,7 @@ const TYPES: Record<string, string> = {
     '.webmanifest': 'application/manifest+json',
     '.svg': 'image/svg+xml',
     '.png': 'image/png',
+    '.webp': 'image/webp',
     '.ico': 'image/x-icon',
     '.txt': 'text/plain; charset=utf-8',
     '.woff2': 'font/woff2',
@@ -45,14 +47,15 @@ async function isFile(path: string): Promise<boolean> {
 createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://x').pathname);
     // normalize() resolves any `..`, and the join keeps it inside the build
-    let file = join(root, normalize(pathname));
+    let file = join(root, normalize(pathname === '/' ? '/index.html' : pathname));
     if (!(await isFile(file))) {
         if (extname(pathname)) {
             // A missing script or image is a 404, not the app
             response.writeHead(404, headers).end();
             return;
         }
-        file = join(root, 'index.html');
+        const app = join(root, 'app.html');
+        file = (await isFile(app)) ? app : join(root, 'index.html');
     }
     const type = TYPES[extname(file)] ?? 'application/octet-stream';
     response.writeHead(200, { ...headers, 'Content-Type': type }).end(await readFile(file));

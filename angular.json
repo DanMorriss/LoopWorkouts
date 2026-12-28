@@ -31,7 +31,12 @@
                         ],
                         "styles": [
                             "src/tailwind.css",
-                            "src/styles.scss"
+                            "src/styles.scss",
+                            {
+                                "input": "src/sales/sales.scss",
+                                "bundleName": "sales",
+                                "inject": false
+                            }
                         ],
                         "stylePreprocessorOptions": {
                             "includePaths": ["src/styles"]

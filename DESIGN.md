@@ -138,7 +138,7 @@ Dark is the default theme. Light is the same set of roles, each retuned for cont
 
 ## Colors
 
-The palette is cool and night-time: navy and slate neutrals, sky and cyan for what's live or tappable, and three phase colours kept for the workout. Every colour is a token in `src/styles.scss`, set for both themes. The frontmatter gives the dark theme's values; the light theme's are in `.impeccable/design.json`.
+The palette is cool and night-time: navy and slate neutrals, sky and cyan for what's live or tappable, and three phase colours kept for the workout. Every colour is a token in `src/styles/_tokens.scss`, set for both themes. The frontmatter gives the dark theme's values; the light theme's are in `.impeccable/design.json`.
 
 ### Primary
 
@@ -290,6 +290,10 @@ On `--raised`, with 0.9rem corners and the dialog shadow over a blurred `--overl
 ### The workout ring (signature)
 
 A glass ball in a glass tube, which fills as each step goes by, clockwise in work pink and anticlockwise in rest blue, and is full and still in reps violet. The fill has rounded ends. The ball (since 2026-12-24) is a picture of light traced through a real sphere (`tools/build-glass.mjs`): a window reflected at its top left, a strip of light down its right, and the light it gathers at its foot, all kept to the rim. It's deep in the phase colour in the middle, for white words, and bright at the edge in the dark theme; in the light theme it's pale, with dark words (`--ball-work`, `--ball-rest`, `--ball-reps`, `--face-ink`, `--face-muted`). The window's reflection glides round to its place once as a step starts; otherwise the glass is still. The ring's track is dark in both themes, as the phase colours need it to stand out. The step's kind and name are on its face, and the big thing is the time on a timed step or a rest and the count on a rep step, each at `min(4rem, 17.4cqi)`, with the name a step smaller over a clock. Each step rolls in like a drum, and a timed step's last 3 seconds pop.
+
+### The sales page
+
+`src/sales/` (loopworkouts.com, for people new to it) is the app's look at a larger size: its tokens, buttons and glass, always dark, as the app opens. The ring is the hero, and works: a set to try. Its headline and section headings are in Audiowide, up to 3.5rem, the one place they go past a page title's size. Violet, blue and pink still mean reps, rest and timed steps there, in the ring and the picture of a workout. Screens are photographs of the real app, fading out at their foot, never drawn. No cards, and **Start free** is the only `.btn-main`, at the top and the foot.
 
 ## Do's and Don'ts
 

@@ -1,0 +1,42 @@
+// The workout ring's glass, for the workout page's and the sales page's. `$band` is its band's
+// width, as a share of the ring's.
+
+@function light($share) {
+    @return color-mix(in srgb, var(--bubble-light) $share, transparent);
+}
+
+@function shade($share) {
+    @return color-mix(in srgb, var(--bubble-shade) $share, transparent);
+}
+
+// Over the band, so it's round across like a glass tube with the fill inside it: a thin line of
+// light along it, shade at both edges, and the window caught in it at the top left, with the
+// light that comes through at the bottom right. Still, so nothing repaints as the ring fills.
+@mixin ring-shine($band) {
+    $band-in: $band * 2;
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            closest-side,
+            shade(36%) calc(100% - #{$band-in}),
+            transparent calc(100% - #{$band-in * 0.72}),
+            light(45%) calc(100% - #{$band-in * 0.42}),
+            transparent calc(100% - #{$band-in * 0.24}),
+            shade(28%) 100%
+        ),
+        conic-gradient(
+            transparent 34%,
+            light(45%) 37% 41%,
+            transparent 44% 80%,
+            light(60%) 83% 91%,
+            transparent 94%
+        );
+    mask: radial-gradient(
+        closest-side,
+        transparent calc(100% - #{$band-in}),
+        black calc(100% - #{$band-in} + 1px)
+    );
+}

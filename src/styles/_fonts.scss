@@ -1,7 +1,7 @@
 // The app's two downloaded fonts, served from its own address rather than Google Fonts, so a
 // visit sends nothing to Google (see the privacy notice). Files in public/fonts:
 //
-// - Audiowide, the display face (--font-display in styles.scss), as Google Fonts serves it:
+// - Audiowide, the display face (--font-display in _tokens.scss), as Google Fonts serves it:
 //   its Latin and Latin Extended parts, each only downloaded when a page has its letters.
 // - Material Symbols Outlined, with only the icons the app uses and the fill axis for
 //   icon-outline: made by `npm run icons`, which `npm run lint` checks (tools/check-icons.mjs).

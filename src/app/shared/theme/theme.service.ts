@@ -3,7 +3,7 @@ import { SettingsStore } from '../state/settings-store.service';
 
 /**
  * Applies the theme setting by putting data-theme="dark" or "light" on <html>, which
- * switches the colour tokens in styles.scss. "System" follows the device, and
+ * switches the colour tokens in styles/_tokens.scss. "System" follows the device, and
  * changes along with it.
  *
  * It also sets <meta name="theme-color"> to the page colour (--page-bg), so the browser's

@@ -1,7 +1,7 @@
 import { contrastRatio } from '../testing/contrast';
 
 /**
- * Checks the colour tokens in styles.scss against each other, in both themes.
+ * Checks the colour tokens in styles/_tokens.scss against each other, in both themes.
  *
  * axe can't work out contrast over the page's gradient or the see-through cards, so it
  * marks that text for review instead of failing it. This checks the same pairs directly,

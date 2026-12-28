@@ -91,7 +91,12 @@ export class FakeSupabase {
     weightConsent: { at: number; notice: string } | null = null;
 
     /** The account's membership (MEM-2), as my_membership gives it; null for none. */
-    membership: { until: number | null } | null = null;
+    membership: {
+        until: number | null;
+        paid?: { until: number; renews: boolean; status: string };
+    } | null = null;
+    /** What each thing asked of the billing function answers (MEM-3, MEM-4): can't join yet. */
+    billing: Record<string, () => unknown> = { offer: () => ({ status: 'closed' }) };
     /** The codes redeem_membership_code takes (MEM-1), and the membership each gives. */
     codes: Record<string, { until: number | null }> = {};
 
@@ -222,6 +227,10 @@ export class FakeSupabase {
                     status: given ? 'redeemed' : 'unknown',
                     membership: this.membership,
                 });
+            }
+            case '/functions/v1/billing': {
+                const answer = this.billing[(body as { action: string }).action]?.();
+                return json(answer ? 200 : 500, answer);
             }
             case '/rest/v1/rpc/delete_my_account':
                 return this.deleteAccount === 'abort'

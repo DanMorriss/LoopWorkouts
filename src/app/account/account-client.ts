@@ -31,7 +31,7 @@ export type SignInProvider = 'google' | 'apple';
 export const SIGN_IN_PROVIDERS: readonly SignInProvider[] = ['google', 'apple'];
 
 /** The parts of the Supabase client accounts use. */
-export type AccountClient = Pick<SupabaseClient, 'auth' | 'rpc'>;
+export type AccountClient = Pick<SupabaseClient, 'auth' | 'rpc' | 'functions'>;
 
 /**
  * Gives the Supabase client, loading its code only when it's first needed (signing in, or a

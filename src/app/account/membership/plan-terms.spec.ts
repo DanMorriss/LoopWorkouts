@@ -1,0 +1,46 @@
+import type { Plan } from './billing.service';
+import { planTerms } from './plan-terms';
+
+const NOW = new Date(2026, 11, 28, 12);
+const MONTHLY: Plan = { plan: 'monthly', amount: 299, currency: 'gbp' };
+const YEARLY: Plan = { plan: 'yearly', amount: 2499, currency: 'gbp' };
+
+describe('planTerms (MEM-3)', () => {
+    const text = (plan: Plan, trialDays: number, name: string) =>
+        planTerms(plan, trialDays, NOW).points.find((point) => point.name === name)?.text;
+
+    it('says what is paid, when first, and what a year comes to a month', () => {
+        expect(text(YEARLY, 7, 'What you pay')).toBe(
+            "Nothing for 7 days. Then £24.99 on 4 January 2027, and every year after that. Tax is included. That's about £2.08 a month."
+        );
+        expect(text(MONTHLY, 7, 'What you pay')).toBe(
+            'Nothing for 7 days. Then £2.99 on 4 January 2027, and every month after that. Tax is included.'
+        );
+    });
+
+    it('says it is paid today with no trial left', () => {
+        expect(text(MONTHLY, 0, 'What you pay')).toBe(
+            '£2.99 today, and every month after that. Tax is included.'
+        );
+        expect(text(MONTHLY, 0, 'The least you can pay')).toBe('£2.99, for the first month.');
+    });
+
+    it('has the button say that it means paying', () => {
+        expect(planTerms(YEARLY, 7, NOW).button).toBe('Start free, then pay £24.99 a year');
+        expect(planTerms(MONTHLY, 0, NOW).button).toBe('Join and pay £2.99 a month');
+    });
+
+    it('gives each right to change your mind that the plan has', () => {
+        const right = (plan: Plan, trialDays: number) =>
+            text(plan, trialDays, 'Changing your mind')!.replace(
+                ' Email dan@loopworkouts.com for a refund.',
+                ''
+            );
+        const first = 'You have 14 days from joining to change your mind';
+        expect(right(MONTHLY, 0)).toBe(`${first}.`);
+        expect(right(MONTHLY, 7)).toBe(`${first}, and 14 days again from your first payment.`);
+        expect(right(YEARLY, 7)).toBe(
+            `${first}, and 14 days again from your first payment and each yearly renewal.`
+        );
+    });
+});

@@ -57,7 +57,12 @@
         <p class="leaving__hint leaving__gap" id="delete-hint">
             Deletes your account and everything of yours, on the server and on this device.
         </p>
-        @if (confirmingDelete()) {
+        @if (paying()) {
+            <p class="leaving__warning">
+                <a class="leaving__link" routerLink="/account/membership">Cancel your membership</a>
+                first, so you aren't charged for an account that's gone.
+            </p>
+        } @else if (confirmingDelete()) {
             <div class="leaving__ask" role="group" aria-labelledby="account-delete-warning">
                 <p class="leaving__warning" id="account-delete-warning" tabindex="-1">
                     This deletes your account and everything of yours, on the server and on this

@@ -1,7 +1,16 @@
 {
     "$schema": "https://unpkg.com/knip@6/schema.json",
-    "ignore": [".claude/**", "e2e/**", "src/app/shared/testing/**", "src/sales/sales.js", "src/test-setup.ts", "tools/**", "vitest-base.config.mts"],
+    "ignore": [
+        ".claude/**",
+        "e2e/**",
+        "src/app/shared/testing/**",
+        "src/sales/sales.js",
+        "src/test-setup.ts",
+        "tools/**",
+        "vitest-base.config.mts"
+    ],
     "ignoreExportsUsedInFile": true,
     "ignoreBinaries": ["ng"],
-    "exclude": ["duplicates"]
+    "exclude": ["duplicates"],
+    "entry": ["supabase/functions/*/index.ts!"]
 }

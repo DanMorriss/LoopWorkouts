@@ -141,6 +141,8 @@ Status: ✅ done, ◐ partly, — not started. The native apps run the same code
 | SYN-10 | Agree to notes that may mention my health being kept with my account, or not | ✅  | [backup-and-sync](backup-and-sync.md)         |
 | MEM-1  | Use a code that gives me Loop Workouts free                                  | ✅  | [membership](membership.md)                   |
 | MEM-2  | See how long my membership lasts                                             | ✅  | [membership](membership.md)                   |
+| MEM-3  | See what I'd pay and when, then join on the website (testers only for now)   | ✅  | [membership](membership.md)                   |
+| MEM-4  | See when I'm next charged, change my card and cancel                         | ✅  | [membership](membership.md)                   |
 | PLN-1  | Set which workouts I do on which days                                        | ✅  | [planning](planning.md)                       |
 | PLN-2  | See what's due today on Today                                                | ✅  | [planning](planning.md)                       |
 | PLN-3  | See whether I kept to the plan this week                                     | ✅  | [planning](planning.md)                       |

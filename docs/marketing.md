@@ -9,23 +9,19 @@ Decided by Dan on 2026-11-09.
 - **Who it's for first: home kettlebell and circuit trainers.** They get the most from a timer that knows reps and weights: timer apps forget, and gym logs can't run a circuit. Other groups (gym-goers following a plan, HIIT and CrossFit fans) come later, once there's a decent user base.
 - **What it is: a workout timer first.** It runs the whole workout, reps and rests included, so you don't hold your phone.
 - **The selling point beyond a timer: it remembers what you did and suggests how to improve.** It shows last time, celebrates personal bests, and suggests when to add weight or a rep. No timer does this.
-- **The business: a paid app in the App Store and Google Play,** at about £2.99 a month or £24.99 a year. It gets there in two stages:
-    1. **A free web beta, now.** Free users while the iPhone app is built, to get feedback, iron out the kinks, and collect testimonials.
-    2. **The store launch, paid,** with the beta's testimonials and fixes.
+- **The business: one paid membership, on the web and in the stores,** at £2.99 a month or £24.99 a year, with a 7-day free trial. How it's built, the free codes and what's left to set up are in [charging.md](charging.md). It gets there in two stages:
+    1. **A free web beta, now,** to get feedback, iron out the kinks and collect testimonials.
+    2. **Charging, from the day the iPhone app is in the App Store** (decided by Dan on 2026-12-28), on the web too.
 - **Founding members get their first year free: the plan, but not publicised yet,** in case it changes. Don't mention it in the app, posts or to beta users until it's settled and the terms of use say so. Anyone who signs in during the beta would be a founding member. Signing in is what makes them one: a guest's data stays on their device, so there's no way to know who they are. Supabase's list of accounts, with when each was made, is the record. While the offer's unannounced, guests have no reason to sign in for it, so some beta users won't be counted.
 
 ### Pricing next to the rivals
 
-£24.99 a year is about what Hevy ($23.99) and Strong ($29.99) charge for a gym log. It's more than most timers, which are free or a few pounds once (SmartWOD Timer is $12.49 a year), so the price has to be earned by the memory and suggestions, not the timer. Store apps at this price usually offer a free trial (7 days is common), and Hevy and Strong also sell a lifetime option ($75–100).
+£24.99 a year is about what Hevy ($23.99) and Strong ($29.99) charge for a gym log. It's more than most timers, which are free or a few pounds once (SmartWOD Timer is $12.49 a year), so the price has to be earned by the memory and suggestions, not the timer. The free trial is 7 days, as is common, and Hevy and Strong also sell a lifetime option ($75–100).
 
 ### To decide before charging
 
-- **Whether the web version stays free.** If the store app is paid and the web app isn't, most people will use the web app. The options are to make the web app paid too, give it a free tier with limits, or close it once the store apps are out.
-- **A free tier or a trial in the store.** A trial is simpler. A free tier (say, the timer without the memory) brings more people in, but it gives away what makes the app worth having.
-- **When the beta ends,** so founding members know the cut-off. Until it's set, say "during the beta".
-- **How a founding member claims their year** in the store app, by signing in with the same account. Apple and Google each have ways to give a year free (offer codes, or a promotional offer for existing accounts), and Apple's rules on unlocking paid features for accounts made outside the store need checking first.
-- **Announcing the founding members' offer,** and when: the sooner it's announced, the more beta users sign in for it.
-- **The terms of use.** They say the app is free, so they'll need to change before charging, along with the privacy notice if payments bring in a new provider. They should state the founding members' offer once it's announced, as it's a promise.
+- **When to announce the beta users' free year:** the sooner it's announced, the more of them sign in for it.
+- **The launch date,** which is also the day the beta ends. Until it's set, say "during the beta".
 
 ## The free beta
 
@@ -154,13 +150,7 @@ For a landing page, and later a store listing (drop "in the browser" and "beta" 
 
 ## Posts
 
-**A beta invitation** (r/kettlebell and the like). Post as the person who built it, and ask for testers rather than advertising:
-
-> **I built a workout timer for kettlebell circuits that remembers what you lifted. Looking for beta testers.**
->
-> Every timer I tried was pure countdowns, useless for "15 swings, 8 presses each side, rest 60s", and I kept forgetting which bell I'd used last week. So I made one that does both: timed steps, rep steps that wait for you to tap Done, and a log that shows what you did last time and suggests when to go up a bell. There are 21 kettlebell exercises with 3D demos, a swing ladder, an AMRAP and a 3-day plan built in. It runs in the browser and works offline: loopworkouts.com. It's free while in beta, as I'm building the iPhone app. I'd love to know what's missing for how you train.
-
-Change the middle for each community: no equipment and the ready-made bodyweight workouts for r/bodyweightfitness, and home circuits and the weekly plan for r/homegym.
+The beta invitation for each community, replies to people asking for a home workout, and the Instagram and Twitter posts are in [marketing-posts.md](marketing-posts.md).
 
 **Show HN** (later). Lead with how it's built: the countdown is worked out from the clock, so it stays right in a background tab; beeps are booked ahead on the audio clock; it's offline-first with sync; and it passes axe on every page.
 
@@ -169,7 +159,7 @@ Change the middle for each community: no equipment and the ready-made bodyweight
 ## Pictures and video
 
 - **Shared links:** `public/share.png`, made by `tools/build-share-image.mjs` (see Web, shared links in [home and navigation](features/home-and-navigation.md)): the new tagline beside Kettlebell full body running.
-- **Short videos** (Reels, TikTok, Shorts), 15 seconds with no voiceover needed: a kettlebell workout running (the ring filling, Done on a set of swings), "last time" on a step and the personal best at the end, and a 3D demo turning round.
+- **Short videos** (Reels, TikTok, Shorts), 15 seconds with no voiceover needed, briefed in [marketing-posts.md](marketing-posts.md): a kettlebell workout running (the ring filling, Done on a set of swings), "last time" on a step and the personal best at the end, and a 3D demo turning round.
 - **The store listing** will need screenshots and a preview video. Plan them from the same shots.
 
 ## The plan
@@ -181,7 +171,9 @@ In order. Each step's to-do is in TODO.md under Launch.
 3. **Clear the iPhone checks and the legal review.** The iPhone checks are done (2026-11-08); the legal review is left.
 4. **Ready the beta:** the app's own words (`index.html`, the manifest, `share.png`, Welcome and the You tab) say what it is now, and that it's a beta. Done (2026-11-09).
 5. **Soft launch:** friends and the gym. Watch a few people use it without helping.
-6. **Communities,** with the beta invitation above, and short videos along the way.
+6. **Communities,** with the beta invitation, and short videos along the way.
 7. **Collect testimonials** from the people who keep coming back.
-8. **The store apps, paid:** the iPhone app with the Apple Developer account ($99 a year), which also unlocks Sign in with Apple, and Google Play. First change the terms of use, and decide on the web version, the trial, when the beta ends, how founding members claim their year, and when to announce it.
-9. **Branch out** to gym-goers and HIIT once there's a decent user base. Show HN or Product Hunt fit around here.
+8. **Set up charging and the sales page,** in the order in [charging.md](charging.md).
+9. **The iPhone app, and charging, on the same day.** Google Play follows.
+10. **The video funnel,** once people can pay: the videos in [marketing-posts.md](marketing-posts.md) lead to the sales page, and that to the free trial.
+11. **Branch out** to gym-goers and HIIT once there's a decent user base. Show HN or Product Hunt fit around here.

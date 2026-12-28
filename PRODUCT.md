@@ -38,16 +38,16 @@ A workout helper that shows you how you're improving. It runs the whole workout 
 - The words used for things: workout, exercise, step (timed, rep or rest), round, set, rep, ready-made workout, plan, the log, personal best. Not "routine", "session" or "WOD".
 - Feature truth, by story id, is in `docs/features/`. What's true to say about the app is in `docs/marketing.md` under "What's true to say".
 - Limitations: on iPhone the beeps stop when the phone is locked by hand, and there's no vibration, so the app keeps the screen on instead. There's no EMOM mode.
-- Business: a free web beta now, then paid App Store and Google Play apps. Undecided: whether the web app stays free, a trial or a free tier, and when the beta ends. Don't mention the founding members' offer anywhere until it's announced.
+- Business: a free web beta now, then one paid membership across the web and the store apps (£2.99 a month or £24.99 a year, with a 7-day free trial), from the day the iPhone app is in the App Store. See `docs/charging.md`. Don't mention the founding members' offer anywhere until it's announced.
 
 ## Brand Commitments
 
 - **Name:** Loop Workouts (two words, both capitals), and loopworkouts.com in lower case.
 - **Voice:** set in `docs/marketing.md` under "Brand voice": plain, concrete, honest, and encouraging without pushing. It uses British English and sentence case. There are no exclamation marks except "Last round!", and no "crush it" or guilt.
 - **Kept by decision (2026-11-23):**
-  - The ∞ logo and its light, the artwork for the favicon and app icon (`public/favicon.svg`, drawn by `tools/build-favicon.mjs`).
-  - The ring's phase colours: pink for timed steps, blue for rest, violet for reps.
-  - Audiowide as the display font.
+    - The ∞ logo and its light, the artwork for the favicon and app icon (`public/favicon.svg`, drawn by `tools/build-favicon.mjs`).
+    - The ring's phase colours: pink for timed steps, blue for rest, violet for reps.
+    - Audiowide as the display font.
 
 ## Evidence on Hand
 

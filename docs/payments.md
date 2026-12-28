@@ -7,7 +7,7 @@ How paying works, how to set it up, and what has to be true before it's opened t
 ## How it works
 
 1. Membership asks the `billing` function (`supabase/functions/billing`) what there is to join on. The prices come from Stripe, so the page can't show one and charge another.
-2. **Start free, then pay £24.99 a year** has `billing` make a Stripe checkout for the account, and goes to it. Stripe is the seller (Managed Payments): it takes the card, tax, fraud and disputes.
+2. **Start free, then pay £24.99 a year** has `billing` make a Stripe checkout for the account, and goes to it. Stripe takes the payment as the merchant of record (Managed Payments): the card, tax and fraud. Refunds and disputes still come out of our money.
 3. Stripe tells the `stripe-webhook` function each time a subscription changes. That checks Stripe's signature, then asks Stripe what the subscription is now and keeps the answer. So messages can come twice, late or out of order. If one can't be kept, Stripe sends it again.
 4. Coming back from paying, the page has `billing` ask Stripe itself, rather than wait for the message.
 
@@ -77,19 +77,14 @@ The subscription rules in the [Digital Markets, Competition and Consumers Act 20
 
 If a reminder is missed, the customer can cancel and may be owed what they've paid since (section 263, regulation 26).
 
-**Ask the solicitor:**
-
-- Which of these are Stripe's to do, as the seller, and which are ours. Until we know, we send them all, and Stripe may send some too.
-- Whether the first yearly payment needs both reminders, as we send, and whether 5 and 3 days are reasonable in a 7-day trial.
-- Whether the emails say enough, above all the one on joining. We haven't read all the regulations on refunds; ours are in full, whatever's been used.
-- Whether the emails kept as proof can go when the account's deleted.
+**Whose duties they are:** ours, as far as we can tell. Stripe's terms call it the merchant of record but not the seller of record, and leave refunds and the product with us. So we send every email, and Stripe may send some too. The questions for the solicitor are with the [draft terms and privacy notice](legal/README.md).
 
 ## Before opening it to everyone
 
 - [ ] Stripe has verified the live account, and allows it Managed Payments.
 - [ ] Each email has arrived in the sandbox and been read. The first payment's can be seen by leaving a trial to end.
 - [ ] `BUSINESS_ADDRESS` is one that can be given to customers.
-- [ ] The privacy notice says Resend sends the membership emails, and that they're kept, and names Stripe: it's given the account's email address and id, and takes the card and address itself. The terms cover paying, renewing, cancelling and refunds. Both reviewed.
+- [ ] The [draft terms and privacy notice](legal/README.md) are in use, with the solicitor's changes. The privacy notice says Resend sends the membership emails, and that they're kept, and names Stripe: it's given the account's email address and id, and takes the card and address itself. The terms cover paying, renewing, cancelling and refunds. Both reviewed.
 - [ ] The product, both prices (tax included, same lookup keys) and the webhook made again in live mode, the customer portal's settings saved there, and both Stripe secrets changed together.
 - [ ] Supabase is on Pro, for its backups.
 - [ ] One real payment made, cancelled and refunded.

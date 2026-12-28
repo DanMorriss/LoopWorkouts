@@ -13,7 +13,7 @@ test.describe('a device new to the app', () => {
         'REG-NAV-01 first visit: the welcome screen, then the setup',
         { tag: '@p1' },
         async ({ app, page }) => {
-            await app.goto('/');
+            await app.goto('/home');
             await expect(page).toHaveURL('/welcome');
             await expect(
                 page.getByRole('heading', { name: 'Keep your workouts on every device' })
@@ -52,7 +52,7 @@ test.describe('a device new to the app', () => {
         'REG-NAV-02 the setup, answered all the way through',
         { tag: '@p1' },
         async ({ app, page }) => {
-            await app.goto('/');
+            await app.goto('/home');
             await page.getByRole('button', { name: 'Start without an account' }).click();
             const next = page.getByRole('button', { name: 'Next' });
             const skip = page.getByRole('button', { name: 'Skip for now' });
@@ -167,7 +167,7 @@ test.describe('a device new to the app', () => {
     );
 
     test('REG-NAV-03 skipping the setup', { tag: '@p2' }, async ({ app, page }) => {
-        await app.goto('/');
+        await app.goto('/home');
         await page.getByRole('button', { name: 'Start without an account' }).click();
         await page.getByRole('button', { name: 'Skip for now' }).click();
 
@@ -222,7 +222,7 @@ test.describe('getting about', () => {
         'REG-NAV-04 tabs, where pages open, and coming back',
         { tag: '@p1' },
         async ({ app, page }) => {
-            await app.goto('/');
+            await app.goto('/home');
             const tabs = ['Today', 'Workouts', 'Exercises', 'Progress', 'You'];
             await expect(app.tabBar.getByRole('link')).toHaveCount(tabs.length);
             for (const [i, name] of tabs.entries()) {

@@ -1,0 +1,300 @@
+<!doctype html>
+<!-- The sales page at loopworkouts.com, plain HTML so it's quick and search engines can read
+     it. tools/build-sales-page.mjs puts sales.scss and sales.js into it: see
+     docs/features/sales-page.md. Its words follow docs/marketing.md. -->
+<html lang="en-GB" data-theme="dark">
+    <head>
+        <meta charset="utf-8" />
+        <title>Loop Workouts: the workout timer that remembers what you lifted</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <script>
+            // Someone already using the app goes straight to it, before anything draws: signed
+            // in or welcomed (src/app/welcome/welcome-first.ts), with workouts from before the
+            // welcome screen, opened from the Home Screen, or on the old address, which the app
+            // moves them from. So does a sign-in that's come back here (sign-in-landing.ts).
+            // Any of them can see this page at /?about.
+            (function () {
+                var here = location;
+                if (
+                    /[?#&](access_token|error_code|error_description)=/.test(
+                        here.search + here.hash
+                    )
+                ) {
+                    here.replace('/account' + here.search + here.hash);
+                    return;
+                }
+                var known =
+                    navigator.standalone === true ||
+                    matchMedia('(display-mode: standalone)').matches ||
+                    here.hostname === 'loop-workouts.vercel.app';
+                try {
+                    known =
+                        known ||
+                        localStorage.getItem('welcomed') !== null ||
+                        localStorage.getItem('sb-cpgacyzlfyskifzhkotu-auth-token') !== null ||
+                        (localStorage.getItem('workouts') || '[]') !== '[]';
+                } catch (e) {
+                    // Storage blocked: nothing's saved here to go to
+                }
+                if (known && !new URLSearchParams(here.search).has('about')) {
+                    here.replace('/home' + here.search);
+                }
+            })();
+        </script>
+        <meta
+            name="description"
+            content="A workout timer for kettlebells and circuits that remembers what you lifted: reps, rests and rounds, run for you, and what to beat next time. Free in beta."
+        />
+        <link rel="canonical" href="https://www.loopworkouts.com/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Loop Workouts" />
+        <meta property="og:url" content="https://www.loopworkouts.com/" />
+        <meta
+            property="og:title"
+            content="Loop Workouts: the workout timer that remembers what you lifted"
+        />
+        <meta
+            property="og:description"
+            content="Runs your kettlebell or circuit workout, reps and rests included, and shows you what to beat next time. Free while in beta."
+        />
+        <meta property="og:image" content="https://www.loopworkouts.com/share.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content="Loop Workouts on a phone, mid-workout: a kettlebell halo, 8 reps, waiting for Done"
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="theme-color" content="#070b12" />
+        <link
+            rel="preload"
+            href="/fonts/audiowide-latin.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link rel="preload" href="/glass/reps-dark.webp" as="image" />
+        <!-- sales.scss -->
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to the page</a>
+        <header class="top">
+            <p class="top__name">
+                <img src="/favicon.svg" alt="" width="36" height="36" />Loop Workouts
+            </p>
+            <a class="btn-pill" href="/home">Open the app</a>
+        </header>
+
+        <main id="main" tabindex="-1">
+            <section class="hero">
+                <div class="hero__words">
+                    <h1>The workout timer that remembers what you lifted.</h1>
+                    <p class="hero__lead">
+                        It runs your kettlebell or circuit workout, reps and rests included, then
+                        shows you what to beat next time.
+                    </p>
+                    <a class="btn-main" href="/home">Start free</a>
+                    <p class="hero__terms">Free while in beta. No account needed.</p>
+                </div>
+
+                <!-- A set to try. Without the script it's a picture of one. -->
+                <div class="demo" id="demo" data-step="reps" role="group" aria-label="Try a set">
+                    <div class="ring">
+                        <svg class="ring__band" viewBox="0 0 200 200" aria-hidden="true">
+                            <circle class="ring__track" cx="100" cy="100" r="95.3" />
+                            <circle
+                                class="ring__fill"
+                                id="demo-fill"
+                                cx="100"
+                                cy="100"
+                                r="95.3"
+                                pathLength="100"
+                            />
+                        </svg>
+                        <div class="ring__shine"></div>
+                        <div class="ring__ball ring__ball--work"></div>
+                        <div class="ring__ball ring__ball--rest"></div>
+                        <div class="ring__ball ring__ball--reps"></div>
+                        <div class="ring__face">
+                            <p class="ring__name" id="demo-name">Kettlebell swing</p>
+                            <p class="ring__big">
+                                <span id="demo-count">15</span>
+                                <span class="ring__unit" id="demo-unit">reps</span>
+                            </p>
+                            <p class="ring__detail" id="demo-detail">20 kg</p>
+                            <p class="ring__last" id="demo-last">Last time: 15 @ 16 kg</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-pill demo__button" id="demo-button" hidden>
+                        Done
+                    </button>
+                    <p class="demo__says" id="demo-says" aria-live="polite">
+                        On reps, it waits for you. Tap Done when you've finished your set.
+                    </p>
+                </div>
+            </section>
+
+            <section class="steps" aria-labelledby="steps-title">
+                <h2 id="steps-title">It counts, so you don't have to</h2>
+                <p class="steps__intro">
+                    Prop your phone up and train. The ring's colour tells you what to do from across
+                    the room, and beeps tell you when to switch.
+                </p>
+                <ul class="steps__kinds">
+                    <li class="kind kind--reps">
+                        <h3>Reps</h3>
+                        <p>
+                            The ring stays full and waits until you tap Done. Take as long as the
+                            set takes.
+                        </p>
+                    </li>
+                    <li class="kind kind--rest">
+                        <h3>Rest</h3>
+                        <p>It counts you down and shows what's next, so you can get set.</p>
+                    </li>
+                    <li class="kind kind--work">
+                        <h3>Timed</h3>
+                        <p>Planks, carries and intervals. The ring fills until the time's up.</p>
+                    </li>
+                </ul>
+                <figure class="score">
+                    <div class="score__line" aria-hidden="true">
+                        <!-- Kettlebell full body, as it's run: each set, and each rest between -->
+                        <i></i>
+                        <b><i></i><u></u><i></i><u></u><i></i></b>
+                        <b><i></i><u></u><i></i><u></u><i></i></b>
+                        <b><i></i><u></u><i></i><u></u><i></i></b>
+                        <b><i></i><u></u><i></i><u></u><i></i></b>
+                        <b><i></i><u></u><i></i><u></u><i></i></b>
+                    </div>
+                    <figcaption>
+                        <strong>Kettlebell full body,</strong> start to finish: a halo to warm up,
+                        then three sets each of squats, swings, presses, rows and floor presses,
+                        with a minute's rest between sets.
+                    </figcaption>
+                </figure>
+            </section>
+
+            <section class="memory" aria-labelledby="memory-title">
+                <div class="memory__words">
+                    <h2 id="memory-title">Then it tells you what to beat</h2>
+                    <p>
+                        Every set is saved as you go. Next time, each exercise shows what you did
+                        last time, before you pick up the weight.
+                    </p>
+                    <p>
+                        When you finish, you see what you've beaten and what to step up: a heavier
+                        bell, or one more rep. The only person you're up against is you, last week.
+                    </p>
+                </div>
+                <figure class="screen screen--best">
+                    <img
+                        src="/sales/best.webp"
+                        alt="The end of a workout in the app, listing new bests: kettlebell swing, 20 kg for 15 reps, up from 16 kg for 15, and five more."
+                        width="780"
+                        height="1560"
+                        loading="lazy"
+                    />
+                    <figcaption>The end of a workout, with example numbers.</figcaption>
+                </figure>
+            </section>
+
+            <section class="bell" aria-labelledby="bell-title">
+                <figure class="screen screen--demo">
+                    <img
+                        src="/sales/demo.webp"
+                        alt="The kettlebell swing's page in the app: a 3D figure mid-swing, with buttons to turn it and pause it."
+                        width="780"
+                        height="1560"
+                        loading="lazy"
+                    />
+                </figure>
+                <div class="bell__words">
+                    <h2 id="bell-title">One kettlebell is enough</h2>
+                    <p>
+                        There are 13 kettlebell workouts ready to start, and two weekly plans to put
+                        them in. Three of them:
+                    </p>
+                    <dl class="bell__list">
+                        <div>
+                            <dt>Kettlebell full body</dt>
+                            <dd>Squat, swing, press, row and floor press.</dd>
+                        </div>
+                        <div>
+                            <dt>Kettlebell swing ladder</dt>
+                            <dd>10, 15, 20, 25 swings, then back down.</dd>
+                        </div>
+                        <div>
+                            <dt>Kettlebell AMRAP</dt>
+                            <dd>As many rounds as you can in 15 minutes.</dd>
+                        </div>
+                    </dl>
+                    <p>
+                        Or build your own from 139 exercises, bodyweight ones included. Each has a
+                        3D demo you can turn round, to check your form from any side.
+                    </p>
+                </div>
+            </section>
+
+            <section class="questions" aria-labelledby="questions-title">
+                <h2 id="questions-title">Good to know</h2>
+                <dl>
+                    <div>
+                        <dt>What does it cost?</dt>
+                        <dd>
+                            Nothing while it's in beta. A paid version is planned, along with an
+                            iPhone app, and I'll tell you before anything changes.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Do I need an account?</dt>
+                        <dd>
+                            No. Everything's saved on your phone. Sign in if you'd like the same
+                            workouts and history on your other devices.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Do I have to install anything?</dt>
+                        <dd>
+                            No. It runs in your browser, on a phone, tablet or computer. Add it to
+                            your home screen and it opens like an app.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Can I lock my phone during a workout?</dt>
+                        <dd>
+                            Leave it unlocked: on an iPhone, locking it stops the beeps. The app
+                            keeps your screen on while you train.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Who makes it?</dt>
+                        <dd>
+                            Dan, in the UK. Tell me what's missing:
+                            <a href="mailto:dan@loopworkouts.com">dan@loopworkouts.com</a>
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="close" aria-labelledby="close-title">
+                <h2 id="close-title">Build it. Run it. Beat it next time.</h2>
+                <a class="btn-main" href="/home">Start free</a>
+                <p>Free while in beta. No account needed.</p>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <p>© 2026 Loop Workouts</p>
+            <nav aria-label="Legal">
+                <a href="/privacy">Privacy notice</a>
+                <a href="/terms">Terms of use</a>
+            </nav>
+        </footer>
+        <!-- sales.js -->
+    </body>
+</html>

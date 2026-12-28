@@ -226,7 +226,7 @@ test.describe('signing in from the welcome screen', () => {
                 }
                 await supabase.install();
                 const form = signIn(page);
-                await app.goto('/');
+                await app.goto('/home');
                 await form.email.fill('me@example.com');
                 await form.send.click();
                 await form.code.fill('123456');

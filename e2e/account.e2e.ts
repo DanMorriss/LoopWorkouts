@@ -1,6 +1,6 @@
 import { expect, NOW, run, seed, test, timed, workout } from './fixtures';
 import { HistoryPage } from './history-page';
-import { AUTH_KEY, FakeSupabase, signedIn } from './supabase';
+import { AUTH_KEY, FakeSupabase, session, signedIn } from './supabase';
 import { PRIVACY_NOTICE_DATE } from '../src/app/legal/notice-date';
 
 // Signing in, sync and the account, with Supabase answered by FakeSupabase (supabase.ts) rather
@@ -573,3 +573,71 @@ test.describe('keeping notes with the account, signed in', () => {
         }
     );
 });
+
+test.describe('a code for a free membership', () => {
+    test.use({ storage: signedIn('me@example.com', Date.parse(NOW)) });
+
+    test(
+        'REG-ACC-08 a code from the link it came with (MEM-1, MEM-2)',
+        { tag: '@p2' },
+        async ({ app, page }) => {
+            const supabase = new FakeSupabase(page);
+            supabase.codes['K7QM-2XVD-9RTA'] = { until: Date.parse('2027-11-11T09:00:00Z') };
+            await supabase.install();
+            const code = page.getByRole('textbox', { name: 'Code' });
+            const use = page.getByRole('button', { name: 'Use code' });
+            const row = page.getByRole('link', { name: 'Membership' });
+
+            await app.goto('/account');
+            await expect(page.getByText('Signed in as me@example.com')).toBeVisible();
+            await expect(row).toHaveCount(0);
+
+            await app.goto('/redeem');
+            await expect(page).toHaveURL('/account/membership');
+            await code.fill('AAAA-BBBB-CCCC');
+            await use.click();
+            await expect(page.getByRole('alert')).toHaveText(
+                "That code isn't right. Check it against the one you were sent."
+            );
+            await expect(code).toBeFocused();
+
+            await code.fill('K7QM-2XVD-9RTA');
+            await use.click();
+            await expect(
+                page.getByText('Your membership is free until 11 November 2027.')
+            ).toBeFocused();
+
+            await app.goto('/account');
+            await row.click();
+            await expect(page).toHaveURL('/account/membership');
+        }
+    );
+});
+
+test(
+    'REG-ACC-08 signing in with Google for a code comes back to it (MEM-1)',
+    { tag: '@p2' },
+    async ({ app, page }) => {
+        const supabase = new FakeSupabase(page);
+        await supabase.install();
+        await app.goto('/redeem');
+        await page.getByRole('button', { name: 'Continue with Google' }).click();
+        await expect.poll(() => supabase.callsTo('auth/v1/authorize').length).toBe(1);
+
+        // As Google comes back: You, with a sign-in in the address
+        const now = await page.evaluate(() => Date.now());
+        const { refresh_token, expires_in, expires_at } = session('me@example.com', now);
+        await app.goto(
+            `/account#access_token=${jwt(expires_at)}&refresh_token=${refresh_token}` +
+                `&expires_in=${expires_in}&expires_at=${expires_at}&token_type=bearer`
+        );
+        await expect(page).toHaveURL('/account/membership');
+        await expect(page.getByRole('textbox', { name: 'Code' })).toBeVisible();
+    }
+);
+
+/** An access token of the right shape, as Supabase's client reads the one in the address. */
+function jwt(exp: number): string {
+    const part = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    return `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ sub: 'me', exp })}.c2lnbmF0dXJl`;
+}

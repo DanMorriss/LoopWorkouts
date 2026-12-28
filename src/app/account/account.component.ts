@@ -8,6 +8,7 @@ import { SyncStarter } from '../sync/sync-starter.service';
 import { syncText } from '../sync/sync-text';
 import { AccountRowComponent } from './account-row/account-row.component';
 import { AccountService } from './account.service';
+import { MembershipService } from './membership.service';
 import { hasSignInTokens } from './sign-in-landing';
 
 interface MenuRow {
@@ -20,7 +21,7 @@ interface MenuRow {
 /**
  * The You tab: who's signed in and how sync is going, or Sign in; then a short menu, each row
  * opening its own page, which slides in over it: Profile and Weights, Settings and Help, then
- * the account's: Sync and privacy, Backup and import, Sign out or delete, and About and legal.
+ * the account's: Sync and privacy, Membership (with one), Backup and import, Sign out or delete, and About and legal.
  * Google's and Apple's sign-ins come back here.
  */
 @Component({
@@ -33,6 +34,7 @@ export class AccountComponent {
     protected readonly account = inject(AccountService);
     protected readonly settings = inject(SettingsStore);
     private readonly sync = inject(SyncStarter);
+    private readonly membership = inject(MembershipService).current;
 
     /** How sync is going, e.g. "Synced at 12:30." */
     protected readonly syncText = computed(() => syncText(this.sync.status()));
@@ -71,6 +73,10 @@ export class AccountComponent {
                 heading: signedIn ? 'Account' : 'Your data',
                 rows: [
                     ...(signedIn ? [{ url: '/account/sync', name: 'Sync and privacy' }] : []),
+                    // Only with one, as there's nothing to do there without a code
+                    ...(this.membership()
+                        ? [{ url: '/account/membership', name: 'Membership' }]
+                        : []),
                     { url: '/account/backup', name: 'Backup and import' },
                     {
                         url: '/account/leaving',

@@ -15,13 +15,15 @@ export function sessionFor(email: string): Session {
  * signed in, which is how the app knows there may be one before loading Supabase's code: so
  * make it after a test empties localStorage. The account has consent to keeping notes that
  * may mention health on record (SYN-10), unless `consent` is null; and none to keeping the
- * body weight (CAL-6), unless `weightConsent` is given.
+ * body weight (CAL-6), unless `weightConsent` is given; and no membership (MEM-2), unless
+ * `membership` is.
  */
 export function fakeAccountClient(
     email: string | null = null,
     {
         consent = { at: Date.UTC(2026, 10, 8, 12), notice: '2026-11-08' } as unknown,
         weightConsent = null as unknown,
+        membership = null as { until: number | null } | null,
     } = {}
 ) {
     let session = email === null ? null : sessionFor(email);
@@ -87,7 +89,9 @@ export function fakeAccountClient(
             ? consent
             : fn.endsWith('_body_weight_consent')
               ? weightConsent
-              : null;
+              : fn === 'my_membership'
+                ? membership
+                : null;
         return { data: data as unknown, error: null as unknown };
     });
     return { auth, rpc, change };

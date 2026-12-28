@@ -1,0 +1,77 @@
+# Membership
+
+An account's membership, and the codes that give one free. Nothing in the app needs a membership yet: it's free for everyone while in beta. This is the first part of charging, which paying on the website and in the apps will add to.
+
+## Stories
+
+- **MEM-1** As someone who's been sent a code, I want to use it, so I have Loop Workouts free.
+- **MEM-2** As someone with a membership, I want to see how long it lasts.
+
+## Rules
+
+- **A membership belongs to an account,** so it's the same on every device, and the code asks a guest to sign in first. Deleting the account deletes it.
+- **A code** is 12 letters and digits, shown as `K7QM-2XVD-9RTA`. It can be typed with or without the dashes, with spaces, or in small letters. There's no I, L, O or U in one; an O typed is taken as 0, and an I or L as 1.
+- **Each works once, for one account.** The same account sending it again (as when the answer never arrived) is told it worked, and gets nothing more.
+- **It gives** a number of months free, or free for good. Months start when it's used, or when the account's membership ends if it has one, so two codes of a year give two years.
+- **A code can have a date to use it by.** After it, it's turned down.
+- **Free for good already,** the account is told it doesn't need the code, which is left unused.
+- **Where:** `loopworkouts.com/redeem`, sent with the code, opens **Membership** (`/account/membership`). You has a **Membership** row only for an account with one.
+- **Signing in from it** comes back to it, with Google and Apple too, rather than going to Today.
+- **What it says when a code's turned down,** under the box, which keeps the code and takes focus:
+
+| Why                       | Message                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
+| Nothing typed             | Enter the code you were sent.                                                                     |
+| Not 12 letters and digits | The code is 12 letters and digits, like K7QM-2XVD-9RTA.                                           |
+| No such code              | That code isn't right. Check it against the one you were sent.                                    |
+| Used by someone else      | That code has been used already. Each one works once.                                             |
+| Past its date             | That code has run out. Ask whoever sent it for a new one.                                         |
+| Free for good already     | Your membership is free for good already, so the code hasn't been used. Someone else can have it. |
+| No answer from the server | The code couldn't be checked. Check your connection and try again.                                |
+
+## Making codes
+
+In Supabase, SQL Editor, signed in as the project's owner. No app or visitor can make or list them.
+
+```sql
+-- 5 codes for a free year each
+select * from create_membership_codes(5, 'Creators, January', 12);
+
+-- 1 code that's free for good
+select * from create_membership_codes(1, 'Family', null);
+
+-- 5 codes for a free year, to be used before 31 March 2027
+select * from create_membership_codes(5, 'Creators, January', 12, '2027-03-31');
+```
+
+The label is to tell them apart later, up to 500 codes at a time. A code is kept after the account that used it is deleted, so prefer a label that isn't someone's full name.
+
+Which have been used:
+
+```sql
+select label, code, months, redeemed_at from membership_codes order by created_at desc;
+```
+
+To cancel one that hasn't been used:
+
+```sql
+delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null;
+```
+
+## Before charging starts
+
+- **Give back the beta.** Months from a code used during the beta run while everyone has the app free. On launch day, move each one's `ends_at` on by the time between its `starts_at` and that day.
+- **Keep the membership on the device,** with its end date and a few days' grace, so it works offline. Today it's looked up on each sign-in and as the app opens, and unknown when offline.
+
+## Acceptance criteria
+
+- Given a code for 12 months, when I use it signed in, then Membership says "Your membership is free until" the day 12 months on, with focus there, and You has a Membership row.
+- Given I've used it, when someone else tries it, then they're told it's been used, and get nothing.
+- Given two accounts send one code at the same moment, then only one gets it.
+- Given I'm signed out, when I open `/redeem` and continue with Google, then I come back to Membership, with the box for the code.
+- Given the iPhone or Android app, then Membership has no box for a code, and shows a membership got on the website.
+
+## Platform notes
+
+- **Web:** `MembershipComponent` (`src/app/account/membership/`) with `RedeemCodeComponent`; `MembershipService` (`src/app/account/membership.service.ts`), told of signing in and out by `AccountService`; and `returnAfterSignIn()` (`sign-in-return.ts`), which keeps where to come back to in sessionStorage. The server side is `supabase/migrations/20261228120000_memberships.sql`: the `memberships` and `membership_codes` tables, `my_membership()`, `redeem_membership_code()` and `create_membership_codes()`. An account can read its own memberships and write none; codes can't be read at all. A code has 60 random bits, so guessing isn't limited. The SQL was checked against Postgres 16 when it was written, with two accounts after one code at once.
+- **Native apps:** no box for a code (`isNativeApp()`), as Apple's guideline 3.1.1 doesn't let an app unlock things with codes of its own. The membership is on the account, so signing in brings it.

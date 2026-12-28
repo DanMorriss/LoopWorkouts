@@ -1036,6 +1036,17 @@ for (const theme of ['dark', 'light'] as const) {
                 await expectNoViolations();
             });
 
+            it('using a code for a membership, turned down (MEM-1)', async () => {
+                accountClient.change(sessionFor('me@example.com'));
+                await open('/account/membership');
+                click('app-redeem-code button[type="submit"]');
+                await settle();
+                expect(
+                    fixture.nativeElement.querySelector('#membership-code-error')
+                ).not.toBeNull();
+                await expectNoViolations();
+            });
+
             it('Profile, Weights, Backup and import, and About', async () => {
                 for (const page of ['profile', 'weights', 'backup', 'about']) {
                     await open(`/account/${page}`);

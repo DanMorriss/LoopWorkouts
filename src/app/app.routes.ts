@@ -157,6 +157,13 @@ export const routes: Routes = [
             import('./account/sync/sync-page.component').then((m) => m.SyncPageComponent),
     },
     {
+        path: 'account/membership',
+        loadComponent: () =>
+            import('./account/membership/membership.component').then((m) => m.MembershipComponent),
+    },
+    // Sent with a code for a free membership (MEM-1), as it's short
+    { path: 'redeem', redirectTo: 'account/membership' },
+    {
         path: 'account/backup',
         loadComponent: () =>
             import('./account/your-data/your-data.component').then((m) => m.YourDataComponent),

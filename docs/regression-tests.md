@@ -1546,6 +1546,17 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
     2. It goes with no `give_health_consent`; after the reload it isn't asked again, and its switch is off.
     3. On, "Agreed on 8 November 2026. Notes may mention your health. Turn off to delete them from your account; they stay on this device."; offline, "That couldn't be saved." and it stays on; online, off (a second `withdraw_health_consent`), "Notes may mention your health, so they stay on this device.", no dialog; then on again; with the lookup failing, no switch.
 
+### REG-ACC-08 · A code for a free membership
+
+- **Stories:** MEM-1, MEM-2 · **Priority:** P2
+- **Preconditions:** `signedIn(...)`; `FakeSupabase` takes the codes in `codes`. Separately, signed out.
+- **Steps:**
+    1. Open You, then `/redeem`. Use a code that isn't one, then one that is; open You again.
+    2. Signed out, open `/redeem`, press **Continue with Google**, and come back to `/account` with a sign-in in the address.
+- **Expected:**
+    1. No Membership row at first; `/redeem` goes on to `/account/membership`. "That code isn't right. …" is an alert, with focus on the box; then "Your membership is free until 11 November 2027." has focus, and You has a Membership row that opens it.
+    2. Signed in, it's back on `/account/membership`, with the box for the code.
+
 ---
 
 ## 12. Accessibility at journey level (`accessibility.md`)
@@ -1782,7 +1793,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Settings and profile      | REG-SET-01 – 04  | SET-1 – SET-7, ALM-3, PRG-8, BLD-7                                                                                                                     |
 | Your data and offline     | REG-DATA-01 – 06 | SYN-1, SYN-2, SYN-4, SYN-5, SYN-6, SYN-9, EXR-4                                                                                                        |
 | Calories                  | REG-CAL-01 – 03  | CAL-1, CAL-2, CAL-6                                                                                                                                    |
-| Account (stubbed)         | REG-ACC-01 – 07  | SYN-3, SYN-4, SYN-7, SYN-8, SYN-10, NAV-3, NAV-4, SET-7                                                                                                |
+| Account (stubbed)         | REG-ACC-01 – 08  | SYN-3, SYN-4, SYN-7, SYN-8, SYN-10, NAV-3, NAV-4, SET-7, MEM-1, MEM-2                                                                                  |
 | Accessibility             | REG-A11Y-01 – 07 | A11Y-1, CTL-1, RUN-1, RUN-3, NAV-5, EXR-13                                                                                                             |
 | Gestures and dragging     | REG-GES-01 – 07  | NAV-1, NAV-6, CTL-2, LIB-2, LIB-3, BLD-5, BLD-12, PLN-1, PLN-6                                                                                         |
 

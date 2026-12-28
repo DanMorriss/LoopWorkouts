@@ -90,6 +90,11 @@ export class FakeSupabase {
     /** And to keeping the body weight (CAL-6), answered as `consentAnswer` says. */
     weightConsent: { at: number; notice: string } | null = null;
 
+    /** The account's membership (MEM-2), as my_membership gives it; null for none. */
+    membership: { until: number | null } | null = null;
+    /** The codes redeem_membership_code takes (MEM-1), and the membership each gives. */
+    codes: Record<string, { until: number | null }> = {};
+
     constructor(private readonly page: Page) {}
 
     async install() {
@@ -208,6 +213,16 @@ export class FakeSupabase {
                     this.weightConsent = null;
                 }
                 return json(this.consentAnswer, null);
+            case '/rest/v1/rpc/my_membership':
+                return json(200, this.membership);
+            case '/rest/v1/rpc/redeem_membership_code': {
+                const given = this.codes[(body as { typed_code: string }).typed_code];
+                this.membership = given ?? this.membership;
+                return json(200, {
+                    status: given ? 'redeemed' : 'unknown',
+                    membership: this.membership,
+                });
+            }
             case '/rest/v1/rpc/delete_my_account':
                 return this.deleteAccount === 'abort'
                     ? route.abort('internetdisconnected')

@@ -14,6 +14,8 @@ import { SIGN_IN_SHEET } from '../shared/native/sign-in-sheet';
 import { AUTH_STORAGE_KEY } from '../shared/state/auth-storage-key';
 import { hasSignInTokens } from './sign-in-landing';
 import { ConsentService } from './consent.service';
+import { MembershipService, RedeemResult } from './membership.service';
+import { takeSignInReturn } from './sign-in-return';
 import { SettingsStore } from '../shared/state/settings-store.service';
 
 export type AccountState =
@@ -68,11 +70,12 @@ export class AccountService {
     private readonly sync = inject(SyncStarter);
     private readonly undo = inject(UndoService);
     private readonly consent = inject(ConsentService);
+    private readonly membership = inject(MembershipService);
     private readonly settings = inject(SettingsStore);
     /** Where Google and Apple open in the iPhone and Android apps; null in a browser. */
     private readonly sheet = inject(SIGN_IN_SHEET);
-    /** The account whose consent (SYN-10) has been saved or looked up, once signed in. */
-    private consentChecked: string | null = null;
+    /** The account whose consents (SYN-10) and membership have been looked up, once signed in. */
+    private lookedUp: string | null = null;
     private client: Promise<AccountClient> | null = null;
 
     private readonly _state = signal<AccountState>({ status: 'loading' });
@@ -158,7 +161,7 @@ export class AccountService {
         if (session) {
             this.sync.start();
         }
-        this.checkConsent(client, session);
+        this.lookUp(client, session);
         this._state.set(
             session
                 ? { status: 'signed-in', email: session.user.email ?? '' }
@@ -167,19 +170,21 @@ export class AccountService {
     }
 
     /**
-     * Once each account's signed in, looks up its consents (SYN-10, CAL-6). Not waited on: Supabase's listener waiting on its own client
-     * would never finish.
+     * Once each account's signed in, looks up its consents (SYN-10, CAL-6) and membership
+     * (MEM-2). Not waited on: Supabase's listener waiting on its own client would never finish.
      */
-    private checkConsent(client: AccountClient, session: Session | null) {
+    private lookUp(client: AccountClient, session: Session | null) {
         const user = session?.user.id ?? null;
-        if (user === this.consentChecked) {
+        if (user === this.lookedUp) {
             return;
         }
-        this.consentChecked = user;
+        this.lookedUp = user;
         if (user === null) {
             this.consent.signedOut();
+            this.membership.signedOut();
         } else {
             void this.consent.signedIn(client);
+            void this.membership.signedIn(client);
         }
     }
 
@@ -193,6 +198,15 @@ export class AccountService {
             return await (keep ? this.consent.give(client) : this.consent.withdraw(client));
         } catch {
             return false;
+        }
+    }
+
+    /** Uses a code that gives a free membership (MEM-1), signed in. */
+    async redeemCode(code: string): Promise<RedeemResult> {
+        try {
+            return await this.membership.redeem(await this.connect(), code);
+        } catch {
+            return 'failed';
         }
     }
 
@@ -297,11 +311,12 @@ export class AccountService {
     }
 
     /**
-     * On to Home once signed in, wherever it was started, saying who's signed in in the bar
+     * On to Home once signed in, wherever it was started (or back to a page that asked for
+     * it: see `returnAfterSignIn()`), saying who's signed in in the bar
      * there, read out as it shows.
      */
     async goHomeSignedIn(router: Router) {
-        await router.navigateByUrl('/home', { replaceUrl: true });
+        await router.navigateByUrl(takeSignInReturn(), { replaceUrl: true });
         const state = this._state();
         this.undo.notify(
             state.status === 'signed-in' && state.email

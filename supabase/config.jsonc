@@ -457,6 +457,11 @@
       // own question first (CORS)
       "verify_jwt": false
     },
+    "membership-emails": {
+      "import_map": "./functions/membership-emails/deno.json",
+      // The database asks for it, with a key of its own
+      "verify_jwt": false
+    },
     "stripe-webhook": {
       "import_map": "./functions/stripe-webhook/deno.json",
       // Stripe has no sign-in: its signature is checked instead

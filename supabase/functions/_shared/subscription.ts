@@ -19,6 +19,23 @@ export interface Database {
     /** Whether a membership of the account's runs now, wherever it came from. */
     isMember(account: string): Promise<boolean>;
     save(subscription: SavedSubscription): Promise<void>;
+    /** The account's email address, or null if it's been deleted. */
+    emailOf(account: string): Promise<string | null>;
+    /** The keys of the emails a subscription has had (emails.ts). */
+    emailsSent(subscription: string): Promise<string[]>;
+    keepEmail(email: SentEmail): Promise<void>;
+    /** The subscriptions that may have an email due, the longest since looked at first. */
+    subscriptionsToCheck(live: boolean): Promise<string[]>;
+}
+
+/** An email that's been sent, as it's kept. */
+export interface SentEmail {
+    subscription_id: string;
+    key: string;
+    user_id: string;
+    subject: string;
+    body: string;
+    resend_id: string | null;
 }
 
 /**
@@ -29,6 +46,16 @@ const RUNNING: readonly string[] = ['trialing', 'active', 'past_due'];
 
 export function isRunning(subscription: Stripe.Subscription): boolean {
     return RUNNING.includes(subscription.status);
+}
+
+/** Whether it takes another payment, until it's cancelled. `cancel_at` too, as Stripe's own
+ * pages can set the day rather than the period's end. */
+export function renews(subscription: Stripe.Subscription): boolean {
+    return (
+        isRunning(subscription) &&
+        !subscription.cancel_at_period_end &&
+        subscription.cancel_at === null
+    );
 }
 
 const iso = (seconds: number) => new Date(seconds * 1000).toISOString();
@@ -50,15 +77,13 @@ export function toSaved(
         ...subscription.items.data.map((item) => item.current_period_end),
         subscription.start_date
     );
-    // `cancel_at` too, as Stripe's own pages can set the day rather than the period's end
-    const cancelled = subscription.cancel_at_period_end || subscription.cancel_at !== null;
     const now = Math.floor(askedAt.getTime() / 1000);
     return {
         account,
         subscription: subscription.id,
         is_live: subscription.livemode,
         stripe_status: subscription.status,
-        will_renew: running && !cancelled,
+        will_renew: renews(subscription),
         started: iso(subscription.start_date),
         ends: iso(
             running
@@ -69,11 +94,17 @@ export function toSaved(
     };
 }
 
-/** Asks Stripe what a subscription is now, and keeps the answer. */
-export async function sync(stripe: Stripe, database: Database, id: string): Promise<void> {
+/** Asks Stripe what a subscription is now, keeps the answer, and gives it. */
+export async function sync(
+    stripe: Stripe,
+    database: Database,
+    id: string
+): Promise<Stripe.Subscription> {
     const askedAt = new Date();
-    const saved = toSaved(await stripe.subscriptions.retrieve(id), askedAt);
+    const subscription = await stripe.subscriptions.retrieve(id);
+    const saved = toSaved(subscription, askedAt);
     if (saved) {
         await database.save(saved);
     }
+    return subscription;
 }

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import Stripe from 'stripe';
 import { Billing, canJoin, type Settings } from './billing.ts';
-import { type Database, type SavedSubscription, toSaved } from './subscription.ts';
+import type { Emails } from './emails.ts';
+import { type Database, type SavedSubscription, type SentEmail, toSaved } from './subscription.ts';
 import { answerWebhook } from './webhook.ts';
 
 // The server side of paying, against stand-ins for Stripe and the database. Run by Node
@@ -15,6 +16,7 @@ const TESTING: Settings = {
     sales: 'testers',
     testers: 'sam@example.com, me@example.com',
     live: false,
+    canEmail: false,
 };
 
 function subscription(changes: Record<string, unknown> = {}): Stripe.Subscription {
@@ -27,7 +29,17 @@ function subscription(changes: Record<string, unknown> = {}): Stripe.Subscriptio
         ended_at: null,
         cancel_at: null,
         cancel_at_period_end: false,
-        items: { data: [{ current_period_end: NOW + 30 * DAY }] },
+        trial_end: null,
+        canceled_at: null,
+        items: {
+            data: [
+                {
+                    current_period_start: NOW - DAY,
+                    current_period_end: NOW + 30 * DAY,
+                    price: { unit_amount: 299, currency: 'gbp', recurring: { interval: 'month' } },
+                },
+            ],
+        },
         ...changes,
     } as unknown as Stripe.Subscription;
 }
@@ -114,6 +126,9 @@ function fakeDatabase() {
         member: false,
         saved: [] as SavedSubscription[],
         failing: false,
+        email: 'me@example.com' as string | null,
+        kept: [] as SentEmail[],
+        toCheck: [] as string[],
     };
     const database: Database = {
         customerOf: async () => state.customer,
@@ -121,6 +136,13 @@ function fakeDatabase() {
             state.customer = customer;
         },
         isMember: async () => state.member,
+        emailOf: async () => state.email,
+        emailsSent: async (id) =>
+            state.kept.filter((each) => each.subscription_id === id).map(({ key }) => key),
+        keepEmail: async (email) => {
+            state.kept.push(email);
+        },
+        subscriptionsToCheck: async () => state.toCheck,
         save: async (saved) => {
             if (state.failing) {
                 throw new Error('down');
@@ -147,11 +169,16 @@ describe('who can join', () => {
         assert.equal(canJoin(ACCOUNT, { ...TESTING, sales: undefined }), false);
         assert.equal(canJoin(ACCOUNT, TESTING), true);
         assert.equal(canJoin(other, TESTING), false);
-        assert.equal(canJoin(other, { ...TESTING, sales: 'open', live: true }), true);
+        assert.equal(
+            canJoin(other, { ...TESTING, sales: 'open', live: true, canEmail: true }),
+            true
+        );
+        // Not without the emails the law asks for
+        assert.equal(canJoin(other, { ...TESTING, sales: 'open', live: true }), false);
     });
 
     it("is never everyone in Stripe's sandbox, which takes made-up cards", () => {
-        const open: Settings = { sales: 'open', testers: '', live: false };
+        const open: Settings = { sales: 'open', testers: '', live: false, canEmail: true };
         assert.equal(canJoin(ACCOUNT, open), false);
     });
 
@@ -332,7 +359,12 @@ describe("Stripe's messages", () => {
     const SECRET = 'whsec_test';
     const signer = new Stripe('sk_test_none');
 
-    async function send(type: string, object: unknown, secret = SECRET) {
+    async function send(
+        type: string,
+        object: unknown,
+        secret = SECRET,
+        emails: Emails | null = null
+    ) {
         const payload = JSON.stringify({ id: 'evt_1', object: 'event', type, data: { object } });
         const signature = await signer.webhooks.generateTestHeaderStringAsync({ payload, secret });
         const request = new Request('https://example.com', {
@@ -340,7 +372,7 @@ describe("Stripe's messages", () => {
             body: payload,
             headers: { 'stripe-signature': signature },
         });
-        return (await answerWebhook(request, stripe.stripe, db.database, SECRET)).status;
+        return (await answerWebhook(request, stripe.stripe, db.database, SECRET, emails)).status;
     }
 
     it('keep what the subscription is now, not what the message says', async () => {
@@ -358,6 +390,36 @@ describe("Stripe's messages", () => {
         assert.equal(db.state.saved[0].subscription, 'sub_1');
     });
 
+    it('have the emails that are due sent, and are sent again if one fails', async (test) => {
+        test.mock.method(console, 'error', () => undefined);
+        const cancelled = {
+            cancel_at: NOW + 7 * DAY,
+            canceled_at: Math.floor(Date.now() / 1000),
+            cancellation_details: { reason: 'cancellation_requested' },
+        };
+        stripe.state.subscriptions = [subscription(cancelled)];
+        let down = true;
+        const emails: Emails = {
+            address: '',
+            send: async () => {
+                if (down) {
+                    throw new Error('down');
+                }
+                return 'email-1';
+            },
+        };
+        assert.equal(
+            await send('customer.subscription.updated', { id: 'sub_1' }, SECRET, emails),
+            500
+        );
+        down = false;
+        assert.equal(
+            await send('customer.subscription.updated', { id: 'sub_1' }, SECRET, emails),
+            200
+        );
+        assert.ok(db.state.kept.some(({ key }) => key.startsWith('cancelled:')));
+    });
+
     it("are turned away unless they're signed by Stripe", async () => {
         stripe.state.subscriptions = [subscription()];
         assert.equal(
@@ -366,7 +428,7 @@ describe("Stripe's messages", () => {
         );
         const unsigned = new Request('https://example.com', { method: 'POST', body: '{}' });
         assert.equal(
-            (await answerWebhook(unsigned, stripe.stripe, db.database, SECRET)).status,
+            (await answerWebhook(unsigned, stripe.stripe, db.database, SECRET, null)).status,
             400
         );
         assert.equal(db.state.saved.length, 0);

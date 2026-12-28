@@ -1,5 +1,5 @@
 import { Billing } from '../_shared/billing.ts';
-import { database, live, optional, stripe, supabase } from '../_shared/setup.ts';
+import { canEmail, database, live, optional, stripe, supabase } from '../_shared/setup.ts';
 
 declare const Deno: { serve(handler: (request: Request) => Promise<Response>): void };
 
@@ -31,7 +31,7 @@ Deno.serve(async (request) => {
         const billing = new Billing(
             stripe,
             database,
-            { sales: optional('SALES'), testers: optional('TESTERS'), live },
+            { sales: optional('SALES'), testers: optional('TESTERS'), live, canEmail },
             { id: data.user.id, email: data.user.email },
             request.headers.get('origin')
         );

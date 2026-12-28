@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 import { databaseOf } from './database.ts';
+import { type Emails, resend } from './emails.ts';
 
 // The part that needs Supabase's own servers (Deno): kept to reading what's set there and
 // making the clients, as the tests, run by Node, leave it out.
@@ -27,3 +28,10 @@ const key = setting('STRIPE_SECRET_KEY');
 export const stripe = new Stripe(key, { httpClient: Stripe.createFetchHttpClient() });
 /** Real money, rather than Stripe's sandbox: sk_live_ or rk_live_, not sk_test_. */
 export const live = /^[a-z]+_live_/.test(key);
+
+const resendKey = optional('RESEND_API_KEY');
+const address = optional('BUSINESS_ADDRESS') ?? '';
+/** Null until it's set up, and nothing's sent. */
+export const emails: Emails | null = resendKey ? { send: resend(resendKey), address } : null;
+/** Whether the emails the law asks for can be sent, as it asks: not opened to everyone without. */
+export const canEmail = emails !== null && address !== '';

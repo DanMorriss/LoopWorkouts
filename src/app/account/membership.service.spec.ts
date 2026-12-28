@@ -39,6 +39,17 @@ describe('MembershipService (MEM-1, MEM-2)', () => {
         expect(membership.current()).toBeNull();
     });
 
+    it('has what Stripe says of one paid for on the website (MEM-4)', async () => {
+        const paid = { until: 1000, renews: true, status: 'trialing' };
+        rpc.mockResolvedValue({ data: { until: 1000, paid }, error: null });
+        await membership.signedIn(client);
+        expect(membership.current()).toEqual({ until: 1000, paid });
+
+        rpc.mockResolvedValue({ data: { until: 1000, paid: null }, error: null });
+        await membership.signedIn(client);
+        expect(membership.current()).toEqual({ until: 1000 });
+    });
+
     it("leaves it unknown when it can't be looked up", async () => {
         rpc.mockRejectedValue(new Error('offline'));
         await membership.signedIn(client);

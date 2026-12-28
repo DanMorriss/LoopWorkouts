@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import {
     FakeAccountClient,
     fakeAccountClient,
@@ -27,6 +27,7 @@ describe('MembershipComponent (MEM-1, MEM-2)', () => {
         client = fakeAccountClient(email, { membership });
         TestBed.configureTestingModule({
             providers: [
+                provideRouter([]),
                 provideFakeAccountClient(client),
                 provideFakeSyncStarter(fakeSyncStarter()),
             ],

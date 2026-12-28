@@ -449,6 +449,21 @@
     }
   },
 
+  // Payments (docs/payments.md)
+  "functions": {
+    "billing": {
+      "import_map": "./functions/billing/deno.json",
+      // Off as it checks who's asking itself, and Supabase's check turns away the browser's
+      // own question first (CORS)
+      "verify_jwt": false
+    },
+    "stripe-webhook": {
+      "import_map": "./functions/stripe-webhook/deno.json",
+      // Stripe has no sign-in: its signature is checked instead
+      "verify_jwt": false
+    }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

@@ -35,25 +35,19 @@ How the app goes from a free beta to a paid membership: what's decided, how it f
 |                      | Website                               | iPhone app                         |
 | -------------------- | ------------------------------------- | ---------------------------------- |
 | Provider             | Stripe, with Managed Payments         | Apple, through RevenueCat          |
-| Fee                  | About 5% + 20p (**check** at sign-up) | 15%, on the Small Business Program |
-| You keep from £2.99  | About £2.14                           | About £2.12                        |
-| You keep from £24.99 | About £19.38                          | About £17.70                       |
+| Fee                  | 5.7% + 20p (**check** live)           | 15%, on the Small Business Program |
+| You keep from £2.99  | About £2.12                           | About £2.12                        |
+| You keep from £24.99 | About £19.20                          | About £17.70                       |
 
 These are for a UK buyer, after 20% VAT, which both take off and pay for you.
 
 - **Why Managed Payments:** Stripe becomes the seller, and works out and pays the sales tax in each country. Without it, selling to the EU from the UK means dealing with EU VAT yourself. **Check** it's open to UK sole traders. If it isn't, Paddle does the same for 5% + 50¢, which takes a bigger bite of £2.99.
 - **Why RevenueCat:** it handles Apple's receipts, renewals and refunds, and later Google's, and tells Supabase when something changes. It's free up to $2,500 of sales a month.
-- Neither is set up yet, and each is a new company handling people's data, so both go in the privacy notice.
+- Stripe's sandbox is set up; its live account isn't verified yet, and RevenueCat isn't opened. Each is a new company handling people's data, so both go in the privacy notice.
 
 ## The law on subscriptions
 
-New UK rules on subscriptions (the Digital Markets, Competition and Consumers Act) are reported to start on **1 January 2027**, for anyone who subscribes from then on. They cover what's said before paying, reminders before renewals, cooling-off periods and cancelling easily. **Check** the final rules on legislation.gov.uk before building the checkout, and have the new terms looked over by a solicitor.
-
-Whatever the detail turns out to be, build these in:
-
-- The price, the trial's length, the date of the first payment and how to cancel, all beside the button.
-- An email before the trial ends and before each year renews.
-- Cancelling online, in as few steps as subscribing.
+New UK rules start on **1 January 2027**. What they ask for, and what's built and what isn't, is in [payments](payments.md). Have a solicitor look over the new terms.
 
 ## What to build, in order
 
@@ -61,7 +55,7 @@ Each is its own PR. Nothing is locked until the last.
 
 1. **Memberships and codes.** Done (2026-12-28): [membership](features/membership.md). The tables in Supabase, a page on the website to redeem a code, and a way for Dan to make codes and see which are used.
 2. **The sales page** at loopworkouts.com. Done (2026-12-28): [sales page](features/sales-page.md). People already using the app, and the installed app, still open on Today. It's built ahead as plain HTML, so it's quick and search engines can read it. Until launch it offers the beta; prices and the trial go on at launch.
-3. **Paying on the website:** Stripe's checkout, membership updated by its webhook, and managing or cancelling from You.
+3. **Paying on the website.** Built (2026-12-28), and closed to everyone but testers: [payments](payments.md). Before it opens, it needs the emails the law asks for, a verified Stripe account and the new terms.
 4. **Paying in the iPhone app:** RevenueCat, a page showing both prices, Restore purchases, and the trial set up in App Store Connect.
 5. **Launch day:** the lock on starting a workout, the beta users' free year, the new terms and privacy notice, and every "Free while in beta" changed.
 

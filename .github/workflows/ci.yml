@@ -50,6 +50,9 @@ jobs:
       - name: Unit and accessibility tests
         run: npx ng test --watch=false --no-progress
 
+      - name: Payment functions
+        run: npm run test:functions
+
       - name: Production build
         run: npm run build
 

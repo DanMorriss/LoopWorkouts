@@ -26,6 +26,7 @@ const BACK: Record<LegalFrom, { url: string; label: string }> = {
     'sign-in-terms': { url: '/terms?from=sign-in', label: 'Terms' },
     welcome: { url: '/welcome', label: 'Welcome' },
     'welcome-terms': { url: '/terms?from=welcome', label: 'Terms' },
+    membership: { url: '/account/membership', label: 'Membership' },
 };
 
 /**

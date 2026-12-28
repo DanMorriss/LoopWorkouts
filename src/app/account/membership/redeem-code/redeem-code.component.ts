@@ -13,6 +13,7 @@ const PROBLEMS: Record<Exclude<RedeemResult, 'redeemed'>, string> = {
     expired: 'That code has run out. Ask whoever sent it for a new one.',
     'not-needed':
         "Your membership is free for good already, so the code hasn't been used. Someone else can have it.",
+    paying: "You're paying for a membership, so the code hasn't been used. Cancel first, and it adds to the time you've paid for.",
     failed: "The code couldn't be checked. Check your connection and try again.",
 };
 

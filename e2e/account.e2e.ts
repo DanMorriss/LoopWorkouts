@@ -1,3 +1,4 @@
+import { axeViolations } from './axe';
 import { expect, NOW, run, seed, test, timed, workout } from './fixtures';
 import { HistoryPage } from './history-page';
 import { AUTH_KEY, FakeSupabase, session, signedIn } from './supabase';
@@ -610,6 +611,66 @@ test.describe('a code for a free membership', () => {
             await app.goto('/account');
             await row.click();
             await expect(page).toHaveURL('/account/membership');
+        }
+    );
+});
+
+test.describe('paying for a membership', () => {
+    test.use({ storage: signedIn('me@example.com', Date.parse(NOW)) });
+
+    test(
+        'REG-ACC-09 joining, coming back from paying, and cancelling (MEM-3, MEM-4)',
+        { tag: '@p1' },
+        async ({ app, page }) => {
+            const supabase = new FakeSupabase(page);
+            const until = Date.parse('2026-11-18T09:00:00Z');
+            const paid = { until, renews: true, status: 'trialing' };
+            supabase.billing = {
+                offer: () => ({
+                    status: 'open',
+                    trialDays: 7,
+                    plans: [
+                        { plan: 'monthly', amount: 299, currency: 'gbp' },
+                        { plan: 'yearly', amount: 2499, currency: 'gbp' },
+                    ],
+                }),
+                join: () => ({ status: 'ok', url: 'https://checkout.stripe.com/c/pay/test' }),
+                refresh: () => {
+                    supabase.membership = { until, paid };
+                    return { status: 'ok' };
+                },
+                cancel: () => {
+                    supabase.membership = { until, paid: { ...paid, renews: false } };
+                    return { status: 'ok' };
+                },
+            };
+            await supabase.install();
+            await page.route('https://checkout.stripe.com/**', (route) =>
+                route.fulfill({ contentType: 'text/html', body: '<h1>Stripe</h1>' })
+            );
+
+            await app.goto('/account/membership');
+            await page.getByRole('radio', { name: 'Yearly' }).check();
+            await expect(page.getByText('Then £24.99 on 18 November 2026')).toBeVisible();
+            expect(await axeViolations(page)).toEqual([]);
+            await page.getByRole('button', { name: 'Start free, then pay £24.99 a year' }).click();
+            await expect(page.getByRole('heading', { name: 'Stripe' })).toBeVisible();
+            expect(supabase.callsTo('functions/v1/billing').at(-1)?.body).toEqual({
+                action: 'join',
+                plan: 'yearly',
+            });
+
+            // As Stripe's page comes back
+            await app.goto('/account/membership?joined');
+            await expect(page.getByText('Your free trial ends on 18 November 2026')).toBeFocused();
+            await expect(page).toHaveURL('/account/membership');
+
+            await page.getByRole('button', { name: 'Cancel membership' }).click();
+            await page
+                .getByRole('group', { name: 'Cancel your membership?' })
+                .getByRole('button', { name: 'Cancel membership' })
+                .click();
+            await expect(page.getByText('Your membership is cancelled.')).toBeFocused();
         }
     );
 });

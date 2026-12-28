@@ -1,3 +1,5 @@
+@use 'interaction' as *;
+
 :host {
     display: block;
 }
@@ -40,4 +42,8 @@
 
 .leaving__clear {
     margin-top: 0.75rem;
+}
+
+.leaving__link {
+    @include text-link;
 }

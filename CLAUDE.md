@@ -15,6 +15,7 @@ npm run format:check                          # npm run format to fix
 npm run lint                                  # component size, and the icon font's list
 npm run unused                                # exports and dependencies nothing uses
 npx ng test --watch=false --no-progress
+npm run test:functions                        # the payment functions, in supabase/functions
 npm run build
 npm run e2e                                   # end-to-end, on the production build: e2e/README.md
 npm run e2e:p1                                # just the P1 regression tests
@@ -33,6 +34,7 @@ The compiler fails on unused locals and parameters, and the build on its budgets
 - **What to work on:** `TODO.md`, highest priority first; `docs/direction.md` explains the order.
 - **What the app does:** `docs/features/`, with stories by stable id (e.g. `ALM-2`), rules, acceptance criteria and platform notes, for the web and what the native apps need beyond it.
 - **The iPhone and Android apps:** this same code in a native shell (Capacitor, `capacitor.config.ts`, `ios/` and `android/`); `docs/native-apps.md` says how to build and try them. There's no second codebase: a feature for the apps is written here, with a plugin where the web can't do it.
+- **Payments:** `docs/payments.md`, how paying on the website works and is set up, and what's left before it opens. The server side is `supabase/functions/`, run by Supabase (Deno) and tested by Node.
 - **Marketing:** `docs/marketing.md`, the brand voice, audience and what's true to say, for the marketing skills and any copy in the app.
 - **Design:** `PRODUCT.md`, who the app is for and the scene it's used in, and `DESIGN.md`, the look (its tokens, type, components and rules), which the Impeccable skill (`/impeccable`) reads before any design work. Change `DESIGN.md` when the look changes. Its design hook (`.claude/settings.json`) checks UI files as they're edited.
 - **Code:** `src/app/models/` is pure logic and data with no Angular in it; `src/app/shared/` is what several features use, and must not import from a feature; each other folder is a feature. The sales page is plain HTML in `src/sales/`, apart from the app.

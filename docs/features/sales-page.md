@@ -26,7 +26,7 @@ The page at loopworkouts.com for people new to Loop Workouts: what it is, a set 
 
 ## Platform notes
 
-- **Web:** plain HTML in `src/sales/`, with its styles and script put into the one file by `tools/build-sales-page.mjs` (`npm run build:site`), which also renames the app's page to `app.html`. `vercel.json` serves that for every other address without a file extension; a missing script or picture is a 404. `e2e/serve.mts` does the same. `ng serve` doesn't have the page: to see it, run `npm run build:site`, then `node e2e/serve.mts 4400`, and open `/?about`.
+- **Web:** plain HTML in `src/sales/`, with its styles and script put into the one file by `tools/build-sales-page.mjs` (`npm run build:site`), which also renames the app's page to `app.html`. `vercel.json` serves that for every other address without a file extension; a missing script or picture gets the sales page rather than a 404, as Vercel adds a rule of its own on finding Angular in `package.json` (seen live, 2026-12-28). Browsers won't run or draw it, so nothing comes of it. `e2e/serve.mts` does the same, but with a 404. `ng serve` doesn't have the page: to see it, run `npm run build:site`, then `node e2e/serve.mts 4400`, and open `/?about`.
 - **Its pictures** are photographs of the app, made by `tools/shoot-sales-page.mjs`: run it again when the workout summary or an exercise's page changes.
 - **Visits and speed** are counted as the app's are, only at loopworkouts.com.
 - **Search engines** are given `https://www.loopworkouts.com/` as its address, where loopworkouts.com redirects.

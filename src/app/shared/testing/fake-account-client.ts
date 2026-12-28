@@ -1,6 +1,7 @@
 import { Provider } from '@angular/core';
 import type { Session } from '@supabase/supabase-js';
 import { AccountClient, ACCOUNT_CLIENT } from '../../account/account-client';
+import type { Membership } from '../../account/membership.service';
 import { AUTH_STORAGE_KEY } from '../state/auth-storage-key';
 
 /** A session for `email`, as much of one as the app reads. */
@@ -16,14 +17,14 @@ export function sessionFor(email: string): Session {
  * make it after a test empties localStorage. The account has consent to keeping notes that
  * may mention health on record (SYN-10), unless `consent` is null; and none to keeping the
  * body weight (CAL-6), unless `weightConsent` is given; and no membership (MEM-2), unless
- * `membership` is.
+ * `membership` is; and can't join yet (MEM-3), as `functions` answers.
  */
 export function fakeAccountClient(
     email: string | null = null,
     {
         consent = { at: Date.UTC(2026, 10, 8, 12), notice: '2026-11-08' } as unknown,
         weightConsent = null as unknown,
-        membership = null as { until: number | null } | null,
+        membership = null as Membership | null,
     } = {}
 ) {
     let session = email === null ? null : sessionFor(email);
@@ -94,7 +95,15 @@ export function fakeAccountClient(
                 : null;
         return { data: data as unknown, error: null as unknown };
     });
-    return { auth, rpc, change };
+    const functions = {
+        invoke: vi.fn(
+            async (_name: string, _options: { body: { action: string; plan?: string } }) => ({
+                data: { status: 'closed' } as unknown,
+                error: null as unknown,
+            })
+        ),
+    };
+    return { auth, rpc, functions, change };
 }
 
 export type FakeAccountClient = ReturnType<typeof fakeAccountClient>;

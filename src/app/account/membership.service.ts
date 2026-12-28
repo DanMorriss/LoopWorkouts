@@ -5,16 +5,26 @@ import type { AccountClient } from './account-client';
 export interface Membership {
     /** When it ends, in ms since the epoch; null for free for good. */
     until: number | null;
+    /** One paid for on the website, through Stripe (MEM-4). */
+    paid?: PaidMembership;
+}
+
+export interface PaidMembership {
+    /** When it's next paid for, or ends if it doesn't renew, in ms since the epoch. */
+    until: number;
+    /** Whether it's paid for again then; not once it's cancelled. */
+    renews: boolean;
+    /** What Stripe says of it: `trialing` in its free trial, `past_due` with a payment failed. */
+    status: string;
 }
 
 /**
  * What came of a code (MEM-1): it's this account's now; there's no such code; someone else has
- * used it, or it's past its date; the account's free for good already, so it's left unused; or
- * the server couldn't be reached.
+ * used it, or it's past its date; the account's free for good already, or paying, so it's left
+ * unused; or the server couldn't be reached.
  */
-export type RedeemResult = 'redeemed' | 'unknown' | 'used' | 'expired' | 'not-needed' | 'failed';
-
-const RESULTS: readonly unknown[] = ['redeemed', 'unknown', 'used', 'expired', 'not-needed'];
+const RESULTS = ['redeemed', 'unknown', 'used', 'expired', 'not-needed', 'paying'] as const;
+export type RedeemResult = (typeof RESULTS)[number] | 'failed';
 
 /**
  * The signed-in account's membership, as the server has it (`supabase/migrations/`), looked up
@@ -29,7 +39,7 @@ export class MembershipService {
      */
     readonly current = this._current.asReadonly();
 
-    /** Signed in: looks up the account's. Leaves it unknown if it can't. */
+    /** Signed in, or changed on the server: looks up the account's. Leaves it as it was if it can't. */
     async signedIn(client: AccountClient) {
         try {
             const { data, error } = await client.rpc('my_membership');
@@ -64,7 +74,7 @@ export class MembershipService {
 }
 
 function isRedeemResult(status: unknown): status is RedeemResult {
-    return RESULTS.includes(status);
+    return (RESULTS as readonly unknown[]).includes(status);
 }
 
 /** The server's `{until}`, or null for anything else (not a member). */
@@ -72,6 +82,14 @@ function toMembership(data: unknown): Membership | null {
     if (typeof data !== 'object' || data === null) {
         return null;
     }
-    const { until } = data as Record<string, unknown>;
-    return until === null || typeof until === 'number' ? { until } : null;
+    const { until, paid } = data as Record<string, unknown>;
+    if (until !== null && typeof until !== 'number') {
+        return null;
+    }
+    return isPaid(paid) ? { until, paid } : { until };
+}
+
+function isPaid(paid: unknown): paid is PaidMembership {
+    const { until, renews, status } = (paid ?? {}) as Record<string, unknown>;
+    return typeof until === 'number' && typeof renews === 'boolean' && typeof status === 'string';
 }

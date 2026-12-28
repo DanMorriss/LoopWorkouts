@@ -1,9 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ClearDeviceComponent } from '../../shared/components/clear-device/clear-device.component';
 import { DeviceDataService } from '../../shared/state/device-data.service';
 import { injectFocusAfterRender } from '../../shared/focus-after-render';
 import { AccountService } from '../account.service';
 import { ConsentService } from '../consent.service';
+import { MembershipService } from '../membership.service';
 import { YouPageComponent } from '../you-page/you-page.component';
 
 /**
@@ -14,7 +16,7 @@ import { YouPageComponent } from '../you-page/you-page.component';
  */
 @Component({
     selector: 'app-leaving',
-    imports: [ClearDeviceComponent, YouPageComponent],
+    imports: [ClearDeviceComponent, RouterLink, YouPageComponent],
     templateUrl: './leaving.component.html',
     styleUrl: './leaving.component.scss',
 })
@@ -24,6 +26,10 @@ export class LeavingComponent {
     private readonly focus = injectFocusAfterRender();
     /** Whether notes are kept with the account: if not, signing out loses them (SYN-10). */
     protected readonly notesKept = inject(ConsentService).notesKept;
+
+    private readonly membership = inject(MembershipService).current;
+    /** It has a membership being paid for, which has to stop before the account goes (MEM-4). */
+    protected readonly paying = computed(() => !!this.membership()?.paid?.renews);
 
     protected readonly signedIn = computed(() => this.account.state().status === 'signed-in');
     /** Waiting on the server, so the buttons can't be pressed twice. */

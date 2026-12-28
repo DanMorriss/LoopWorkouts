@@ -1,11 +1,13 @@
 # Membership
 
-An account's membership, and the codes that give one free. Nothing in the app needs a membership yet: it's free for everyone while in beta. This is the first part of charging, which paying on the website and in the apps will add to.
+An account's membership, and the codes that give one free. Nothing in the app needs a membership yet: it's free for everyone while in beta. Paying on the website is built but closed, open only to testers in Stripe's sandbox: [payments](../payments.md) says how it works and how to open it. Paying in the apps comes next.
 
 ## Stories
 
 - **MEM-1** As someone who's been sent a code, I want to use it, so I have Loop Workouts free.
 - **MEM-2** As someone with a membership, I want to see how long it lasts.
+- **MEM-3** As someone who wants to join, I want to see what I'd pay and when, then pay on the website.
+- **MEM-4** As someone paying, I want to see when I'm next charged, change my card, and cancel.
 
 ## Rules
 
@@ -26,8 +28,29 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 | No such code              | That code isn't right. Check it against the one you were sent.                                    |
 | Used by someone else      | That code has been used already. Each one works once.                                             |
 | Past its date             | That code has run out. Ask whoever sent it for a new one.                                         |
+| Paying already            | You're paying for a membership, so the code hasn't been used. Cancel first, and it adds to the time you've paid for. |
 | Free for good already     | Your membership is free for good already, so the code hasn't been used. Someone else can have it. |
 | No answer from the server | The code couldn't be checked. Check your connection and try again.                                |
+
+### Paying
+
+- **Who's offered it:** someone signed in on the website, with no membership, once it's open. Anyone else sees no price. With a free membership running there's nothing to join: it's offered once that ends.
+- **Before paying,** the page says all of this together, just above the button: what's paid and on which day, how long it lasts, the least you can pay, how to cancel, and the 14 days to change your mind. The button says it means paying: **Start free, then pay £24.99 a year**.
+- **The trial** is 7 days, once for each account. Joining again, the button is **Join and pay £24.99 a year** and the first payment is that day.
+- **Paying** is on Stripe's page. Going back from it changes nothing; paying comes back to Membership, with focus on what it says now.
+- **Cancelling** is on Membership, asks once, and stops the next payment. The membership lasts until the end of the trial or the time paid for, and until then **Keep my membership** undoes it.
+- **What Membership says:**
+
+| When                   | Message                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------ |
+| In the trial           | Your free trial ends on 4 January 2027, when you'll be charged for the first time.               |
+| Paid for               | Your membership renews on 4 January 2028.                                                        |
+| A payment has failed   | Your last payment didn't go through. Check your card, and it'll be tried again.                  |
+| Cancelled              | Your membership is cancelled. You have it until 4 January 2027, and won't be charged again.      |
+| Paid, but not here yet | You've joined, but your membership isn't showing yet. Give it a minute, then open this page again. You won't be charged twice. |
+
+- **A code while paying** is turned down and left unused, as its free time would run alongside. Once cancelled, it adds to the time that's paid for.
+- **Deleting the account** needs the membership cancelled first, so nobody is charged for an account that's gone. Sign out or delete says so, with a link.
 
 ## Making codes
 
@@ -69,9 +92,16 @@ delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null
 - Given I've used it, when someone else tries it, then they're told it's been used, and get nothing.
 - Given two accounts send one code at the same moment, then only one gets it.
 - Given I'm signed out, when I open `/redeem` and continue with Google, then I come back to Membership, with the box for the code.
-- Given the iPhone or Android app, then Membership has no box for a code, and shows a membership got on the website.
+- Given the iPhone or Android app, then Membership has no box for a code, no price and no link to pay, and shows a membership got on the website, which can be cancelled there.
+- Given I pick Yearly, then the page says the day of the first payment and £24.99, and the button opens Stripe's page for that plan.
+- Given I've paid, when I come back, then Membership says when the trial ends, with focus there.
+- Given I cancel, then it says until when I have it, and I'm not charged again.
+- Given I've had a membership before, when I join again, then there's no second trial.
+- Given two tabs open on Stripe's page, then only the newer one can be paid on.
+- Given a message to the webhook that Stripe didn't sign, then nothing changes.
 
 ## Platform notes
 
 - **Web:** `MembershipComponent` (`src/app/account/membership/`) with `RedeemCodeComponent`; `MembershipService` (`src/app/account/membership.service.ts`), told of signing in and out by `AccountService`; and `returnAfterSignIn()` (`sign-in-return.ts`), which keeps where to come back to in sessionStorage. The server side is `supabase/migrations/20261228120000_memberships.sql`: the `memberships` and `membership_codes` tables, `my_membership()`, `redeem_membership_code()` and `create_membership_codes()`. An account can read its own memberships and write none; codes can't be read at all. A code has 60 random bits, so guessing isn't limited. The SQL was checked against Postgres 16 when it was written, with two accounts after one code at once.
-- **Native apps:** no box for a code (`isNativeApp()`), as Apple's guideline 3.1.1 doesn't let an app unlock things with codes of its own. The membership is on the account, so signing in brings it.
+- **Paying:** `JoinComponent`, `PaidMembershipComponent` and `plan-terms.ts` (the words), with `BillingService` asking `supabase/functions/billing`. The server side is in [payments](../payments.md).
+- **Native apps:** no joining and no box for a code (`isNativeApp()`), as Apple's guideline 3.1.1 doesn't let an app unlock things with codes of its own. The membership is on the account, so signing in brings it.

@@ -32,12 +32,12 @@ How the app goes from a free beta to a paid membership: what's decided, how it f
 
 ## Who takes the money
 
-|                      | Website                               | iPhone app                         |
-| -------------------- | ------------------------------------- | ---------------------------------- |
-| Provider             | Stripe, with Managed Payments         | Apple, through RevenueCat          |
-| Fee                  | 5.7% + 20p (**check** live)           | 15%, on the Small Business Program |
-| You keep from £2.99  | About £2.12                           | About £2.12                        |
-| You keep from £24.99 | About £19.20                          | About £17.70                       |
+|                      | Website                       | iPhone app                         |
+| -------------------- | ----------------------------- | ---------------------------------- |
+| Provider             | Stripe, with Managed Payments | Apple, through RevenueCat          |
+| Fee                  | 5.7% + 20p (**check** live)   | 15%, on the Small Business Program |
+| You keep from £2.99  | About £2.12                   | About £2.12                        |
+| You keep from £24.99 | About £19.20                  | About £17.70                       |
 
 These are for a UK buyer, after 20% VAT, which both take off and pay for you.
 
@@ -55,7 +55,7 @@ Each is its own PR. Nothing is locked until the last.
 
 1. **Memberships and codes.** Done (2026-12-28): [membership](features/membership.md). The tables in Supabase, a page on the website to redeem a code, and a way for Dan to make codes and see which are used.
 2. **The sales page** at loopworkouts.com. Done (2026-12-28): [sales page](features/sales-page.md). People already using the app, and the installed app, still open on Today. It's built ahead as plain HTML, so it's quick and search engines can read it. Until launch it offers the beta; prices and the trial go on at launch.
-3. **Paying on the website.** Built (2026-12-28), and closed to everyone but testers: [payments](payments.md). Before it opens, it needs the emails the law asks for, a verified Stripe account and the new terms.
+3. **Paying on the website.** Built (2026-12-28), and closed to everyone but testers: [payments](payments.md). Before it opens, it needs its emails tried, a verified Stripe account and the new terms.
 4. **Paying in the iPhone app:** RevenueCat, a page showing both prices, Restore purchases, and the trial set up in App Store Connect.
 5. **Launch day:** the lock on starting a workout, the beta users' free year, the new terms and privacy notice, and every "Free while in beta" changed.
 

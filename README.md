@@ -114,7 +114,7 @@ src/styles/
   _type.scss         The two faces, display tracking by size, and small-text tracking
   _dialog.scss, _menu.scss  How dialogs and menus arrive and leave
 supabase/migrations/ The server side, a migration for each change: the records table, the sync and delete-account functions, consent to keeping notes, each account's usage, and memberships, their codes and those paid for
-supabase/functions/  Paying on the website: asking Stripe, and hearing from it (docs/payments.md)
+supabase/functions/  Paying on the website: asking Stripe, hearing from it, and the emails (docs/payments.md)
 ```
 
 ## Roadmap

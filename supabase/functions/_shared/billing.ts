@@ -31,14 +31,17 @@ export interface Settings {
     testers: string | undefined;
     /** Whether Stripe's key takes real money. */
     live: boolean;
+    /** Whether the emails the law asks for can be sent. */
+    canEmail: boolean;
 }
 
 /**
  * Whether this account can join yet. Stripe's sandbox takes made-up cards, so it's only ever
- * for testers: opened to everyone, it would give memberships away.
+ * for testers: opened to everyone, it would give memberships away. Nor does it open to everyone
+ * without the emails the law asks for.
  */
-export function canJoin(account: Account, { sales, testers, live }: Settings): boolean {
-    if (sales === 'open' && live) {
+export function canJoin(account: Account, { sales, testers, live, canEmail }: Settings): boolean {
+    if (sales === 'open' && live && canEmail) {
         return true;
     }
     if (sales !== 'open' && sales !== 'testers') {

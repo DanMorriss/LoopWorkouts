@@ -1,4 +1,4 @@
-import { database, setting, stripe } from '../_shared/setup.ts';
+import { database, emails, setting, stripe } from '../_shared/setup.ts';
 import { answerWebhook } from '../_shared/webhook.ts';
 
 declare const Deno: { serve(handler: (request: Request) => Promise<Response>): void };
@@ -7,4 +7,4 @@ declare const Deno: { serve(handler: (request: Request) => Promise<Response>): v
 // config.jsonc): Stripe's signature on each message is checked instead.
 const secret = setting('STRIPE_WEBHOOK_SECRET');
 
-Deno.serve((request) => answerWebhook(request, stripe, database, secret));
+Deno.serve((request) => answerWebhook(request, stripe, database, secret, emails));

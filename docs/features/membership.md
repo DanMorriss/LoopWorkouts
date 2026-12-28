@@ -8,6 +8,7 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 - **MEM-2** As someone with a membership, I want to see how long it lasts.
 - **MEM-3** As someone who wants to join, I want to see what I'd pay and when, then pay on the website.
 - **MEM-4** As someone paying, I want to see when I'm next charged, change my card, and cancel.
+- **MEM-5** As someone paying, I want an email before I'm charged and when I cancel, so nothing's a surprise.
 
 ## Rules
 
@@ -21,32 +22,33 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 - **Signing in from it** comes back to it, with Google and Apple too, rather than going to Today.
 - **What it says when a code's turned down,** under the box, which keeps the code and takes focus:
 
-| Why                       | Message                                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------- |
-| Nothing typed             | Enter the code you were sent.                                                                     |
-| Not 12 letters and digits | The code is 12 letters and digits, like K7QM-2XVD-9RTA.                                           |
-| No such code              | That code isn't right. Check it against the one you were sent.                                    |
-| Used by someone else      | That code has been used already. Each one works once.                                             |
-| Past its date             | That code has run out. Ask whoever sent it for a new one.                                         |
+| Why                       | Message                                                                                                              |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Nothing typed             | Enter the code you were sent.                                                                                        |
+| Not 12 letters and digits | The code is 12 letters and digits, like K7QM-2XVD-9RTA.                                                              |
+| No such code              | That code isn't right. Check it against the one you were sent.                                                       |
+| Used by someone else      | That code has been used already. Each one works once.                                                                |
+| Past its date             | That code has run out. Ask whoever sent it for a new one.                                                            |
 | Paying already            | You're paying for a membership, so the code hasn't been used. Cancel first, and it adds to the time you've paid for. |
-| Free for good already     | Your membership is free for good already, so the code hasn't been used. Someone else can have it. |
-| No answer from the server | The code couldn't be checked. Check your connection and try again.                                |
+| Free for good already     | Your membership is free for good already, so the code hasn't been used. Someone else can have it.                    |
+| No answer from the server | The code couldn't be checked. Check your connection and try again.                                                   |
 
 ### Paying
 
 - **Who's offered it:** someone signed in on the website, with no membership, once it's open. Anyone else sees no price. With a free membership running there's nothing to join: it's offered once that ends.
-- **Before paying,** the page says all of this together, just above the button: what's paid and on which day, how long it lasts, the least you can pay, how to cancel, and the 14 days to change your mind. The button says it means paying: **Start free, then pay £24.99 a year**.
+- **Before paying,** the page says all of this together, just above the button: what's paid and on which day, how long it lasts, the least you can pay, how to cancel, when reminders come, and the 14 days to change your mind. The button says it means paying: **Start free, then pay £24.99 a year**.
 - **The trial** is 7 days, once for each account. Joining again, the button is **Join and pay £24.99 a year** and the first payment is that day.
 - **Paying** is on Stripe's page. Going back from it changes nothing; paying comes back to Membership, with focus on what it says now.
 - **Cancelling** is on Membership, asks once, and stops the next payment. The membership lasts until the end of the trial or the time paid for, and until then **Keep my membership** undoes it.
+- **Emails** go to the account's address: what was agreed to, on joining; a reminder before the first payment, every sixth monthly one and each yearly one (yearly ones have two); that a new 14 days to change your mind have begun; that it's cancelled; and that it's been kept after all. The law asks for all but the last, so there's no turning them off. When each goes is in [payments](../payments.md#the-emails).
 - **What Membership says:**
 
-| When                   | Message                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------------ |
-| In the trial           | Your free trial ends on 4 January 2027, when you'll be charged for the first time.               |
-| Paid for               | Your membership renews on 4 January 2028.                                                        |
-| A payment has failed   | Your last payment didn't go through. Check your card, and it'll be tried again.                  |
-| Cancelled              | Your membership is cancelled. You have it until 4 January 2027, and won't be charged again.      |
+| When                   | Message                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| In the trial           | Your free trial ends on 4 January 2027, when you'll be charged for the first time.                                             |
+| Paid for               | Your membership renews on 4 January 2028.                                                                                      |
+| A payment has failed   | Your last payment didn't go through. Check your card, and it'll be tried again.                                                |
+| Cancelled              | Your membership is cancelled. You have it until 4 January 2027, and won't be charged again.                                    |
 | Paid, but not here yet | You've joined, but your membership isn't showing yet. Give it a minute, then open this page again. You won't be charged twice. |
 
 - **A code while paying** is turned down and left unused, as its free time would run alongside. Once cancelled, it adds to the time that's paid for.
@@ -96,6 +98,8 @@ delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null
 - Given I pick Yearly, then the page says the day of the first payment and £24.99, and the button opens Stripe's page for that plan.
 - Given I've paid, when I come back, then Membership says when the trial ends, with focus there.
 - Given I cancel, then it says until when I have it, and I'm not charged again.
+- Given a yearly trial, when it's 5 days from ending and again at 3, then I get an email with the day, £24.99 and how to cancel, unless I've cancelled.
+- Given I cancel, keep it and cancel again, then I get an email each time, and only one for each. The one for keeping it says when I'm next charged and how much.
 - Given I've had a membership before, when I join again, then there's no second trial.
 - Given two tabs open on Stripe's page, then only the newer one can be paid on.
 - Given a message to the webhook that Stripe didn't sign, then nothing changes.

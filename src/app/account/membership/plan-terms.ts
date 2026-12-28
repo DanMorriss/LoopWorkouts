@@ -14,6 +14,19 @@ function money({ currency }: Plan, amount: number): string {
     }).format(amount / 100);
 }
 
+/** When reminders are sent: REMINDER_DAYS in supabase/functions/_shared/due-emails.ts, which
+ * sends them. The law has the page say it, so change both. */
+function reminders({ plan }: Plan, trialDays: number): string {
+    const yearly = plan === 'yearly';
+    const first = yearly
+        ? 'twice in the 5 days before your first payment, and '
+        : 'in the 3 days before your first payment, and ';
+    const later = yearly
+        ? 'twice in the 28 days before each yearly payment'
+        : 'in the 7 days before every sixth monthly payment';
+    return `We'll email you ${trialDays ? first : ''}${later}.`;
+}
+
 const day = (date: Date) =>
     date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -63,6 +76,7 @@ export function planTerms(plan: Plan, trialDays: number, now: Date): PlanTerms {
                 name: 'Cancelling',
                 text: 'Any time, here on this page, with no notice. You keep it until the end of the time you have.',
             },
+            { name: 'Reminders', text: reminders(plan, trialDays) },
             {
                 name: 'Changing your mind',
                 text: `You have 14 days from joining to change your mind${

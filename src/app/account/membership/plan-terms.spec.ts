@@ -25,6 +25,15 @@ describe('planTerms (MEM-3)', () => {
         expect(text(MONTHLY, 0, 'The least you can pay')).toBe('£2.99, for the first month.');
     });
 
+    it('says when reminders come, as the law asks', () => {
+        expect(text(YEARLY, 7, 'Reminders')).toBe(
+            "We'll email you twice in the 5 days before your first payment, and twice in the 28 days before each yearly payment."
+        );
+        expect(text(MONTHLY, 0, 'Reminders')).toBe(
+            "We'll email you in the 7 days before every sixth monthly payment."
+        );
+    });
+
     it('has the button say that it means paying', () => {
         expect(planTerms(YEARLY, 7, NOW).button).toBe('Start free, then pay £24.99 a year');
         expect(planTerms(MONTHLY, 0, NOW).button).toBe('Join and pay £2.99 a month');

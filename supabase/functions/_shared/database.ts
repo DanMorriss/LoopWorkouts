@@ -40,6 +40,47 @@ export function databaseOf(client: SupabaseClient): Database {
             }
             return data.length > 0;
         },
+        async emailOf(account) {
+            const { data, error } = await client.auth.admin.getUserById(account);
+            if (error && error.status !== 404) {
+                throw error;
+            }
+            return data.user?.email ?? null;
+        },
+        async emailsSent(subscription) {
+            const { data, error } = await client
+                .from('membership_emails')
+                .select('key')
+                .eq('subscription_id', subscription);
+            if (error) {
+                throw error;
+            }
+            return data.map(({ key }) => key);
+        },
+        async keepEmail(email) {
+            const { error } = await client
+                .from('membership_emails')
+                .upsert(email, { onConflict: 'subscription_id,key', ignoreDuplicates: true });
+            if (error) {
+                throw error;
+            }
+        },
+        async subscriptionsToCheck(live) {
+            // Those over a week ago have had what they'll get
+            const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+            const { data, error } = await client
+                .from('memberships')
+                .select('subscription_id')
+                .eq('source', 'web')
+                .eq('live', live)
+                .gt('ends_at', since)
+                .order('checked_at')
+                .limit(200);
+            if (error) {
+                throw error;
+            }
+            return data.map(({ subscription_id }) => subscription_id);
+        },
         async save(subscription) {
             const { error } = await client.rpc('save_subscription', subscription);
             if (error) {

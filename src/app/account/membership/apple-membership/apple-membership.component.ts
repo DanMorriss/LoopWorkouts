@@ -1,6 +1,9 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { AppStoreService } from '../../app-store.service';
 import type { PaidMembership } from '../../membership.service';
+import { ManageAppleDirective } from '../manage-apple.directive';
 import { paidStatus } from '../paid-status';
+import { WaitingComponent } from '../waiting/waiting.component';
 
 /**
  * A membership paid for through Apple (MEM-6): when it's next paid for or ends, and where it's
@@ -8,20 +11,18 @@ import { paidStatus } from '../paid-status';
  */
 @Component({
     selector: 'app-apple-membership',
+    imports: [ManageAppleDirective, WaitingComponent],
     template: `
         <p class="apple__status" [id]="statusId()" tabindex="-1">{{ status() }}</p>
         <p class="apple__hint">
             You pay through Apple, so that's where to cancel or change it. On your iPhone, it's in
             Settings, under your name, then Subscriptions.
         </p>
-        <a
-            class="btn-pill apple__link"
-            href="https://apps.apple.com/account/subscriptions"
-            target="_blank"
-            rel="noopener"
-        >
-            Manage with Apple
-        </a>
+        <a class="btn-pill apple__link" appManageApple> Manage with Apple </a>
+        <app-waiting
+            class="apple__waiting"
+            [text]="checking() ? 'Checking your membership…' : ''"
+        />
     `,
     styles: `
         :host {
@@ -46,6 +47,10 @@ import { paidStatus } from '../paid-status';
         .apple__link {
             margin-top: 1rem;
         }
+
+        .apple__waiting:not(:empty) {
+            margin-top: 0.75rem;
+        }
     `,
 })
 export class AppleMembershipComponent {
@@ -53,6 +58,8 @@ export class AppleMembershipComponent {
     /** Its status's id, for the page to put focus there; another beside one from the website. */
     readonly statusId = input('membership-status');
 
+    /** After Apple's sheet, where they may have cancelled. */
+    protected readonly checking = inject(AppStoreService).checking;
     protected readonly status = computed(() =>
         paidStatus(this.paid(), 'Check your card with Apple')
     );

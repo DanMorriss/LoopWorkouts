@@ -1,5 +1,15 @@
 import { Billing } from '../_shared/billing.ts';
-import { canEmail, database, live, optional, stripe, supabase } from '../_shared/setup.ts';
+import { syncApple } from '../_shared/revenuecat.ts';
+import {
+    appleDatabase,
+    appleStore,
+    canEmail,
+    database,
+    live,
+    optional,
+    stripe,
+    supabase,
+} from '../_shared/setup.ts';
 
 declare const Deno: { serve(handler: (request: Request) => Promise<Response>): void };
 
@@ -28,6 +38,13 @@ Deno.serve(async (request) => {
         return json(401, { status: 'signed-out' });
     }
     try {
+        const asked = await request.json();
+        // The iPhone app has one from Apple for this account. RevenueCat doesn't tell us of one
+        // bought as a guest that signing in has just joined to an account (MEM-6)
+        if (asked?.action === 'apple' && appleStore) {
+            await syncApple(data.user.id, appleStore, appleDatabase);
+            return json(200, { status: 'ok' });
+        }
         const billing = new Billing(
             stripe,
             database,
@@ -35,7 +52,7 @@ Deno.serve(async (request) => {
             { id: data.user.id, email: data.user.email },
             request.headers.get('origin')
         );
-        return json(200, await billing.answer(await request.json()));
+        return json(200, await billing.answer(asked));
     } catch (error) {
         console.error(error);
         return json(500, { status: 'failed' });

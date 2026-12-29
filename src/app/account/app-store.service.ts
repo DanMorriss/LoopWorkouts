@@ -3,6 +3,8 @@ import { APP_STORE, AppleMembership, BuyResult, StorePlan } from '../shared/nati
 
 /** Kept on this device once the App Store's been asked about: see `follow()`. */
 const USED_KEY = 'app-store-used';
+/** The account and membership the server was last told of: see `tell()`. */
+const TOLD_KEY = 'app-store-told';
 
 /**
  * Paying in the iPhone app (MEM-6): the membership this iPhone has from Apple, with an account
@@ -17,19 +19,35 @@ export class AppStoreService {
     private readonly _membership = signal<AppleMembership | null>(null);
     /** The membership from Apple; null with none, or until it's been looked up. */
     readonly membership = this._membership.asReadonly();
+    private readonly _checking = signal(false);
+    /** Finding out what was done on Apple's sheet of subscriptions, now it's closed. */
+    readonly checking = this._checking.asReadonly();
 
     private account: string | null | undefined;
     private listening = false;
+    /**
+     * Buying or restoring, when RevenueCat says what's changed before it's finished: that waits
+     * for the answer, so the page isn't changed under what's asking.
+     */
+    private asking = false;
+    private heard = false;
+    /** Has our server look up what the signed-in account has from Apple. */
+    private tellServer?: () => Promise<boolean>;
     /** One thing at a time, so signing out can't overtake signing in. */
     private last: Promise<unknown> = Promise.resolve();
 
     /**
      * Signed in to an account (its id), signed out (null), or it can't be told, offline
      * (undefined). RevenueCat's only asked on an iPhone that's opened Membership, so it isn't
-     * told of everyone who uses the app.
+     * told of everyone who uses the app. With an account, `tellServer` has our server look up
+     * what it has.
      */
-    async follow(account: string | null | undefined): Promise<void> {
+    async follow(
+        account: string | null | undefined,
+        tellServer?: () => Promise<boolean>
+    ): Promise<void> {
         this.account = account;
+        this.tellServer = tellServer;
         if (this.store && localStorage.getItem(USED_KEY) !== null) {
             await this.look();
         }
@@ -55,8 +73,11 @@ export class AppStoreService {
     async buy(plan: StorePlan['plan']): Promise<BuyResult> {
         // For whoever's signed in by now
         await this.last;
+        this.asking = true;
         const result = (await this.store?.buy(plan)) ?? 'failed';
-        if (result === 'bought') {
+        this.asking = false;
+        if (result === 'bought' || this.heard) {
+            this.heard = false;
             await this.look();
         }
         return result;
@@ -64,12 +85,54 @@ export class AppStoreService {
 
     /** Finds what was bought before, giving whether there was any, or 'failed'. */
     async restore(): Promise<boolean | 'failed'> {
+        this.asking = true;
         try {
             const found = (await this.store?.restore()) ?? null;
             this._membership.set(found);
+            // It may have come back from another account, so it's told whatever it knew
+            localStorage.removeItem(TOLD_KEY);
+            void this.tell();
             return found !== null;
         } catch {
             return 'failed';
+        } finally {
+            this.asking = this.heard = false;
+        }
+    }
+
+    /**
+     * Opens Apple's sheet to cancel or change it, then finds out what was done. False if the
+     * sheet couldn't be opened.
+     */
+    async manage(): Promise<boolean> {
+        try {
+            await this.store!.manage();
+        } catch {
+            return false;
+        }
+        this._checking.set(true);
+        try {
+            this._membership.set(await this.store!.refresh());
+        } catch {
+            // Offline, say: RevenueCat says once it hears
+        }
+        this._checking.set(false);
+        return true;
+    }
+
+    /**
+     * Has our server look up a membership this account has, once for each time it's paid for:
+     * RevenueCat doesn't tell it of one bought as a guest and brought in by signing in. If the
+     * server can't be reached, it's told next time the app opens.
+     */
+    private async tell(): Promise<void> {
+        const membership = this._membership();
+        if (!this.account || !membership) {
+            return;
+        }
+        const telling = `${this.account} ${membership.until}`;
+        if (localStorage.getItem(TOLD_KEY) !== telling && (await this.tellServer?.())) {
+            localStorage.setItem(TOLD_KEY, telling);
         }
     }
 
@@ -81,10 +144,22 @@ export class AppStoreService {
             }
             if (!this.listening) {
                 this.listening = true;
-                store.onChange((membership) => this._membership.set(membership));
+                store.onChange((membership) => {
+                    if (this.asking) {
+                        this.heard = true;
+                    } else {
+                        this._membership.set(membership);
+                    }
+                });
             }
             try {
-                this._membership.set(await store.follow(this.account));
+                const { account } = this;
+                this._membership.set(await store.follow(account));
+                if (account === null) {
+                    // It may go to someone else, then come back
+                    localStorage.removeItem(TOLD_KEY);
+                }
+                void this.tell();
             } catch {
                 // Offline, say: as it was
             }

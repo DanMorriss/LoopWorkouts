@@ -148,7 +148,7 @@ function statusOf(subscription: AppleSubscription, running: boolean) {
 }
 
 /** Asks RevenueCat what an account has now, and keeps the answer. */
-async function syncApple(account: string, store: RevenueCat, database: AppleDatabase) {
+export async function syncApple(account: string, store: RevenueCat, database: AppleDatabase) {
     // Not one that's been deleted: asking would have RevenueCat make it again
     if ((await database.emailOf(account)) === null) {
         return;

@@ -116,7 +116,9 @@ delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null
 - Given I'm signed out, when I open `/redeem` and continue with Google, then I come back to Membership, with the box for the code.
 - Given the iPhone or Android app, then Membership has no box for a code and no mention of paying on the website, and shows a membership got there, which can be cancelled in the app.
 - Given the iPhone app selling, when I pay as a guest, then Membership says when the trial ends, with focus there, and offers signing in.
-- Given I paid as a guest, when I sign in, then the account has the membership.
+- Given I paid as a guest, when I sign in, then the account has the membership, on the website too.
+- Given I'm paying, when Apple's sheet closes, then the page says it's confirming with Apple until it knows.
+- Given I'm paying Apple, when I press Manage with Apple in the iPhone app, then Apple's sheet opens over it, and once it's closed the page says what I did.
 - Given I'm paying Apple, when I press Delete account, then I'm told Apple goes on charging, and can still delete it.
 - Given I'm joining, when I swipe the plan sideways, or press Monthly or Yearly, then the other plan shows, and the button is for that one.
 - Given Apple has no free offer on a plan, or I've had mine, then the iPhone app says nothing of free days on it.

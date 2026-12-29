@@ -10,6 +10,7 @@ import { fakeAppStore, provideFakeAppStore } from '../../shared/testing/fake-app
 import { fakeSyncStarter, provideFakeSyncStarter } from '../../shared/testing/fake-sync';
 import { AccountComponent } from '../account.component';
 import { AccountService } from '../account.service';
+import { AppStoreService } from '../app-store.service';
 import { LeavingComponent } from '../leaving/leaving.component';
 import type { Membership } from '../membership.service';
 import { MembershipComponent } from './membership.component';
@@ -120,6 +121,26 @@ describe('paying in the iPhone app (MEM-6)', () => {
         expect(shown.textContent).not.toContain('free');
     });
 
+    it("says it's confirming until it knows, though RevenueCat says so first", async () => {
+        await create();
+        let answer!: () => void;
+        store.buy.mockImplementation(async () => {
+            store.change(APPLE);
+            await new Promise<void>((resolve) => (answer = resolve));
+            return 'bought';
+        });
+        await press('Start free, then pay £2.99 a month');
+        expect(element.querySelector('app-join-form [role="status"]')?.textContent).toContain(
+            'Confirming with Apple…'
+        );
+        expect(element.querySelector('.btn-main')?.getAttribute('aria-disabled')).toBe('true');
+
+        answer();
+        await settle();
+        expect(status()).toBe(TRIAL_ENDS);
+        expect(document.activeElement?.id).toBe('membership-status');
+    });
+
     it("says nothing when Apple's sheet is closed, and what to do when it fails or waits", async () => {
         await create();
         const pay = () => press('Start free, then pay £2.99 a month');
@@ -194,6 +215,68 @@ describe('paying in the iPhone app (MEM-6)', () => {
             element.querySelector('a[href="https://apps.apple.com/account/subscriptions"]')
         ).not.toBeNull();
         expect(text()).not.toContain('Cancel membership');
+    });
+
+    it("opens Apple's sheet to cancel on the iPhone, and says so once it has", async () => {
+        store = fakeAppStore(APPLE);
+        await create();
+        let answer!: () => void;
+        store.refresh.mockImplementation(async () => {
+            await new Promise<void>((resolve) => (answer = resolve));
+            return { ...APPLE, renews: false };
+        });
+        const link = element.querySelector<HTMLAnchorElement>('a[appManageApple]')!;
+        const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+        link.dispatchEvent(click);
+        await settle();
+        expect(click.defaultPrevented).toBe(true);
+        expect(store.manage).toHaveBeenCalledOnce();
+        expect(text()).toContain('Checking your membership…');
+
+        answer();
+        await settle();
+        expect(text()).not.toContain('Checking your membership…');
+        expect(status()).toContain('Your membership is cancelled.');
+    });
+
+    it("goes to Apple's page when its sheet can't be opened", async () => {
+        const opened = vi.spyOn(window, 'open').mockReturnValue(null);
+        store = fakeAppStore(APPLE);
+        store.manage.mockRejectedValue(new Error('No window'));
+        await create();
+        element.querySelector<HTMLAnchorElement>('a[appManageApple]')!.click();
+        await settle();
+        expect(opened).toHaveBeenCalledWith(
+            'https://apps.apple.com/account/subscriptions',
+            '_blank'
+        );
+        opened.mockRestore();
+    });
+
+    it("has the server look up what a guest bought once they've signed in", async () => {
+        const told = () =>
+            client.functions.invoke.mock.calls.filter(([, { body }]) => body.action === 'apple')
+                .length;
+        const again = () => TestBed.inject(AppStoreService).follow('me', tellServer);
+        const tellServer = vi.fn(async () => true);
+        store = fakeAppStore(APPLE);
+        await create({ email: 'me@example.com' });
+        expect(told()).toBeGreaterThan(0);
+
+        // It couldn't be reached, so it's told again; then not until it's paid for again
+        tellServer.mockResolvedValueOnce(false);
+        await again();
+        await again();
+        await settle();
+        await again();
+        await settle();
+        expect(tellServer).toHaveBeenCalledTimes(2);
+
+        // Signed out, it may have gone to someone else and come back
+        await TestBed.inject(AppStoreService).follow(null);
+        await again();
+        await settle();
+        expect(tellServer).toHaveBeenCalledTimes(3);
     });
 
     it('has a row in You with no membership', async () => {

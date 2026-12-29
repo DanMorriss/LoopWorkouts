@@ -6,6 +6,7 @@ import { injectFocusAfterRender } from '../../shared/focus-after-render';
 import { AccountService } from '../account.service';
 import { ConsentService } from '../consent.service';
 import { MembershipService } from '../membership.service';
+import { ManageAppleDirective } from '../membership/manage-apple.directive';
 import { YouPageComponent } from '../you-page/you-page.component';
 
 /**
@@ -16,7 +17,7 @@ import { YouPageComponent } from '../you-page/you-page.component';
  */
 @Component({
     selector: 'app-leaving',
-    imports: [ClearDeviceComponent, RouterLink, YouPageComponent],
+    imports: [ClearDeviceComponent, ManageAppleDirective, RouterLink, YouPageComponent],
     templateUrl: './leaving.component.html',
     styleUrl: './leaving.component.scss',
 })

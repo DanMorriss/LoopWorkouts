@@ -8,6 +8,7 @@ import { AppStoreService } from '../app-store.service';
 import { MembershipService, PaidMembership } from '../membership.service';
 import { returnAfterSignIn } from '../sign-in-return';
 import { SignInComponent } from '../sign-in/sign-in.component';
+import { WaitingComponent } from './waiting/waiting.component';
 import { YouPageComponent } from '../you-page/you-page.component';
 import { AppStoreJoinComponent } from './app-store-join/app-store-join.component';
 import { AppleMembershipComponent } from './apple-membership/apple-membership.component';
@@ -37,6 +38,7 @@ export const MEMBERSHIP_PATH = '/account/membership';
         PaidMembershipComponent,
         RedeemCodeComponent,
         SignInComponent,
+        WaitingComponent,
         YouPageComponent,
     ],
     template: `
@@ -48,9 +50,7 @@ export const MEMBERSHIP_PATH = '/account/membership';
                     }
                     @case ('signed-in') {
                         @if (joining.isLoading()) {
-                            <p class="membership__hint" role="status">
-                                Setting up your membership…
-                            </p>
+                            <app-waiting text="Setting up your membership…" />
                         } @else if (paid(); as paid) {
                             @if (paid.by === 'apple') {
                                 <app-apple-membership [paid]="paid" />
@@ -115,6 +115,8 @@ export const MEMBERSHIP_PATH = '/account/membership';
                             @if (appStore.sells) {
                                 @if (membership.current() === null) {
                                     <ng-container [ngTemplateOutlet]="appStoreJoin" />
+                                } @else if (membership.checking()) {
+                                    <app-waiting text="Checking your membership…" />
                                 } @else {
                                     <p class="membership__hint" role="status">
                                         Your membership couldn't be checked yet. If this doesn't

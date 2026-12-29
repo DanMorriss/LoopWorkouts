@@ -60,6 +60,7 @@ function fakePurchases() {
         })),
         purchasePackage: vi.fn(async (_options: unknown): Promise<unknown> => info({})),
         restorePurchases: vi.fn(async () => now()),
+        invalidateCustomerInfoCache: vi.fn(async () => undefined),
         addCustomerInfoUpdateListener: vi.fn(async (_then: (info: unknown) => void) => 'id'),
     };
     return { state, purchases };
@@ -67,10 +68,13 @@ function fakePurchases() {
 
 describe('the App Store, through RevenueCat (MEM-6)', () => {
     let fake: ReturnType<typeof fakePurchases>;
+    const showSubscriptions = vi.fn(async () => undefined);
     const store = () =>
-        appStoreFrom('appl_key', async () => ({
-            purchases: fake.purchases as unknown as Purchases,
-        }));
+        appStoreFrom(
+            'appl_key',
+            async () => ({ purchases: fake.purchases as unknown as Purchases }),
+            showSubscriptions
+        );
 
     beforeEach(() => {
         fake = fakePurchases();
@@ -164,6 +168,16 @@ describe('the App Store, through RevenueCat (MEM-6)', () => {
         }
         fake.purchases.getOfferings.mockResolvedValue({ current: null });
         expect(await buy()).toBe('failed');
+    });
+
+    it("opens Apple's sheet of subscriptions, then asks afresh what they have", async () => {
+        fake.state.has['guest'] = { willRenew: false };
+        const appStore = store();
+        await appStore.manage();
+        expect(showSubscriptions).toHaveBeenCalledOnce();
+        expect(await appStore.refresh()).toEqual({ ...MEMBER, renews: false });
+        expect(fake.purchases.syncPurchases).toHaveBeenCalledOnce();
+        expect(fake.purchases.invalidateCustomerInfoCache).toHaveBeenCalledOnce();
     });
 
     it('restores, and hears of changes', async () => {

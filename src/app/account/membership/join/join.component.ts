@@ -18,6 +18,7 @@ import { planTerms } from '../plan-terms';
             [plans]="plans()"
             [(plan)]="plan"
             [busy]="busy()"
+            [waiting]="busy() ? 'Opening the payment page…' : ''"
             [problem]="
                 failed()
                     ? 'The payment page couldn\\'t be opened. Check your connection and try again.'

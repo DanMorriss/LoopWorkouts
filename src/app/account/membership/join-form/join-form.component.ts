@@ -3,6 +3,7 @@ import { SlideDirective } from '../../../shared/components/carousel/carousel.com
 import { SwipeTabsComponent } from '../../../shared/components/swipe-tabs/swipe-tabs.component';
 import type { PlanName } from '../billing.service';
 import type { PlanTerms } from '../plan-terms';
+import { WaitingComponent } from '../waiting/waiting.component';
 
 const PLAN_NAMES: Record<PlanName, string> = { monthly: 'Monthly', yearly: 'Yearly' };
 
@@ -20,7 +21,7 @@ export interface JoinPlan {
  */
 @Component({
     selector: 'app-join-form',
-    imports: [SlideDirective, SwipeTabsComponent],
+    imports: [SlideDirective, SwipeTabsComponent, WaitingComponent],
     template: `
         <app-swipe-tabs
             label="Plan"
@@ -54,6 +55,7 @@ export interface JoinPlan {
         >
             {{ plans()[chosen()].terms.button }}
         </button>
+        <app-waiting class="join__waiting" [text]="waiting()" />
         @if (problem()) {
             <p class="join__error" role="alert">{{ problem() }}</p>
         }
@@ -101,6 +103,10 @@ export interface JoinPlan {
             width: 100%;
         }
 
+        .join__waiting:not(:empty) {
+            margin-top: 0.75rem;
+        }
+
         .join__error,
         .join__small {
             margin: 0.75rem 0 0;
@@ -118,6 +124,8 @@ export class JoinFormComponent {
     readonly plan = model.required<PlanName>();
     /** Waiting, so it isn't sent twice. */
     readonly busy = input(false);
+    /** What joining is waiting for, or empty. */
+    readonly waiting = input('');
     /** Why it didn't work, or empty. */
     readonly problem = input('');
     readonly join = output<void>();

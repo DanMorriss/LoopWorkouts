@@ -46,8 +46,13 @@ export class MembershipService {
      */
     readonly current = computed(() => withApple(this.kept(), this.fromApple()));
 
+    private readonly _checking = signal(false);
+    /** Looking up the account's. */
+    readonly checking = this._checking.asReadonly();
+
     /** Signed in, or changed on the server: looks up the account's. Leaves it as it was if it can't. */
     async signedIn(client: AccountClient) {
+        this._checking.set(true);
         try {
             const { data, error } = await client.rpc('my_membership');
             if (!error) {
@@ -55,6 +60,22 @@ export class MembershipService {
             }
         } catch {
             // Offline, say
+        }
+        this._checking.set(false);
+    }
+
+    /**
+     * This iPhone has one from Apple for the signed-in account (MEM-6): has the server ask what
+     * it is, so it's on their other devices too. Gives whether it did.
+     */
+    async boughtFromApple(client: AccountClient): Promise<boolean> {
+        try {
+            const { data, error } = await client.functions.invoke('billing', {
+                body: { action: 'apple' },
+            });
+            return !error && (data as { status?: unknown } | null)?.status === 'ok';
+        } catch {
+            return false;
         }
     }
 

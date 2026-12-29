@@ -1,7 +1,7 @@
 import { BUILT_IN_EXERCISE_MOTION } from '../../../models/built-in-exercise-motion';
 import { ExerciseMotion, loopLength, poseAt } from '../../../models/exercise-motion';
 import { dot3, length3, normalize3, skeletonOf, sub3 } from '../../../models/exercise-skeleton';
-import { gripOf, heightUnder, holds, planted, thumbWay } from './figure-grip';
+import { gripOf, heightUnder, holds, onWall, planted, thumbWay } from './figure-grip';
 
 const motionOf = (id: string) =>
     (BUILT_IN_EXERCISE_MOTION as Record<string, ExerciseMotion>)[`builtin:${id}`];
@@ -66,6 +66,29 @@ describe('holds', () => {
     it("leaves the hand that's on the bench in a dumbbell row open", () => {
         expect(holding('dumbbell-row', 0)).toEqual([true, false]);
     });
+});
+
+describe('onWall', () => {
+    it.each(['standing-calf-stretch', 'side-leg-swing'])(
+        'keeps the hands flat and still on the wall through a %s',
+        (id) => {
+            const motion = motionOf(id);
+            expect(motion.handsOnWall).toBe(true);
+            const handsAt = (part: number) => {
+                const skeleton = skeletonOf(poseAt(motion, loopLength(motion) * part), motion);
+                return skeleton.arms.map((arm) => onWall(skeleton, arm));
+            };
+            const first = handsAt(0);
+            for (const part of [0, 0.25, 0.5, 0.75]) {
+                handsAt(part).forEach(({ fingers, palm, wrist }, i) => {
+                    expect(fingers).toEqual([0, 1, 0]);
+                    // The figure faces +x, and so the wall
+                    expect(palm[0]).toBeGreaterThan(0.99);
+                    expect(length3(sub3(wrist, first[i].wrist))).toBeLessThan(1);
+                });
+            }
+        }
+    );
 });
 
 describe('planted', () => {

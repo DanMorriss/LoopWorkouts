@@ -238,6 +238,11 @@ export interface ExerciseMotion {
     readonly seenFrom?: number;
     /** Overhand if not given, or palms in on parallel bars. */
     readonly grip?: Grip;
+    /**
+     * Only for the 3D figure: that the open hands are flat on a wall in front, their fingers up,
+     * each wrist where the pose's hand is, however the arms bend.
+     */
+    readonly handsOnWall?: true;
     readonly props?: readonly Prop[];
     readonly kit?: readonly Kit[];
     readonly frames: readonly MotionFrame[];

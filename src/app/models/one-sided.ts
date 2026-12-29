@@ -18,6 +18,8 @@ export const ONE_SIDED_EXERCISES: ReadonlySet<string> = new Set([
     'builtin:single-leg-romanian-deadlift',
     'builtin:kettlebell-pistol-squat',
     'builtin:band-lateral-walk',
+    'builtin:leg-swing',
+    'builtin:side-leg-swing',
     // One arm
     'builtin:dumbbell-row',
     'builtin:chainsaw-row',

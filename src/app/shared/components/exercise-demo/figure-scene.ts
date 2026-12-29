@@ -43,7 +43,7 @@ import {
     sub3,
     Vec3,
 } from '../../../models/exercise-skeleton';
-import { gripOf, heightUnder, holds, planted, thumbWay } from './figure-grip';
+import { gripOf, heightUnder, holds, onWall, planted, thumbWay } from './figure-grip';
 import { addReach, Fit, fitted, LOOKING_DOWN, Turned } from './figure-fit';
 import { EdgeLight, satin, StudioLights } from './figure-studio';
 import {
@@ -975,7 +975,14 @@ export class FigureScene {
             const degrees = (Math.atan2(dot3(thigh, bodyForward), down) * 180) / Math.PI;
             return Math.min(140, Math.max(-40, degrees));
         }) as [number, number];
-        this.shapeTorso(skeleton, bent, restHipY, shoulderY, model.levels.armpit);
+        // And how far it's across the other leg, past where the legs stand together: a little more
+        const across = skeleton.legs.map((leg) => {
+            const thigh = normalize3(sub3(leg.mid, leg.root));
+            const inwards = -dot3(thigh, bodyRight) * leg.side;
+            const degrees = (Math.atan2(inwards, -dot3(thigh, up)) * 180) / Math.PI;
+            return Math.min(40, Math.max(0, degrees - 5) * 1.4);
+        }) as [number, number];
+        this.shapeTorso(skeleton, bent, across, restHipY, shoulderY, model.levels.armpit);
         parts.torso.matrix.copy(
             moveMatrix(
                 [0, restHipY, 0],
@@ -1008,10 +1015,13 @@ export class FigureScene {
             const hand = restHand(model, arm.side);
             const grip = holds(this.motion, skeleton, i) ? this.grip : null;
             const bend = skeleton.wristBend[i];
-            const down =
-                grip || bend ? null : planted(skeleton, arm, heightUnder(arm.end, this.motion));
+            const lying = () =>
+                this.motion.handsOnWall
+                    ? onWall(skeleton, arm)
+                    : planted(skeleton, arm, heightUnder(arm.end, this.motion));
+            const down = grip || bend ? null : lying();
             const wrist = restJoint(model, 'wrist', arm.side);
-            // A forearm whose hand is flat on the floor reaches down to its wrist there, not to
+            // A forearm whose hand is flat on the floor or a wall reaches down to its wrist there, not to
             // the middle of a hand in line with it
             const toWrist = length3(sub3(wrist, elbow));
             const share = toWrist / (toWrist + length3(sub3(hand, wrist)));
@@ -1042,7 +1052,7 @@ export class FigureScene {
             // Third, across the hand, is away from a right hand's thumb and towards a left's
             const palm = normalize3(cross3(scale3(thumb, arm.side), way));
             const fingers = down ? normalize3(lerp3(way, down.fingers, down.flat)) : way;
-            const facing = square3(down ? lerp3(palm, [0, -1, 0], down.flat) : palm, fingers, palm);
+            const facing = square3(down ? lerp3(palm, down.palm, down.flat) : palm, fingers, palm);
             (grip ? parts.grips : parts.hands)[i].matrix.copy(
                 moveMatrix(
                     wrist,
@@ -1159,7 +1169,9 @@ export class FigureScene {
     /**
      * Shapes the torso for the pose. Its seat, below the hip joints, bends forwards with each
      * thigh (`bent`, right and left, in degrees) and flattens behind as the glutes stretch,
-     * rather than sticking out behind a body bent over. Above the hips it turns by `twist`
+     * rather than sticking out behind a body bent over. It swings in under the hips with a
+     * thigh that crosses the other leg (`across`, in degrees), so the glute isn't left hanging
+     * outside it. Above the hips it turns by `twist`
      * degrees about its middle line, none at the hips and all of it from the armpits up, as a
      * back twists. Between the hips and the shoulders, its middle is pushed out of line by
      * `arch` cm (rounded up, or dipped as the belly sinks), on a smooth bump that's nothing at
@@ -1168,11 +1180,12 @@ export class FigureScene {
     private shapeTorso(
         { twist, arch }: Pick<Skeleton, 'twist' | 'arch'>,
         bent: readonly [number, number],
+        across: readonly [number, number],
         hipY: number,
         shoulderY: number,
         armpitY: number
     ) {
-        const shapedFor = [twist, arch, ...bent].map((value) => value.toFixed(1)).join();
+        const shapedFor = [twist, arch, ...bent, ...across].map((value) => value.toFixed(1)).join();
         if (shapedFor === this.torsoShapedFor) {
             return;
         }
@@ -1212,6 +1225,22 @@ export class FigureScene {
                     facing.x * cos - facing.y * sin,
                     facing.x * sin + facing.y * cos,
                     facing.z
+                );
+            }
+
+            const inwards = across[0] * rightShare + across[1] * (1 - rightShare);
+            if (seat > 0 && inwards > 0) {
+                // About the line front to back through its own hip joint
+                const side = point.z < 0 ? -1 : 1;
+                const hipZ = side * this.model.joints.hip[0];
+                const angle = (inwards * seat * side * Math.PI) / 180;
+                const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+                const [z, down] = [point.z - hipZ, point.y - hipY];
+                point.set(point.x, hipY + down * cos - z * sin, hipZ + z * cos + down * sin);
+                facing.set(
+                    facing.x,
+                    facing.y * cos - facing.z * sin,
+                    facing.z * cos + facing.y * sin
                 );
             }
 

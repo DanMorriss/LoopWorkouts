@@ -1322,4 +1322,32 @@ export const BUILT_IN_EXERCISES: readonly BuiltInExercise[] = [
         mainMuscles: ['chest'],
         supportingMuscles: ['shoulders', 'triceps', 'abs'],
     },
+    // Fourteenth batch: for runners, for Pre-run stretch and Post-run stretch
+    {
+        id: 'builtin:leg-swing',
+        name: 'Leg swing',
+        otherNames: ['Front-to-back leg swing', 'Forward leg swing', 'Standing leg swing'],
+        equipment: ['none'],
+        measuredBy: 'reps',
+        mainMuscles: ['hamstrings', 'quads'],
+        supportingMuscles: ['glutes'],
+    },
+    {
+        id: 'builtin:side-leg-swing',
+        name: 'Side leg swing',
+        otherNames: ['Side-to-side leg swing', 'Lateral leg swing'],
+        equipment: ['none'],
+        measuredBy: 'reps',
+        mainMuscles: ['adductors', 'abductors'],
+        supportingMuscles: ['glutes'],
+    },
+    {
+        id: 'builtin:standing-calf-stretch',
+        name: 'Standing calf stretch',
+        otherNames: ['Calf stretch', 'Wall calf stretch', "Runner's calf stretch"],
+        equipment: ['none'],
+        measuredBy: 'timed',
+        mainMuscles: ['calves'],
+        supportingMuscles: [],
+    },
 ];

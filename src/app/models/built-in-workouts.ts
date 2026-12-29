@@ -641,6 +641,45 @@ export const BUILT_IN_WORKOUTS: readonly BuiltInWorkout[] = [
             ),
         ],
     },
+    // For either side of a run, asked for by Dan (2026-12-29): slow moves, short holds and
+    // leg swings before it, ending on your feet, and longer holds after it, starting on them
+    {
+        id: 'builtin:pre-run-stretch',
+        title: 'Pre-run stretch',
+        description:
+            'Slow moves, short holds, then leg swings to loosen your legs and hips before running.',
+        group: 'bodyweight',
+        repeats: 1,
+        blocks: [
+            heading('On the floor'),
+            once(timed('cat-cow', 30)),
+            once(timed('downward-dog', 30)),
+            once(timed('kneeling-hip-flexor-stretch', 20, { eachSide: true })),
+            heading('On your feet'),
+            once(reps('worlds-greatest-stretch', 4, { eachSide: true })),
+            once(timed('standing-calf-stretch', 15, { eachSide: true })),
+            once(reps('leg-swing', 10, { eachSide: true })),
+            once(reps('side-leg-swing', 10, { eachSide: true })),
+        ],
+    },
+    {
+        id: 'builtin:post-run-stretch',
+        title: 'Post-run stretch',
+        description: 'Longer holds for your thighs, calves, hips and glutes, after running.',
+        group: 'bodyweight',
+        repeats: 1,
+        blocks: [
+            heading('Standing'),
+            once(timed('standing-quad-stretch', 30, { eachSide: true })),
+            once(timed('standing-it-band-stretch', 30, { eachSide: true })),
+            once(timed('standing-calf-stretch', 30, { eachSide: true })),
+            heading('On the floor'),
+            once(timed('downward-dog', 45)),
+            once(timed('kneeling-hip-flexor-stretch', 45, { eachSide: true })),
+            once(timed('pigeon-stretch', 45, { eachSide: true })),
+            once(timed('seated-hamstring-stretch', 60)),
+        ],
+    },
     // Over 45 minutes (2026-12-24): the shorter ones put together, with one warmup and the
     // heavy lifts first. Last, so a shorter one wins a tie where one's suggested
     {

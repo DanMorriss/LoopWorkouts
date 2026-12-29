@@ -26,6 +26,7 @@ export const ROUTINE_STRETCHES: Readonly<
     'builtin:upper-trap-stretch': { place: 'standing', eachSide: true },
     'builtin:standing-quad-stretch': { place: 'standing', eachSide: true },
     'builtin:standing-it-band-stretch': { place: 'standing', eachSide: true },
+    'builtin:standing-calf-stretch': { place: 'standing', eachSide: true },
     'builtin:seated-hamstring-stretch': { place: 'floor', eachSide: false },
     'builtin:downward-dog': { place: 'floor', eachSide: false },
     'builtin:pigeon-stretch': { place: 'floor', eachSide: true },

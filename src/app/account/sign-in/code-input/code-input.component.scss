@@ -1,26 +1,62 @@
-:host {
-    display: block;
-}
-
 // Six boxes in a row, filling the width up to their size, so they fit a 320px phone
-.code-input {
+:host {
+    position: relative;
     display: flex;
     gap: 0.5rem;
+    max-width: 20.5rem;
 }
 
-.code-input__digit {
+// The one field, across the boxes and under them. See-through rather than hidden, as a phone
+// only fills in a field that's shown
+.code-input__field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: transparent;
+    caret-color: transparent;
+    // Under 16px, an iPhone zooms in on it
+    font-size: 1rem;
+
+    // The active box shows the focus
+    &:focus {
+        outline: none;
+    }
+
+    &::selection {
+        background: transparent;
+    }
+
+    // Filled in by the browser, which colours it and its text over the styles above
+    &:autofill {
+        -webkit-text-fill-color: transparent;
+        transition: background-color 0s 100000s;
+    }
+}
+
+.code-input__box {
+    position: relative;
+    display: grid;
     flex: 1;
+    place-items: center;
     min-width: 0;
-    max-width: 3rem;
     height: 3.25rem;
     padding: 0;
-    text-align: center;
     font-size: 1.5rem;
     font-variant-numeric: tabular-nums;
-    caret-color: var(--accent);
+    // Presses go to the field
+    pointer-events: none;
 }
 
 // A code that's wrong, or turned down, edged in red as well as said in words under it
-.code-input__digit[aria-invalid='true'] {
+.code-input__box--wrong {
     border-color: var(--danger);
+}
+
+.code-input__box--active {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }

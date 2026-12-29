@@ -40,159 +40,177 @@ describe('CodeInputComponent', () => {
         };
     });
 
-    const boxes = () => [...element.querySelectorAll<HTMLInputElement>('input')];
+    const field = () => element.querySelector('input')!;
+    const boxes = () => [...element.querySelectorAll<HTMLElement>('.code-input__box')];
     const shown = () =>
         boxes()
-            .map((box) => box.value || '·')
+            .map((box) => box.textContent!.trim() || '·')
             .join('');
-    const focusedBox = () => boxes().indexOf(document.activeElement as HTMLInputElement);
+    const activeBox = () =>
+        boxes().findIndex((box) => box.classList.contains('code-input__box--active'));
     const code = () => host.model().code;
-    async function settle() {
-        await fixture.whenStable();
+    const settle = () => fixture.whenStable();
+    /** Presses a box, the first being 0, and waits for it to be the active one. */
+    async function press(box: number) {
+        const { left, top, width, height } = boxes()[box].getBoundingClientRect();
+        const within = field().getBoundingClientRect();
+        await userEvent.click(field(), {
+            position: { x: left + width / 2 - within.left, y: top + height / 2 - within.top },
+        });
+        await settle();
+    }
+    async function type(keys: string) {
+        await userEvent.keyboard(keys);
+        await settle();
     }
 
-    it('has six boxes, named in a group, the first filled in by the phone', () => {
-        expect(boxes().map((box) => box.getAttribute('aria-label'))).toEqual([
-            'Digit 1 of 6',
-            'Digit 2 of 6',
-            'Digit 3 of 6',
-            'Digit 4 of 6',
-            'Digit 5 of 6',
-            'Digit 6 of 6',
-        ]);
-        expect(element.querySelector('[role="group"]')!.getAttribute('aria-labelledby')).toBe(
-            'code-label'
-        );
-        expect(boxes()[0].id).toBe('code');
-        expect(boxes()[0].autocomplete).toBe('one-time-code');
-        expect(boxes()[1].autocomplete).toBe('off');
-        expect(boxes().every((box) => box.inputMode === 'numeric')).toBe(true);
+    it('is one field a phone can fill in, named by its label, drawn as six boxes', () => {
+        expect(element.querySelectorAll('input')).toHaveLength(1);
+        expect(field().id).toBe('code');
+        expect(field().autocomplete).toBe('one-time-code');
+        expect(field().inputMode).toBe('numeric');
+        expect(field().getAttribute('aria-labelledby')).toBe('code-label');
+        expect(boxes()).toHaveLength(6);
+        expect(boxes().every((box) => box.getAttribute('aria-hidden') === 'true')).toBe(true);
     });
 
-    it('moves on to the next box as each digit is typed', async () => {
-        await userEvent.click(boxes()[0]);
-        await userEvent.keyboard('12');
-        expect(focusedBox()).toBe(2);
-        await userEvent.keyboard('a3456');
-        await settle();
+    it('is the same field whichever box is pressed, starting at the first empty one', async () => {
+        for (const box of [0, 3, 5]) {
+            await press(box);
+            expect(document.activeElement).toBe(field());
+            expect(activeBox()).toBe(0);
+        }
+        await type('12');
+        await press(5);
+        expect(activeBox()).toBe(2);
+    });
+
+    it('moves on to the next box as each digit is typed, taking no letters', async () => {
+        await press(0);
+        await type('12');
+        expect(activeBox()).toBe(2);
+        await type('a3456');
 
         expect(code()).toBe('123456');
         expect(shown()).toBe('123456');
-        expect(focusedBox()).toBe(5);
+        expect(field().value).toBe('123456');
+        expect(activeBox()).toBe(5);
     });
 
     it('says when the last box is filled, by typing or pasting, but not before', async () => {
-        await userEvent.click(boxes()[0]);
-        await userEvent.keyboard('12345');
+        await press(0);
+        await type('12345');
         expect(host.completed).toBe(0);
-        await userEvent.keyboard('6');
+        await type('6');
         expect(host.completed).toBe(1);
 
-        // Fixing a digit of a whole code sends it again
-        await userEvent.click(boxes()[2]);
-        await userEvent.keyboard('9');
+        // A seventh digit changes nothing, so doesn't send it again
+        await type('7');
+        expect(code()).toBe('123456');
+        expect(host.completed).toBe(1);
+
+        // Fixing a digit of a whole code does
+        await press(2);
+        await type('9');
+        expect(code()).toBe('129456');
         expect(host.completed).toBe(2);
 
-        await userEvent.keyboard('{Backspace}');
+        await type('{Backspace}');
         expect(host.completed).toBe(2);
-        paste(boxes()[0], '654321');
+        paste('654321');
         expect(host.completed).toBe(3);
+        // The same code again, to try it again
+        paste('654321');
+        expect(host.completed).toBe(4);
     });
 
     it('says nothing when a whole code is set from outside', async () => {
         host.model.set({ code: '123456' });
-        await fixture.whenStable();
+        await settle();
         expect(host.completed).toBe(0);
+        expect(shown()).toBe('123456');
+        expect(field().value).toBe('123456');
     });
 
-    it('starts at the first empty box, wherever it is pressed', async () => {
-        await userEvent.click(boxes()[4]);
-        expect(focusedBox()).toBe(0);
-    });
-
-    it('fills every box from a pasted code, wherever it is pasted', async () => {
-        await userEvent.click(boxes()[0]);
-        await userEvent.keyboard('9');
-        paste(boxes()[1], 'Your code: 123 456');
+    it('takes a whole pasted code over what was there, whatever is around it', async () => {
+        await press(0);
+        await type('9');
+        paste('Your code: 123 456');
         await settle();
 
         expect(code()).toBe('123456');
         expect(shown()).toBe('123456');
-        expect(focusedBox()).toBe(5);
+        expect(activeBox()).toBe(5);
     });
 
-    it('fills every box when the phone puts the whole code in the first', async () => {
-        const first = boxes()[0];
-        first.focus();
-        first.value = '654321';
-        first.dispatchEvent(new Event('input'));
-        await settle();
+    it('fills every box when the phone fills in the code, with a space in it or not', async () => {
+        for (const [filled, expected] of [
+            ['654321', '654321'],
+            ['123 456', '123456'],
+        ]) {
+            field().focus();
+            field().value = filled;
+            field().dispatchEvent(new Event('input'));
+            await settle();
 
-        expect(code()).toBe('654321');
-        expect(shown()).toBe('654321');
+            expect(code()).toBe(expected);
+            expect(shown()).toBe(expected);
+        }
+        expect(host.completed).toBe(2);
     });
 
-    it('clears the box before with Backspace from an empty one', async () => {
-        await userEvent.click(boxes()[0]);
-        await userEvent.keyboard('123{Backspace}');
-        await settle();
+    it('takes the last digit away with Backspace', async () => {
+        await press(0);
+        await type('123{Backspace}');
 
         expect(code()).toBe('12');
-        expect(focusedBox()).toBe(2);
+        expect(shown()).toBe('12····');
+        expect(activeBox()).toBe(2);
     });
 
-    it('clears a filled box with Backspace, leaving a gap; arrows move between boxes', async () => {
-        await userEvent.click(boxes()[0]);
-        await userEvent.keyboard('123{ArrowLeft}{ArrowLeft}');
-        expect(focusedBox()).toBe(1);
-        await userEvent.keyboard('{Backspace}');
-        await settle();
-
-        // A gap isn't a whole code
-        expect(code()).toBe('1 3');
-        expect(shown()).toBe('1·3···');
-        expect(focusedBox()).toBe(1);
-
-        await userEvent.keyboard('{ArrowRight}');
-        expect(focusedBox()).toBe(2);
-        await userEvent.keyboard('{ArrowLeft}7');
-        await settle();
-        expect(code()).toBe('173');
-    });
-
-    it('replaces a digit typed over', async () => {
-        await userEvent.click(boxes()[0]);
-        await userEvent.keyboard('123');
-        await userEvent.click(boxes()[1]);
-        await userEvent.keyboard('9');
-        await settle();
-
+    it('replaces the digit in the box pressed, or moved to with the arrow keys', async () => {
+        await press(0);
+        await type('123');
+        await press(1);
+        expect(activeBox()).toBe(1);
+        await type('9');
         expect(code()).toBe('193');
-        expect(shown()).toBe('193···');
+        expect(activeBox()).toBe(2);
+
+        await type('{ArrowLeft}{ArrowLeft}');
+        expect(activeBox()).toBe(0);
+        await type('8');
+        expect(code()).toBe('893');
+        await type('{ArrowRight}{ArrowRight}{ArrowRight}4');
+        expect(code()).toBe('8934');
     });
 
-    it('shows a value set from outside, and empties when it is reset', async () => {
-        host.model.set({ code: '4 2' });
-        await settle();
-        expect(shown()).toBe('4·2···');
-
+    it('empties when it is reset', async () => {
+        await press(0);
+        await type('42');
         host.model.set({ code: '' });
         await settle();
         expect(shown()).toBe('······');
+        expect(field().value).toBe('');
+        expect(activeBox()).toBe(0);
     });
 
-    it('is touched once focus leaves all the boxes', async () => {
-        await userEvent.click(boxes()[0]);
-        await userEvent.keyboard('1');
+    it('is touched, with no box active, once focus leaves it', async () => {
+        await press(0);
+        await type('1');
         expect(host.codeForm.code().touched()).toBe(false);
 
         await userEvent.click(element.querySelector('button')!);
+        await settle();
         expect(host.codeForm.code().touched()).toBe(true);
+        expect(activeBox()).toBe(-1);
     });
-});
 
-function paste(box: HTMLInputElement, text: string) {
-    const clipboardData = new DataTransfer();
-    clipboardData.setData('text', text);
-    box.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true }));
-}
+    function paste(text: string) {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData('text', text);
+        field().dispatchEvent(
+            new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })
+        );
+    }
+});

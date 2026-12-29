@@ -100,7 +100,7 @@ export class SignInComponent {
     private readonly codeModel = signal({ code: '' });
     protected readonly codeForm = form(this.codeModel, (fields) => {
         required(fields.code, { message: 'Enter the code from the email.' });
-        // Every box filled (CodeInputComponent leaves a space for an empty one)
+        // Every box filled
         pattern(fields.code, new RegExp(`^\\d{${CODE_LENGTH}}$`), {
             message: 'The code is the 6 digits in the email, e.g. 123456.',
         });
@@ -226,7 +226,7 @@ export class SignInComponent {
             this.codeForm().reset({ code: '' });
             this.resendAt.set(Date.now() + RESEND_AFTER_MS);
             this.message.set(`We've sent another code to ${address}.`);
-            // The emptied code's first box, once it's shown empty
+            // The emptied code, once it's shown empty
             this.focus('account-code');
         } else {
             this.showNotSent(result, 'code');
@@ -258,7 +258,6 @@ export class SignInComponent {
         const address = this.sentTo();
         this.codeForm.code().markAsTouched();
         if (!address || this.codeForm().invalid()) {
-            // The first box left to fill
             this.codeInput()?.focus();
             return;
         }

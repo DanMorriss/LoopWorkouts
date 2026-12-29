@@ -144,6 +144,7 @@ Status: ✅ done, ◐ partly, — not started. The native apps run the same code
 | MEM-3  | See what I'd pay and when, then join on the website (testers only for now)   | ✅  | [membership](membership.md)                   |
 | MEM-4  | See when I'm next charged, change my card and cancel                         | ✅  | [membership](membership.md)                   |
 | MEM-5  | Get an email before I'm charged and when I cancel                            | ✅  | [membership](membership.md)                   |
+| MEM-6  | Join in the iPhone app, and restore what I've bought (off for now)           | ✅  | [membership](membership.md)                   |
 | PLN-1  | Set which workouts I do on which days                                        | ✅  | [planning](planning.md)                       |
 | PLN-2  | See what's due today on Today                                                | ✅  | [planning](planning.md)                       |
 | PLN-3  | See whether I kept to the plan this week                                     | ✅  | [planning](planning.md)                       |

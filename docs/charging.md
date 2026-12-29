@@ -43,7 +43,7 @@ These are for a UK buyer, after 20% VAT, which both take off and pay for you.
 
 - **Why Managed Payments:** Stripe becomes the merchant of record, and works out and pays the sales tax in each country. Without it, selling to the EU from the UK means dealing with EU VAT yourself. **Check** it's open to UK sole traders. If it isn't, Paddle does the same for 5% + 50¢, which takes a bigger bite of £2.99.
 - **Why RevenueCat:** it handles Apple's receipts, renewals and refunds, and later Google's, and tells Supabase when something changes. It's free up to $2,500 of sales a month.
-- Stripe's sandbox is set up; its live account isn't verified yet, and RevenueCat isn't opened. Each is a new company handling people's data, so both go in the privacy notice.
+- Stripe's sandbox is set up; its live account isn't verified yet, and RevenueCat isn't opened: steps in [paying in the iPhone app](iphone-payments.md). Each is a new company handling people's data, so both go in the privacy notice.
 
 ## The law on subscriptions
 
@@ -56,7 +56,7 @@ Each is its own PR. Nothing is locked until the last.
 1. **Memberships and codes.** Done (2026-12-28): [membership](features/membership.md). The tables in Supabase, a page on the website to redeem a code, and a way for Dan to make codes and see which are used.
 2. **The sales page** at loopworkouts.com. Done (2026-12-28): [sales page](features/sales-page.md). People already using the app, and the installed app, still open on Today. It's built ahead as plain HTML, so it's quick and search engines can read it. Until launch it offers the beta; prices and the trial go on at launch.
 3. **Paying on the website.** Built (2026-12-28), and closed to everyone but testers: [payments](payments.md). Before it opens, it needs its emails tried, a verified Stripe account and the new terms.
-4. **Paying in the iPhone app:** RevenueCat, a page showing both prices, Restore purchases, and the trial set up in App Store Connect.
+4. **Paying in the iPhone app.** Built (2026-12-28), and off until RevenueCat's key is in the app: [paying in the iPhone app](iphone-payments.md). It needs the accounts and subscriptions set up, then trying in TestFlight.
 5. **Launch day:** the lock on starting a workout, the beta users' free year, the new terms and privacy notice, and every "Free while in beta" changed.
 
 Google Play follows once the Android app has been tried on a phone.

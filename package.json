@@ -39,6 +39,7 @@
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/ios": "^9.1.0",
     "@capacitor/share": "^9.0.2",
+    "@revenuecat/purchases-capacitor": "^15.5.2",
     "@supabase/supabase-js": "^2.118.0",
     "@tailwindcss/postcss": "^4.0.8",
     "@vercel/analytics": "^2.0.1",

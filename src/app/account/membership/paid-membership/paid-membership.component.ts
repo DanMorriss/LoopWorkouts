@@ -1,10 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { injectFocusAfterRender } from '../../../shared/focus-after-render';
 import { isNativeApp } from '../../../shared/native/native-app';
 import type { PaidMembership } from '../../membership.service';
 import { BillingService } from '../billing.service';
 import { LEAVE_FOR } from '../leave-for';
+import { paidStatus } from '../paid-status';
 
 /**
  * A membership paid for on the website (MEM-4): when it's next paid for or ends, cancelling it
@@ -15,24 +16,12 @@ import { LEAVE_FOR } from '../leave-for';
     selector: 'app-paid-membership',
     imports: [DatePipe],
     template: `
-        @let ends = paid().until | date: 'd MMMM y';
-        <p class="paid__status" id="membership-status" tabindex="-1">
-            @if (!paid().renews) {
-                Your membership is cancelled. You have it until {{ ends }}, and won't be charged
-                again.
-            } @else if (paid().status === 'past_due') {
-                Your last payment didn't go through. Check your card, and it'll be tried again.
-            } @else if (paid().status === 'trialing') {
-                Your free trial ends on {{ ends }}, when you'll be charged for the first time.
-            } @else {
-                Your membership renews on {{ ends }}.
-            }
-        </p>
+        <p class="paid__status" id="membership-status" tabindex="-1">{{ status() }}</p>
         @if (confirming()) {
             <div role="group" aria-labelledby="membership-cancel-warning">
                 <p class="paid__warning" id="membership-cancel-warning" tabindex="-1">
-                    Cancel your membership? You keep it until {{ ends }}, and won't be charged
-                    again.
+                    Cancel your membership? You keep it until
+                    {{ paid().until | date: 'd MMMM y' }}, and won't be charged again.
                 </p>
                 <div class="paid__actions">
                     <button
@@ -125,6 +114,7 @@ export class PaidMembershipComponent {
     private readonly leaveFor = inject(LEAVE_FOR);
     private readonly focus = injectFocusAfterRender();
 
+    protected readonly status = computed(() => paidStatus(this.paid(), 'Check your card'));
     protected readonly onWebsite = !isNativeApp();
     protected readonly confirming = signal(false);
     /** Waiting on the server, so nothing's sent twice. */

@@ -1,6 +1,6 @@
 # Membership
 
-An account's membership, and the codes that give one free. Nothing in the app needs a membership yet: it's free for everyone while in beta. Paying on the website is built but closed, open only to testers in Stripe's sandbox: [payments](../payments.md) says how it works and how to open it. Paying in the apps comes next.
+An account's membership, and the codes that give one free. Nothing in the app needs a membership yet: it's free for everyone while in beta. Paying on the website is built but closed, open only to testers in Stripe's sandbox: [payments](../payments.md) says how it works and how to open it. Paying in the iPhone app is built and off, until it's set up with Apple and RevenueCat: [paying in the iPhone app](../iphone-payments.md).
 
 ## Stories
 
@@ -9,6 +9,7 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 - **MEM-3** As someone who wants to join, I want to see what I'd pay and when, then pay on the website.
 - **MEM-4** As someone paying, I want to see when I'm next charged, change my card, and cancel.
 - **MEM-5** As someone paying, I want an email before I'm charged and when I cancel, so nothing's a surprise.
+- **MEM-6** As someone with the iPhone app, I want to join there with my Apple Account, without making an account first.
 
 ## Rules
 
@@ -18,7 +19,7 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 - **It gives** a number of months free, or free for good. Months start when it's used, or when the account's membership ends if it has one, so two codes of a year give two years.
 - **A code can have a date to use it by.** After it, it's turned down.
 - **Free for good already,** the account is told it doesn't need the code, which is left unused.
-- **Where:** `loopworkouts.com/redeem`, sent with the code, opens **Membership** (`/account/membership`). You has a **Membership** row only for an account with one.
+- **Where:** `loopworkouts.com/redeem`, sent with the code, opens **Membership** (`/account/membership`). You has a **Membership** row only for an account with one, and for everyone in the iPhone app once it sells there.
 - **Signing in from it** comes back to it, with Google and Apple too, rather than going to Today.
 - **What it says when a code's turned down,** under the box, which keeps the code and takes focus:
 
@@ -52,7 +53,26 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 | Paid, but not here yet | You've joined, but your membership isn't showing yet. Give it a minute, then open this page again. You won't be charged twice. |
 
 - **A code while paying** is turned down and left unused, as its free time would run alongside. Once cancelled, it adds to the time that's paid for.
-- **Deleting the account** needs the membership cancelled first, so nobody is charged for an account that's gone. Sign out or delete says so, with a link.
+- **Deleting the account** needs a membership from the website cancelled first, so nobody is charged for an account that's gone. Sign out or delete says so, with a link. One from Apple doesn't stop it, as only they can cancel that: the warning says Apple goes on charging, with a link to where to cancel.
+
+### Paying in the iPhone app
+
+- **Who's offered it:** anyone there with no membership, signed in or not. Someone signed in whose membership can't be checked, offline say, isn't, so nobody pays twice.
+- **Before paying,** the same page as the website's, with the App Store's own prices, and the trial only for someone who hasn't had it. It says to cancel in the iPhone's Settings at least a day before the next payment, and that Apple gives refunds. Links to the Terms and the Privacy notice are under the button.
+- **Never said there:** codes, or paying on the website.
+- **Restore purchases** finds one bought before with the same Apple Account.
+- **With no account** it works on that iPhone, and Membership offers signing in to have it on other devices. Signing in takes it into the account; signing out leaves it there.
+- **Once paying,** it says what the website's does, and **Manage with Apple** opens Apple's page to cancel, on the website too.
+- **A code** is turned down while Apple's membership renews, as with the website's.
+
+| When                                | Message                                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Apple's sheet is closed             | Nothing                                                                                                                   |
+| It needs a parent's yes             | Waiting for this to be approved. Your membership starts once it has been.                                                 |
+| It didn't work                      | The App Store couldn't finish that. Check your connection and try again. If you've been charged, press Restore purchases. |
+| No prices                           | The App Store couldn't be reached. Check your connection and try again.                                                   |
+| Nothing to restore                  | There's no membership on this Apple Account to restore.                                                                   |
+| Paying Apple and on the website too | You're paying Apple too. You only need one membership, so cancel one of them.                                             |
 
 ## Making codes
 
@@ -94,7 +114,10 @@ delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null
 - Given I've used it, when someone else tries it, then they're told it's been used, and get nothing.
 - Given two accounts send one code at the same moment, then only one gets it.
 - Given I'm signed out, when I open `/redeem` and continue with Google, then I come back to Membership, with the box for the code.
-- Given the iPhone or Android app, then Membership has no box for a code, no price and no link to pay, and shows a membership got on the website, which can be cancelled there.
+- Given the iPhone or Android app, then Membership has no box for a code and no mention of paying on the website, and shows a membership got there, which can be cancelled in the app.
+- Given the iPhone app selling, when I pay as a guest, then Membership says when the trial ends, with focus there, and offers signing in.
+- Given I paid as a guest, when I sign in, then the account has the membership.
+- Given I'm paying Apple, when I press Delete account, then I'm told Apple goes on charging, and can still delete it.
 - Given I pick Yearly, then the page says the day of the first payment and £24.99, and the button opens Stripe's page for that plan.
 - Given I've paid, when I come back, then Membership says when the trial ends, with focus there.
 - Given I cancel, then it says until when I have it, and I'm not charged again.
@@ -108,4 +131,4 @@ delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null
 
 - **Web:** `MembershipComponent` (`src/app/account/membership/`) with `RedeemCodeComponent`; `MembershipService` (`src/app/account/membership.service.ts`), told of signing in and out by `AccountService`; and `returnAfterSignIn()` (`sign-in-return.ts`), which keeps where to come back to in sessionStorage. The server side is `supabase/migrations/20261228120000_memberships.sql`: the `memberships` and `membership_codes` tables, `my_membership()`, `redeem_membership_code()` and `create_membership_codes()`. An account can read its own memberships and write none; codes can't be read at all. A code has 60 random bits, so guessing isn't limited. The SQL was checked against Postgres 16 when it was written, with two accounts after one code at once.
 - **Paying:** `JoinComponent`, `PaidMembershipComponent` and `plan-terms.ts` (the words), with `BillingService` asking `supabase/functions/billing`. The server side is in [payments](../payments.md).
-- **Native apps:** no joining and no box for a code (`isNativeApp()`), as Apple's guideline 3.1.1 doesn't let an app unlock things with codes of its own. The membership is on the account, so signing in brings it.
+- **Native apps:** the iPhone app joins through Apple (`AppStoreService`, `AppStoreJoinComponent`, `AppleMembershipComponent`; see [paying in the iPhone app](../iphone-payments.md)). The Android app has no joining, and neither has a box for a code (`isNativeApp()`), as Apple's guideline 3.1.1 doesn't let an app unlock things with codes of its own. The membership is on the account, so signing in brings it.

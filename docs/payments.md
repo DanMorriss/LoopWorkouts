@@ -25,7 +25,7 @@ Sent by Resend, as the sign-in emails are, from membership@mail.loopworkouts.com
 | You've cancelled         | On cancelling, and again if it's kept and then cancelled again                                                                                        |
 | You've kept it           | On keeping it after cancelling, as the last email said there'd be no more payments. The law doesn't ask for this one                                  |
 
-- Joining, a payment, cancelling and keeping it send theirs when Stripe says so. For the reminders, the database asks the `membership-emails` function every six hours, which also sends any that failed.
+- Joining, a payment, cancelling and keeping it send theirs when Stripe says so. For the reminders, the database asks the `membership-emails` function every six hours, which also sends any that failed. (It tidies up after [Apple's memberships](iphone-payments.md) too.)
 - Each is kept in `membership_emails` with what it said, so it's sent once and can be shown to have been. They're deleted with the account.
 - The days for reminders are also said before joining, as the law asks, so change `REMINDER_DAYS` and `plan-terms.ts` together.
 - In the sandbox, subjects start with **[Test]**.

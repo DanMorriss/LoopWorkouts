@@ -43,7 +43,15 @@ describe('MembershipService (MEM-1, MEM-2)', () => {
         const paid = { until: 1000, renews: true, status: 'trialing' };
         rpc.mockResolvedValue({ data: { until: 1000, paid }, error: null });
         await membership.signedIn(client);
-        expect(membership.current()).toEqual({ until: 1000, paid });
+        // The server didn't always say who takes the payments
+        expect(membership.current()).toEqual({ until: 1000, paid: { ...paid, by: 'web' } });
+
+        rpc.mockResolvedValue({
+            data: { until: 1000, paid: { ...paid, by: 'apple' } },
+            error: null,
+        });
+        await membership.signedIn(client);
+        expect(membership.current()).toEqual({ until: 1000, paid: { ...paid, by: 'apple' } });
 
         rpc.mockResolvedValue({ data: { until: 1000, paid: null }, error: null });
         await membership.signedIn(client);

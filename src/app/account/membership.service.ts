@@ -1,11 +1,13 @@
-import { Service, signal } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
+import type { AppleMembership } from '../shared/native/app-store';
 import type { AccountClient } from './account-client';
+import { AppStoreService } from './app-store.service';
 
-/** An account's membership, while it runs (MEM-2). */
+/** A membership, while it runs (MEM-2). */
 export interface Membership {
     /** When it ends, in ms since the epoch; null for free for good. */
     until: number | null;
-    /** One paid for on the website, through Stripe (MEM-4). */
+    /** One that's paid for: on the website, through Stripe (MEM-4), or through Apple (MEM-6). */
     paid?: PaidMembership;
 }
 
@@ -14,8 +16,10 @@ export interface PaidMembership {
     until: number;
     /** Whether it's paid for again then; not once it's cancelled. */
     renews: boolean;
-    /** What Stripe says of it: `trialing` in its free trial, `past_due` with a payment failed. */
+    /** `trialing` in its free trial, `past_due` with a payment failed, or `active`. */
     status: string;
+    /** Who takes the payment, so who can cancel it. */
+    by: 'web' | 'apple';
 }
 
 /**
@@ -28,23 +32,26 @@ export type RedeemResult = (typeof RESULTS)[number] | 'failed';
 
 /**
  * The signed-in account's membership, as the server has it (`supabase/migrations/`), looked up
- * on each sign-in, and the codes that give one free. Nothing in the app needs one yet.
+ * on each sign-in, with the one this iPhone has from Apple, signed in or not; and the codes that
+ * give one free. Nothing in the app needs one yet.
  */
 @Service()
 export class MembershipService {
-    private readonly _current = signal<Membership | null | undefined>(undefined);
+    private readonly fromApple = inject(AppStoreService).membership;
+    /** The account's, as the server has it. */
+    private readonly kept = signal<Membership | null | undefined>(undefined);
     /**
-     * The account's membership; null if it has none; undefined while signed out, not yet
-     * looked up, or if the server couldn't be reached.
+     * The membership they have; null if the account has none; undefined with none known of:
+     * signed out, not yet looked up, or the server couldn't be reached.
      */
-    readonly current = this._current.asReadonly();
+    readonly current = computed(() => withApple(this.kept(), this.fromApple()));
 
     /** Signed in, or changed on the server: looks up the account's. Leaves it as it was if it can't. */
     async signedIn(client: AccountClient) {
         try {
             const { data, error } = await client.rpc('my_membership');
             if (!error) {
-                this._current.set(toMembership(data));
+                this.kept.set(toMembership(data));
             }
         } catch {
             // Offline, say
@@ -52,7 +59,7 @@ export class MembershipService {
     }
 
     signedOut() {
-        this._current.set(undefined);
+        this.kept.set(undefined);
     }
 
     /** Uses a code for the signed-in account. */
@@ -65,12 +72,31 @@ export class MembershipService {
             if (error || !isRedeemResult(status)) {
                 return 'failed';
             }
-            this._current.set(toMembership(membership));
+            this.kept.set(toMembership(membership));
             return status;
         } catch {
             return 'failed';
         }
     }
+}
+
+/** The account's membership together with this iPhone's from Apple, which it hears of first. */
+function withApple(
+    kept: Membership | null | undefined,
+    apple: AppleMembership | null
+): Membership | null | undefined {
+    if (!apple) {
+        return kept;
+    }
+    const fromApple: PaidMembership = { ...apple, by: 'apple' };
+    if (!kept) {
+        return { until: apple.until, paid: fromApple };
+    }
+    return {
+        until: kept.until === null ? null : Math.max(kept.until, apple.until),
+        // Of one from each, the website's if it renews, as it's the one we can cancel
+        paid: kept.paid?.by === 'web' && kept.paid.renews ? kept.paid : fromApple,
+    };
 }
 
 function isRedeemResult(status: unknown): status is RedeemResult {
@@ -86,10 +112,11 @@ function toMembership(data: unknown): Membership | null {
     if (until !== null && typeof until !== 'number') {
         return null;
     }
-    return isPaid(paid) ? { until, paid } : { until };
+    // Before the server said who, there was only the website
+    return isPaid(paid) ? { until, paid: { ...paid, by: paid.by ?? 'web' } } : { until };
 }
 
-function isPaid(paid: unknown): paid is PaidMembership {
+function isPaid(paid: unknown): paid is Omit<PaidMembership, 'by'> & Partial<PaidMembership> {
     const { until, renews, status } = (paid ?? {}) as Record<string, unknown>;
     return typeof until === 'number' && typeof renews === 'boolean' && typeof status === 'string';
 }

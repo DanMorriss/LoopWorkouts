@@ -13,7 +13,7 @@ import { LEAVE_FOR } from './leave-for';
 import { MembershipComponent } from './membership.component';
 
 const UNTIL = Date.UTC(2027, 0, 4, 12);
-const PAID = { until: UNTIL, renews: true, status: 'trialing' };
+const PAID = { until: UNTIL, renews: true, status: 'trialing', by: 'web' as const };
 const OFFER = {
     status: 'open',
     trialDays: 7,

@@ -87,8 +87,7 @@ describe('paying in the iPhone app (MEM-6)', () => {
         expect(element.querySelector('a[href^="/privacy"]')).not.toBeNull();
         expect(text()).not.toMatch(/\bcode for\b|website|Stripe|Onelink/);
 
-        element.querySelector<HTMLInputElement>('input[value="yearly"]')!.click();
-        await settle();
+        await press('Yearly');
         expect(text()).toContain("That's about £2.08 a month.");
         store.buy.mockImplementation(async () => {
             store.set(APPLE);
@@ -101,6 +100,24 @@ describe('paying in the iPhone app (MEM-6)', () => {
         expect(document.activeElement?.id).toBe('membership-status');
         expect(element.querySelector('app-app-store-join')).toBeNull();
         expect(element.querySelector('app-sign-in')).not.toBeNull();
+    });
+
+    it('picks a plan by a swipe, and offers no free days on one Apple gives none for', async () => {
+        const [monthly, yearly] = await store.plans();
+        store.plans.mockResolvedValue([monthly, { ...yearly, trialDays: 0 }]);
+        await create();
+        const track = element.querySelector('.swipe-tabs__track')!;
+        track.dispatchEvent(new Event('touchstart'));
+        track.scrollTo({ left: track.clientWidth, behavior: 'instant' });
+
+        await vi.waitFor(() =>
+            expect(element.querySelector('.btn-main')?.textContent).toContain(
+                'Join and pay £24.99 a year'
+            )
+        );
+        const shown = element.querySelector('[role="tabpanel"]:not([inert])')!;
+        expect(shown.textContent).toContain('£24.99 today');
+        expect(shown.textContent).not.toContain('free');
     });
 
     it("says nothing when Apple's sheet is closed, and what to do when it fails or waits", async () => {

@@ -99,8 +99,7 @@ describe('paying for a membership (MEM-3, MEM-4)', () => {
     it("goes to Stripe's page for the plan picked", async () => {
         answers['join'] = { status: 'ok', url: 'https://checkout.stripe.com/pay' };
         await create();
-        element.querySelector<HTMLInputElement>('input[value="yearly"]')!.click();
-        await settle();
+        await press('Yearly');
 
         await press('Start free, then pay £24.99 a year');
 

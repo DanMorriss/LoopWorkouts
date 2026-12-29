@@ -16,6 +16,10 @@
     padding: 0 1rem 0.5rem;
 }
 
+.swipe-tabs__bar--fitted {
+    position: static;
+}
+
 .swipe-tabs__list {
     @include glass-bar;
 }
@@ -64,6 +68,12 @@
     margin-bottom: -6rem;
 }
 
+.swipe-tabs__track--fitted {
+    min-height: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+}
+
 // Swiped right, there's no tab to go to, so the browser leaves it to the page, and doesn't pull
 // the parts along with it
 .swipe-tabs__track--back {
@@ -84,6 +94,6 @@
     }
 }
 
-.swipe-tabs__part--chosen {
+.swipe-tabs__part--tall {
     height: auto;
 }

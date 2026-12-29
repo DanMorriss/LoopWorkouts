@@ -17,8 +17,6 @@ import { planTerms } from '../plan-terms';
         <app-join-form
             [plans]="plans()"
             [(plan)]="plan"
-            [terms]="terms()"
-            [trialDays]="offer().trialDays"
             [busy]="busy()"
             [problem]="
                 failed()
@@ -52,13 +50,16 @@ export class JoinComponent {
     protected readonly busy = signal(false);
     protected readonly failed = signal(false);
 
-    protected readonly plans = computed(() => this.offer().plans.map(({ plan }) => plan));
-    protected readonly plan = linkedSignal<PlanName>(() => this.plans()[0]);
-    protected readonly terms = computed(() => {
+    protected readonly plans = computed(() => {
         const { plans, trialDays } = this.offer();
-        const plan = plans.find((each) => each.plan === this.plan()) ?? plans[0];
-        return planTerms(plan, trialDays, new Date());
+        const now = new Date();
+        return plans.map((each) => ({
+            plan: each.plan,
+            terms: planTerms(each, trialDays, now),
+            trialDays,
+        }));
     });
+    protected readonly plan = linkedSignal<PlanName>(() => this.plans()[0].plan);
 
     protected async join() {
         if (this.busy()) {

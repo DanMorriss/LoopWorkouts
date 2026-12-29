@@ -19,12 +19,10 @@ const PROBLEMS = {
     selector: 'app-app-store-join',
     imports: [JoinFormComponent, LegalLinkDirective],
     template: `
-        @if (chosen(); as chosen) {
+        @if (plans().length) {
             <app-join-form
-                [plans]="names()"
+                [plans]="plans()"
                 [(plan)]="plan"
-                [terms]="chosen.terms"
-                [trialDays]="chosen.trialDays"
                 [busy]="busy()"
                 [problem]="problem()"
                 (join)="join()"
@@ -96,13 +94,15 @@ export class AppStoreJoinComponent {
     protected readonly message = signal('');
 
     protected readonly offer = resource({ loader: () => this.appStore.plans() });
-    private readonly plans = computed(() => (this.offer.hasValue() ? this.offer.value() : []));
-    protected readonly names = computed(() => this.plans().map(({ plan }) => plan));
-    protected readonly plan = linkedSignal<PlanName>(() => this.names()[0]);
-    protected readonly chosen = computed(() => {
-        const plan = this.plans().find((each) => each.plan === this.plan());
-        return plan && { terms: appStoreTerms(plan, new Date()), trialDays: plan.trialDays };
+    protected readonly plans = computed(() => {
+        const now = new Date();
+        return (this.offer.hasValue() ? this.offer.value() : []).map((each) => ({
+            plan: each.plan,
+            terms: appStoreTerms(each, now),
+            trialDays: each.trialDays,
+        }));
     });
+    protected readonly plan = linkedSignal<PlanName>(() => this.plans()[0]?.plan ?? 'monthly');
 
     protected join() {
         return this.run('', async () => {

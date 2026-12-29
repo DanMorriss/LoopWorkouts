@@ -9,7 +9,12 @@ import { SwipeTabsComponent } from './swipe-tabs.component';
     template: `
         <div style="height: 300px"></div>
         <!-- The bars set to take the whole screen, so its parts aren't made to fill it -->
-        <app-swipe-tabs label="Parts" [(chosen)]="chosen" style="--bars-height: 100vh">
+        <app-swipe-tabs
+            label="Parts"
+            [(chosen)]="chosen"
+            [fitted]="fitted()"
+            style="--bars-height: 100vh"
+        >
             <ng-template appSlide="One"><div style="height: 100px">First</div></ng-template>
             <ng-template appSlide="Two"><div style="height: 200px">Second</div></ng-template>
             <ng-template appSlide="Long">
@@ -20,6 +25,7 @@ import { SwipeTabsComponent } from './swipe-tabs.component';
 })
 class HostComponent {
     readonly chosen = signal(0);
+    readonly fitted = signal(false);
 }
 
 describe('SwipeTabsComponent', () => {
@@ -32,9 +38,10 @@ describe('SwipeTabsComponent', () => {
         window.scrollTo(0, 0);
     });
 
-    async function create(chosen = 0) {
+    async function create(chosen = 0, fitted = false) {
         fixture = TestBed.createComponent(HostComponent);
         fixture.componentInstance.chosen.set(chosen);
+        fixture.componentInstance.fitted.set(fitted);
         document.body.append(fixture.nativeElement);
         fixture.autoDetectChanges();
         await fixture.whenStable();
@@ -125,5 +132,18 @@ describe('SwipeTabsComponent', () => {
         expect(Math.abs(parts()[1].getBoundingClientRect().top - seen)).toBeLessThan(2);
         // Under the tabs, which stay on screen
         expect(seen).toBeGreaterThanOrEqual(tabs()[1].getBoundingClientRect().bottom);
+    });
+
+    it('stays put among other things on a page, its parts as tall as each other', async () => {
+        await create(2, true);
+        const height = track().offsetHeight;
+        window.scrollTo(0, 2500);
+        await new Promise(requestAnimationFrame);
+
+        swipeTo(1);
+        await vi.waitFor(() => expect(fixture.componentInstance.chosen()).toBe(1));
+        await fixture.whenStable();
+        expect(window.scrollY).toBe(2500);
+        expect(track().offsetHeight).toBe(height);
     });
 });

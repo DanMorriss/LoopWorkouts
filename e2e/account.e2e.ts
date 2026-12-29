@@ -13,8 +13,8 @@ const legs = workout('Legs', { steps: [timed(30, 'Squats')] });
 const signIn = (page: import('@playwright/test').Page) => ({
     email: page.getByRole('textbox', { name: 'Email' }),
     send: page.getByRole('button', { name: 'Email me a code' }),
-    /** The first of the code's six boxes, which takes a whole code typed or filled into it. */
-    code: page.getByRole('group', { name: 'Code' }).getByRole('textbox', { name: 'Digit 1 of 6' }),
+    /** One field, drawn as six boxes. */
+    code: page.getByRole('textbox', { name: 'Code' }),
     submit: page.getByRole('button', { name: 'Sign in', exact: true }),
 });
 
@@ -99,19 +99,17 @@ test.describe('signing in by email', () => {
         ).toBeVisible();
 
         supabase.verify = 403;
-        // A digit to a box, each moving on to the next
-        await form.code.click();
+        // From the first box, each digit replacing what's there and moving on to the next
+        await form.code.click({ position: { x: 10, y: 20 } });
         await page.keyboard.type('123456');
-        await expect(page.getByRole('textbox', { name: 'Digit 6 of 6' })).toBeFocused();
+        await expect(form.code).toHaveValue('123456');
+        await expect(form.code).toBeFocused();
         // Sent as soon as the last digit's in, with nothing to press
         // Under the code, which is marked wrong until it's changed
         await expect(page.getByRole('alert')).toHaveText(
             "That code didn't work: it may be wrong, or expired. Check it, or send another code."
         );
-        await expect(page.getByRole('textbox', { name: 'Digit 6 of 6' })).toHaveAttribute(
-            'aria-invalid',
-            'true'
-        );
+        await expect(form.code).toHaveAttribute('aria-invalid', 'true');
         expect(supabase.callsTo('auth/v1/verify')).toHaveLength(1);
 
         supabase.verify = 200;

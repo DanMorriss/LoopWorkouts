@@ -27,9 +27,9 @@ import {
     EXERCISE_TOUR_KEY,
     JOIN_TIP_KEY,
     PLAN_TOUR_KEY,
-    TourService,
     WORKOUT_TOUR_KEY,
-} from './tour/tour.service';
+} from './models/tours-seen';
+import { TourService } from './tour/tour.service';
 import { asOneGroup } from './models/workout';
 
 /**

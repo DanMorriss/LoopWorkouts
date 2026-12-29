@@ -8,7 +8,8 @@ import { ActiveRunService } from '../../shared/run/active-run.service';
 import { PlanStore } from '../../shared/state/plan-store.service';
 import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { EQUIPMENT_CHOICES } from '../../models/exercise';
-import { TOUR_KEY, TourService } from '../../tour/tour.service';
+import { TOUR_KEY } from '../../models/tours-seen';
+import { TourService } from '../../tour/tour.service';
 import { UndoService } from '../../shared/undo/undo.service';
 import {
     FakeSyncStarter,

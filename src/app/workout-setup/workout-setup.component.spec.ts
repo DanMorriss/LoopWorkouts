@@ -44,7 +44,8 @@ import { WorkoutSetupForm } from './workout-setup-form';
 import { LeaveCheck } from '../shared/navigation/leave-check';
 import { ActiveRunService } from '../shared/run/active-run.service';
 import { PageSlide } from '../shared/navigation/page-slide';
-import { CREATE_TOUR_KEY, JOIN_TIP_KEY, TourService } from '../tour/tour.service';
+import { CREATE_TOUR_KEY, JOIN_TIP_KEY } from '../models/tours-seen';
+import { TourService } from '../tour/tour.service';
 
 /** The step a new workout starts with, as `shown()` reads it. */
 const blankStep = { kind: 'Reps', name: '', time: '0 reps' };

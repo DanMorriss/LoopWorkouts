@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsStore } from '../../shared/state/settings-store.service';
-import { TOUR_KEY, TourService } from '../../tour/tour.service';
+import { TOUR_KEY } from '../../models/tours-seen';
+import { TourService } from '../../tour/tour.service';
 import { NAME_ASKED_KEY } from '../../welcome/welcome-first';
 import { NameOfferComponent } from './name-offer.component';
 

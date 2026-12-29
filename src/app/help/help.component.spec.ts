@@ -4,7 +4,8 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { HELP_SECTIONS, MOST_ASKED } from './help-topics';
 import { HelpComponent } from './help.component';
-import { CREATE_TOUR_KEY, PLAN_TOUR_KEY, TourService } from '../tour/tour.service';
+import { CREATE_TOUR_KEY, PLAN_TOUR_KEY } from '../models/tours-seen';
+import { TourService } from '../tour/tour.service';
 import { ActiveRunService } from '../shared/run/active-run.service';
 import { makeWorkout } from '../shared/testing/make-workout';
 

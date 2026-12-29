@@ -1,4 +1,15 @@
-import { computed, Service, signal } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
+import {
+    CREATE_TOUR_KEY,
+    EXERCISE_TOUR_KEY,
+    JOIN_TIP_KEY,
+    PLAN_TOUR_KEY,
+    TOUR_KEY,
+    TourKey,
+    WORKOUT_TOUR_KEY,
+} from '../models/tours-seen';
+import { SettingsStore } from '../shared/state/settings-store.service';
+import { ToursSeen } from '../shared/state/tours-seen.service';
 
 /**
  * The tours: of the app (NAV-8), of making a workout on Create (BLD-17), of the workout page
@@ -15,20 +26,7 @@ export type TourName =
     | 'plan'
     | 'exercise';
 
-/** Set once the tour of the app's been taken, or turned down, on this device. */
-export const TOUR_KEY = 'tour';
-/** Set once the tour of Create has been shown on this device. */
-export const CREATE_TOUR_KEY = 'tour-create';
-/** Set once the tip on Create's first Join with next has been shown on this device. */
-export const JOIN_TIP_KEY = 'tip-join';
-/** Set once the tour of the workout page has been shown on this device. */
-export const WORKOUT_TOUR_KEY = 'tour-workout';
-/** Set once the tour of the Plan page has been shown on this device. */
-export const PLAN_TOUR_KEY = 'tour-plan';
-/** Set once the tour of an exercise's page has been shown on this device. */
-export const EXERCISE_TOUR_KEY = 'tour-exercise';
-
-const KEYS: Record<TourName, string> = {
+const KEYS: Record<TourName, TourKey> = {
     app: TOUR_KEY,
     create: CREATE_TOUR_KEY,
     join: JOIN_TIP_KEY,
@@ -40,13 +38,14 @@ const KEYS: Record<TourName, string> = {
 };
 
 /**
- * The tours: whether Today still offers the tour of the app on this device, and which tour
- * and stop is showing while one's on. The tours themselves, `TourComponent` with their stops,
+ * The tours: whether Today still offers the tour of the app, and which tour and stop is
+ * showing while one's on. The tours themselves, `TourComponent` with their stops,
  * load only once one starts (`AppComponent`), so none of them is in the first download.
  */
 @Service()
 export class TourService {
-    private readonly _offered = signal(!seen(TOUR_KEY));
+    private readonly settings = inject(SettingsStore);
+    private readonly seen = inject(ToursSeen);
     /** Held back for now, straight after the setup, which is onboarding enough for one go. */
     private readonly held = signal(false);
     private readonly _tour = signal<TourName>('app');
@@ -58,27 +57,27 @@ export class TourService {
      */
     readonly sampleHistory = signal(false);
     /**
-     * Whether Today offers the tour of the app: until it's taken or turned down here, but not
+     * Whether Today offers the tour of the app: until it's taken or turned down, but not
      * on the Today the setup ends on, only from the next time the app's opened.
      */
-    readonly offered = computed(() => this._offered() && !this.held());
+    readonly offered = computed(() => !this.seen.has(TOUR_KEY) && !this.held());
     /** The tour showing, or the last to have shown. */
     readonly tour = this._tour.asReadonly();
     /** The stop showing, from 0, or null with no tour on. */
     readonly stop = this._stop.asReadonly();
 
     start(tour: TourName = 'app') {
-        this.markSeen(tour);
+        this.settings.tourSeen(KEYS[tour]);
         this._tour.set(tour);
         this._stop.set(0);
     }
 
-    /** Whether startOnce() would start it: it hasn't been shown on this device, and no tour is on. */
+    /** Whether startOnce() would start it: it hasn't been shown before, and no tour is on. */
     due(tour: TourName): boolean {
-        return this._stop() === null && !seen(KEYS[tour]);
+        return this._stop() === null && !this.seen.has(KEYS[tour]);
     }
 
-    /** Starts the tour if it hasn't been shown on this device, and no tour is on. */
+    /** Starts the tour if it hasn't been shown before, and no tour is on. */
     startOnce(tour: TourName) {
         if (this.due(tour)) {
             this.start(tour);
@@ -115,26 +114,6 @@ export class TourService {
 
     /** Not now: Today stops offering the tour of the app. */
     stopOffering() {
-        this.markSeen('app');
-    }
-
-    private markSeen(tour: TourName) {
-        if (tour === 'app') {
-            this._offered.set(false);
-        }
-        try {
-            localStorage.setItem(KEYS[tour], 'seen');
-        } catch {
-            // Storage full or blocked: it's shown again next time, which is fine
-        }
-    }
-}
-
-/** Whether it's been seen; with storage blocked, it's counted as seen, so it isn't shown each time. */
-function seen(key: string): boolean {
-    try {
-        return localStorage.getItem(key) !== null;
-    } catch {
-        return true;
+        this.settings.tourSeen(TOUR_KEY);
     }
 }

@@ -122,7 +122,7 @@ A link to an exercise that isn't there (deleted, or mistyped) says "Exercise not
 
 ### The tour of an exercise's page
 
-- **Shown once, the first exercise's page opened** on this device (since 2026-11-11), from the list, a workout's details or a ready-made plan's workout, and not while another tour is on, nor for a link to an exercise that isn't there. Devices already in use get it once too. It's kept on the device only (`tour-exercise`, see [data](data.md)). **An exercise's page**, in Help's Tours, takes it again any time: it opens Back squat's page, which has every part it shows, then the tour.
+- **Shown once, the first exercise's page opened** on this device (since 2026-11-11), from the list, a workout's details or a ready-made plan's workout, and not while another tour is on, nor for a link to an exercise that isn't there. Devices already in use get it once too. That it's been seen is kept after signing out and syncs with your profile, so signing in, here or on another device, doesn't show it again (`tour-exercise`, see [data](data.md)). **An exercise's page**, in Help's Tours, takes it again any time: it opens Back squat's page, which has every part it shows, then the tour.
 - It's the tour of the app's overlay and card (see [home and navigation](home-and-navigation.md#the-tour-nav-8)), staying on the page and lighting up no tab: **four stops**, top to bottom:
     1. **How to do it**: the demo. "The figure shows the move. Drag it sideways to turn it round, or press Turn, to see it from any side." Your own exercise has no demo, so this stop says it in words and lights up nothing.
     2. **Add to workout**: "Put it at the end of one of your workouts, or start a new one with it, with 3 sets to change before you save."

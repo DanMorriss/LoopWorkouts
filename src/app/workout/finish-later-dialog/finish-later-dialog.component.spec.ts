@@ -7,7 +7,7 @@ import { WorkoutStore } from '../../shared/state/workout-store.service';
 import { fakeReducedMotion } from '../../shared/testing/fake-reduced-motion';
 import { FakeAudioContext, provideFakeAudioContext } from '../../shared/testing/fake-audio-context';
 import { makeWorkout, reps, work } from '../../shared/testing/make-workout';
-import { WORKOUT_TOUR_KEY } from '../../tour/tour.service';
+import { WORKOUT_TOUR_KEY } from '../../models/tours-seen';
 import { WorkoutComponent } from '../workout.component';
 import { WorkoutView } from '../workout-view';
 

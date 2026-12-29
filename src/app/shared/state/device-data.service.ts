@@ -2,6 +2,7 @@ import { Location } from '@angular/common';
 import { DestroyRef, DOCUMENT, inject, Service } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, take } from 'rxjs';
+import { TOUR_KEYS } from '../../models/tours-seen';
 import { AUTH_STORAGE_KEY } from './auth-storage-key';
 import { UndoService } from '../undo/undo.service';
 import { deleteDatabase } from './history-database';
@@ -12,8 +13,8 @@ import { WorkoutStore } from './workout-store.service';
 export const DEVICE_CHANNEL = 'loop-workouts-device';
 const CLEARED = 'cleared';
 
-/** This device's own choices, which signing out keeps: the settings, and its clock's offset. */
-const DEVICE_KEYS = ['settings', 'clock-offset'];
+/** What signing out keeps: the settings, the clock's offset, and which tours have been seen. */
+const DEVICE_KEYS = ['settings', 'clock-offset', ...TOUR_KEYS];
 
 /**
  * Left in sessionStorage by leaving the account, to say so once the app's reloaded: signed
@@ -85,7 +86,7 @@ export class DeviceDataService {
      * device, then reloads the app, and the app's other open tabs. A workout going is
      * dropped, not logged: logging it as the page unloads would put it straight back in the
      * history. Signing out or deleting the account (`leaving`) keeps this device's settings,
-     * less the account's name and when the profile changed, and leaves a note for the Account
+     * less the account's name and when the profile changed, and the tours seen, and leaves a note for the Account
      * tab to say it's done.
      */
     async clear({ leaving }: { leaving?: LeftAccount } = {}) {

@@ -35,7 +35,7 @@ import { WorkoutComponent } from './workout.component';
 import { WorkoutFaceSlideComponent } from './workout-face-slide/workout-face-slide.component';
 import { WorkoutView } from './workout-view';
 import { By } from '@angular/platform-browser';
-import { WORKOUT_TOUR_KEY } from '../tour/tour.service';
+import { WORKOUT_TOUR_KEY } from '../models/tours-seen';
 
 // 3s work, 2s rest, 2 rounds unless a test says otherwise
 const makeWorkout = (overrides: Partial<SimpleWorkout> = {}) =>

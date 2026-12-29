@@ -197,7 +197,7 @@
 
 ### The tour of the workout page (RUN-13)
 
-- **Shown once, on the first workout run on a device**: one with nothing in its history, so a device already in use, or one signed in with its history synced, doesn't get it. Only as a workout starts (from any Start button), not for a run picked up after a reload or opened from the run bar, and not while another tour is on. It's kept on the device only (`tour-workout`, see [data](data.md)).
+- **Shown once, on the first workout run on a device**: one with nothing in its history, so a device already in use, or one signed in with its history synced, doesn't get it. Only as a workout starts (from any Start button), not for a run picked up after a reload or opened from the run bar, and not while another tour is on. That it's been seen is kept after signing out and syncs with your profile, so signing in, here or on another device, doesn't show it again (`tour-workout`, see [data](data.md)).
 - **The clock waits for it.** The page shows the first step as it looks running, with Pause and Skip, not Resume and End workout, but its time stands still and no alarm sounds till the tour ends, however it ends (Done, Skip tour or Escape). A reload while it's on carries on paused.
 - It's the tour of the app's overlay and card (see [home and navigation](home-and-navigation.md#the-tour-nav-8)), staying on the workout and lighting up no tab: **six stops**:
     1. **The workout**: the ring, saying the clock waits till you're done, and that it fills as a timed step's time goes.

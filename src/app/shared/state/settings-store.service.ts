@@ -24,7 +24,9 @@ import {
 import { PLAN_DAYS_A_WEEK } from '../../models/plan';
 import { DEFAULT_RUN_SIDES, MAX_SWITCH_SECONDS, Side } from '../../models/workout';
 import { WORKOUT_KINDS, WorkoutKind } from '../../models/workout-kind';
+import { TourKey, toursSeenOf } from '../../models/tours-seen';
 import { SyncClock } from './sync-clock.service';
+import { ToursSeen } from './tours-seen.service';
 
 export type Theme = 'dark' | 'light' | 'system';
 const THEMES: readonly Theme[] = ['dark', 'light', 'system'];
@@ -141,6 +143,7 @@ const STORAGE_KEY = 'settings';
 @Service()
 export class SettingsStore {
     private readonly clock = inject(SyncClock);
+    private readonly tours = inject(ToursSeen);
     private readonly settings = signal<Settings>(loadSettings());
 
     readonly theme = computed(() => this.settings().theme);
@@ -193,6 +196,7 @@ export class SettingsStore {
                 weightUnit: settings.weightUnit,
                 myEquipment: settings.myEquipment,
                 ...kettlebellOf(settings.kettlebellWeight),
+                ...toursSeenOf(this.tours.all()),
                 updatedAt: settings.profileUpdatedAt,
             };
         },
@@ -229,20 +233,44 @@ export class SettingsStore {
     }
 
     /**
+     * A tour's been seen (or turned down): kept here, and with the profile, once there's one.
+     * That's dated only just after its last change, so it goes to the account without an old
+     * name or goal here winning over one changed since on another device.
+     */
+    tourSeen(key: TourKey) {
+        if (this.tours.has(key)) {
+            return;
+        }
+        const saved = this.tours.add([key]);
+        const { profileUpdatedAt } = this.settings();
+        if (saved && profileUpdatedAt > 0) {
+            this.save({ ...this.settings(), profileUpdatedAt: profileUpdatedAt + 1 });
+        }
+    }
+
+    /**
      * Takes another copy's profile (from another device) if it changed more recently than this
-     * one. Returns whether it did.
+     * one. Returns whether it did. The tours seen on either are kept whichever it is, and if
+     * the copy kept hadn't them all, it's dated just after, so it's sent with them.
      */
     mergeProfile(profile: Profile): boolean {
-        if (profile.updatedAt <= this.settings().profileUpdatedAt) {
+        const { updatedAt, toursSeen: theirs = [], ...fields } = profile;
+        const here = this.settings().profileUpdatedAt;
+        const kept = updatedAt >= here ? theirs : this.tours.all();
+        this.tours.add(theirs);
+        const more = this.tours.all().length > kept.length ? 1 : 0;
+        if (updatedAt <= here) {
+            if (more) {
+                this.save({ ...this.settings(), profileUpdatedAt: here + more });
+            }
             return false;
         }
-        const { updatedAt, ...fields } = profile;
         this.save({
             ...this.settings(),
             ...fields,
             myEquipment: [...fields.myEquipment],
             kettlebellWeight: fields.kettlebellWeight ?? null,
-            profileUpdatedAt: updatedAt,
+            profileUpdatedAt: updatedAt + more,
         });
         return true;
     }

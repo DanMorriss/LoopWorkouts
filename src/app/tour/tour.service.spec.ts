@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { CREATE_TOUR_KEY, TOUR_KEY, TourService } from './tour.service';
+import { CREATE_TOUR_KEY, TOUR_KEY } from '../models/tours-seen';
+import { SettingsStore } from '../shared/state/settings-store.service';
+import { TourService } from './tour.service';
 
 describe('TourService (NAV-8)', () => {
     beforeEach(() => localStorage.clear());
@@ -73,5 +75,44 @@ describe('TourService (NAV-8)', () => {
         expect(tour.tour()).toBe('app');
         expect(tour.stop()).toBe(1);
         expect(localStorage.getItem(CREATE_TOUR_KEY)).toBeNull();
+    });
+
+    it("isn't offered or started once another device's profile says it's been seen", () => {
+        const tour = TestBed.inject(TourService);
+        expect(tour.offered()).toBe(true);
+
+        TestBed.inject(SettingsStore).mergeProfile({
+            name: 'Sam',
+            bodyFigure: 'male',
+            trainingGoal: 'muscle',
+            weeklySets: 10,
+            weightUnit: 'kg',
+            myEquipment: [],
+            toursSeen: [TOUR_KEY, CREATE_TOUR_KEY],
+            updatedAt: 5,
+        });
+
+        expect(tour.offered()).toBe(false);
+        tour.startOnce('create');
+        expect(tour.stop()).toBeNull();
+        // One it hasn't seen still shows
+        tour.startOnce('plan');
+        expect(tour.isOn('plan')).toBe(true);
+    });
+
+    it("stops offering the tour, and still starts one, when storage's full", () => {
+        const tour = TestBed.inject(TourService);
+        TestBed.inject(SettingsStore).keepProfile();
+        const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new DOMException('Full', 'QuotaExceededError');
+        });
+        try {
+            tour.stopOffering();
+            expect(tour.offered()).toBe(false);
+            tour.startOnce('create');
+            expect(tour.isOn('create')).toBe(true);
+        } finally {
+            full.mockRestore();
+        }
     });
 });

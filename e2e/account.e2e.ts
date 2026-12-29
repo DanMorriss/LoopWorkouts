@@ -281,6 +281,9 @@ test.describe('signed in', () => {
         expect(await app.storageItem('sync')).toBeNull();
         // The theme's this device's, so it stays; the name was the account's profile
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+        // So do the tours seen: signing in again doesn't show them again
+        expect(await app.storageItem('tour')).toBe('seen');
+        expect(await app.storageItem('tour-plan')).toBe('seen');
         await app.goto('/account/profile');
         await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('');
         await app.goto('/history?tab=log');

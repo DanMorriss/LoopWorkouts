@@ -251,31 +251,31 @@ The email of the account that's answered, on this device, whether to keep notes 
 
 ### `tour`: the tour's been taken or turned down
 
-`seen` once the tour of the app (NAV-8) has been started, from Today or Help, or Today's offer of it turned down with Not now. While it's missing, Today offers the tour. Not synced or backed up, as it's about this device. Signing out and Clear this device remove it, so a device set up again is offered it again.
+`seen` once the tour of the app (NAV-8) has been started, from Today or Help, or Today's offer of it turned down with Not now. While it's missing, Today offers the tour. Kept after signing out (since 2026-12-29; until then it was removed, so the tours showed again after each sign-in), and removed by Clear this device. Not backed up, but it syncs, as do the other tours' below: the profile has the ones seen as `toursSeen`, a list of these keys, missing for none, so a device you sign in on doesn't show them again.
 
 ### `tour-create`: the tour of Create's been shown
 
-`seen` once the tour of Create (BLD-17) has started, the first time Create opened for a new workout on this device. While it's missing, the next new workout shows it. Not synced or backed up, and removed by signing out and Clear this device, as `tour` is.
+`seen` once the tour of Create (BLD-17) has started, the first time Create opened for a new workout on this device. While it's missing, the next new workout shows it. Kept, synced and removed as `tour` is.
 
 ### `tip-join`: the tip on Join with next's been shown
 
-`seen` once the tip on Create's first Join with next (BLD-12) has shown on this device. While it's missing, the next Join with next to show on an open step shows it. Not synced or backed up, and removed by signing out and Clear this device, as `tour` is.
+`seen` once the tip on Create's first Join with next (BLD-12) has shown on this device. While it's missing, the next Join with next to show on an open step shows it. Kept, synced and removed as `tour` is.
 
 ### `tour-workout`: the tour of the workout page's been shown
 
-`seen` once the tour of the workout page (RUN-13) has started, as the first workout on this device began. While it's missing, the next workout started shows it, if the history is still empty. Not synced or backed up, and removed by signing out and Clear this device, as `tour` is.
+`seen` once the tour of the workout page (RUN-13) has started, as the first workout on this device began. While it's missing, the next workout started shows it, if the history is still empty. Kept, synced and removed as `tour` is.
 
 ### `tour-exercise`: the tour of an exercise's page's been shown
 
-`seen` once the tour of an exercise's page has started, the first time one opened on this device. While it's missing, the next exercise's page shows it. Not synced or backed up, and removed by signing out and Clear this device, as `tour` is.
+`seen` once the tour of an exercise's page has started, the first time one opened on this device. While it's missing, the next exercise's page shows it. Kept, synced and removed as `tour` is.
 
 ### `tour-plan`: the tour of the Plan page's been shown
 
-`seen` once the tour of the Plan page (PLN-8) has started, the first time the page opened on this device. While it's missing, the next visit shows it. Not synced or backed up, and removed by signing out and Clear this device, as `tour` is.
+`seen` once the tour of the Plan page (PLN-8) has started, the first time the page opened on this device. While it's missing, the next visit shows it. Kept, synced and removed as `tour` is.
 
 ### `clock-offset`: how far this device's clock is from the server's
 
-In ms, added to the device's clock to date changes (see [backup and sync](backup-and-sync.md), Sync). Kept after signing out, as the clock's no less off; so are the settings, which are this device's, less the name, and with `profileUpdatedAt` 0. Signing out removes everything else.
+In ms, added to the device's clock to date changes (see [backup and sync](backup-and-sync.md), Sync). Kept after signing out, as the clock's no less off; so are the settings, which are this device's, less the name, and with `profileUpdatedAt` 0. So are the tours seen (`tour` and the others above). Signing out removes everything else.
 
 ## Saved for the run in progress (`sessionStorage` on the web, per tab)
 

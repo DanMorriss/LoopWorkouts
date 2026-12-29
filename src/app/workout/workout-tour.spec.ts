@@ -8,7 +8,8 @@ import { WorkoutStore } from '../shared/state/workout-store.service';
 import { FakeAudioContext, provideFakeAudioContext } from '../shared/testing/fake-audio-context';
 import { makeWorkout, reps, rest } from '../shared/testing/make-workout';
 import { TOURS } from '../tour/tour-stops';
-import { TourService, WORKOUT_TOUR_KEY } from '../tour/tour.service';
+import { WORKOUT_TOUR_KEY } from '../models/tours-seen';
+import { TourService } from '../tour/tour.service';
 import { WorkoutComponent } from './workout.component';
 
 describe('The tour of the workout page (RUN-13)', () => {

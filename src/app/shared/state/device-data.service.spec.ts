@@ -1,3 +1,4 @@
+import { TOUR_KEYS } from '../../models/tours-seen';
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { HistoryEntry } from '../../models/history';
@@ -71,10 +72,14 @@ describe('DeviceDataService', () => {
         );
         localStorage.setItem('clock-offset', '120');
         localStorage.setItem('week-plan', '{}');
+        TOUR_KEYS.forEach((key) => localStorage.setItem(key, 'seen'));
 
         await TestBed.inject(DeviceDataService).clear({ leaving: 'signed-out' });
 
-        expect(Object.keys({ ...localStorage }).sort()).toEqual(['clock-offset', 'settings']);
+        // And the tours seen, so signing in again doesn't show them again
+        expect(Object.keys({ ...localStorage }).sort()).toEqual(
+            ['clock-offset', 'settings', ...TOUR_KEYS].sort()
+        );
         expect(localStorage.getItem('clock-offset')).toBe('120');
         // Less the account's name, and undated, so it isn't sent to the next account
         expect(JSON.parse(localStorage.getItem('settings')!)).toMatchObject({

@@ -1,5 +1,6 @@
 import { BODY_FIGURE_CHOICES, BodyFigure, Equipment, readMyEquipment } from './exercise';
 import { readWeeklySets, TRAINING_GOALS, TrainingGoal } from './muscle-balance';
+import { TourKey, toursSeenOf } from './tours-seen';
 import { readKettlebellKg, WEIGHT_UNITS, WeightUnit } from './weight';
 
 /** The longest a name can be: enough for a first name and more, short enough for Home's greeting. */
@@ -27,6 +28,11 @@ export interface Profile {
      * missing for none, as from a version of the app before it.
      */
     kettlebellWeight?: number;
+    /**
+     * The tours seen, on any device, so none is shown twice; missing for none. Two copies'
+     * are put together, whichever changed last.
+     */
+    toursSeen?: TourKey[];
     /** When it last changed, in ms since the epoch, or 0 if it never has. */
     updatedAt: number;
 }
@@ -65,6 +71,7 @@ export function readProfile(value: unknown): Profile | null {
         weightUnit,
         myEquipment,
         kettlebellWeight,
+        toursSeen,
         updatedAt,
     } = profile;
     if (
@@ -86,6 +93,7 @@ export function readProfile(value: unknown): Profile | null {
         weightUnit: weightUnit as WeightUnit,
         myEquipment: readMyEquipment(myEquipment) ?? [],
         ...kettlebellOf(kettlebellWeight),
+        ...toursSeenOf(toursSeen),
         updatedAt: updatedAt as number,
     };
 }

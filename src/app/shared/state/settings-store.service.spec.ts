@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Profile } from '../../models/profile';
+import { CREATE_TOUR_KEY, PLAN_TOUR_KEY, TOUR_KEY } from '../../models/tours-seen';
 import { SettingsStore } from './settings-store.service';
 
 describe('SettingsStore', () => {
@@ -368,6 +369,74 @@ describe('SettingsStore', () => {
             expect(again.kettlebellWeight()).toBe(20);
             again.mergeProfile({ ...theirs, updatedAt: here + 2 });
             expect(again.kettlebellWeight()).toBeNull();
+        });
+
+        describe('the tours seen', () => {
+            it('go with the profile, without making it look newly changed', () => {
+                const store = createStore();
+                store.tourSeen(TOUR_KEY);
+                // Not set up here, so there's still no profile to send over the account's
+                expect(store.hasProfile()).toBe(false);
+
+                store.update({ name: 'Sam' });
+                const here = store.profile().updatedAt;
+                expect(store.profile().toursSeen).toEqual([TOUR_KEY]);
+
+                store.tourSeen(PLAN_TOUR_KEY);
+                expect(store.profile()).toMatchObject({
+                    toursSeen: [TOUR_KEY, PLAN_TOUR_KEY],
+                    updatedAt: here + 1,
+                });
+                store.tourSeen(PLAN_TOUR_KEY);
+                expect(store.profile().updatedAt).toBe(here + 1);
+            });
+
+            it('come from another device, and stay seen here', () => {
+                const store = createStore();
+                store.mergeProfile({ ...theirs, toursSeen: [TOUR_KEY], updatedAt: 5 });
+
+                expect(localStorage.getItem(TOUR_KEY)).toBe('seen');
+                // As it was fetched, so it isn't sent back
+                expect(store.profile()).toEqual({
+                    ...theirs,
+                    toursSeen: [TOUR_KEY],
+                    updatedAt: 5,
+                });
+            });
+
+            it("are put together with another device's, whichever changed last", () => {
+                const store = createStore();
+                store.tourSeen(TOUR_KEY);
+                store.mergeProfile({ ...theirs, toursSeen: [PLAN_TOUR_KEY], updatedAt: 5 });
+                // Dated just after, so both go to the account
+                expect(store.profile()).toMatchObject({
+                    name: 'Sam',
+                    toursSeen: [TOUR_KEY, PLAN_TOUR_KEY],
+                    updatedAt: 6,
+                });
+
+                // An older copy's name isn't taken, but its tours are
+                const older = { ...theirs, name: 'Old', updatedAt: 4 };
+                store.mergeProfile({ ...older, toursSeen: [CREATE_TOUR_KEY] });
+                expect(store.profile()).toMatchObject({
+                    name: 'Sam',
+                    toursSeen: [TOUR_KEY, CREATE_TOUR_KEY, PLAN_TOUR_KEY],
+                    updatedAt: 7,
+                });
+
+                // The same again changes nothing
+                store.mergeProfile(store.profile());
+                expect(store.profile().updatedAt).toBe(7);
+            });
+
+            it('are sent for a profile the account has without them', () => {
+                const store = createStore();
+                store.mergeProfile({ ...theirs, updatedAt: 5 });
+                localStorage.setItem(TOUR_KEY, 'seen');
+
+                store.mergeProfile({ ...theirs, updatedAt: 5 });
+                expect(store.profile().updatedAt).toBe(6);
+            });
         });
 
         it('forgets the name and the date on leaving the account, keeping the rest', () => {

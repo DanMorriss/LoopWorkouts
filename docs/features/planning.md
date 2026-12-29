@@ -115,7 +115,7 @@ At the bottom of the Plan page (since 2026-11-06; under the cards on Workouts un
 
 ### The tour of the Plan page (PLN-8)
 
-- **Shown once, the first time the Plan page opens** on this device, from Edit plan or Plan your week on Today, and not while another tour is on. Devices already in use get it once too, on their next visit. It's kept on the device only (`tour-plan`, see [data](data.md)). **Planning your week**, in Help's Tours, takes it again any time: it opens the Plan page, then the tour.
+- **Shown once, the first time the Plan page opens** on this device, from Edit plan or Plan your week on Today, and not while another tour is on. Devices already in use get it once too, on their next visit. That it's been seen is kept after signing out and syncs with your profile, so signing in, here or on another device, doesn't show it again (`tour-plan`, see [data](data.md)). **Planning your week**, in Help's Tours, takes it again any time: it opens the Plan page, then the tour.
 - **With nothing planned, it shows an example week** (since 2026-12-22): Push, Pull and Legs round today, with one done yesterday, one missed the day before, one due today and two to come, as far as the week goes (on a Monday, none is done or missed yet). A line at the top says it's an example. It's never saved or synced, and goes as the tour ends, however it ends, leaving Start with a ready-made week at the top.
 - It's the tour of the app's overlay and card (see [home and navigation](home-and-navigation.md#the-tour-nav-8)), staying on the Plan page and lighting up no tab: **four stops**:
     1. **Your week**: the week, saying the plan's the same every week, picking a day, Add a workout, and Swap, and, on the example, that it's one.

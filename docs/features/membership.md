@@ -1,6 +1,6 @@
 # Membership
 
-An account's membership, and the codes that give one free. Nothing in the app needs a membership yet: it's free for everyone while in beta. Paying on the website is built but closed, open only to testers in Stripe's sandbox: [payments](../payments.md) says how it works and how to open it. Paying in the iPhone app is built and off, until it's set up with Apple and RevenueCat: [paying in the iPhone app](../iphone-payments.md).
+An account's membership, and the codes that give one free. Nothing in the app needs a membership yet: it's free for everyone while in beta. Paying on the website is built but closed, open only to testers in Stripe's sandbox: [payments](../payments.md) says how it works and how to open it. Paying in the iPhone app is built, and on in builds since 2026-12-29, but untried with Apple: [paying in the iPhone app](../iphone-payments.md).
 
 ## Stories
 

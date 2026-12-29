@@ -2,7 +2,7 @@
 
 How paying in the app works, and how to set it up. What's decided, and why RevenueCat, is in [charging](charging.md); the website's side is in [payments](payments.md).
 
-**Now:** built (2026-12-28), and off. Nothing's sold, and RevenueCat isn't asked anything, until its public key is in `src/app/shared/native/app-store.ts` (step 9). It's been tested only with stand-ins for Apple and RevenueCat, never against either.
+**Now:** built (2026-12-28), and on in any build of the iPhone app since RevenueCat's public key went into `src/app/shared/native/app-store.ts` (2026-12-29, step 9). The server has been live since the same day (steps 10 to 12); add the webhook (step 13) before making a build. It's been tested only with stand-ins for Apple and RevenueCat, never against either.
 
 ## What people see
 
@@ -59,9 +59,9 @@ Bank, tax and identity details, and keys, go only where these say: never in the 
 6. Open an account at [revenuecat.com](https://www.revenuecat.com) with dan@loopworkouts.com. It's free up to $2,500 of sales a month, then 1%. Webhooks are on its Pro plan, which looks to be the one that's free to start: check as you sign up.
 7. Make a project, **Loop Workouts**, and add an App Store app with the bundle id `com.loopworkouts.app`. Upload the key from step 5 there.
 8. Bring in both products. Make an entitlement, `membership`, with both in it, and an offering with a monthly and a yearly package.
-9. The app's **public** key, which starts `appl_`, goes in `REVENUECAT_IPHONE_KEY` in `app-store.ts`. It's in the app for anyone to see, so it's safe to give to Claude. Any build after that sells.
+9. The app's **public** key, which starts `appl_`, goes in `REVENUECAT_IPHONE_KEY` in `app-store.ts`. It's in the app for anyone to see, so it's safe to give to Claude. Any build after that sells. **Done** (2026-12-29); RevenueCat gives back both products, the entitlement and the offering.
 
-**The server,** before the first build that sells
+**The server,** before the first build that sells. Steps 10 to 12 are **done** (2026-12-29).
 
 10. Apply the migration: `npx supabase db push --remote`.
 11. In RevenueCat, make a **secret** API key (v1). In Supabase, **Edge Functions → Secrets**, add it as `REVENUECAT_SECRET_KEY`. Make up a long password, and add it as `REVENUECAT_WEBHOOK_PASSWORD`. Neither goes in the app, the repository or a chat.

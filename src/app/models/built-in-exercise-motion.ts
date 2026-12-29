@@ -175,8 +175,7 @@ const SIDE_LEG_SWING = {
     hips: [0, -99.5],
     torso: 180,
     arms: [reach(-17, -138, 'cw'), reach(17, -138, 'ccw')],
-    handsForward: 50,
-    wristBend: [75, 75],
+    handsForward: 46,
     kneesForward: 1,
     feetForward: [0, 0],
 } as const;
@@ -4760,6 +4759,7 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:side-leg-swing': {
         view: 'front',
+        handsOnWall: true,
         frames: [
             {
                 label: 'Leg out',
@@ -4781,7 +4781,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
     },
     'builtin:standing-calf-stretch': {
         view: 'side',
-        kit: [{ kind: 'block', from: [58, -200], to: [66, 0] }],
+        handsOnWall: true,
+        kit: [{ kind: 'block', from: [62, -200], to: [70, 0] }],
         frames: [
             {
                 label: 'Hands on the wall',
@@ -4790,8 +4791,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: {
                     hips: [0, -86],
                     torso: 174,
-                    arms: both(reach(54, -132, 'cw')),
-                    wristBend: [75, 75],
+                    handsApart: 30,
+                    arms: both(reach(59, -128, 'cw')),
                     legs: [reach(-28, -4, 'ccw'), reach(26, -4, 'ccw')],
                 },
             },
@@ -4802,8 +4803,8 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                 pose: {
                     hips: [11, -82],
                     torso: 165,
-                    arms: both(reach(54, -132, 'cw')),
-                    wristBend: [75, 75],
+                    handsApart: 30,
+                    arms: both(reach(59, -128, 'cw')),
                     legs: [reach(-28, -4, 'ccw'), reach(26, -4, 'ccw')],
                 },
             },

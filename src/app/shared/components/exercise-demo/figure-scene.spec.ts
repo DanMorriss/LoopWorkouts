@@ -39,6 +39,34 @@ describe('FigureScene', () => {
         squat.dispose();
     });
 
+    it('brings the seat in under the hips with a leg that crosses the other', () => {
+        const swing = BUILT_IN_EXERCISE_MOTION['builtin:side-leg-swing']!;
+        const figure = new FigureScene(swing, 'male');
+        const shared = sharedBody('male');
+        const count = shared.torso.getAttribute('position').count;
+        const torso = [...geometries(figure)].find(
+            (part) => part !== shared.torso && part.getAttribute('position').count === count
+        )!;
+        const canvas = document.createElement('canvas');
+        Object.assign(canvas, { width: 60, height: 60 });
+        /** How far out the seat goes on each side, below the hip joints. */
+        const seat = (label: string) => {
+            const { pose } = swing.frames.find((frame) => frame.label === label)!;
+            expect(figure.draw(pose, 0, canvas)).toBe(true);
+            const position = torso.getAttribute('position');
+            const rest = shared.torso.getAttribute('position');
+            const low = Array.from({ length: count }, (_, i) => i).filter((i) => rest.getY(i) < 90);
+            const sides = low.map((i) => position.getZ(i));
+            return { right: Math.max(...sides), left: -Math.min(...sides) };
+        };
+        const out = seat('Leg out');
+        const across = seat('Leg across');
+
+        expect(across.right).toBeLessThan(out.right - 1);
+        expect(across.left).toBeCloseTo(out.left, 1);
+        figure.dispose();
+    });
+
     it("rounds and dips the back by a pose's arch, its ends staying where they are", () => {
         const catCow = BUILT_IN_EXERCISE_MOTION['builtin:cat-cow']!;
         const figure = new FigureScene(catCow, 'male');

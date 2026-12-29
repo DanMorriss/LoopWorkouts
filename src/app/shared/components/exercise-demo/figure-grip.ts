@@ -93,11 +93,26 @@ export function heightUnder(point: Vec3, { kit = [], view }: ExerciseMotion): nu
     return Math.max(0, ...kit.map(level));
 }
 
-/** An open hand flat on what's under it: how flat (0 to 1), where its wrist is, and its fingers' way. */
+/**
+ * An open hand flat on what's under it, or on a wall: how flat (0 to 1), where its wrist is, and
+ * the ways its fingers point and its palm faces.
+ */
 export interface Planted {
     readonly flat: number;
     readonly wrist: Vec3;
     readonly fingers: Vec3;
+    readonly palm: Vec3;
+}
+
+/** How `arm`'s open hand lies on a wall in front (`ExerciseMotion.handsOnWall`), fingers up. */
+export function onWall(skeleton: Skeleton, arm: Limb3): Planted {
+    const right = rotateAbout(skeleton.right, [0, 0, 0], skeleton.up, -skeleton.twist);
+    return {
+        flat: 1,
+        wrist: arm.end,
+        fingers: [0, 1, 0],
+        palm: normalize3(cross3([0, 1, 0], right)),
+    };
 }
 
 /** How `arm`'s open hand lies on what's under it, if it's low enough to, its palm down. */
@@ -120,5 +135,6 @@ export function planted(skeleton: Skeleton, arm: Limb3, height: number): Planted
         flat: smooth((height + 13 - arm.end[1]) / 8),
         wrist: [arm.end[0], height + 2.2, arm.end[2]],
         fingers: length3(fingers) > 1e-3 ? normalize3(fingers) : skeleton.forward,
+        palm: [0, -1, 0],
     };
 }

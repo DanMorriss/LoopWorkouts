@@ -50,6 +50,11 @@ export class SwipeTabsComponent {
     readonly chosen = model(0);
     /** Whether swiping right on the first tab is left to the page, to go back (`appSwipeBack`). */
     readonly backFromFirst = input(false);
+    /**
+     * Among other things on a page, rather than most of it: the parts are as tall as the tallest,
+     * so what's under them stays put, and the tabs and the page don't move with them.
+     */
+    readonly fitted = input(false);
 
     protected readonly parts = contentChildren(SlideDirective);
     protected readonly id = `swipe-tabs-${nextId++}`;
@@ -212,6 +217,9 @@ export class SwipeTabsComponent {
 
     /** How far the page is scrolled past the top of the parts (px), 0 with it in view. */
     private pastTop(): number {
+        if (this.fitted()) {
+            return 0;
+        }
         const by = this.top() - this.track().nativeElement.getBoundingClientRect().top;
         return by > 1 ? by : 0;
     }

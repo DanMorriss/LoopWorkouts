@@ -651,7 +651,7 @@ test.describe('paying for a membership', () => {
             );
 
             await app.goto('/account/membership');
-            await page.getByRole('radio', { name: 'Yearly' }).check();
+            await page.getByRole('tab', { name: 'Yearly' }).click();
             await expect(page.getByText('Then £24.99 on 18 November 2026')).toBeVisible();
             expect(await axeViolations(page)).toEqual([]);
             await page.getByRole('button', { name: 'Start free, then pay £24.99 a year' }).click();

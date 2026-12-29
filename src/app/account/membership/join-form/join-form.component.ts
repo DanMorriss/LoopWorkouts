@@ -1,38 +1,58 @@
 import { Component, computed, input, model, output } from '@angular/core';
-import { ChoiceFieldComponent } from '../../choice-field/choice-field.component';
+import { SlideDirective } from '../../../shared/components/carousel/carousel.component';
+import { SwipeTabsComponent } from '../../../shared/components/swipe-tabs/swipe-tabs.component';
 import type { PlanName } from '../billing.service';
 import type { PlanTerms } from '../plan-terms';
 
 const PLAN_NAMES: Record<PlanName, string> = { monthly: 'Monthly', yearly: 'Yearly' };
 
+/** A plan to pick. */
+export interface JoinPlan {
+    plan: PlanName;
+    terms: PlanTerms;
+    /** 0 with no free trial. */
+    trialDays: number;
+}
+
 /**
- * Picking a plan and reading what it means, just above the button to pay (MEM-3, MEM-6): the
- * same for the website and the App Store, whose small print goes inside.
+ * Picking a plan, by its tab or a swipe, and reading what it means, just above the button to pay
+ * (MEM-3, MEM-6): the same for the website and the App Store, whose small print goes inside.
  */
 @Component({
     selector: 'app-join-form',
-    imports: [ChoiceFieldComponent],
+    imports: [SlideDirective, SwipeTabsComponent],
     template: `
-        <app-choice-field legend="Plan" name="plan" [options]="options()" [(value)]="plan" />
-        <p class="join__price">
-            {{ terms().price }}
-            @if (trialDays(); as days) {
-                <span class="join__trial">after {{ days }} days free</span>
+        <app-swipe-tabs
+            label="Plan"
+            [fitted]="true"
+            [backFromFirst]="true"
+            [chosen]="chosen()"
+            (chosenChange)="plan.set(plans()[$event].plan)"
+        >
+            @for (each of plans(); track each.plan) {
+                <ng-template [appSlide]="names[each.plan]">
+                    <p class="join__price">
+                        {{ each.terms.price }}
+                        @if (each.trialDays; as days) {
+                            <span class="join__trial">after {{ days }} days free</span>
+                        }
+                    </p>
+                    <dl class="join__points">
+                        @for (point of each.terms.points; track point.name) {
+                            <dt class="join__name">{{ point.name }}</dt>
+                            <dd class="join__text">{{ point.text }}</dd>
+                        }
+                    </dl>
+                </ng-template>
             }
-        </p>
-        <dl class="join__points">
-            @for (point of terms().points; track point.name) {
-                <dt class="join__name">{{ point.name }}</dt>
-                <dd class="join__text">{{ point.text }}</dd>
-            }
-        </dl>
+        </app-swipe-tabs>
         <button
             type="button"
             class="btn-main join__button"
             [attr.aria-disabled]="busy() || null"
             (click)="join.emit()"
         >
-            {{ terms().button }}
+            {{ plans()[chosen()].terms.button }}
         </button>
         @if (problem()) {
             <p class="join__error" role="alert">{{ problem() }}</p>
@@ -47,7 +67,7 @@ const PLAN_NAMES: Record<PlanName, string> = { monthly: 'Monthly', yearly: 'Year
         }
 
         .join__price {
-            margin: 1.25rem 0 0;
+            margin: 0.75rem 0 0;
             @include display;
             font-size: 1.6rem;
             color: var(--text-strong);
@@ -94,17 +114,19 @@ const PLAN_NAMES: Record<PlanName, string> = { monthly: 'Monthly', yearly: 'Year
     `,
 })
 export class JoinFormComponent {
-    readonly plans = input.required<readonly PlanName[]>();
+    readonly plans = input.required<readonly JoinPlan[]>();
     readonly plan = model.required<PlanName>();
-    readonly terms = input.required<PlanTerms>();
-    readonly trialDays = input.required<number>();
     /** Waiting, so it isn't sent twice. */
     readonly busy = input(false);
     /** Why it didn't work, or empty. */
     readonly problem = input('');
     readonly join = output<void>();
 
-    protected readonly options = computed(() =>
-        this.plans().map((plan) => ({ value: plan, label: PLAN_NAMES[plan] }))
+    protected readonly names = PLAN_NAMES;
+    protected readonly chosen = computed(() =>
+        Math.max(
+            0,
+            this.plans().findIndex(({ plan }) => plan === this.plan())
+        )
     );
 }

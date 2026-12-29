@@ -118,6 +118,8 @@ delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null
 - Given the iPhone app selling, when I pay as a guest, then Membership says when the trial ends, with focus there, and offers signing in.
 - Given I paid as a guest, when I sign in, then the account has the membership.
 - Given I'm paying Apple, when I press Delete account, then I'm told Apple goes on charging, and can still delete it.
+- Given I'm joining, when I swipe the plan sideways, or press Monthly or Yearly, then the other plan shows, and the button is for that one.
+- Given Apple has no free offer on a plan, or I've had mine, then the iPhone app says nothing of free days on it.
 - Given I pick Yearly, then the page says the day of the first payment and £24.99, and the button opens Stripe's page for that plan.
 - Given I've paid, when I come back, then Membership says when the trial ends, with focus there.
 - Given I cancel, then it says until when I have it, and I'm not charged again.

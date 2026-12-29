@@ -3,6 +3,7 @@ import { LegalLinkDirective } from '../../../shared/navigation/legal-link.direct
 import { AppStoreService } from '../../app-store.service';
 import type { PlanName } from '../billing.service';
 import { JoinFormComponent } from '../join-form/join-form.component';
+import { WaitingComponent } from '../waiting/waiting.component';
 import { appStoreTerms } from '../plan-terms';
 
 const PROBLEMS = {
@@ -17,13 +18,14 @@ const PROBLEMS = {
  */
 @Component({
     selector: 'app-app-store-join',
-    imports: [JoinFormComponent, LegalLinkDirective],
+    imports: [JoinFormComponent, LegalLinkDirective, WaitingComponent],
     template: `
         @if (plans().length) {
             <app-join-form
                 [plans]="plans()"
                 [(plan)]="plan"
                 [busy]="busy()"
+                [waiting]="doing() === 'joining' ? 'Confirming with Apple…' : ''"
                 [problem]="problem()"
                 (join)="join()"
             >
@@ -33,7 +35,7 @@ const PROBLEMS = {
                 about you.
             </app-join-form>
         } @else if (offer.isLoading()) {
-            <p class="store-join__hint" role="status">Asking the App Store for prices…</p>
+            <app-waiting text="Asking the App Store for prices…" />
         } @else {
             <p class="store-join__hint" role="alert">
                 The App Store couldn't be reached. Check your connection and try again.
@@ -54,6 +56,10 @@ const PROBLEMS = {
         >
             Restore purchases
         </button>
+        <app-waiting
+            class="store-join__waiting"
+            [text]="doing() === 'restoring' ? 'Looking for your purchases…' : ''"
+        />
     `,
     styles: `
         @use 'interaction' as *;
@@ -77,7 +83,8 @@ const PROBLEMS = {
             }
         }
 
-        .store-join__button {
+        .store-join__button,
+        .store-join__waiting:not(:empty) {
             margin-top: 0.75rem;
         }
     `,
@@ -88,8 +95,9 @@ export class AppStoreJoinComponent {
 
     private readonly appStore = inject(AppStoreService);
 
-    /** Waiting on Apple, so nothing's asked twice. */
-    protected readonly busy = signal(false);
+    /** What it's waiting on Apple for, so nothing's asked twice. */
+    protected readonly doing = signal<'joining' | 'restoring' | null>(null);
+    protected readonly busy = computed(() => this.doing() !== null);
     protected readonly problem = signal('');
     protected readonly message = signal('');
 
@@ -105,7 +113,7 @@ export class AppStoreJoinComponent {
     protected readonly plan = linkedSignal<PlanName>(() => this.plans()[0]?.plan ?? 'monthly');
 
     protected join() {
-        return this.run('', async () => {
+        return this.run('joining', async () => {
             const result = await this.appStore.buy(this.plan());
             if (result === 'waiting') {
                 this.message.set(
@@ -118,24 +126,23 @@ export class AppStoreJoinComponent {
     }
 
     protected restore() {
-        return this.run('Looking for your purchases…', async () => {
+        return this.run('restoring', async () => {
             const found = await this.appStore.restore();
-            this.message.set('');
             this.problem.set(found === 'failed' ? PROBLEMS.unrestored : found ? '' : PROBLEMS.none);
             return found === true;
         });
     }
 
     /** Does `action`, once at a time, which gives whether they're a member now. */
-    private async run(message: string, action: () => Promise<boolean>) {
+    private async run(doing: 'joining' | 'restoring', action: () => Promise<boolean>) {
         if (this.busy()) {
             return;
         }
-        this.busy.set(true);
+        this.doing.set(doing);
         this.problem.set('');
-        this.message.set(message);
+        this.message.set('');
         const member = await action();
-        this.busy.set(false);
+        this.doing.set(null);
         if (member) {
             this.member.emit();
         }

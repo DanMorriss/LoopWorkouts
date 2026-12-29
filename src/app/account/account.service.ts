@@ -168,7 +168,10 @@ export class AccountService {
         this.lookUp(client, session);
         // With no session but one still saved here, it's only offline: whose purchases these
         // are hasn't changed
-        void this.appStore.follow(session?.user.id ?? (this.mightBeSignedIn() ? undefined : null));
+        void this.appStore.follow(
+            session?.user.id ?? (this.mightBeSignedIn() ? undefined : null),
+            () => this.membership.boughtFromApple(client)
+        );
         this._state.set(
             session
                 ? { status: 'signed-in', email: session.user.email ?? '' }

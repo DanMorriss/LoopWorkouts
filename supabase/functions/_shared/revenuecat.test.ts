@@ -7,6 +7,7 @@ import {
     type AppleSubscription,
     revenueCat,
     type SavedApple,
+    syncApple,
     tidyApple,
     toSavedApple,
 } from './revenuecat.ts';
@@ -185,6 +186,18 @@ describe('with the database', () => {
             [
                 [true, 'active'],
                 [false, undefined],
+            ]
+        );
+    });
+
+    it('looks up an account that says it has one, bought as a guest', async () => {
+        has[SAM] = [subscription({ is_sandbox: true, expires_date: '2999-01-01T00:00:00Z' })];
+        await syncApple(SAM, store, database);
+        assert.deepEqual(
+            saved.map(({ account, is_live, apple_status }) => [account, is_live, apple_status]),
+            [
+                [SAM, true, undefined],
+                [SAM, false, 'active'],
             ]
         );
     });

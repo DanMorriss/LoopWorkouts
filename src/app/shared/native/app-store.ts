@@ -53,6 +53,13 @@ export interface AppStore {
     buy(plan: StorePlan['plan']): Promise<BuyResult>;
     /** Looks for what this Apple Account has paid for before; it may have to be signed in. */
     restore(): Promise<AppleMembership | null>;
+    /**
+     * Opens Apple's own sheet of subscriptions over the app, to cancel or change one, until
+     * it's closed. Rejects if it couldn't be opened.
+     */
+    manage(): Promise<void>;
+    /** Asks Apple again, e.g. after that, for what they have now. */
+    refresh(): Promise<AppleMembership | null>;
     /** Calls `then` whenever it changes: renewed, cancelled or approved, say. */
     onChange(then: (membership: AppleMembership | null) => void): void;
 }
@@ -66,6 +73,7 @@ export type Purchases = Pick<
     | 'getAppUserID'
     | 'getCustomerInfo'
     | 'getOfferings'
+    | 'invalidateCustomerInfoCache'
     | 'isAnonymous'
     | 'logIn'
     | 'logOut'
@@ -79,10 +87,17 @@ export const APP_STORE = new InjectionToken<AppStore | null>('APP_STORE', {
     providedIn: 'root',
     factory: () =>
         nativePlatform() === 'ios' && REVENUECAT_IPHONE_KEY
-            ? appStoreFrom(REVENUECAT_IPHONE_KEY, () =>
-                  import('@revenuecat/purchases-capacitor').then(({ Purchases }) => ({
-                      purchases: Purchases,
-                  }))
+            ? appStoreFrom(
+                  REVENUECAT_IPHONE_KEY,
+                  () =>
+                      import('@revenuecat/purchases-capacitor').then(({ Purchases }) => ({
+                          purchases: Purchases,
+                      })),
+                  () =>
+                      // The app's own (ios/App/App/SubscriptionsSheet.swift)
+                      import('@capacitor/core').then(({ registerPlugin }) =>
+                          registerPlugin<{ show(): Promise<void> }>('SubscriptionsSheet').show()
+                      )
               )
             : null,
 });
@@ -96,11 +111,12 @@ const DAYS: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30 };
 /**
  * The App Store through RevenueCat's plugin, which `load` gives the first time it's needed, in
  * an object: Capacitor's plugins answer to any name, then() included, so a promise of the
- * plugin itself would wait for ever.
+ * plugin itself would wait for ever. `showSubscriptions` opens Apple's sheet of them.
  */
 export function appStoreFrom(
     apiKey: string,
-    load: () => Promise<{ purchases: Purchases }>
+    load: () => Promise<{ purchases: Purchases }>,
+    showSubscriptions: () => Promise<void>
 ): AppStore {
     let ready: Promise<{ purchases: Purchases }> | undefined;
     const start = async () => {
@@ -179,6 +195,13 @@ export function appStoreFrom(
         async restore() {
             const { purchases } = await started();
             return membershipIn((await purchases.restorePurchases()).customerInfo);
+        },
+        manage: showSubscriptions,
+        async refresh() {
+            const { purchases } = await started();
+            await purchases.syncPurchases();
+            await purchases.invalidateCustomerInfoCache();
+            return membershipIn((await purchases.getCustomerInfo()).customerInfo);
         },
         onChange(then) {
             void started()

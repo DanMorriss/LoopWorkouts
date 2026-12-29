@@ -13,5 +13,6 @@ public struct CapacitorView: UIViewControllerRepresentable {
 class AppViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AlarmPlayerPlugin())
+        bridge?.registerPluginInstance(SubscriptionsSheetPlugin())
     }
 }

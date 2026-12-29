@@ -2,14 +2,14 @@
 
 How paying in the app works, and how to set it up. What's decided, and why RevenueCat, is in [charging](charging.md); the website's side is in [payments](payments.md).
 
-**Now:** built (2026-12-28), and on in any build of the iPhone app since RevenueCat's public key went into `src/app/shared/native/app-store.ts` (2026-12-29, step 9). The server has been live since the same day (steps 10 to 12); add the webhook (step 13) before making a build. It's been tested only with stand-ins for Apple and RevenueCat, never against either.
+**Now:** built (2026-12-28), and on in any build of the iPhone app since RevenueCat's public key went into `src/app/shared/native/app-store.ts` (2026-12-29, step 9). The server has been live since the same day (steps 10 to 12); add the webhook (step 13) before making a build. Tried in TestFlight the same day, build 12.2: what worked and what's to try again is in the checklist at the end.
 
 ## What people see
 
 - **Membership,** in the iPhone app, shows both prices from the App Store, the 7 days free if the person hasn't had them, what's paid and when, and links to the Terms and the Privacy notice, as Apple asks. The button opens Apple's own sheet.
 - **No account needed to pay.** The membership works on that iPhone at once. Signing in keeps it with the account, so the website has it too.
 - **Restore purchases** is on the same page, as Apple asks.
-- **Cancelling** opens Apple's subscriptions page. Only the person can cancel there, not us.
+- **Cancelling** opens Apple's own sheet of subscriptions over the app (its page on the web, or if the sheet can't be opened). Only the person can cancel there, not us.
 - **Already a member,** from the website or a code: the page says so and sells nothing, so nobody pays twice. Someone paying Apple is offered nothing on the website either.
 - **Never mentioned in the app:** codes, or paying on the website (guideline 3.1.1).
 
@@ -19,9 +19,10 @@ How paying in the app works, and how to set it up. What's decided, and why Reven
 2. The app counts someone as a member if **either** RevenueCat on the phone **or** our own server says so. The phone remembers it, so it works with no signal.
 3. RevenueCat knows someone by a random id until they sign in, then by their account's id. The app only starts it on an iPhone that's opened Membership, so it isn't told of everyone who uses the app.
 4. RevenueCat tells a new function, `revenuecat-webhook`, when anything changes. As with Stripe, that only says something has: the function asks RevenueCat what's true now and keeps the answer in `memberships`, with `apple` as where it came from.
-5. Every six hours, `membership-emails` also asks about any that should have renewed but haven't been heard of, and has RevenueCat delete accounts deleted here.
+5. RevenueCat **doesn't** say when signing in joins what a guest bought to an account. So, signed in with a membership from Apple, the app has `billing` ask RevenueCat (its `apple` action), once for each time it's paid for.
+6. Every six hours, `membership-emails` also asks about any that should have renewed but haven't been heard of, and has RevenueCat delete accounts deleted here.
 
-The app's side is `app-store.ts` (RevenueCat's plugin), `AppStoreService` and `AppStoreJoinComponent`; the server's is `supabase/functions/_shared/revenuecat.ts` and `supabase/migrations/20261229090000_apple_memberships.sql`, which was tried on Postgres with two accounts.
+The app's side is `app-store.ts` (RevenueCat's plugin, and the app's own `SubscriptionsSheet.swift`, as RevenueCat's has no way to open Apple's sheet), `AppStoreService` and `AppStoreJoinComponent`; the server's is `supabase/functions/_shared/revenuecat.ts` and `supabase/migrations/20261229090000_apple_memberships.sql`, which was tried on Postgres with two accounts.
 
 ## What it does when
 
@@ -75,11 +76,12 @@ Bank, tax and identity details, and keys, go only where these say: never in the 
 
 In TestFlight nobody's charged, and a membership renews each day, up to 6 times. RevenueCat's own test shop doesn't work there. A pretend membership shows on that iPhone and not on the website, on purpose.
 
-- [ ] Both prices and the trial show, and match App Store Connect.
-- [ ] Pay as a guest; close the app, turn on Airplane mode and open it: still a member.
-- [ ] Sign in: it comes along. In Supabase, `memberships` has it, with `live` false.
-- [ ] Sign out: it's gone from the iPhone. **Restore purchases** brings it back.
-- [ ] Cancel from **Manage with Apple**: Membership says so on coming back.
+- [ ] Both prices and the trial show, and match App Store Connect. _Monthly's trial showed in 12.2; Yearly's didn't, though App Store Connect has the offer._
+- [x] Pay as a guest; close the app, turn on Airplane mode and open it: still a member.
+- [ ] While paying, it says it's confirming with Apple.
+- [ ] Sign in: it comes along (worked in 12.2). In Supabase, `memberships` has it, with `source` apple and `live` false (it didn't in 12.2, as the server wasn't told; fixed since).
+- [x] Sign out: it's gone from the iPhone. **Restore purchases** brings it back.
+- [ ] Cancel from **Manage with Apple**: Membership says so once the sheet's closed. Apple's page of subscriptions, which 12.2 opened, doesn't list TestFlight's.
 - [ ] Delete an account that has one: the warning shows, and RevenueCat no longer has it six hours later.
 - [ ] RevenueCat's API gives pretend purchases with `is_sandbox` true. Its docs don't say so outright, and the server counts on it.
 

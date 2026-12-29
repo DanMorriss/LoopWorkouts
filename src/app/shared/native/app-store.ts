@@ -7,10 +7,10 @@ import type {
 import { nativePlatform } from './native-app';
 
 /**
- * RevenueCat's public key for the iPhone app (it starts `appl_`), meant to be in the app. Until
- * it's here, nothing's sold in the app (docs/iphone-payments.md). Its secret key never goes here.
+ * RevenueCat's public key for the iPhone app (it starts `appl_`), meant to be in the app. Without
+ * it, nothing's sold in the app (docs/iphone-payments.md). Its secret key never goes here.
  */
-const REVENUECAT_IPHONE_KEY = '';
+const REVENUECAT_IPHONE_KEY = 'appl_dVVWgzfykeHLUbpVJgIZsInjHVa';
 /** What both subscriptions give, as it's named in RevenueCat. */
 const ENTITLEMENT = 'membership';
 

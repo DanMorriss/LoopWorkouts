@@ -158,14 +158,22 @@ describe('BUILT_IN_WORKOUTS', () => {
             'Full-body stretch',
             'Upper-body stretch',
             'Lower-body stretch',
+            'Pre-run stretch',
+            'Post-run stretch',
         ]);
     });
 
+    it('keeps the stretches before a run shorter than the ones after it', () => {
+        const minutes = (title: string) =>
+            estimateMinutes(estimateWorkout({ ...byTitle(title), sides: undefined }, [])!);
+        expect(minutes('Pre-run stretch')).toBeLessThanOrEqual(5);
+        expect(minutes('Post-run stretch')).toBeGreaterThan(minutes('Pre-run stretch'));
+        expect(minutes('Post-run stretch')).toBeLessThanOrEqual(10);
+    });
+
     it('has mobility workouts of stretches alone, needing nothing (the third batch)', () => {
-        const stretches = ['Mobility flow', 'Full-body stretch', 'Upper-body stretch'];
-        for (const title of [...stretches, 'Lower-body stretch']) {
-            expect(isActiveRest(byTitle(title)), title).toBe(true);
-            expect(builtInWorkoutEquipment(byTitle(title)), title).toEqual(['none']);
+        for (const workout of BUILT_IN_WORKOUTS.filter(isActiveRest)) {
+            expect(builtInWorkoutEquipment(workout), workout.title).toEqual(['none']);
         }
         // Every stretch is in one of them
         const used = new Set(

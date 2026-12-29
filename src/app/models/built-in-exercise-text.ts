@@ -1794,4 +1794,47 @@ export const BUILT_IN_EXERCISE_TEXT: Readonly<Record<BuiltInExercise['id'], Exer
             'Too hard? Do them from your knees, or with your hands on a bench.',
         ],
     },
+    // Fourteenth batch: for runners, for Pre-run stretch and Post-run stretch
+    'builtin:leg-swing': {
+        description:
+            'Standing on one leg, you swing the other forwards and back. Loosens your hips and the fronts and backs of your thighs.',
+        steps: [
+            'Stand side-on to a wall, the hand nearest it resting on it for balance.',
+            'Lift your outside foot just off the floor, your knee slightly bent.',
+            'Swing that leg forwards, then let it swing back behind you. There and back is one rep.',
+            'Do all your reps, then turn round and swap legs.',
+        ],
+        tips: [
+            'Start small and let the swing grow by itself. Never kick or force it higher.',
+            'Stand tall: if your back arches or sways, make the swings smaller.',
+        ],
+    },
+    'builtin:side-leg-swing': {
+        description:
+            'Facing a wall, you swing one leg out to the side and back across you. Loosens your inner thighs and the outsides of your hips.',
+        steps: [
+            "Stand facing a wall, an arm's length away, both hands on it.",
+            'Lift one foot just off the floor and swing that leg out to the side.',
+            'Let it swing back down and across in front of your other leg. There and back is one rep.',
+            'Do all your reps, then swap legs.',
+        ],
+        tips: [
+            'Keep your hips and shoulders facing the wall, so the swing comes from your hip.',
+            'Start small and let the swing grow by itself. Never force it higher.',
+        ],
+    },
+    'builtin:standing-calf-stretch': {
+        description:
+            'Hands on a wall, you lean in with one leg straight behind you, its heel down. Loosens the calf of your back leg.',
+        steps: [
+            'Stand facing a wall with your hands on it at about shoulder height.',
+            'Step your left foot back, both feet pointing straight at the wall.',
+            'Keep your left leg straight and its heel on the floor, and bend your front knee to lean in.',
+            'Hold when you feel a stretch in your left calf, breathing steadily, then swap legs.',
+        ],
+        tips: [
+            'Heel lifting? Bring your back foot in a little.',
+            'Bend your back knee slightly, heel still down, to feel it lower in your calf.',
+        ],
+    },
 };

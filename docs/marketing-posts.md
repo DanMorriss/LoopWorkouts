@@ -107,7 +107,7 @@ Each one answers the question first, so it's useful even to someone who never op
 >
 > You prop your phone up and it runs the workout: sets, supersets, rests and rounds, with beeps when it's time to switch. It keeps your screen on, logs your weights and shows last time's when you get to the same exercise again. You can also choose which workout goes on which day.
 >
-> There are 39 ready-made workouts for kettlebells, dumbbells, bands, a pull-up bar or no kit at all.
+> There are 41 ready-made workouts for kettlebells, dumbbells, bands, a pull-up bar or no kit at all.
 >
 > It opens in the browser: loopworkouts.com/?ref=homegym
 >

@@ -24,6 +24,9 @@ const BUILT_IN_STRETCHES: ReadonlySet<string> = new Set([
     'builtin:upper-trap-stretch',
     'builtin:standing-it-band-stretch',
     'builtin:butterfly-stretch',
+    'builtin:leg-swing',
+    'builtin:side-leg-swing',
+    'builtin:standing-calf-stretch',
 ]);
 
 /** Whether an exercise is a built-in stretch. */

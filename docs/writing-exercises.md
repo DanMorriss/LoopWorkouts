@@ -86,7 +86,7 @@ and in `built-in-exercise-text.ts`:
 
 ## Backlog
 
-139 written (batches 1–13, and three more). The list is complete for now; more can be added at the end of the backlog.
+142 written (batches 1–14, and three more). The list is complete for now; more can be added at the end of the backlog.
 
 - [x] **Batch 4, core, carries and variations:** side plank, dead bug, Russian twist, farmer's carry, sumo deadlift, Bulgarian split squat, step-up, hammer curl, skull crusher, glute bridge
 - [x] **Batch 5, chest, shoulders and arms:** dumbbell bench press, incline bench press, close-grip bench press, dumbbell fly, cable crossover, Arnold press, rear delt fly, shrug, preacher curl, overhead triceps extension
@@ -101,3 +101,4 @@ and in `built-in-exercise-text.ts`:
 - [x] **One more, asked for by Dan after doing Kettlebell upper and core (2026-12-12):** kneeling kettlebell pullover, which that workout now has in place of the lying one
 - [x] **And another, for his Kettlebell core (2026-12-24):** kettlebell Russian twist
 - [x] **And one for his Push-up pyramid (2026-12-27):** wide push-up
+- [x] **Batch 14, for runners, asked for by Dan (3, 2026-12-29):** leg swing, side leg swing, standing calf stretch

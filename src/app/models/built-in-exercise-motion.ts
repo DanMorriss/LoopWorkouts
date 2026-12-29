@@ -161,6 +161,31 @@ const ALL_FOURS = {
     legs: both(reach(-44, -6, 'ccw')),
     feet: [-76, -76],
 } as const;
+/** A leg swing, on the far leg, the far hand out to a wall beside it. */
+const LEG_SWING = { hips: [0, -92], torso: 181, handsOut: [0, 24] } as const;
+/** The swinging foot passing the standing one, the knee bent so it clears the floor. */
+const LEG_SWING_MIDDLE: Pose = {
+    ...LEG_SWING,
+    arms: [angles(0, 14), angles(10, 25)],
+    legs: [angles(26, -30), reach(0, -4, 'ccw')],
+    feet: [75, 90],
+};
+/** A side leg swing, from the front, on the far leg, the hands on a wall in front. */
+const SIDE_LEG_SWING = {
+    hips: [0, -99.5],
+    torso: 180,
+    arms: [reach(-17, -138, 'cw'), reach(17, -138, 'ccw')],
+    handsForward: 50,
+    wristBend: [75, 75],
+    kneesForward: 1,
+    feetForward: [0, 0],
+} as const;
+/** The swinging foot passing in front of the standing one, off the floor. */
+const SIDE_LEG_SWING_MIDDLE: Pose = {
+    ...SIDE_LEG_SWING,
+    legs: [reach(-7, -17, 'cw'), angles(1.5, 1.5)],
+    feetForward: [14, 0],
+};
 // Thread the needle's near hand passing by the shoulder, between up and under
 const THREAD_HAND_DOWN: Pose = {
     hips: [-5, -50],
@@ -4700,6 +4725,86 @@ export const BUILT_IN_EXERCISE_MOTION: Readonly<
                     arms: both(reach(128, -5.5, 'cw')),
                     legs: both(angles(-89.18, -89.18)),
                     feet: [5, 5],
+                },
+            },
+        ],
+    },
+    // Fourteenth batch: for runners, for Pre-run stretch and Post-run stretch
+    'builtin:leg-swing': {
+        view: 'side',
+        frames: [
+            {
+                label: 'Leg forward',
+                ms: 450,
+                pose: {
+                    ...LEG_SWING,
+                    arms: [angles(-22, -8), angles(10, 25)],
+                    legs: [angles(52, 44), reach(0, -4, 'ccw')],
+                    feet: [relaxed(44), 90],
+                },
+            },
+            { label: 'Swinging back', through: true, ms: 450, pose: LEG_SWING_MIDDLE },
+            {
+                label: 'Leg back',
+                ms: 450,
+                pose: {
+                    ...LEG_SWING,
+                    torso: 177,
+                    arms: [angles(22, 38), angles(10, 25)],
+                    legs: [angles(-26, -48), reach(0, -4, 'ccw')],
+                    feet: [relaxed(-48), 90],
+                },
+            },
+            { label: 'Swinging forward', through: true, ms: 450, pose: LEG_SWING_MIDDLE },
+        ],
+    },
+    'builtin:side-leg-swing': {
+        view: 'front',
+        frames: [
+            {
+                label: 'Leg out',
+                ms: 500,
+                pose: { ...SIDE_LEG_SWING, legs: [angles(-38, -38), angles(1.5, 1.5)] },
+            },
+            { label: 'Swinging in', through: true, ms: 500, pose: SIDE_LEG_SWING_MIDDLE },
+            {
+                label: 'Leg across',
+                ms: 500,
+                pose: {
+                    ...SIDE_LEG_SWING,
+                    legs: [angles(24, 24), angles(1.5, 1.5)],
+                    feetForward: [24, 0],
+                },
+            },
+            { label: 'Swinging out', through: true, ms: 500, pose: SIDE_LEG_SWING_MIDDLE },
+        ],
+    },
+    'builtin:standing-calf-stretch': {
+        view: 'side',
+        kit: [{ kind: 'block', from: [58, -200], to: [66, 0] }],
+        frames: [
+            {
+                label: 'Hands on the wall',
+                hold: 300,
+                ms: 1600,
+                pose: {
+                    hips: [0, -86],
+                    torso: 174,
+                    arms: both(reach(54, -132, 'cw')),
+                    wristBend: [75, 75],
+                    legs: [reach(-28, -4, 'ccw'), reach(26, -4, 'ccw')],
+                },
+            },
+            {
+                label: 'Leaning in',
+                hold: 1500,
+                ms: 1400,
+                pose: {
+                    hips: [11, -82],
+                    torso: 165,
+                    arms: both(reach(54, -132, 'cw')),
+                    wristBend: [75, 75],
+                    legs: [reach(-28, -4, 'ccw'), reach(26, -4, 'ccw')],
                 },
             },
         ],

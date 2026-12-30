@@ -49,6 +49,11 @@ export interface AppStore {
      */
     follow(account: string | null | undefined): Promise<AppleMembership | null>;
     plans(): Promise<StorePlan[]>;
+    /**
+     * Whether this iPhone's Apple Account has a membership running, though RevenueCat may not
+     * know it's theirs: signed out since, say, or on a new iPhone. It only looks.
+     */
+    subscribed(): Promise<boolean>;
     /** Opens Apple's sheet to pay. */
     buy(plan: StorePlan['plan']): Promise<BuyResult>;
     /** Looks for what this Apple Account has paid for before; it may have to be signed in. */
@@ -82,6 +87,12 @@ export type Purchases = Pick<
     | 'syncPurchases'
 >;
 
+/** The app's own plugin (ios/App/App/SubscriptionsSheet.swift), for what RevenueCat's can't do. */
+interface SubscriptionsSheet {
+    show(): Promise<void>;
+    subscribed(): Promise<{ subscribed: boolean }>;
+}
+
 /** The App Store in the iPhone app, once it sells there; null everywhere else. */
 export const APP_STORE = new InjectionToken<AppStore | null>('APP_STORE', {
     providedIn: 'root',
@@ -94,10 +105,9 @@ export const APP_STORE = new InjectionToken<AppStore | null>('APP_STORE', {
                           purchases: Purchases,
                       })),
                   () =>
-                      // The app's own (ios/App/App/SubscriptionsSheet.swift)
-                      import('@capacitor/core').then(({ registerPlugin }) =>
-                          registerPlugin<{ show(): Promise<void> }>('SubscriptionsSheet').show()
-                      )
+                      import('@capacitor/core').then(({ registerPlugin }) => ({
+                          sheet: registerPlugin<SubscriptionsSheet>('SubscriptionsSheet'),
+                      }))
               )
             : null,
 });
@@ -111,12 +121,12 @@ const DAYS: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30 };
 /**
  * The App Store through RevenueCat's plugin, which `load` gives the first time it's needed, in
  * an object: Capacitor's plugins answer to any name, then() included, so a promise of the
- * plugin itself would wait for ever. `showSubscriptions` opens Apple's sheet of them.
+ * plugin itself would wait for ever. `loadSheet` gives the app's own plugin the same way.
  */
 export function appStoreFrom(
     apiKey: string,
     load: () => Promise<{ purchases: Purchases }>,
-    showSubscriptions: () => Promise<void>
+    loadSheet: () => Promise<{ sheet: SubscriptionsSheet }>
 ): AppStore {
     let ready: Promise<{ purchases: Purchases }> | undefined;
     const start = async () => {
@@ -196,7 +206,12 @@ export function appStoreFrom(
             const { purchases } = await started();
             return membershipIn((await purchases.restorePurchases()).customerInfo);
         },
-        manage: showSubscriptions,
+        async subscribed() {
+            return (await (await loadSheet()).sheet.subscribed()).subscribed;
+        },
+        async manage() {
+            await (await loadSheet()).sheet.show();
+        },
         async refresh() {
             const { purchases } = await started();
             await purchases.syncPurchases();

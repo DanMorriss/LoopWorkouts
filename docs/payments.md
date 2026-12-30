@@ -55,7 +55,7 @@ The product and both prices are already in the sandbox, found by their lookup ke
 | `RESEND_API_KEY`        | For sending the emails, and nothing else                                                   |
 | `BUSINESS_ADDRESS`      | Goes in the email on joining, as the law asks. Everyone who joins sees it                  |
 
-**Tried in the sandbox (2026-12-28):** joining, cancelling on Stripe's page and in Membership, and keeping it after all. Stripe takes a customer made with only an email. The emails on joining, cancelling and keeping it arrive. **Not tried yet:** the reminders, the one about changing your mind, and a trial ending in a payment.
+**Tried in the sandbox (2026-12-28):** joining, cancelling on Stripe's page and in Membership, and keeping it after all. Stripe takes a customer made with only an email. The emails on joining, cancelling and keeping it arrive. Joining on Monthly works too, and its email has the business's address (2026-12-30). **Being tried:** the reminders, the one about changing your mind, and a trial ending in a payment, from a yearly and a monthly trial left to end on 4 and 6 January 2027.
 
 To close it again, remove `SALES`. People who've joined can still cancel.
 

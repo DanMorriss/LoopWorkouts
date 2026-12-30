@@ -70,6 +70,19 @@ export class AppStoreService {
         return this.store?.plans() ?? [];
     }
 
+    /**
+     * Whether this iPhone's Apple Account has a membership that isn't this account's, or this
+     * guest's, as far as RevenueCat knows. False if Apple couldn't be asked.
+     */
+    async hasElsewhere(): Promise<boolean> {
+        await this.last;
+        try {
+            return !this.membership() && !!(await this.store?.subscribed());
+        } catch {
+            return false;
+        }
+    }
+
     async buy(plan: StorePlan['plan']): Promise<BuyResult> {
         // For whoever's signed in by now
         await this.last;

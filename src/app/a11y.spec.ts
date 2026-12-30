@@ -1076,6 +1076,21 @@ for (const theme of ['dark', 'light'] as const) {
                 await expectNoViolations();
             });
 
+            it('a membership to restore in the iPhone app (MEM-6)', async () => {
+                fixture.destroy();
+                TestBed.resetTestingModule();
+                const appStore = fakeAppStore();
+                appStore.subscribed.mockResolvedValue(true);
+                start([provideFakeAppStore(appStore)]);
+                await open('/account/membership');
+                await vi.waitFor(() =>
+                    expect(
+                        fixture.nativeElement.querySelector('#membership-join-heading')?.textContent
+                    ).toContain('You already have')
+                );
+                await expectNoViolations();
+            });
+
             it('Profile, Weights, Backup and import, and About', async () => {
                 for (const page of ['profile', 'weights', 'backup', 'about']) {
                     await open(`/account/${page}`);

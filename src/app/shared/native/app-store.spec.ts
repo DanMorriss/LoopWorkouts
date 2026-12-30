@@ -68,12 +68,15 @@ function fakePurchases() {
 
 describe('the App Store, through RevenueCat (MEM-6)', () => {
     let fake: ReturnType<typeof fakePurchases>;
-    const showSubscriptions = vi.fn(async () => undefined);
+    const sheet = {
+        show: vi.fn(async () => undefined),
+        subscribed: vi.fn(async () => ({ subscribed: true })),
+    };
     const store = () =>
         appStoreFrom(
             'appl_key',
             async () => ({ purchases: fake.purchases as unknown as Purchases }),
-            showSubscriptions
+            async () => ({ sheet })
         );
 
     beforeEach(() => {
@@ -174,10 +177,18 @@ describe('the App Store, through RevenueCat (MEM-6)', () => {
         fake.state.has['guest'] = { willRenew: false };
         const appStore = store();
         await appStore.manage();
-        expect(showSubscriptions).toHaveBeenCalledOnce();
+        expect(sheet.show).toHaveBeenCalledOnce();
         expect(await appStore.refresh()).toEqual({ ...MEMBER, renews: false });
         expect(fake.purchases.syncPurchases).toHaveBeenCalledOnce();
         expect(fake.purchases.invalidateCustomerInfoCache).toHaveBeenCalledOnce();
+    });
+
+    it('asks Apple whether there is a membership, without RevenueCat', async () => {
+        expect(await store().subscribed()).toBe(true);
+        sheet.subscribed.mockResolvedValue({ subscribed: false });
+        expect(await store().subscribed()).toBe(false);
+        expect(fake.purchases.configure).not.toHaveBeenCalled();
+        expect(fake.purchases.syncPurchases).not.toHaveBeenCalled();
     });
 
     it('restores, and hears of changes', async () => {

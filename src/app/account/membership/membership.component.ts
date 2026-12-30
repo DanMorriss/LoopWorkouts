@@ -172,9 +172,6 @@ export const MEMBERSHIP_PATH = '/account/membership';
             </div>
             <ng-template #appStoreJoin>
                 <section aria-labelledby="membership-join-heading">
-                    <h3 class="membership__heading" id="membership-join-heading">
-                        Join Loop Workouts
-                    </h3>
                     <app-app-store-join (member)="focus('membership-status')" />
                 </section>
             </ng-template>

@@ -176,6 +176,44 @@ describe('paying in the iPhone app (MEM-6)', () => {
         expect(document.activeElement?.id).toBe('membership-status');
     });
 
+    it('offers restoring, not paying, when Apple has a membership the app does not', async () => {
+        store.subscribed.mockResolvedValue(true);
+        await create();
+        const heading = () => element.querySelector('#membership-join-heading')?.textContent;
+        expect(heading()).toContain('You already have a membership');
+        expect(text()).toContain('sign in to that account. If not, restore it here.');
+        expect(element.querySelector('app-join-form')).toBeNull();
+        expect(text()).not.toMatch(/£|free/);
+        expect(element.querySelector('app-sign-in')).not.toBeNull();
+        expect(store.plans).not.toHaveBeenCalled();
+        expect(store.restore).not.toHaveBeenCalled();
+
+        // Apple says there is one, so it never says there's none
+        await press('Restore purchases');
+        expect(alert()).toContain("Your purchases couldn't be restored.");
+
+        store.set(APPLE);
+        await press('Restore purchases');
+        expect(status()).toBe(TRIAL_ENDS);
+        expect(document.activeElement?.id).toBe('membership-status');
+    });
+
+    it('says restoring moves it, to someone signed in', async () => {
+        store.subscribed.mockResolvedValue(true);
+        await create({ email: 'me@example.com' });
+        expect(text()).toContain("it isn't kept with me@example.com. Restoring it moves it");
+        expect(text()).not.toContain('sign in to that account');
+    });
+
+    it("sells as usual when Apple can't be asked", async () => {
+        store.subscribed.mockRejectedValue(new Error('no plugin'));
+        await create();
+        expect(element.querySelector('#membership-join-heading')?.textContent).toContain(
+            'Join Loop Workouts'
+        );
+        expect(text()).toContain('£2.99 a month after 7 days free');
+    });
+
     it('can try again when the App Store could not be reached', async () => {
         store.plans.mockRejectedValueOnce(new Error('offline'));
         await create();

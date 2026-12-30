@@ -1,5 +1,6 @@
 import { Component, computed, inject, linkedSignal, output, resource, signal } from '@angular/core';
 import { LegalLinkDirective } from '../../../shared/navigation/legal-link.directive';
+import { AccountService } from '../../account.service';
 import { AppStoreService } from '../../app-store.service';
 import type { PlanName } from '../billing.service';
 import { JoinFormComponent } from '../join-form/join-form.component';
@@ -14,13 +15,31 @@ const PROBLEMS = {
 
 /**
  * Joining in the iPhone app (MEM-6), signed in or not: pick a plan, read what it means, and pay
- * in Apple's own sheet, or restore one bought before, which Apple has every app offer.
+ * in Apple's own sheet, or restore one bought before, which Apple has every app offer. An Apple
+ * Account with a membership already is only offered restoring it: paying again would change its
+ * plan, or do nothing.
  */
 @Component({
     selector: 'app-app-store-join',
     imports: [JoinFormComponent, LegalLinkDirective, WaitingComponent],
     template: `
-        @if (plans().length) {
+        <h3 class="store-join__heading" id="membership-join-heading">
+            {{ hasElsewhere() ? 'You already have a membership' : 'Join Loop Workouts' }}
+        </h3>
+        @if (hasElsewhere()) {
+            <p class="store-join__hint">
+                @if (account.email(); as email) {
+                    This iPhone's Apple Account has one, but it isn't kept with {{ email }}.
+                    Restoring it moves it to this account, from any other it's kept with.
+                } @else {
+                    This iPhone's Apple Account has one. If you kept it with a Loop Workouts
+                    account, sign in to that account. If not, restore it here.
+                }
+            </p>
+            @if (problem()) {
+                <p class="store-join__hint" role="alert">{{ problem() }}</p>
+            }
+        } @else if (plans().length) {
             <app-join-form
                 [plans]="plans()"
                 [(plan)]="plan"
@@ -50,7 +69,8 @@ const PROBLEMS = {
         <p class="store-join__hint" role="status">{{ message() }}</p>
         <button
             type="button"
-            class="btn-pill store-join__button"
+            class="store-join__button"
+            [class]="hasElsewhere() ? 'btn-main' : 'btn-pill'"
             [attr.aria-disabled]="busy() || null"
             (click)="restore()"
         >
@@ -63,6 +83,7 @@ const PROBLEMS = {
     `,
     styles: `
         @use 'interaction' as *;
+        @use 'type' as *;
 
         :host {
             display: block;
@@ -72,9 +93,15 @@ const PROBLEMS = {
             @include text-link;
         }
 
+        .store-join__heading {
+            @include section-title;
+            margin: 0 0 0.75rem;
+        }
+
         .store-join__hint {
             margin: 0.75rem 0 0;
             font-size: 0.85rem;
+            overflow-wrap: anywhere;
             color: var(--text-muted);
 
             // Kept there to be read out when it says something
@@ -94,6 +121,7 @@ export class AppStoreJoinComponent {
     readonly member = output<void>();
 
     private readonly appStore = inject(AppStoreService);
+    protected readonly account = inject(AccountService);
 
     /** What it's waiting on Apple for, so nothing's asked twice. */
     protected readonly doing = signal<'joining' | 'restoring' | null>(null);
@@ -101,10 +129,19 @@ export class AppStoreJoinComponent {
     protected readonly problem = signal('');
     protected readonly message = signal('');
 
-    protected readonly offer = resource({ loader: () => this.appStore.plans() });
+    protected readonly offer = resource({
+        loader: async () =>
+            (await this.appStore.hasElsewhere())
+                ? { hasElsewhere: true, plans: [] }
+                : { hasElsewhere: false, plans: await this.appStore.plans() },
+    });
+    /** Apple says they've a membership, which isn't here. */
+    protected readonly hasElsewhere = computed(
+        () => this.offer.hasValue() && this.offer.value().hasElsewhere
+    );
     protected readonly plans = computed(() => {
         const now = new Date();
-        return (this.offer.hasValue() ? this.offer.value() : []).map((each) => ({
+        return (this.offer.hasValue() ? this.offer.value().plans : []).map((each) => ({
             plan: each.plan,
             terms: appStoreTerms(each, now),
             trialDays: each.trialDays,
@@ -128,7 +165,9 @@ export class AppStoreJoinComponent {
     protected restore() {
         return this.run('restoring', async () => {
             const found = await this.appStore.restore();
-            this.problem.set(found === 'failed' ? PROBLEMS.unrestored : found ? '' : PROBLEMS.none);
+            // Apple says there is one, so finding none is something going wrong
+            const failed = found === 'failed' || this.hasElsewhere();
+            this.problem.set(found === true ? '' : failed ? PROBLEMS.unrestored : PROBLEMS.none);
             return found === true;
         });
     }

@@ -16,6 +16,7 @@ export function fakeAppStore(membership: AppleMembership | null = null) {
     const store = {
         follow: vi.fn<AppStore['follow']>(async () => has),
         plans: vi.fn<AppStore['plans']>(async () => STORE_PLANS),
+        subscribed: vi.fn<AppStore['subscribed']>(async () => false),
         buy: vi.fn<AppStore['buy']>(async (): Promise<BuyResult> => 'cancelled'),
         restore: vi.fn<AppStore['restore']>(async () => has),
         manage: vi.fn<AppStore['manage']>(async () => undefined),

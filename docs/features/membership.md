@@ -58,6 +58,7 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 ### Paying in the iPhone app
 
 - **Who's offered it:** anyone there with no membership, signed in or not. Someone signed in whose membership can't be checked, offline say, isn't, so nobody pays twice.
+- **Has one already:** if this iPhone's Apple Account has a membership the app doesn't know of (after signing out, or on a new iPhone), no plans or prices are shown, as paying again would only change its plan. It says so, and offers signing in to the account it's kept with, or **Restore purchases**. It isn't restored by itself, as that would undo signing out and take it from the account it's kept with. If Apple can't be asked, the plans are shown.
 - **Before paying,** the same page as the website's, with the App Store's own prices, and the trial only for someone who hasn't had it. It says to cancel in the iPhone's Settings at least a day before the next payment, and that Apple gives refunds. Links to the Terms and the Privacy notice are under the button.
 - **Never said there:** codes, or paying on the website.
 - **Restore purchases** finds one bought before with the same Apple Account.
@@ -65,14 +66,16 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 - **Once paying,** it says what the website's does, and **Manage with Apple** opens Apple's page to cancel, on the website too.
 - **A code** is turned down while Apple's membership renews, as with the website's.
 
-| When                                | Message                                                                                                                   |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Apple's sheet is closed             | Nothing                                                                                                                   |
-| It needs a parent's yes             | Waiting for this to be approved. Your membership starts once it has been.                                                 |
-| It didn't work                      | The App Store couldn't finish that. Check your connection and try again. If you've been charged, press Restore purchases. |
-| No prices                           | The App Store couldn't be reached. Check your connection and try again.                                                   |
-| Nothing to restore                  | There's no membership on this Apple Account to restore.                                                                   |
-| Paying Apple and on the website too | You're paying Apple too. You only need one membership, so cancel one of them.                                             |
+| When                                | Message                                                                                                                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apple's sheet is closed             | Nothing                                                                                                                                                                          |
+| It needs a parent's yes             | Waiting for this to be approved. Your membership starts once it has been.                                                                                                        |
+| It didn't work                      | The App Store couldn't finish that. Check your connection and try again. If you've been charged, press Restore purchases.                                                        |
+| No prices                           | The App Store couldn't be reached. Check your connection and try again.                                                                                                          |
+| It has one, signed out              | You already have a membership. This iPhone's Apple Account has one. If you kept it with a Loop Workouts account, sign in to that account. If not, restore it here.               |
+| It has one, signed in               | You already have a membership. This iPhone's Apple Account has one, but it isn't kept with me@example.com. Restoring it moves it to this account, from any other it's kept with. |
+| Nothing to restore                  | There's no membership on this Apple Account to restore.                                                                                                                          |
+| Paying Apple and on the website too | You're paying Apple too. You only need one membership, so cancel one of them.                                                                                                    |
 
 ## Making codes
 

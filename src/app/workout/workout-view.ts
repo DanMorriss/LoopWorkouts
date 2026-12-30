@@ -328,7 +328,7 @@ export class WorkoutView {
 
     /**
      * What's next, for the Up next card under the ring: its name, its set and amount ("Set 2
-     * of 3 · 10 reps @ 60 kg"), its kind and icon, and its exercise, whose details and Swap the
+     * of 3 · 10 reps @ 60 kg", only read out), its kind and icon, and its exercise, whose details and Swap the
      * card's (i) opens (RUN-11). A rest says what's after it too, e.g. "Then Squats", so it
      * can be got ready for before the rest starts. "Finish" before the end; null once finished.
      */

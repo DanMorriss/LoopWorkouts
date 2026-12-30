@@ -19,7 +19,7 @@
     // Named for Later's caption too (later-list), which goes with these
     container: workout-controls / inline-size;
     margin-top: var(--part-gap);
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding-bottom: var(--foot);
 
     &::before {
         content: '';

@@ -1290,9 +1290,21 @@ test.describe('on an iPhone 13', () => {
                 await expect(run.progress).toHaveAttribute('aria-valuenow', /^\d$/);
                 await expect(run.header).toContainText(/about \d+ min left/);
                 expect(await over()).toBe(0);
+                // The ring all shows, with Up next under it rather than over its foot
+                const ring = (await page.locator('.workout-ring').boundingBox())!;
+                const card = (await page.locator('app-up-next-card').boundingBox())!;
+                expect(ring.y + ring.height).toBeLessThanOrEqual(card.y);
+                // And the controls down at the foot, not above an empty strip
+                const controls = page.locator('app-workout-controls');
+                const caption = controls.getByText('Done', { exact: true });
+                const foot = (await caption.boundingBox())!;
+                expect(height - (foot.y + foot.height)).toBeLessThanOrEqual(bottom + 10);
+                const place = await controls.boundingBox();
                 await run.pressDone();
                 await expect(run.next).toContainText('Squats');
                 expect(await over()).toBe(0);
+                // Where they stay from step to step
+                expect(await controls.boundingBox()).toEqual(place);
 
                 // And with the round's steps as chips above the ring
                 await app.goto('/library');
@@ -1324,7 +1336,7 @@ test.describe('on an iPhone 13', () => {
                 await app.goto('/library');
                 await run.startFromLibrary('Full');
 
-                // The lowest thing on the face, and the ring reaching under the card
+                // The lowest thing on the face, and the ring itself, are above the card
                 const more = page.getByRole('button', { name: 'Try 22.5 kg' });
                 await expect(more).toBeVisible();
                 const card = page.locator('app-up-next-card');
@@ -1334,19 +1346,54 @@ test.describe('on an iPhone 13', () => {
                     return box.y + box.height;
                 };
                 await expect.poll(() => bottom(more)).toBeLessThanOrEqual(top);
-                expect(await bottom(page.locator('.workout-ring'))).toBeGreaterThan(top);
-
-                // A wheel opened on the face is over the card, not under it
-                const weight = run.face.getByRole('spinbutton', { name: 'Weight, kg' });
-                await weight.click();
-                const over = () =>
-                    weight.evaluate((wheel, y) => {
-                        const { x, width } = wheel.getBoundingClientRect();
-                        const at = document.elementFromPoint(x + width / 2, y);
-                        return wheel === at || wheel.contains(at);
-                    }, top + 8);
-                await expect.poll(over).toBe(true);
+                expect(await bottom(page.locator('.workout-ring'))).toBeLessThanOrEqual(top);
             }
         );
+
+        test.describe('and a note', () => {
+            test.use({
+                storage: {
+                    ...seed.workouts([full]),
+                    ...seed.history([done]),
+                    ...seed.notes({
+                        [`builtin:${exercise}`]:
+                            'Slow on the way down, and hips square to the floor',
+                    }),
+                },
+            });
+
+            test(
+                'REG-RUN-25 the note lies over the ring, clear of its words, and under an open wheel',
+                { tag: '@p1' },
+                async ({ app, page }, testInfo) => {
+                    test.skip(testInfo.project.name !== 'phone', 'The size of an iPhone 13');
+                    await page.setViewportSize({ width: 390, height: 664 });
+                    const run = new WorkoutPage(page);
+                    await app.goto('/library');
+                    await run.startFromLibrary('Full');
+
+                    const more = page.getByRole('button', { name: 'Try 22.5 kg' });
+                    await expect(more).toBeVisible();
+                    const top = (await page.locator('.workout-note').boundingBox())!.y;
+                    await expect
+                        .poll(async () => {
+                            const box = (await more.boundingBox())!;
+                            return box.y + box.height;
+                        })
+                        .toBeLessThanOrEqual(top);
+
+                    // A wheel opened on the face is over the note, not under it
+                    const weight = run.face.getByRole('spinbutton', { name: 'Weight, kg' });
+                    await weight.click();
+                    const over = () =>
+                        weight.evaluate((wheel, y) => {
+                            const { x, width } = wheel.getBoundingClientRect();
+                            const at = document.elementFromPoint(x + width / 2, y);
+                            return wheel === at || wheel.contains(at);
+                        }, top + 8);
+                    await expect.poll(over).toBe(true);
+                }
+            );
+        });
     });
 });

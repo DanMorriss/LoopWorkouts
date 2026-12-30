@@ -1012,7 +1012,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     1. Start it at 390×664 (Safari, between its bars), and at 390×844 with 47px kept at the top and 34px at the bottom (the app).
     2. Press Done.
     3. Start Bodyweight basics, whose round line has its steps as chips.
-- **Expected:** The page is no taller than the screen, on the set, on the rest and with the chips. The title is in the bar at the top, at 0%, with "about … min left" under it.
+- **Expected:** The page is no taller than the screen, on the set, on the rest and with the chips. Up next is under the ring, not over it, and the controls are at the foot of the screen and don't move between the set and the rest. The title is in the bar at the top, at 0%, with "about … min left" under it.
 - **Manual:** on an iPhone, dragging the page doesn't move it.
 
 ### REG-RUN-25 · A full rep step all shows on the ring
@@ -1021,8 +1021,8 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 - **Preconditions:** workout "Full": Single-leg Romanian deadlift, 10 reps @ 20 kg each side, then a rest, 3 rounds; every set done at 20 kg last time.
 - **Steps:**
     1. Start it at 390×664 (an iPhone 13 in Safari).
-    2. Tap the weight.
-- **Expected:** Everything on the ring, down to "Try 22.5 kg", is above the Up next card, which lies over the ring's foot. The open wheel is over the card.
+    2. Again with a note of two lines on the exercise; tap the weight.
+- **Expected:** 1. Everything on the ring, down to "Try 22.5 kg", is above the Up next card, and so is the ring. 2. The note lies over the ring's foot, below its words. The open wheel is over the note.
 - **Manual:** on an iPhone, the reps and weight wheels still scroll under a finger.
 
 ---

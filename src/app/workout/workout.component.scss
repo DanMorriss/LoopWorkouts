@@ -41,8 +41,8 @@
     // The old step's text and the new one's share the middle while one slides past the other
     display: grid;
     place-items: center;
-    // Its words clear of the card over the ring's foot, less the band, which has none
-    padding-bottom: max(0px, var(--ring-covered) - 11px);
+    // Its words clear of your note over the ring's foot, less the band, which has none
+    padding-bottom: max(var(--face-foot, 0px), var(--ring-covered) - 11px);
     color: var(--face-ink);
     // The ball's own colour round the words, where they cross light caught in it
     text-shadow:
@@ -60,8 +60,10 @@
     // No room kept at the foot: Pause and Skip have their own, and the ring is sized to fit
     // (workout-size.scss).
     padding: 0 1rem 0.5rem;
-    // Between its parts, which doesn't grow with the text
-    --part-gap: 16px;
+
+    @media (max-width: 639px) {
+        padding-bottom: 0;
+    }
 }
 
 // On a short phone (an iPhone SE or 8 is 667px) the section line ("Exercise 2 of 6") goes: the
@@ -222,7 +224,7 @@
     // Of the ring, as its words are: not cqi, which here, on its own container, would be the
     // window's, leaving the words a sliver of a large ring on a computer to size themselves by
     padding-inline: 12%;
-    // Clear of the card over the ring's foot, but low enough for the step's name, at the top,
+    // Clear of your note over the ring's foot, but low enough for the step's name, at the top,
     // to have the width
     padding-bottom: max(0px, var(--ring-covered) - 24px);
     text-align: center;

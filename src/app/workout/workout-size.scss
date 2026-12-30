@@ -5,8 +5,13 @@
     // doesn't change size on scrolling. Not under --ring-min; on a shorter screen Pause and Skip
     // are held over the foot of the page instead.
     --ring-fit: max(var(--ring-min), 100svh - var(--ring-room));
+    // Between the page's parts, which doesn't grow with the text
+    --part-gap: 16px;
+    // Under the controls: clear of the home bar's line, but not of all the room an iPhone keeps
+    // for it, which left the page's foot empty (2026-12-30)
+    --foot: max(8px, env(safe-area-inset-bottom, 0px) - 10px);
     // The ring can be bigger than that by --ring-spill, up into the gap over it and down under
-    // your note and the Up next card, which lie over its foot
+    // your note, which lies over its foot
     --ring-spill: 0px;
     --ring-size: min(var(--ring-max), 100vw - 2rem, var(--ring-fit) + var(--ring-spill));
     --ring-over: max(0px, var(--ring-size) - var(--ring-fit));
@@ -15,13 +20,12 @@
     // How much of the ring's foot is under what's below it, which its words keep clear of
     --ring-covered: max(0px, var(--ring-down) - var(--part-gap));
     --ring-max: 380px;
-    // What a phone keeps at the top and bottom of its screen: the notch, and the home bar past
-    // the 8px the controls leave anyway
-    --insets: calc(
-        env(safe-area-inset-top, 0px) + max(0px, env(safe-area-inset-bottom, 0px) - 8px)
-    );
+    // What a phone keeps at the top and bottom of its screen: the notch, and the foot past the
+    // 8px the controls leave anyway
+    --insets: calc(env(safe-area-inset-top, 0px) + var(--foot) - 8px);
     --note-room: 0px;
     --section-room: 0rem;
+    --steps-room: 0rem;
     // The header shows the workout's title (see the nav), leaving about 29.5rem above and below
     // the ring. At large text it needs less than that, as much of the page stops growing before
     // the text.
@@ -43,22 +47,40 @@
     }
 
     // On a phone the ring can go smaller, its words shrinking with it, so Up next and the
-    // controls fit under it (every phone since 2026-12-23; until then only one 740px tall or
-    // less, so an iPhone 13's page scrolled by a few pixels)
+    // controls fit under it, none over another (every phone since 2026-12-23)
     @media (max-width: 639px) {
         --ring-min: 220px;
-        // Without it an iPhone 13's ring was too small for a rep step's words (2026-12-23)
-        --ring-spill: 72px;
+        // A full rep step's words stop short of the light caught in the ball's foot, where they're
+        // hard to read
+        --face-foot: calc(var(--ring-size) * 0.06);
+        // Closer together than elsewhere, leaving the ring the height; what it can't use, being as
+        // wide as the screen, is shared out over it, under it and under Up next
+        --part-gap: calc(8px + max(0px, var(--ring-fit) - var(--ring-size)) / 3);
+        --ring-room: calc(
+            min(24.75rem, 5rem + 316px) - var(--section-room) + var(--insets) + var(--note-room) +
+                var(--steps-room)
+        );
 
-        // Not showing again under a note of one line
-        &:has(app-workout-note) {
-            --ring-spill: 64px;
+        // A workout with no section line has its room, and the gap under it
+        &:not(:has(.workout-section-slot)) {
+            --section-room: calc(1.75rem + 4px);
+        }
+
+        // The round's steps as chips are taller than its dots
+        &:has(.workout-status--steps) {
+            --steps-room: 1rem;
         }
     }
 
     // A short phone has no section line
     @media (max-height: 740px) and (max-width: 639px) {
         --section-room: 1.75rem;
+
+        // With a note too, the ring would be too small for a rep step's words, so the note lies
+        // over its foot, which doesn't show again under a note of one line
+        &:has(app-workout-note) {
+            --ring-spill: 64px;
+        }
     }
 
     // The wide layout, with the rest beside the ring
@@ -75,8 +97,8 @@
     margin-bottom: calc(-1 * var(--ring-down));
 }
 
-// Your note and Up next lie over the ring's foot, where it's bigger than the height left for it.
-// A wheel open on the face reaches down over them, so they drop back, rather than the ring
+// Your note lies over the ring's foot, where it's bigger than the height left for it. A wheel
+// open on the face reaches down over it and Up next, so they drop back, rather than the ring
 // coming forward: on an iPhone, changing the layers a wheel is in as a finger presses it stops
 // it scrolling (workout-steps.scss).
 app-workout-note,

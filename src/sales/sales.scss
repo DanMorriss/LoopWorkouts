@@ -20,6 +20,11 @@
     display: none !important;
 }
 
+:root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
@@ -128,6 +133,16 @@ main:focus {
         line-height: 1.2;
         color: var(--text-strong);
     }
+
+    // For someone who has it already, so it's quieter than Start free
+    &__open {
+        @include text-link;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        min-height: 44px;
+        font-size: 0.95rem;
+    }
 }
 
 // The headline and a set to try, side by side where there's room
@@ -135,7 +150,7 @@ main:focus {
 .hero {
     display: grid;
     gap: 1.5rem;
-    padding-block: 0.75rem 4rem;
+    padding-block: 0.75rem 2.5rem;
 
     &__lead {
         margin-block: 0.8rem 1.1rem;
@@ -299,7 +314,7 @@ main:focus {
 // The three kinds of step, and a workout made of them
 
 .steps {
-    padding-block: 4rem;
+    padding-block: 2.75rem;
 
     &__intro {
         margin-top: 0.9rem;
@@ -348,48 +363,99 @@ main:focus {
     }
 }
 
-.score {
-    &__line {
-        display: flex;
-        gap: 0.6rem;
-        height: 3.5rem;
+// A workout laid out: each exercise's sets, with the reps in them, and the rests between
 
-        // Three sets and the rests between; the warm-up's one set is on its own
-        b {
-            display: flex;
-            flex: 5;
-            gap: 2px;
-        }
+.plan {
+    display: grid;
+    gap: 1rem;
 
-        i,
-        u {
-            flex: 2;
-            border-radius: 0.3rem;
-            background: linear-gradient(var(--glass-light), transparent 40%), var(--reps);
-        }
-
-        u {
-            flex: 1.4;
-            align-self: end;
-            height: 45%;
-            background-color: var(--rest);
-        }
-
-        > i {
-            flex: 1.3;
-        }
+    h3 {
+        font-size: 1.25rem;
+        line-height: 1.3;
+        color: var(--text-strong);
     }
 
-    figcaption {
-        max-width: 44rem;
-        margin-top: 0.9rem;
+    p {
+        margin-top: 0.35rem;
         color: var(--text-muted);
-        font-size: 0.95rem;
     }
 
-    strong {
+    ul {
+        list-style: none;
+    }
+
+    li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 0.6rem;
+        border-top: 1px solid var(--glass-edge);
+    }
+
+    b {
+        min-width: 2.6rem;
+        padding-block: 0.3rem;
+        border-radius: 0.5rem;
+        background: color-mix(in srgb, var(--reps) 35%, transparent);
         color: var(--text-strong);
         font-weight: 600;
+        line-height: 1.3;
+        text-align: center;
+    }
+
+    i {
+        width: 0.9rem;
+        height: 0.25rem;
+        border-radius: 999px;
+        background: var(--rest);
+    }
+
+    &__name {
+        color: var(--text-strong);
+        line-height: 1.3;
+
+        small {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+    }
+
+    // A single set lines up with the others' first
+    &__sets {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 0.25rem;
+        width: 10.6rem;
+    }
+
+    &__start {
+        place-self: start;
+    }
+
+    .plan__key {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.5rem;
+        margin: 0;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--glass-edge);
+        font-size: 0.9rem;
+
+        span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        b {
+            min-width: 1.25rem;
+            height: 1rem;
+            padding: 0;
+            border-radius: 0.3rem;
+        }
     }
 }
 
@@ -399,12 +465,13 @@ main:focus {
 .bell {
     display: grid;
     gap: 2.25rem;
-    padding-block: 4rem;
+    padding-block: 2.75rem;
 
     &__words {
         display: grid;
         gap: 1rem;
         align-content: center;
+        justify-items: start;
     }
 }
 
@@ -413,7 +480,8 @@ main:focus {
     width: min(100%, 20rem);
 
     // As much of the screen as makes the point, fading out at its foot
-    img {
+    img,
+    video {
         display: block;
         width: 100%;
         height: auto;
@@ -433,12 +501,38 @@ main:focus {
         text-align: center;
     }
 
-    &--demo img {
-        aspect-ratio: 780 / 1130;
+    &--demo img,
+    &--demo video {
+        aspect-ratio: 780 / 1128;
+    }
+}
+
+// The figure swinging, over its picture once it plays
+
+.swing {
+    position: relative;
+
+    video {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+    }
+
+    .swing__playing {
+        opacity: 1;
+    }
+
+    // Where the app has its own
+    &__button {
+        position: absolute;
+        right: 1rem;
+        bottom: 17%;
+        min-width: 5.5rem;
     }
 }
 
 .bell__list {
+    width: 100%;
     border-block: 1px solid var(--border-soft);
 
     > div {
@@ -459,8 +553,58 @@ main:focus {
     }
 }
 
+// A workout with no kit, and who made the app
+
+.bare {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 2.75rem;
+
+    &__words p {
+        margin-top: 1rem;
+    }
+
+    &__list {
+        display: grid;
+        gap: 0.6rem;
+        list-style: none;
+        color: var(--text-strong);
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        b {
+            width: 3.2rem;
+            padding-block: 0.3rem;
+            border-radius: 0.5rem;
+            background: color-mix(in srgb, var(--reps) 35%, transparent);
+            font-weight: 600;
+            line-height: 1.3;
+            text-align: center;
+        }
+    }
+
+    &__timed b {
+        background: color-mix(in srgb, var(--work) 35%, transparent);
+    }
+}
+
+.maker {
+    display: grid;
+    gap: 1rem;
+    padding-block: 2.75rem;
+
+    &__name {
+        color: var(--text-strong);
+        font-weight: 600;
+    }
+}
+
 .questions {
-    padding-block: 4rem;
+    padding-block: 2.75rem;
 
     dl {
         display: grid;
@@ -484,7 +628,7 @@ main:focus {
     display: grid;
     justify-items: center;
     gap: 1.4rem;
-    padding-block: 4.5rem 6rem;
+    padding-block: 3rem 4rem;
     text-align: center;
 
     h2 {
@@ -524,7 +668,8 @@ main:focus {
 @media (min-width: 50rem) {
     .hero,
     .memory,
-    .bell {
+    .bell,
+    .bare {
         grid-template-columns: 1fr 1fr;
         gap: 4rem;
         align-items: center;
@@ -547,18 +692,26 @@ main:focus {
     .steps,
     .memory,
     .bell,
+    .bare,
+    .maker,
     .questions {
-        padding-block: 5.5rem;
+        padding-block: 4rem;
+    }
+
+    // Its words and button beside its sets
+    .plan {
+        grid-template: auto 1fr / 1fr 1fr;
+        gap: 1.5rem 4rem;
+        margin-top: 3.5rem;
+
+        &__list {
+            grid-area: 1 / 2 / 3 / 3;
+        }
     }
 
     .steps__kinds {
         grid-template-columns: repeat(3, 1fr);
         gap: 2.5rem;
-    }
-
-    .score__line {
-        height: 5rem;
-        gap: 1rem;
     }
 
     .screen {
@@ -567,6 +720,111 @@ main:focus {
 
     .questions dl {
         grid-template-columns: 1fr 1fr;
+    }
+}
+
+// Coming in as it's scrolled to (sales.js). Only transforms and opacity move, so nothing around
+// them does, and each comes in once.
+
+.moves {
+    .enter,
+    .enter-each > * {
+        opacity: 0;
+        transform: translateY(1.75rem);
+        transition:
+            opacity 0.6s var(--ease-out),
+            transform 0.9s var(--ease-spring);
+    }
+
+    .enter-each > * {
+        transition-delay: calc(var(--turn) * 80ms);
+    }
+
+    // The app's screens swing upright, each from its own side
+    .screen {
+        transform: perspective(60rem) translateY(4rem) rotateX(14deg) rotateY(-16deg) scale(0.92);
+        transition-duration: 0.7s, 1.3s;
+    }
+
+    .screen--demo {
+        transform: perspective(60rem) translateY(4rem) rotateX(14deg) rotateY(16deg) scale(0.92);
+    }
+
+    // The glass balls come up larger, before their words
+    .kind::before {
+        transform: scale(0.6) rotate(-50deg);
+        transition: transform 1.1s var(--ease-spring) calc(var(--turn) * 80ms + 60ms);
+    }
+
+    // The workout fills in, set by set, as it's run
+    .plan__sets > * {
+        opacity: 0;
+        transform: scale(0.6);
+        transition:
+            opacity 0.3s var(--ease-out),
+            transform 0.5s var(--ease-spring);
+        transition-delay: calc(var(--turn) * 130ms + var(--set) * 70ms + 250ms);
+    }
+
+    .plan__sets > i {
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+
+    // Build it. Run it. Beat it next time: said one at a time
+    .close h2 > * {
+        display: inline-block;
+        transition-delay: calc(var(--turn) * 260ms);
+    }
+
+    .enter.entered,
+    .entered > *,
+    .entered .kind::before,
+    .entered .plan__sets > *,
+    .enter:focus-within,
+    .enter-each > :focus-within {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+// The headline and the ring as the page opens. The words only move: they're never hidden, so
+// the page is as quick to read as it was.
+@media (prefers-reduced-motion: no-preference) {
+    .hero__words > * {
+        animation: rise 0.9s var(--ease-spring) backwards;
+    }
+
+    @for $i from 2 through 4 {
+        .hero__words > :nth-child(#{$i}) {
+            animation-delay: #{($i - 1) * 70ms};
+        }
+    }
+
+    .hero .ring {
+        animation: settle 1.2s var(--ease-spring) backwards;
+    }
+
+    .hero .ring__fill {
+        animation: fill 1.3s var(--ease-in-out) 0.15s backwards;
+    }
+}
+
+@keyframes rise {
+    from {
+        transform: translateY(1.5rem);
+    }
+}
+
+@keyframes settle {
+    from {
+        transform: scale(0.86);
+    }
+}
+
+@keyframes fill {
+    from {
+        stroke-dashoffset: 102;
     }
 }
 

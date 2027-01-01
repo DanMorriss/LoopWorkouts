@@ -1,6 +1,7 @@
 import { axeViolations } from './axe';
 import { expect, test } from './fixtures';
 import { AUTH_KEY } from './supabase';
+import { frames } from './workout-page';
 
 // The sales page at / (docs/features/sales-page.md), for people new to the app
 
@@ -34,7 +35,7 @@ test.describe('someone new', () => {
     }) => {
         await page.goto('/');
         const demo = page.getByRole('group', { name: 'Try a set' });
-        await expect(demo).toContainText('Last time: 15 @ 16 kg');
+        await expect(demo).toContainText('Last time: 14 @ 16 kg');
 
         await demo.getByRole('button', { name: 'Done' }).click();
         await expect(demo).toContainText('Then Plank');
@@ -46,9 +47,9 @@ test.describe('someone new', () => {
         await expect(demo).toContainText('Then finish');
         await demo.getByRole('button', { name: 'Skip' }).click();
         await expect(demo).toContainText('New best');
-        await expect(demo).toContainText('Up from 16 kg');
+        await expect(demo).toContainText('Up from 14');
         await demo.getByRole('button', { name: 'Try it again' }).click();
-        await expect(demo).toContainText('Last time: 15 @ 16 kg');
+        await expect(demo).toContainText('Last time: 14 @ 16 kg');
     });
 
     test('REG-SAL-03 passes axe and fits the screen (SAL-1)', async ({ page }) => {
@@ -62,6 +63,115 @@ test.describe('someone new', () => {
     test('REG-SAL-04 a sign-in that comes back to / goes to You (SAL-3)', async ({ page }) => {
         await page.goto('/#error=access_denied&error_code=otp_expired');
         await expect(page).toHaveURL('/account');
+    });
+});
+
+test.describe('someone new, with motion', () => {
+    test.use({ onboarding: 'show', reducedMotion: 'no-preference' });
+
+    test('REG-SAL-05 its parts come in as they are scrolled to, and stay (SAL-1)', async ({
+        page,
+    }) => {
+        await page.goto('/');
+        const heading = page.getByRole('heading', { name: 'Why I made it' });
+        await expect(heading).toHaveCSS('opacity', '0');
+
+        // All the way down, a screen at a time, as someone reading does
+        const { height } = page.viewportSize()!;
+        const screens = await page.evaluate(
+            (h) => Math.ceil(document.documentElement.scrollHeight / h),
+            height
+        );
+        for (let i = 1; i <= screens; i++) {
+            await page.evaluate(
+                (top) => scrollTo({ top, behavior: 'instant' }),
+                (i * height * 4) / 5
+            );
+            await frames(page, 3);
+        }
+        await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+        await expect(heading).toHaveCSS('opacity', '1');
+        await expect(page.locator('.enter:not(.entered), .enter-each:not(.entered)')).toHaveCount(
+            0
+        );
+        // Settled: nothing left see-through, or moved from its place
+        await expect
+            .poll(() =>
+                page.evaluate(
+                    () =>
+                        [...document.querySelectorAll('main *')].filter((el) =>
+                            el
+                                .getAnimations()
+                                .some(
+                                    (each) =>
+                                        each instanceof CSSTransition &&
+                                        each.playState !== 'finished'
+                                )
+                        ).length
+                )
+            )
+            .toBe(0);
+        expect(await axeViolations(page)).toEqual([]);
+    });
+});
+
+test.describe('the screens, with motion', () => {
+    test.use({ onboarding: 'show', reducedMotion: 'no-preference' });
+
+    test('REG-SAL-07 tilt towards the mouse, or with the scroll on a phone (SAL-1)', async ({
+        page,
+        isMobile,
+    }) => {
+        await page.goto('/');
+        const screen = page.locator('.screen--best');
+        const tilt = () =>
+            screen.locator('.tilt').evaluate((el: HTMLElement) => el.style.transform);
+        const middleAt = (share: number) =>
+            screen.evaluate((el, at) => {
+                const { top, height } = el.getBoundingClientRect();
+                const middle = top + scrollY + height / 2;
+                scrollTo({ top: middle - innerHeight * at, behavior: 'instant' });
+            }, share);
+        await middleAt(0.5);
+        await expect(screen).toHaveCSS('transform', 'none');
+        if (isMobile) {
+            await middleAt(0.8);
+            await expect.poll(tilt).toMatch(/rotateX\([1-9]/);
+            await middleAt(0.2);
+            await expect.poll(tilt).toMatch(/rotateX\(-[1-9]/);
+            return;
+        }
+        const { x, y, width, height } = (await screen.boundingBox())!;
+        await page.mouse.move(x + width * 0.9, y + height * 0.1);
+        await expect.poll(tilt).toMatch(/rotateX\([1-9].*rotateY\([1-9]/);
+        await page.mouse.move(x + width * 0.1, y + height * 0.9);
+        await expect.poll(tilt).toMatch(/rotateX\(-[1-9].*rotateY\(-[1-9]/);
+        await page.mouse.move(5, 5);
+        await expect.poll(tilt).toBe('');
+    });
+});
+
+test.describe('the swing', () => {
+    test.use({ onboarding: 'show' });
+
+    test('REG-SAL-06 waits for Play with reduced motion, and can be paused (SAL-1)', async ({
+        page,
+    }) => {
+        await page.goto('/');
+        // Nothing waits to be scrolled to, either
+        await expect(page.getByRole('heading', { name: 'Why I made it' })).toHaveCSS(
+            'opacity',
+            '1'
+        );
+        await page.locator('#swing').scrollIntoViewIfNeeded();
+        const paused = () =>
+            page.locator('#swing video').evaluate((el: HTMLVideoElement) => el.paused);
+        expect(await paused()).toBe(true);
+        await page.getByRole('button', { name: 'Play', exact: true }).click();
+        // And the screens stay flat
+        await expect(page.locator('#swing')).toHaveCSS('transform', 'none');
+        const pause = page.getByRole('button', { name: 'Pause', exact: true });
+        await expect(pause).toBeFocused();
     });
 });
 

@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { injectFocusAfterRender } from '../../../shared/focus-after-render';
 import { isNativeApp } from '../../../shared/native/native-app';
-import type { PaidMembership } from '../../membership.service';
+import type { PaidMembership } from '../../membership';
 import { BillingService } from '../billing.service';
 import { LEAVE_FOR } from '../leave-for';
 import { paidStatus } from '../paid-status';

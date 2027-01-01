@@ -1564,6 +1564,13 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - **Steps:** Open Membership, pick **Yearly**, press the button. Come back to `/account/membership?joined`. Cancel, and confirm.
 - **Expected:** The first payment's day and £24.99 are above the button, "Start free, then pay £24.99 a year", and it passes axe. It goes to Stripe's page, having asked for the yearly plan. Back, "Your free trial ends on 18 November 2026…" has focus, and `?joined` is gone from the address. Cancelled, "Your membership is cancelled. …" has focus.
 
+### REG-ACC-10 · A membership with no signal
+
+- **Stories:** MEM-2 · **Priority:** P1
+- **Preconditions:** `signedIn(...)`; `FakeSupabase` has a membership until 11 November 2027.
+- **Steps:** Open Membership. With `offline` set, open it again, then again two hours later, once the sign-in's hour is up. Go back online and open it.
+- **Expected:** "Your membership is free until 11 November 2027." online and offline; after the hour, "You have a membership, last known to run until 11 November 2027.", which passes axe; back online, as at first.
+
 ---
 
 ## 12. Accessibility at journey level (`accessibility.md`)
@@ -1819,7 +1826,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Settings and profile      | REG-SET-01 – 04  | SET-1 – SET-7, ALM-3, PRG-8, BLD-7                                                                                                                     |
 | Your data and offline     | REG-DATA-01 – 06 | SYN-1, SYN-2, SYN-4, SYN-5, SYN-6, SYN-9, EXR-4                                                                                                        |
 | Calories                  | REG-CAL-01 – 03  | CAL-1, CAL-2, CAL-6                                                                                                                                    |
-| Account (stubbed)         | REG-ACC-01 – 09  | SYN-3, SYN-4, SYN-7, SYN-8, SYN-10, NAV-3, NAV-4, SET-7, MEM-1 – MEM-4                                                                                 |
+| Account (stubbed)         | REG-ACC-01 – 10  | SYN-3, SYN-4, SYN-7, SYN-8, SYN-10, NAV-3, NAV-4, SET-7, MEM-1 – MEM-4                                                                                 |
 | Accessibility             | REG-A11Y-01 – 07 | A11Y-1, CTL-1, RUN-1, RUN-3, NAV-5, EXR-13                                                                                                             |
 | Gestures and dragging     | REG-GES-01 – 07  | NAV-1, NAV-6, CTL-2, LIB-2, LIB-3, BLD-5, BLD-12, PLN-1, PLN-6                                                                                         |
 | Sales page                | REG-SAL-01 – 04  | SAL-1, SAL-2, SAL-3                                                                                                                                    |

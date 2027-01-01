@@ -65,7 +65,7 @@ export class BillingService {
     }
 
     private async lookUp(): Promise<boolean> {
-        await this.membership.signedIn(await this.makeClient());
+        await this.membership.lookUp(await this.makeClient());
         return true;
     }
 

@@ -24,6 +24,7 @@ Loop Workouts is run by Dan Morriss, in the UK, who is responsible for your data
 - Your history: when you worked out, for how long, the sets, reps and weights you logged, and any notes you added.
 - Your profile: the name Today greets you by, if you give one, the body the muscle maps show, what you train for, kg or lb, and the equipment you have.
 - Your settings, such as the theme, and whether sound, vibration, haptics and keeping the screen on are on.
+- **NEW** Your membership, if your account has one: when it ends, whether it renews and who takes the payment, so the app works with no signal.
 - Your body weight, if you give it, to estimate the calories each workout burns. It's health data, so it stays on this device unless you agree to keep it with your account (see Health details).
 - The workout in progress, so a refresh carries on where you were.
 

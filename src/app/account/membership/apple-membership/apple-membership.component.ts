@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { AppStoreService } from '../../app-store.service';
-import type { PaidMembership } from '../../membership.service';
+import type { PaidMembership } from '../../membership';
 import { ManageAppleDirective } from '../manage-apple.directive';
 import { paidStatus } from '../paid-status';
 import { WaitingComponent } from '../waiting/waiting.component';

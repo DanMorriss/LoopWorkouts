@@ -21,6 +21,8 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 - **Free for good already,** the account is told it doesn't need the code, which is left unused.
 - **Where:** `loopworkouts.com/redeem`, sent with the code, opens **Membership** (`/account/membership`). You has a **Membership** row only for an account with one, and for everyone in the iPhone app once it sells there.
 - **Signing in from it** comes back to it, with Google and Apple too, rather than going to Today.
+- **With no signal,** the app goes by the membership this device last heard of from the account. One that renews has 3 days' grace after the day it was due to; one that doesn't (cancelled, or from a code) ends on its day. It's looked up again each time the app opens, and the server's answer always wins. Signing out, Clear this device and signing in to another account forget it.
+- **What Membership says with no signal:** the same as ever while the sign-in's good, or, once a renewal's day has gone by, "Your membership was due to be paid for on 4 January 2027. Connect to the internet to check that it was." A sign-in has to be renewed each hour, so after that the app can't check it: "You have a membership, last known to run until 4 January 2027.", with what to do, and nothing to buy.
 - **What it says when a code's turned down,** under the box, which keeps the code and takes focus:
 
 | Why                       | Message                                                                                                              |
@@ -109,13 +111,16 @@ delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null
 ## Before charging starts
 
 - **Give back the beta.** Months from a code used during the beta run while everyone has the app free. On launch day, move each one's `ends_at` on by the time between its `starts_at` and that day.
-- **Keep the membership on the device,** with its end date and a few days' grace, so it works offline. Today it's looked up on each sign-in and as the app opens, and unknown when offline.
+- **Look it up again while the app stays open.** It's only looked up on signing in and as the app opens, so a phone that keeps the app open for days doesn't hear that one has renewed or ended. The lock needs it checked as the app comes back to the front, say.
 
 ## Acceptance criteria
 
 - Given a code for 12 months, when I use it signed in, then Membership says "Your membership is free until" the day 12 months on, with focus there, and You has a Membership row.
 - Given I've used it, when someone else tries it, then they're told it's been used, and get nothing.
 - Given two accounts send one code at the same moment, then only one gets it.
+- Given I have a membership, when I open the app with no signal, even days later, then Membership still says I have it, and offers nothing to buy, until 3 days after it was due to renew.
+- Given one that doesn't renew, when its day has gone by with no signal, then it's no longer counted.
+- Given I sign out, or someone else signs in, then mine isn't remembered here.
 - Given I'm signed out, when I open `/redeem` and continue with Google, then I come back to Membership, with the box for the code.
 - Given the iPhone or Android app, then Membership has no box for a code and no mention of paying on the website, and shows a membership got there, which can be cancelled in the app.
 - Given the iPhone app selling, when I pay as a guest, then Membership says when the trial ends, with focus there, and offers signing in.
@@ -137,5 +142,6 @@ delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null
 ## Platform notes
 
 - **Web:** `MembershipComponent` (`src/app/account/membership/`) with `RedeemCodeComponent`; `MembershipService` (`src/app/account/membership.service.ts`), told of signing in and out by `AccountService`; and `returnAfterSignIn()` (`sign-in-return.ts`), which keeps where to come back to in sessionStorage. The server side is `supabase/migrations/20261228120000_memberships.sql`: the `memberships` and `membership_codes` tables, `my_membership()`, `redeem_membership_code()` and `create_membership_codes()`. An account can read its own memberships and write none; codes can't be read at all. A code has 60 random bits, so guessing isn't limited. The SQL was checked against Postgres 16 when it was written, with two accounts after one code at once.
+- **Remembering it:** `remembered-membership.ts` keeps it in localStorage (`membership`, see [data](data.md)) with the account's id. `AccountService` forgets it on signing out, but not when Supabase only has no session for now, with the sign-in still saved here. It goes by the device's clock. On the iPhone, RevenueCat remembers one from Apple itself.
 - **Paying:** `JoinComponent`, `PaidMembershipComponent` and `plan-terms.ts` (the words), with `BillingService` asking `supabase/functions/billing`. The server side is in [payments](../payments.md).
 - **Native apps:** the iPhone app joins through Apple (`AppStoreService`, `AppStoreJoinComponent`, `AppleMembershipComponent`; see [paying in the iPhone app](../iphone-payments.md)). The Android app has no joining, and neither has a box for a code (`isNativeApp()`), as Apple's guideline 3.1.1 doesn't let an app unlock things with codes of its own. The membership is on the account, so signing in brings it.

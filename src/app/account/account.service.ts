@@ -100,6 +100,7 @@ export class AccountService {
             // without loading Supabase's code (59 KiB) until something needs it, so a first
             // visit's welcome screen doesn't wait on it
             void this.appStore.follow(null);
+            this.membership.signedOut();
             this._state.set({ status: 'signed-out' });
         }
     }
@@ -182,19 +183,23 @@ export class AccountService {
     /**
      * Once each account's signed in, looks up its consents (SYN-10, CAL-6) and membership
      * (MEM-2). Not waited on: Supabase's listener waiting on its own client would never finish.
+     * Once out, the membership's forgotten, but not with a session still saved here: Supabase
+     * gives none when it's too old to use and can't be renewed, offline.
      */
     private lookUp(client: AccountClient, session: Session | null) {
         const user = session?.user.id ?? null;
+        if (user === null && !this.mightBeSignedIn()) {
+            this.membership.signedOut();
+        }
         if (user === this.lookedUp) {
             return;
         }
         this.lookedUp = user;
         if (user === null) {
             this.consent.signedOut();
-            this.membership.signedOut();
         } else {
             void this.consent.signedIn(client);
-            void this.membership.signedIn(client);
+            void this.membership.signedIn(client, user);
         }
     }
 

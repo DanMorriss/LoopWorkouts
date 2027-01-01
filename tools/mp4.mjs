@@ -1,5 +1,5 @@
-// Makes MP4s (H.264) of pictures, for the tools that film the app (record-app.mjs and
-// shoot-sales-page.mjs). Google Chrome does the encoding: Playwright's Chromium can't.
+// Makes MP4s (H.264) of pictures, for the tool that films the app (record-app.mjs).
+// Google Chrome does the encoding: Playwright's Chromium can't.
 
 /** Runs in a blank page: draws the frames at an even rate and encodes them as H.264. */
 async function encodeInPage({ frames, times, zoom, count, fps, width, height, bitrate }) {

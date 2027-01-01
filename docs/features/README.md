@@ -165,6 +165,7 @@ Status: ✅ done, ◐ partly, — not started. The native apps run the same code
 | SAL-1  | See what Loop Workouts is and costs, before trying it                        | ✅  | [sales page](sales-page.md)                   |
 | SAL-2  | Try a set on the sales page                                                  | ✅  | [sales page](sales-page.md)                   |
 | SAL-3  | Go straight to the app from loopworkouts.com, once I use it                  | ✅  | [sales page](sales-page.md)                   |
+| SAL-4  | Go through a workout on the sales page, and what the app does with it        | ✅  | [sales page](sales-page.md)                   |
 
 What's saved on the device, and in what shape, is in [data](data.md). Where the app is heading, and why the planned stories are in the order they are, is in [direction](../direction.md).
 

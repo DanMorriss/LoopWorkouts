@@ -90,7 +90,7 @@ const manifest = await new Generator(files, '/').process({
             installMode: 'lazy',
             // Those a device has are fetched with a new version, so they're still there offline
             updateMode: 'prefetch',
-            resources: { files: [...figure, '/sales/**', '!/sales/*.mp4'] },
+            resources: { files: [...figure, '/sales/**'] },
         },
     ],
 });

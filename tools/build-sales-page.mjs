@@ -7,7 +7,16 @@
 // compiles the styles (the `sales` bundle in angular.json); the scripts' hashes go in its
 // Content-Security-Policy, as autoCsp does for the app's.
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+    existsSync,
+    mkdirSync,
+    readdirSync,
+    readFileSync,
+    renameSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs';
+import { body, figures, muscleBars, readyMade } from './sales-content.mjs';
 
 const dist = new URL('../dist/loop-workouts/browser/', import.meta.url);
 const source = new URL('../src/sales/', import.meta.url);
@@ -30,11 +39,28 @@ function put(page, marker, text) {
 let page = readFileSync(new URL('index.html', source), 'utf8');
 const css = readFileSync(styles, 'utf8').trim();
 page = put(page, '<!-- sales.scss -->', `<style>${css}</style>`);
-page = put(
-    page,
-    '<!-- sales.js -->',
-    `<script>${readFileSync(new URL('sales.js', source), 'utf8')}</script>`
-);
+const script = (name) => readFileSync(new URL(name, source), 'utf8');
+const scripts = ['sales.js', 'figures.js', 'session.js', 'cool-down.js'];
+for (const name of scripts) {
+    page = put(page, `<!-- ${name} -->`, `<script>${script(name)}</script>`);
+}
+// What draws the app's 3D figures, for the workout the page follows: its only worker
+const workers = readdirSync(dist).filter((name) => /^worker-.*\.js$/.test(name));
+if (workers.length !== 1) {
+    console.error(`build-sales-page: expected one worker, found ${workers.length}`);
+    process.exit(1);
+}
+page = put(page, '<!-- figure worker -->', `/${workers[0]}`);
+page = put(page, '<!-- body front -->', body('front'));
+page = put(page, '<!-- body back -->', body('back'));
+page = put(page, '<!-- muscle bars -->', muscleBars());
+page = put(page, '<!-- ready-made -->', readyMade());
+const shown = [
+    ...scripts
+        .map(script)
+        .join('')
+        .matchAll(/shows: '([\w-]+)'/g),
+].map(([, id]) => id);
 const hashes = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
     ([, script]) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`
 );
@@ -48,5 +74,6 @@ page = put(
 rmSync(styles);
 renameSync(new URL('index.html', dist), new URL('app.html', dist));
 writeFileSync(new URL('index.html', dist), page);
-cpSync(new URL('images/', source), new URL('sales/', dist), { recursive: true });
+mkdirSync(new URL('sales/', dist), { recursive: true });
+writeFileSync(new URL('sales/figures.json', dist), figures([...new Set(shown)]));
 console.log(`build-sales-page: index.html (${(page.length / 1000).toFixed(1)} kB), app.html`);

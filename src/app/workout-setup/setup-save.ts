@@ -5,6 +5,7 @@ import { kettlebellSteps, oneKettlebellWeight } from '../models/kettlebell';
 import { allSteps, Workout } from '../models/workout';
 import { PageSlide } from '../shared/navigation/page-slide';
 import { ActiveRunService } from '../shared/run/active-run.service';
+import { StartLock } from '../shared/run/start-lock.service';
 import { ExerciseStore } from '../shared/state/exercise-store.service';
 import { PlanStore } from '../shared/state/plan-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
@@ -21,6 +22,7 @@ export class SetupSave {
     private readonly form = inject(WorkoutSetupForm);
     private readonly workoutStore = inject(WorkoutStore);
     private readonly run = inject(ActiveRunService);
+    private readonly lock = inject(StartLock);
     private readonly router = inject(Router);
     private readonly slide = inject(PageSlide);
     private readonly exercises = inject(ExerciseStore);
@@ -29,14 +31,17 @@ export class SetupSave {
 
     /**
      * Start (the form's submit, by its button or Enter in a box): saves the workout, starts it
-     * and opens the workout page.
+     * and opens the workout page. If they can't start one (StartLock), it's left as it was, with
+     * Save still there.
      */
     async saveAndStart(): Promise<void> {
         await submit(this.form.workoutForm, async () => {
-            const savedWorkout = this.save();
-            this.form.load(null);
-            this.run.start(savedWorkout);
-            await this.router.navigate(['/workout']);
+            await this.lock.start(async () => {
+                const savedWorkout = this.save();
+                this.form.load(null);
+                this.run.start(savedWorkout);
+                await this.router.navigate(['/workout']);
+            });
             return undefined;
         });
     }

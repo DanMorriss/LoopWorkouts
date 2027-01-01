@@ -53,6 +53,11 @@ export class AppStoreService {
         }
     }
 
+    /** Once whatever's being looked up has been. */
+    async settled(): Promise<void> {
+        await this.last;
+    }
+
     /** Opened Membership: looks up what this iPhone has, from now on whenever the app opens. */
     async open(): Promise<void> {
         if (this.store) {

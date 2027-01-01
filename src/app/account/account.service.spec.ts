@@ -381,6 +381,41 @@ describe('AccountService', () => {
         });
     });
 
+    describe('looking up the membership again (MEM-7)', () => {
+        afterEach(() => vi.useRealTimers());
+        const lookUps = () => client.rpc.mock.calls.filter(([fn]) => fn === 'my_membership').length;
+
+        it('does on coming back to the app, at most once an hour', async () => {
+            vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 1, 9) });
+            start('me@example.com');
+            await settled();
+            expect(lookUps()).toBe(1);
+            const comeBack = async () => {
+                document.dispatchEvent(new Event('visibilitychange'));
+                await settled();
+            };
+
+            await comeBack();
+            expect(lookUps()).toBe(1);
+            vi.setSystemTime(new Date(2027, 0, 1, 10));
+            await comeBack();
+            await comeBack();
+            expect(lookUps()).toBe(2);
+        });
+
+        it("says whether it could be told: not with an account that can't be reached", async () => {
+            expect(await start().checkMembership()).toBe(true);
+
+            TestBed.resetTestingModule();
+            expect(await start(null, { offline: true }).checkMembership()).toBe(false);
+
+            TestBed.resetTestingModule();
+            expect(await start('me@example.com').checkMembership()).toBe(true);
+            client.rpc.mockResolvedValue({ data: null, error: { message: 'down' } });
+            expect(await TestBed.inject(AccountService).checkMembership()).toBe(false);
+        });
+    });
+
     describe('a sign-in that came back with an error', () => {
         function startAt(hash: string, search = '') {
             const replaceState = vi.fn();
@@ -394,6 +429,8 @@ describe('AccountService', () => {
                         useValue: {
                             location: { hash, search, pathname: '/account', origin: 'https://x' },
                             defaultView: { history: { replaceState } },
+                            addEventListener: () => undefined,
+                            removeEventListener: () => undefined,
                         },
                     },
                 ],

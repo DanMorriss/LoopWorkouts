@@ -1,7 +1,9 @@
 import { axeViolations } from './axe';
+import { CreatePage } from './create-page';
 import { expect, NOW, run, seed, test, timed, workout } from './fixtures';
 import { HistoryPage } from './history-page';
 import { AUTH_KEY, FakeSupabase, session, signedIn } from './supabase';
+import { WorkoutPage } from './workout-page';
 import { PRIVACY_NOTICE_DATE } from '../src/app/legal/notice-date';
 
 // Signing in, sync and the account, with Supabase answered by FakeSupabase (supabase.ts) rather
@@ -658,6 +660,77 @@ test.describe('a membership with no signal', () => {
             ).toBeVisible();
         }
     );
+});
+
+test.describe('starting a workout once it needs a membership', () => {
+    const locked = { ...seed.workouts([legs]), 'members-only': 'on' };
+    const needed = (page: import('@playwright/test').Page) =>
+        page.getByRole('dialog', { name: 'You need a membership to start' });
+
+    test.describe('as a guest', () => {
+        test.use({ storage: locked });
+
+        test(
+            'REG-ACC-11 a guest is told they need one, and loses nothing (MEM-7)',
+            { tag: '@p1' },
+            async ({ app, page }) => {
+                await app.goto('/library');
+                const start = page.getByRole('button', { name: 'Start Legs', exact: true });
+                await start.click();
+                await expect(needed(page)).toBeVisible();
+                await expect(needed(page).getByRole('heading')).toBeFocused();
+                expect(await axeViolations(page)).toEqual([]);
+                await page.keyboard.press('Escape');
+                await expect(needed(page)).toHaveCount(0);
+                await expect(start).toBeFocused();
+                await expect(page).toHaveURL('/library');
+
+                // Create keeps what's been made, to save instead
+                await app.goto('/setup');
+                const create = new CreatePage(page);
+                await create.build('Push', [{ kind: 'Reps', name: 'Push-ups', reps: 10 }]);
+                await create.start.click();
+                await expect(needed(page)).toBeVisible();
+                await page.keyboard.press('Escape');
+                await expect(create.title).toHaveValue('Push');
+                await create.save.click();
+                await expect(page).toHaveURL(/\/library/);
+
+                await page.getByRole('button', { name: 'Start Push', exact: true }).click();
+                await needed(page).getByRole('link', { name: 'See membership' }).click();
+                await expect(page).toHaveURL('/account/membership');
+                await expect(needed(page)).toHaveCount(0);
+            }
+        );
+    });
+
+    test.describe('signed in', () => {
+        test.use({ storage: { ...locked, ...signedIn('me@example.com', Date.parse(NOW)) } });
+
+        test(
+            "REG-ACC-12 a member's workout starts, with no signal too (MEM-7)",
+            { tag: '@p1' },
+            async ({ app, page }) => {
+                const supabase = new FakeSupabase(page);
+                supabase.pull = 'hang';
+                await supabase.install();
+                await app.goto('/library');
+                await page.getByRole('button', { name: 'Start Legs', exact: true }).click();
+                await expect(needed(page)).toBeVisible();
+                await page.keyboard.press('Escape');
+
+                // Joined since, in another tab, say
+                supabase.membership = { until: Date.parse('2027-11-11T09:00:00Z') };
+                const run = new WorkoutPage(page);
+                await run.startFromLibrary('Legs');
+                await run.endWorkout();
+
+                supabase.offline = true;
+                await app.goto('/library');
+                await run.startFromLibrary('Legs');
+            }
+        );
+    });
 });
 
 test.describe('paying for a membership', () => {

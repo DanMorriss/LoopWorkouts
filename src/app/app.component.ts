@@ -9,6 +9,7 @@ import { isStaleCode, reloadForNewCode } from './nav/stale-code';
 import { TOUR_LOADER } from './tour/tour-loader';
 import { TourService } from './tour/tour.service';
 import { lazyComponent } from './shared/lazy-component';
+import { StartLock } from './shared/run/start-lock.service';
 import { HapticFeedback } from './shared/native/haptic-feedback.service';
 import { SyncStarter } from './sync/sync-starter.service';
 import { WorkoutStore } from './shared/state/workout-store.service';
@@ -29,6 +30,7 @@ export class AppComponent {
     private readonly window = inject(DOCUMENT).defaultView;
     private readonly tourSlot = viewChild('tour', { read: ViewContainerRef });
     private readonly notesAskSlot = viewChild('notesAsk', { read: ViewContainerRef });
+    private readonly startGateSlot = viewChild('startGate', { read: ViewContainerRef });
     private readonly runBarSlot = viewChild('runBar', { read: ViewContainerRef });
 
     constructor() {
@@ -51,6 +53,23 @@ export class AppComponent {
             slot: this.runBarSlot,
             inputs: () => ({}),
             when: () => !!workouts.activeWorkout(),
+        });
+        // Once starting a workout needs a membership (MEM-7), what finds out whether they have
+        // one. If its code won't load, the workout starts: better that than locking a member out.
+        const lock = inject(StartLock);
+        lazyComponent({
+            load: () =>
+                import('./account/start-gate/start-gate.component').then(
+                    (m) => m.StartGateComponent,
+                    (error: unknown) => {
+                        lock.letThrough();
+                        throw error;
+                    }
+                ),
+            slot: this.startGateSlot,
+            inputs: () => ({}),
+            // Each Start tries again, if it hasn't loaded
+            when: () => lock.on && (lock.asked(), true),
         });
         // The tour, loaded the first time it starts, over everything while it's on
         effect(() => {

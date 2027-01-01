@@ -1,6 +1,6 @@
 # Membership
 
-An account's membership, and the codes that give one free. Nothing in the app needs a membership yet: it's free for everyone while in beta. Paying on the website is built but closed, open only to testers in Stripe's sandbox: [payments](../payments.md) says how it works and how to open it. Paying in the iPhone app is built, and on in builds since 2026-12-29, but untried with Apple: [paying in the iPhone app](../iphone-payments.md).
+An account's membership, and the codes that give one free. Nothing in the app needs a membership yet: it's free for everyone while in beta. The lock on starting a workout is built, and off. Paying on the website is built but closed, open only to testers in Stripe's sandbox: [payments](../payments.md) says how it works and how to open it. Paying in the iPhone app is built, and on in builds since 2026-12-29, but untried with Apple: [paying in the iPhone app](../iphone-payments.md).
 
 ## Stories
 
@@ -10,6 +10,7 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 - **MEM-4** As someone paying, I want to see when I'm next charged, change my card, and cancel.
 - **MEM-5** As someone paying, I want an email before I'm charged and when I cancel, so nothing's a surprise.
 - **MEM-6** As someone with the iPhone app, I want to join there with my Apple Account, without making an account first.
+- **MEM-7** As someone whose membership has ended, or who hasn't one, I want to be told so when I start a workout, and keep everything I've made.
 
 ## Rules
 
@@ -21,7 +22,7 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 - **Free for good already,** the account is told it doesn't need the code, which is left unused.
 - **Where:** `loopworkouts.com/redeem`, sent with the code, opens **Membership** (`/account/membership`). You has a **Membership** row only for an account with one, and for everyone in the iPhone app once it sells there.
 - **Signing in from it** comes back to it, with Google and Apple too, rather than going to Today.
-- **With no signal,** the app goes by the membership this device last heard of from the account. One that renews has 3 days' grace after the day it was due to; one that doesn't (cancelled, or from a code) ends on its day. It's looked up again each time the app opens, and the server's answer always wins. Signing out, Clear this device and signing in to another account forget it.
+- **With no signal,** the app goes by the membership this device last heard of from the account. One that renews has 3 days' grace after the day it was due to; one that doesn't (cancelled, or from a code) ends on its day. It's looked up again each time the app opens, and on coming back to it after an hour or more, and the server's answer always wins. Signing out, Clear this device and signing in to another account forget it.
 - **What Membership says with no signal:** the same as ever while the sign-in's good, or, once a renewal's day has gone by, "Your membership was due to be paid for on 4 January 2027. Connect to the internet to check that it was." A sign-in has to be renewed each hour, so after that the app can't check it: "You have a membership, last known to run until 4 January 2027.", with what to do, and nothing to buy.
 - **What it says when a code's turned down,** under the box, which keeps the code and takes focus:
 
@@ -79,6 +80,23 @@ An account's membership, and the codes that give one free. Nothing in the app ne
 | Nothing to restore                  | There's no membership on this Apple Account to restore.                                                                                                                          |
 | Paying Apple and on the website too | You're paying Apple too. You only need one membership, so cancel one of them.                                                                                                    |
 
+### Starting a workout (MEM-7)
+
+Built on 2027-01-01, and **off**: until it's turned on, every workout starts as ever.
+
+- **What needs one:** starting a workout, wherever Start is, and Create's Start workout. Everything else stays open: making, editing and planning workouts, the history, and exporting.
+- **What doesn't:** carrying on with a workout already going, after a reload or from the bar; the stretches offered at the end of one; and the practice workout in Help's tours.
+- **A member's** starts at once, going by what this device knows, so it works with no signal, for as long as a membership is remembered (see Rules).
+- **Anyone else's** account is looked up again first, as they may have just joined: "Checking your membership…". It takes 8 seconds at most, and the workout starts by itself if it's found.
+- **With none,** a dialog says "You need a membership to start", and that their workouts, plan and history are still there to see, change and export, with **See membership**. Signed out, it says to sign in if they have one.
+- **If it can't be checked,** it says "Your membership couldn't be checked", with **Try again**.
+- **In Create,** nothing's saved or lost: the dialog closes onto the workout as it was, with Save still there.
+- **If the lock's own code can't load,** the workout starts: better that than locking a member out.
+
+**To try it on one device,** on the website: in the browser's console, run `localStorage.setItem('members-only', 'on')` and reload. `localStorage.removeItem('members-only')` takes it off again. It can only turn the lock on, never off.
+
+**To turn it on for everyone:** `MEMBERS_ONLY` in `src/app/shared/run/start-lock.service.ts`, as part of launch day, for the website and the iPhone app's build alike. Not before people can join: `SALES` has to be `open`, or there's no way in.
+
 ## Making codes
 
 In Supabase, SQL Editor, signed in as the project's owner. No app or visitor can make or list them.
@@ -111,7 +129,7 @@ delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null
 ## Before charging starts
 
 - **Give back the beta.** Months from a code used during the beta run while everyone has the app free. On launch day, move each one's `ends_at` on by the time between its `starts_at` and that day.
-- **Look it up again while the app stays open.** It's only looked up on signing in and as the app opens, so a phone that keeps the app open for days doesn't hear that one has renewed or ended. The lock needs it checked as the app comes back to the front, say.
+- **Say what it is for now.** Membership still says "Loop Workouts is free for everyone while in beta", which has to go as the lock's turned on.
 
 ## Acceptance criteria
 
@@ -121,6 +139,9 @@ delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null
 - Given I have a membership, when I open the app with no signal, even days later, then Membership still says I have it, and offers nothing to buy, until 3 days after it was due to renew.
 - Given one that doesn't renew, when its day has gone by with no signal, then it's no longer counted.
 - Given I sign out, or someone else signs in, then mine isn't remembered here.
+- Given the lock's on and I've no membership, when I press Start, then I'm told I need one, and closing that leaves the page, and anything I was making, as it was.
+- Given the lock's on and I'm a member, when I press Start, then the workout starts, with no signal too.
+- Given the lock's off, then every workout starts at once.
 - Given I'm signed out, when I open `/redeem` and continue with Google, then I come back to Membership, with the box for the code.
 - Given the iPhone or Android app, then Membership has no box for a code and no mention of paying on the website, and shows a membership got there, which can be cancelled in the app.
 - Given the iPhone app selling, when I pay as a guest, then Membership says when the trial ends, with focus there, and offers signing in.
@@ -143,5 +164,6 @@ delete from membership_codes where code = 'K7QM2XVD9RTA' and redeemed_at is null
 
 - **Web:** `MembershipComponent` (`src/app/account/membership/`) with `RedeemCodeComponent`; `MembershipService` (`src/app/account/membership.service.ts`), told of signing in and out by `AccountService`; and `returnAfterSignIn()` (`sign-in-return.ts`), which keeps where to come back to in sessionStorage. The server side is `supabase/migrations/20261228120000_memberships.sql`: the `memberships` and `membership_codes` tables, `my_membership()`, `redeem_membership_code()` and `create_membership_codes()`. An account can read its own memberships and write none; codes can't be read at all. A code has 60 random bits, so guessing isn't limited. The SQL was checked against Postgres 16 when it was written, with two accounts after one code at once.
 - **Remembering it:** `remembered-membership.ts` keeps it in localStorage (`membership`, see [data](data.md)) with the account's id. `AccountService` forgets it on signing out, but not when Supabase only has no session for now, with the sign-in still saved here. It goes by the device's clock. On the iPhone, RevenueCat remembers one from Apple itself.
+- **The lock:** every Start goes through `StartLock` (`src/app/shared/run/start-lock.service.ts`), by `injectStartWorkout()` or Create's `SetupSave`. `StartGateComponent` (`src/app/account/start-gate/`) finds out and says what's needed, loaded by `AppComponent` only with the lock on. `AccountService.checkMembership()` looks it up again. Like any lock in a web page, it's there for the honest: someone who changes the code in their own browser can get past it.
 - **Paying:** `JoinComponent`, `PaidMembershipComponent` and `plan-terms.ts` (the words), with `BillingService` asking `supabase/functions/billing`. The server side is in [payments](../payments.md).
 - **Native apps:** the iPhone app joins through Apple (`AppStoreService`, `AppStoreJoinComponent`, `AppleMembershipComponent`; see [paying in the iPhone app](../iphone-payments.md)). The Android app has no joining, and neither has a box for a code (`isNativeApp()`), as Apple's guideline 3.1.1 doesn't let an app unlock things with codes of its own. The membership is on the account, so signing in brings it.

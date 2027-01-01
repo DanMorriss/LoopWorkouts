@@ -241,6 +241,10 @@ In ms since the epoch, by the device's clock, for the You tab. Signing out remov
 
 While signed in with one (MEM-2, since 2027-01-01): the `account`'s user id, and the `membership` as the server last gave it: `until`, in ms since the epoch or `null` for good, and `paid` for one that's paid for (`until`, `renews`, `status`, and `by`, `web` or `apple`). It's for when the server can't be reached: it stops counting at `until`, or 3 days later if it renews. Signing out and Clear this device remove it, as does the server saying there's none. Not backed up or synced.
 
+### `members-only`: trying the lock
+
+`on`, put there by hand, turns on the lock on starting a workout (MEM-7) for this device, before launch. Nothing in the app sets it. Signing out and Clear this device remove it.
+
 ### `notes-asked`: whether to keep notes has been answered
 
 The email of the account that's answered, on this device, whether to keep notes that may mention health with it (SYN-10): just after signing in, or with the You tab's switch. While it's missing, or another account's, an account with no consent on record is asked once signed in. Signing out and Clear this device remove it.

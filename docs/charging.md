@@ -57,7 +57,8 @@ Each is its own PR. Nothing is locked until the last.
 2. **The sales page** at loopworkouts.com. Done (2026-12-28): [sales page](features/sales-page.md). People already using the app, and the installed app, still open on Today. It's built ahead as plain HTML, so it's quick and search engines can read it. Until launch it offers the beta; prices and the trial go on at launch.
 3. **Paying on the website.** Built (2026-12-28), and closed to everyone but testers: [payments](payments.md). Before it opens, it needs its emails tried, a verified Stripe account and the new terms.
 4. **Paying in the iPhone app.** Built (2026-12-28), set up, and being tried in TestFlight: [paying in the iPhone app](iphone-payments.md).
-5. **Launch day:** the lock on starting a workout, the beta users' free year, the new terms and privacy notice, and every "Free while in beta" changed.
+5. **The lock** on starting a workout. Built (2027-01-01), and off: [membership](features/membership.md#starting-a-workout-mem-7).
+6. **Launch day:** the lock turned on, the beta users' free year, the new terms and privacy notice, and every "Free while in beta" changed.
 
 Google Play follows once the Android app has been tried on a phone.
 

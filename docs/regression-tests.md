@@ -1571,6 +1571,20 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 - **Steps:** Open Membership. With `offline` set, open it again, then again two hours later, once the sign-in's hour is up. Go back online and open it.
 - **Expected:** "Your membership is free until 11 November 2027." online and offline; after the hour, "You have a membership, last known to run until 11 November 2027.", which passes axe; back online, as at first.
 
+### REG-ACC-11 · A guest starting a workout, with the lock on
+
+- **Stories:** MEM-7 · **Priority:** P1
+- **Preconditions:** `guest()`, workout "Legs", and `members-only` `on`.
+- **Steps:** On Workouts, press "Start Legs"; Escape. Build "Push" in Create and press Start workout; Escape; Save. Press "Start Push", then See membership.
+- **Expected:** Each Start gives "You need a membership to start", with focus on its title and no axe violations. Escape puts focus back on Start, and leaves Create's workout as it was, to save. See membership opens Membership.
+
+### REG-ACC-12 · A member starting a workout, with the lock on
+
+- **Stories:** MEM-7 · **Priority:** P1
+- **Preconditions:** Signed in with no membership, workout "Legs", and `members-only` `on`.
+- **Steps:** Press "Start Legs"; Escape. Give the account a membership; press it again; end the workout. With `offline` set, open Workouts and press it again.
+- **Expected:** Told they need one; then it starts, without reloading; then it starts offline.
+
 ---
 
 ## 12. Accessibility at journey level (`accessibility.md`)
@@ -1870,12 +1884,12 @@ Each test serves a copy of the build on a server of its own, with the service wo
 | Your data and offline     | REG-DATA-01 – 06 | SYN-1, SYN-2, SYN-4, SYN-5, SYN-6, SYN-9, EXR-4                                                                                                        |
 | No signal, new versions   | REG-OFF-01 – 06  | NAV-10, SAL-1                                                                                                                                          |
 | Calories                  | REG-CAL-01 – 03  | CAL-1, CAL-2, CAL-6                                                                                                                                    |
-| Account (stubbed)         | REG-ACC-01 – 10  | SYN-3, SYN-4, SYN-7, SYN-8, SYN-10, NAV-3, NAV-4, SET-7, MEM-1 – MEM-4                                                                                 |
+| Account (stubbed)         | REG-ACC-01 – 12  | SYN-3, SYN-4, SYN-7, SYN-8, SYN-10, NAV-3, NAV-4, SET-7, MEM-1 – MEM-4, MEM-7                                                                          |
 | Accessibility             | REG-A11Y-01 – 07 | A11Y-1, CTL-1, RUN-1, RUN-3, NAV-5, EXR-13                                                                                                             |
 | Gestures and dragging     | REG-GES-01 – 07  | NAV-1, NAV-6, CTL-2, LIB-2, LIB-3, BLD-5, BLD-12, PLN-1, PLN-6                                                                                         |
 | Sales page                | REG-SAL-01 – 04  | SAL-1, SAL-2, SAL-3                                                                                                                                    |
 
-**Count:** 96 tests: 44 P1, 43 P2, 9 P3.
+**Count:** 98 tests: 46 P1, 43 P2, 9 P3.
 
 | Area      | P1     | P2     | P3    | Total  |
 | --------- | ------ | ------ | ----- | ------ |
@@ -1890,10 +1904,10 @@ Each test serves a copy of the build on a server of its own, with the service wo
 | SET       | 2      | 1      | 1     | 4      |
 | DATA      | 4      | 0      | 1     | 5      |
 | OFF       | 4      | 2      | 0     | 6      |
-| ACC       | 5      | 2      | 0     | 7      |
+| ACC       | 7      | 2      | 0     | 9      |
 | A11Y      | 3      | 4      | 0     | 7      |
 | GES       | 0      | 2      | 3     | 5      |
-| **Total** | **44** | **43** | **9** | **96** |
+| **Total** | **46** | **43** | **9** | **98** |
 
 ### In the pack
 
@@ -1912,7 +1926,7 @@ Tests per project (each runs on `phone` and `desktop`); some ids have more than 
 | SET  | `e2e/settings.e2e.ts`  | 6     | 0                               | 0                                                     |
 | DATA | `e2e/data.e2e.ts`      | 6     | 0                               | 0                                                     |
 | OFF  | `e2e/offline.e2e.ts`   | 6     | 0                               | 0 (on an iPhone, by hand: see REG-OFF-01)             |
-| ACC  | `e2e/account.e2e.ts`   | 17    | 0                               | 1 (real Google, manual)                               |
+| ACC  | `e2e/account.e2e.ts`   | 19    | 0                               | 1 (real Google, manual)                               |
 | A11Y | `e2e/a11y.e2e.ts`      | 22    | 0                               | 0 (the 5 phone-width tests skip on `desktop`)         |
 | GES  | `e2e/gestures.e2e.ts`  | 11    | 1 (Known issue: superset folds) | 1 (iPhone, manual); the touch tests skip on `desktop` |
 

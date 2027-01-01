@@ -1,7 +1,8 @@
-import { DOCUMENT, effect, inject, Injector, Service, signal } from '@angular/core';
+import { DestroyRef, DOCUMENT, effect, inject, Injector, Service, signal } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
 import { isNativeApp } from '../shared/native/native-app';
 import { injectCurrentUrl, pathOf } from '../shared/navigation/current-url';
+import { onComingBack } from '../shared/on-coming-back';
 import { WorkoutStore } from '../shared/state/workout-store.service';
 import { UndoService } from '../shared/undo/undo.service';
 import { OLD_HOST } from './moved-banner/address-move.service';
@@ -35,7 +36,7 @@ export class NewVersionService {
     private readonly url = injectCurrentUrl();
     /** One's ready, and it hasn't been said yet. */
     private readonly ready = signal(false);
-    private lookedAt = Date.now();
+    private readonly destroyRef = inject(DestroyRef);
 
     start() {
         if (!this.updates.isEnabled) {
@@ -46,8 +47,11 @@ export class NewVersionService {
                 this.ready.set(true);
             }
         });
-        // It looks each time the app's opened, but a phone can keep it open for days
-        this.document.addEventListener('visibilitychange', () => this.lookAgain());
+        // It looks each time the app's opened, and on coming back to it. Offline, say, it fails,
+        // and looks again later.
+        onComingBack(this.document, this.destroyRef, LOOK_AGAIN_MS, () =>
+            this.updates.checkForUpdate().catch(() => undefined)
+        );
         effect(
             () => {
                 if (this.ready() && this.nothingToInterrupt()) {
@@ -68,15 +72,6 @@ export class NewVersionService {
             !this.workouts.activeWorkout() &&
             !this.undo.offer()
         );
-    }
-
-    private lookAgain() {
-        const now = Date.now();
-        if (this.document.visibilityState === 'visible' && now - this.lookedAt >= LOOK_AGAIN_MS) {
-            this.lookedAt = now;
-            // Offline, say: it looks again later
-            this.updates.checkForUpdate().catch(() => undefined);
-        }
     }
 
     private refresh() {

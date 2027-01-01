@@ -20,6 +20,7 @@ export function fakeAppStore(membership: AppleMembership | null = null) {
         buy: vi.fn<AppStore['buy']>(async (): Promise<BuyResult> => 'cancelled'),
         restore: vi.fn<AppStore['restore']>(async () => has),
         manage: vi.fn<AppStore['manage']>(async () => undefined),
+        latest: vi.fn<AppStore['latest']>(async () => has),
         refresh: vi.fn<AppStore['refresh']>(async () => has),
         onChange: (then: (membership: AppleMembership | null) => void) => {
             listener = then;

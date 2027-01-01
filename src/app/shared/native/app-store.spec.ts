@@ -183,6 +183,15 @@ describe('the App Store, through RevenueCat (MEM-6)', () => {
         expect(fake.purchases.invalidateCustomerInfoCache).toHaveBeenCalledOnce();
     });
 
+    it('asks RevenueCat afresh, moving nothing, and rejects when it cannot', async () => {
+        fake.state.has['guest'] = {};
+        expect(await store().latest()).toEqual(MEMBER);
+        expect(fake.purchases.invalidateCustomerInfoCache).toHaveBeenCalledOnce();
+        expect(fake.purchases.syncPurchases).not.toHaveBeenCalled();
+        fake.purchases.getCustomerInfo.mockRejectedValueOnce(new Error('offline'));
+        await expect(store().latest()).rejects.toThrow('offline');
+    });
+
     it('asks Apple whether there is a membership, without RevenueCat', async () => {
         expect(await store().subscribed()).toBe(true);
         sheet.subscribed.mockResolvedValue({ subscribed: false });

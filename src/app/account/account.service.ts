@@ -17,7 +17,7 @@ import { hasSignInTokens } from './sign-in-landing';
 import { ConsentService } from './consent.service';
 import { MembershipService, RedeemResult } from './membership.service';
 import { takeSignInReturn } from './sign-in-return';
-import { AppStoreService } from './app-store.service';
+import { AppStoreCheck, AppStoreService } from './app-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
 
 export type AccountState =
@@ -123,17 +123,36 @@ export class AccountService {
      * with an account that can't be reached. Signed out, there's only Apple's to know of.
      */
     checkMembership(): Promise<boolean> {
-        const look = async () => {
-            await this.appStore.settled();
-            if (!this.mightBeSignedIn()) {
-                return true;
+        return within(this.lookAgain(), CHECK_MEMBERSHIP_MS, false);
+    }
+
+    /**
+     * Looks everywhere for a membership to start a workout with (MEM-7), `MembershipService`
+     * having it if it's found: as `checkMembership()`, then, in the iPhone app and still with
+     * none, the App Store's side too. Gives what that came to, in the same time at most.
+     */
+    checkToStart(): Promise<AppStoreCheck> {
+        const look = async (): Promise<AppStoreCheck> => {
+            const known = await this.lookAgain().catch(() => false);
+            if (this.membership.isMember()) {
+                return 'none';
             }
-            const client = await this.connect();
-            const { data } = await client.auth.getSession();
-            const user = data.session?.user.id;
-            return !!user && (await this.membership.signedIn(client, user));
+            // Asked even if the account couldn't be: Apple's may be the one they have
+            const apple = await this.appStore.check();
+            return known ? apple : 'unchecked';
         };
-        return within(look(), CHECK_MEMBERSHIP_MS, false);
+        return within(look(), CHECK_MEMBERSHIP_MS, 'unchecked');
+    }
+
+    private async lookAgain(): Promise<boolean> {
+        await this.appStore.settled();
+        if (!this.mightBeSignedIn()) {
+            return true;
+        }
+        const client = await this.connect();
+        const { data } = await client.auth.getSession();
+        const user = data.session?.user.id;
+        return !!user && (await this.membership.signedIn(client, user));
     }
 
     /**

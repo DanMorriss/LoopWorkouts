@@ -358,6 +358,8 @@ describe('paying in the iPhone app (MEM-6)', () => {
 
     it("asks RevenueCat nothing until Membership's been opened, then as the app opens", async () => {
         await create({ email: 'me@example.com', page: AccountComponent });
+        // As on coming back to the app
+        await TestBed.inject(AccountService).checkMembership();
         expect(store.follow).not.toHaveBeenCalled();
         fixture.destroy();
         element.remove();

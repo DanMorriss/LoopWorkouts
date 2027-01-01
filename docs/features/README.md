@@ -97,6 +97,7 @@ Status: ✅ done, ◐ partly, — not started. The native apps run the same code
 | NAV-7  | Find answers in the app, with a ? link where sound needs a tap               | ✅  | [home-and-navigation](home-and-navigation.md) |
 | NAV-8  | A short tour of the app, pointing at each tab and its main part              | ✅  | [home-and-navigation](home-and-navigation.md) |
 | NAV-9  | See which page I'm on and get back from it, however far down I've scrolled   | ✅  | [home-and-navigation](home-and-navigation.md) |
+| NAV-10 | Open with no signal, and be told of a new version, but not mid-workout       | ✅  | [home-and-navigation](home-and-navigation.md) |
 | A11Y-1 | Use every feature with a screen reader, keyboard or reduced motion           | ✅  | [accessibility](accessibility.md)             |
 | EXR-1  | Exercises as things in their own right, used across workouts                 | ✅  | [exercises](exercises.md)                     |
 | EXR-2  | Pick an exercise, built-in or my own, or make a new one                      | ✅  | [exercises](exercises.md)                     |

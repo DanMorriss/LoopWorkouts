@@ -33,7 +33,7 @@ the same every time, without a dev server's rebuilds, websocket or second copy o
 
 The specs follow [docs/regression-tests.md](../docs/regression-tests.md): one file per area
 (`nav`, `plan`, `build`, `library`, `run`, `history`, `progress`, `exercises`, `settings`,
-`data`, `account`, `a11y`, `gestures`), each test titled with its id
+`data`, `offline`, `account`, `a11y`, `gestures`), each test titled with its id
 (`REG-RUN-03 pause and resume`) and tagged with its priority (`{ tag: '@p1' }`, `@p2`, `@p3`), so
 `npx playwright test --grep @p2` runs a priority on its own. When a test and the list disagree,
 the list is changed to match, saying what the test does. A known issue or an app bug the pack
@@ -79,7 +79,8 @@ test('Progress opens from the tab bar', async ({ app, page }) => {
   `sb-cpgacyzlfyskifzhkotu-auth-token` in localStorage, and a device with that key starts
   syncing as it opens, so seed it only with Supabase stubbed.
 - **Reduced motion, a fixed locale and time zone** (`en-GB`, `Europe/London`), and no service
-  workers. A test of motion opts in with `test.use({ reducedMotion: 'no-preference' })`.
+  worker, except in `offline.e2e.ts`, whose tests each have a copy of the build on a server of
+  their own (`Site`, in `site.ts`) to stop, or release a new version on. A test of motion opts in with `test.use({ reducedMotion: 'no-preference' })`.
 - **A fake clock.** `page.clock` is installed at `NOW` (`seed.ts`), Wednesday 11 November 2026
   at 09:00 UK time, before the first page loads, and runs on as usual from there; `now` sets
   another time, or `null` for the real clock. A workout's countdown is moved on with

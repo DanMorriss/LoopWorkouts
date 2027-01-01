@@ -641,10 +641,14 @@ test.describe('a membership with no signal', () => {
             // The sign-in lasts an hour, then has to be renewed, which Supabase tries for a while
             await page.clock.fastForward('02:00:00');
             await app.goto('/account/membership');
-            await page.clock.fastForward('01:00');
-            await expect(
-                page.getByText('You have a membership, last known to run until 11 November 2027.')
-            ).toBeVisible();
+            const remembered = page.getByText(
+                'You have a membership, last known to run until 11 November 2027.'
+            );
+            // Moved on until it gives up, as on a busy machine it may not have started trying yet
+            await expect(async () => {
+                await page.clock.fastForward('01:00');
+                await expect(remembered).toBeVisible({ timeout: 1000 });
+            }).toPass({ timeout: 20_000 });
             expect(await axeViolations(page)).toEqual([]);
 
             supabase.offline = false;
@@ -723,11 +727,14 @@ test(
         const supabase = new FakeSupabase(page);
         await supabase.install();
         await app.goto('/redeem');
+        // Read before going to Google, as the page is on its way out after
+        const now = await page.evaluate(() => Date.now());
         await page.getByRole('button', { name: 'Continue with Google' }).click();
         await expect.poll(() => supabase.callsTo('auth/v1/authorize').length).toBe(1);
+        // Google's page is blocked here, so it's the browser's error page it lands on
+        await expect(page).toHaveURL(/^chrome-error:/);
 
         // As Google comes back: You, with a sign-in in the address
-        const now = await page.evaluate(() => Date.now());
         const { refresh_token, expires_in, expires_at } = session('me@example.com', now);
         await app.goto(
             `/account#access_token=${jwt(expires_at)}&refresh_token=${refresh_token}` +

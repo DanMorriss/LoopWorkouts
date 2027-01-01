@@ -42,17 +42,17 @@ npm start      # dev server at http://localhost:4200, reloads as you edit
 
 Other commands:
 
-| Command                                   | What it does                                                        |
-| ----------------------------------------- | ------------------------------------------------------------------- |
-| `npm run build`                           | Production build of the app into `dist/loop-workouts`               |
-| `npm run build:site`                      | The same, with the sales page at `/`: what Vercel serves            |
-| `npm test`                                | Unit tests with Vitest in headless Chromium, re-running as you edit |
-| `npx ng test --watch=false`               | Run the tests once (what CI runs)                                   |
-| `npm run format:check` / `npm run format` | Check or apply Prettier formatting                                  |
-| `npm run lint`                            | Check that no component is over 300 lines of code                   |
-| `npm run unused`                          | Check for exports and dependencies the app doesn't use              |
-| `npm run e2e` / `npm run e2e:ui`          | End-to-end tests with Playwright on the production build            |
-| `npm run e2e:p1`                          | Just the P1 end-to-end tests (`--grep @p1`)                         |
+| Command                                   | What it does                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------- |
+| `npm run build`                           | Production build of the app into `dist/loop-workouts`                           |
+| `npm run build:site`                      | The same, with the sales page at `/` and the service worker: what Vercel serves |
+| `npm test`                                | Unit tests with Vitest in headless Chromium, re-running as you edit             |
+| `npx ng test --watch=false`               | Run the tests once (what CI runs)                                               |
+| `npm run format:check` / `npm run format` | Check or apply Prettier formatting                                              |
+| `npm run lint`                            | Check that no component is over 300 lines of code                               |
+| `npm run unused`                          | Check for exports and dependencies the app doesn't use                          |
+| `npm run e2e` / `npm run e2e:ui`          | End-to-end tests with Playwright on the production build                        |
+| `npm run e2e:p1`                          | Just the P1 end-to-end tests (`--grep @p1`)                                     |
 
 ## Tests
 

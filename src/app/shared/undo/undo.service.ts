@@ -14,6 +14,8 @@ export interface UndoOffer {
     dismissed?: () => void;
     /** A page to see what happened on, e.g. View library after an import. */
     link?: { label: string; url: string };
+    /** Something to do about it that isn't undoing, e.g. Refresh for a new version. */
+    action?: { label: string; run: () => void };
     /**
      * Leaves focus where the page puts it, rather than taking it to Undo: for a change that
      * moves focus somewhere more useful, e.g. Edit plan once a plan's used, or the step's (i)
@@ -58,9 +60,9 @@ export class UndoService {
      * Says what just happened in the same bar, with nothing to undo, e.g. "Signed in as
      * me@example.com" on the page signing in ends on. Read out as it shows, unless it's
      * `quiet`; it doesn't take focus, and goes as an offer does. A `link` goes with it, e.g.
-     * View library.
+     * View library, or an `action`, e.g. Refresh.
      */
-    notify(message: string, more: Pick<UndoOffer, 'link' | 'quiet'> = {}) {
+    notify(message: string, more: Pick<UndoOffer, 'action' | 'link' | 'quiet'> = {}) {
         this.offerUndo({ message, ...more });
     }
 
@@ -69,6 +71,13 @@ export class UndoService {
         const offer = this._offer();
         this._offer.set(null);
         offer?.undo?.();
+    }
+
+    /** Does the offer's own action. */
+    act() {
+        const offer = this._offer();
+        this._offer.set(null);
+        offer?.action?.run();
     }
 
     /** Closes the offer without undoing. */

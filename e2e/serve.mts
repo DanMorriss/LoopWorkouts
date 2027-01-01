@@ -2,13 +2,15 @@
 // does: each file as it is, with the headers in vercel.json, the sales page (index.html) at /,
 // and app.html for any other page, so a deep link such as /history opens the app there. A build
 // without the sales page (`npm run build`) has the app at index.html instead. Node only, so it needs no package.
-// Run by playwright.config.ts once the app is built: `node e2e/serve.mts [port]`.
+// Run by playwright.config.ts once the app is built: `node e2e/serve.mts [port] [folder]`, the folder being dist/loop-workouts.
 import { readFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
-const root = new URL('../dist/loop-workouts/browser/', import.meta.url).pathname;
+const root = process.argv[3]
+    ? join(process.argv[3], 'browser/')
+    : new URL('../dist/loop-workouts/browser/', import.meta.url).pathname;
 const port = Number(process.argv[2] ?? 4300);
 
 const TYPES: Record<string, string> = {

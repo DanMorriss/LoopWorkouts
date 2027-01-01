@@ -34,6 +34,16 @@
                 Undo
             </button>
         }
+        @if (offer.action; as action) {
+            <button
+                type="button"
+                class="undo-bar__action"
+                aria-describedby="undo-bar-message"
+                (click)="undo.act()"
+            >
+                {{ action.label }}
+            </button>
+        }
         @if (offer.link; as link) {
             <a class="undo-bar__action" aria-describedby="undo-bar-message" [routerLink]="link.url">
                 {{ link.label }}

@@ -34,6 +34,12 @@ export class MembershipService {
      */
     readonly current = computed(() => withApple(this.kept(), this.fromApple()));
 
+    /** Whether they've one that's running now, as far as this device knows. */
+    isMember(): boolean {
+        const current = this.current();
+        return !!current && stillRunning(current);
+    }
+
     private readonly _checking = signal(false);
     /** Looking up the account's. */
     readonly checking = this._checking.asReadonly();

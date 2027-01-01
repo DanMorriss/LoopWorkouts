@@ -7,20 +7,21 @@ import { injectFocusAfterRender } from '../../shared/focus-after-render';
 import { StartLock } from '../../shared/run/start-lock.service';
 import { AccountService } from '../account.service';
 import { MembershipService } from '../membership.service';
-import { stillRunning } from '../remembered-membership';
 
 const TITLES = {
     checking: 'Checking your membership…',
-    needed: 'You need a membership to start',
+    none: 'You need a membership to start',
+    elsewhere: 'You already have a membership',
     unchecked: "Your membership couldn't be checked",
 };
 
 /**
  * What stands between Start and a workout once that needs a membership (MEM-7, StartLock): a
  * member's starts at once, from what this device knows, signal or not. For anyone else the
- * account's looked up again first, as they may have just joined; then it says they need one,
- * or that it couldn't be checked. Loaded as the app opens, which has the membership looked up
- * before Start's pressed.
+ * account's looked up again first, as they may have just joined, and in the iPhone app the App
+ * Store's asked, as it may be a new iPhone; then it says they need one, that Apple has one to
+ * restore or sign in to, or that it couldn't be checked. Loaded as the app opens, which has the
+ * membership looked up before Start's pressed.
  */
 @Component({
     selector: 'app-start-gate',
@@ -42,11 +43,22 @@ const TITLES = {
                         @case ('checking') {
                             Your workout starts once it's found.
                         }
-                        @case ('needed') {
+                        @case ('none') {
                             Your workouts, plan and history are still here to see, change and
                             export.
                             @if (signedOut()) {
                                 If you have a membership already, sign in to use it here.
+                            }
+                        }
+                        @case ('elsewhere') {
+                            @if (account.email(); as email) {
+                                This iPhone's Apple Account has one, but it isn't kept with
+                                {{ email }}. Restoring it, in Membership, moves it to this account,
+                                from any other it's kept with.
+                            } @else {
+                                This iPhone's Apple Account has one. If you kept it with a Loop
+                                Workouts account, sign in to that account. If not, restore it. You
+                                can do either in Membership.
                             }
                         }
                         @case ('unchecked') {
@@ -55,7 +67,7 @@ const TITLES = {
                         }
                     }
                 </p>
-                @if (now === 'needed') {
+                @if (now === 'none' || now === 'elsewhere') {
                     <a
                         dialogActions
                         class="btn-main"
@@ -88,12 +100,13 @@ const TITLES = {
             margin: 0;
             color: var(--text);
             line-height: 1.45;
+            overflow-wrap: anywhere;
         }
     `,
 })
 export class StartGateComponent {
     protected readonly lock = inject(StartLock);
-    private readonly account = inject(AccountService);
+    protected readonly account = inject(AccountService);
     private readonly membership = inject(MembershipService);
     private readonly focus = injectFocusAfterRender();
     protected readonly titles = TITLES;
@@ -122,26 +135,21 @@ export class StartGateComponent {
     protected async check() {
         const asked = this.lock.asked();
         this.found.set(null);
-        if (this.isMember()) {
+        if (this.membership.isMember()) {
             this.lock.letThrough();
             return;
         }
         this.show('checking');
-        const known = await this.account.checkMembership();
+        const found = await this.account.checkToStart();
         if (this.lock.asked() !== asked) {
             // Closed, or another workout's Start pressed, since
             return;
         }
-        if (this.isMember()) {
+        if (this.membership.isMember()) {
             this.lock.letThrough();
         } else {
-            this.show(known ? 'needed' : 'unchecked');
+            this.show(found);
         }
-    }
-
-    private isMember(): boolean {
-        const current = this.membership.current();
-        return !!current && stillRunning(current);
     }
 
     private show(found: keyof typeof TITLES) {

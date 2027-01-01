@@ -7,6 +7,12 @@ const USED_KEY = 'app-store-used';
 const TOLD_KEY = 'app-store-told';
 
 /**
+ * What came of looking for a membership to start a workout with: this iPhone's Apple Account has
+ * one that isn't theirs here; there's none but what `membership` has; or it couldn't be told.
+ */
+export type AppStoreCheck = 'elsewhere' | 'none' | 'unchecked';
+
+/**
  * Paying in the iPhone app (MEM-6): the membership this iPhone has from Apple, with an account
  * or without, and buying and restoring one. It does nothing anywhere else (`sells`).
  */
@@ -38,9 +44,9 @@ export class AppStoreService {
 
     /**
      * Signed in to an account (its id), signed out (null), or it can't be told, offline
-     * (undefined). RevenueCat's only asked on an iPhone that's opened Membership, so it isn't
-     * told of everyone who uses the app. With an account, `tellServer` has our server look up
-     * what it has.
+     * (undefined). RevenueCat's only asked on an iPhone that's opened Membership, or, with the
+     * lock on, looked for one to start a workout (`check()`), so it isn't told of everyone who
+     * uses the app. With an account, `tellServer` has our server look up what it has.
      */
     async follow(
         account: string | null | undefined,
@@ -58,11 +64,34 @@ export class AppStoreService {
         await this.last;
     }
 
-    /** Opened Membership: looks up what this iPhone has, from now on whenever the app opens. */
-    async open(): Promise<void> {
-        if (this.store) {
-            localStorage.setItem(USED_KEY, '1');
-            await this.look();
+    /**
+     * Opened Membership: looks up what this iPhone has, from now on whenever the app opens.
+     * Gives whether it could. `afresh` doesn't take RevenueCat's memory of there being none.
+     */
+    async open(afresh = false): Promise<boolean> {
+        if (!this.store) {
+            return false;
+        }
+        localStorage.setItem(USED_KEY, '1');
+        return this.look(afresh);
+    }
+
+    /**
+     * Before someone's told they need a membership to start a workout (MEM-7): looks up what
+     * this iPhone has, which may be a new one that's never opened Membership, then asks Apple
+     * itself, as RevenueCat goes by its own ids. It only looks: restoring is left to them.
+     */
+    async check(): Promise<AppStoreCheck> {
+        if (!this.sells) {
+            return 'none';
+        }
+        try {
+            if (!(await this.open(true))) {
+                return 'unchecked';
+            }
+            return (await this.isElsewhere()) ? 'elsewhere' : 'none';
+        } catch {
+            return 'unchecked';
         }
     }
 
@@ -80,12 +109,17 @@ export class AppStoreService {
      * guest's, as far as RevenueCat knows. False if Apple couldn't be asked.
      */
     async hasElsewhere(): Promise<boolean> {
-        await this.last;
         try {
-            return !this.membership() && !!(await this.store?.subscribed());
+            return await this.isElsewhere();
         } catch {
             return false;
         }
+    }
+
+    /** As `hasElsewhere()`, but rejects if Apple couldn't be asked. */
+    private async isElsewhere(): Promise<boolean> {
+        await this.last;
+        return !this.membership() && !!(await this.store?.subscribed());
     }
 
     async buy(plan: StorePlan['plan']): Promise<BuyResult> {
@@ -154,11 +188,12 @@ export class AppStoreService {
         }
     }
 
-    private look(): Promise<void> {
+    /** Looks up what whoever's here has, giving whether it could. */
+    private look(afresh = false): Promise<boolean> {
         const { store } = this;
         const next = this.last.then(async () => {
             if (!store) {
-                return;
+                return false;
             }
             if (!this.listening) {
                 this.listening = true;
@@ -172,14 +207,17 @@ export class AppStoreService {
             }
             try {
                 const { account } = this;
-                this._membership.set(await store.follow(account));
+                const found = await store.follow(account);
+                this._membership.set(found ?? (afresh ? await store.latest() : null));
                 if (account === null) {
                     // It may go to someone else, then come back
                     localStorage.removeItem(TOLD_KEY);
                 }
                 void this.tell();
+                return true;
             } catch {
                 // Offline, say: as it was
+                return false;
             }
         });
         this.last = next;

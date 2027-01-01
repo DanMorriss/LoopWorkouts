@@ -63,6 +63,11 @@ export interface AppStore {
      * it's closed. Rejects if it couldn't be opened.
      */
     manage(): Promise<void>;
+    /**
+     * What RevenueCat says they have now, rather than what it remembers, which can be from
+     * before it renewed. Rejects if it can't be reached. Unlike `refresh()`, it moves nothing.
+     */
+    latest(): Promise<AppleMembership | null>;
     /** Asks Apple again, e.g. after that, for what they have now. */
     refresh(): Promise<AppleMembership | null>;
     /** Calls `then` whenever it changes: renewed, cancelled or approved, say. */
@@ -147,7 +152,14 @@ export function appStoreFrom(
         return { monthly: current?.monthly ?? null, yearly: current?.annual ?? null };
     };
 
+    const latest = async () => {
+        const { purchases } = await started();
+        await purchases.invalidateCustomerInfoCache();
+        return membershipIn((await purchases.getCustomerInfo()).customerInfo);
+    };
+
     return {
+        latest,
         async follow(account) {
             const { purchases } = await started();
             const now = async () => membershipIn((await purchases.getCustomerInfo()).customerInfo);
@@ -215,8 +227,7 @@ export function appStoreFrom(
         async refresh() {
             const { purchases } = await started();
             await purchases.syncPurchases();
-            await purchases.invalidateCustomerInfoCache();
-            return membershipIn((await purchases.getCustomerInfo()).customerInfo);
+            return latest();
         },
         onChange(then) {
             void started()

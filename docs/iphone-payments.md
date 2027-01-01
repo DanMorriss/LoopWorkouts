@@ -19,7 +19,7 @@ How paying in the app works, and how to set it up. What's decided, and why Reven
 1. The app asks RevenueCat for the prices, and has it make the purchase. RevenueCat checks Apple's receipt.
 2. The app counts someone as a member if **either** RevenueCat on the phone **or** our own server says so. The phone remembers it, so it works with no signal.
 3. Before showing the plans, the app asks Apple itself, on the iPhone, whether there's a subscription running. RevenueCat wouldn't know, as it goes by its own ids. It only looks: restoring is left to the person, as it moves the membership.
-4. RevenueCat knows someone by a random id until they sign in, then by their account's id. The app only starts it on an iPhone that's opened Membership, so it isn't told of everyone who uses the app.
+4. RevenueCat knows someone by a random id until they sign in, then by their account's id. The app only starts it on an iPhone that's opened Membership, or, once the lock on starting a workout is on, where someone not known to be a member has pressed Start. So it isn't told of everyone who uses the app, and with the lock off, only of those who've opened Membership.
 5. RevenueCat tells a new function, `revenuecat-webhook`, when anything changes. As with Stripe, that only says something has: the function asks RevenueCat what's true now and keeps the answer in `memberships`, with `apple` as where it came from.
 6. RevenueCat **doesn't** say when signing in joins what a guest bought to an account. So, signed in with a membership from Apple, the app has `billing` ask RevenueCat (its `apple` action), once for each time it's paid for.
 7. Every six hours, `membership-emails` also asks about any that should have renewed but haven't been heard of, and has RevenueCat delete accounts deleted here.
@@ -29,6 +29,7 @@ The app's side is `app-store.ts` (RevenueCat's plugin, and the app's own `Subscr
 ## What it does when
 
 - **Signing in after paying.** RevenueCat doesn't always join the random id to an account that's been used on another phone. So after signing in, the app checks the membership came along, and brings it if not, with no sign-in from Apple.
+- **Starting a workout on a new or cleared iPhone,** with the lock on. Before saying a membership's needed, the app asks RevenueCat what this person has now, then Apple whether the iPhone's Apple Account has one (`AppStoreService.check()`). Theirs starts the workout. One that RevenueCat doesn't link to them, as for a guest on a new iPhone, is said to be there, to restore or sign in to on Membership: it isn't restored by itself. If either can't be asked, it says it couldn't be checked.
 - **Two accounts on one iPhone.** One Apple purchase belongs to one account at a time. Restoring it on another moves it there (RevenueCat's default).
 - **Deleting an account.** It's refused while one from the website renews. With Apple's, which we can't cancel, it says Apple goes on charging, links to where to cancel, and lets them carry on. RevenueCat's copy is deleted within about six hours.
 - **Pretend purchases.** TestFlight and App Review pay with pretend money. Those are kept apart (`live` false), so they can't give a real membership on the website.
@@ -87,5 +88,6 @@ In TestFlight nobody's charged, and a membership renews each day, up to 6 times.
 - [x] Cancel from **Manage with Apple**: Membership says so once the sheet's closed, and RevenueCat hears of it (2026-12-30).
 - [ ] Delete an account that has one: the warning shows, and RevenueCat no longer has it six hours later.
 - [ ] RevenueCat's API gives pretend purchases with `is_sandbox` true. Its docs don't say so outright, and the server counts on it.
+- [ ] With the lock on, on a new or cleared iPhone that's never opened Membership: subscribed as a guest, Start says you already have one, and after **Restore purchases** it starts; subscribed and signed in, it starts; in Airplane mode, signed out, it says it couldn't be checked. _Built 2027-01-01, and tried only in tests._
 
-The lock on starting a workout stays for launch day. When it's built, it should open the App Store's side (`AppStoreService.open()`), so someone who's paid isn't locked out on a new or cleared iPhone. Apple wants the first subscriptions sent for review with a new version of the app, so that's when they go.
+The lock on starting a workout is built, and stays off until launch day ([membership](features/membership.md)). **Before it's turned on,** the privacy notice's draft (`legal/privacy.md`) has to change: it says RevenueCat is "only used once you've opened Membership in the app", and from then pressing Start without a membership asks it too. Apple wants the first subscriptions sent for review with a new version of the app, so that's when they go.

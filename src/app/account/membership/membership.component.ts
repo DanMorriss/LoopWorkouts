@@ -5,7 +5,8 @@ import { isNativeApp } from '../../shared/native/native-app';
 import { injectFocusAfterRender } from '../../shared/focus-after-render';
 import { AccountService } from '../account.service';
 import { AppStoreService } from '../app-store.service';
-import { MembershipService, PaidMembership } from '../membership.service';
+import type { PaidMembership } from '../membership';
+import { MembershipService } from '../membership.service';
 import { returnAfterSignIn } from '../sign-in-return';
 import { SignInComponent } from '../sign-in/sign-in.component';
 import { WaitingComponent } from './waiting/waiting.component';
@@ -16,6 +17,7 @@ import { BillingService } from './billing.service';
 import { JoinComponent } from './join/join.component';
 import { PaidMembershipComponent } from './paid-membership/paid-membership.component';
 import { RedeemCodeComponent } from './redeem-code/redeem-code.component';
+import { RememberedMembershipComponent } from './remembered-membership/remembered-membership.component';
 
 /** The page's address, which /redeem, sent with a code, goes on to. */
 export const MEMBERSHIP_PATH = '/account/membership';
@@ -37,6 +39,7 @@ export const MEMBERSHIP_PATH = '/account/membership';
         NgTemplateOutlet,
         PaidMembershipComponent,
         RedeemCodeComponent,
+        RememberedMembershipComponent,
         SignInComponent,
         WaitingComponent,
         YouPageComponent,
@@ -142,7 +145,9 @@ export const MEMBERSHIP_PATH = '/account/membership';
                         }
                     }
                     @case ('signed-out') {
-                        @if (appStore.sells) {
+                        @if (remembered(); as current) {
+                            <app-remembered-membership [membership]="current" />
+                        } @else if (appStore.sells) {
                             @if (paid(); as paid) {
                                 <app-apple-membership [paid]="paid" />
                             } @else {
@@ -237,6 +242,14 @@ export class MembershipComponent {
         const apple = this.appStore.membership();
         return apple?.renews && this.paid()?.by === 'web' ? { ...apple, by: 'apple' } : null;
     });
+
+    /**
+     * The account's, signed out only as the sign-in can't be renewed offline: signing out
+     * forgets it. Nothing's sold to them, and the sign-in is likely to work again by itself.
+     */
+    protected readonly remembered = computed(() =>
+        this.appStore.membership() ? null : this.membership.current()
+    );
 
     /** Not for someone who's paying, whose code would be used up alongside. */
     protected readonly takesCode = computed(() => {

@@ -1,7 +1,7 @@
 import { Provider } from '@angular/core';
 import type { Session } from '@supabase/supabase-js';
 import { AccountClient, ACCOUNT_CLIENT } from '../../account/account-client';
-import type { Membership } from '../../account/membership.service';
+import type { Membership } from '../../account/membership';
 import { AUTH_STORAGE_KEY } from '../state/auth-storage-key';
 
 /** A session for `email`, as much of one as the app reads. */
@@ -17,7 +17,8 @@ export function sessionFor(email: string): Session {
  * make it after a test empties localStorage. The account has consent to keeping notes that
  * may mention health on record (SYN-10), unless `consent` is null; and none to keeping the
  * body weight (CAL-6), unless `weightConsent` is given; and no membership (MEM-2), unless
- * `membership` is; and can't join yet (MEM-3), as `functions` answers.
+ * `membership` is; and can't join yet (MEM-3), as `functions` answers. `offline` is a sign-in
+ * that can't be renewed: no session, though it's still saved here.
  */
 export function fakeAccountClient(
     email: string | null = null,
@@ -25,6 +26,7 @@ export function fakeAccountClient(
         consent = { at: Date.UTC(2026, 10, 8, 12), notice: '2026-11-08' } as unknown,
         weightConsent = null as unknown,
         membership = null as Membership | null,
+        offline = false,
     } = {}
 ) {
     let session = email === null ? null : sessionFor(email);
@@ -37,6 +39,9 @@ export function fakeAccountClient(
         }
     };
     save();
+    if (offline) {
+        localStorage.setItem(AUTH_STORAGE_KEY, '{}');
+    }
     const change = (next: Session | null) => {
         session = next;
         save();

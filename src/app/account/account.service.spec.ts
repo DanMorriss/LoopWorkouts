@@ -17,6 +17,7 @@ import type { Mock } from 'vitest';
 import { SIGN_IN_SHEET, SignInSheet } from '../shared/native/sign-in-sheet';
 import { finishAppSignIn } from './app-sign-in';
 import { AUTH_STORAGE_KEY } from '../shared/state/auth-storage-key';
+import { MembershipService } from './membership.service';
 import { AccountService, SIGN_OUT_WAIT_MS, SYNC_BEFORE_SIGN_OUT_MS } from './account.service';
 
 describe('AccountService', () => {
@@ -27,8 +28,8 @@ describe('AccountService', () => {
     beforeEach(() => localStorage.clear());
     afterEach(() => localStorage.clear());
 
-    function start(signedInAs: string | null = null) {
-        client = fakeAccountClient(signedInAs);
+    function start(signedInAs: string | null = null, { offline = false } = {}) {
+        client = fakeAccountClient(signedInAs, { offline });
         sync = fakeSyncStarter();
         TestBed.configureTestingModule({
             providers: [provideFakeAccountClient(client), provideFakeSyncStarter(sync)],
@@ -320,6 +321,40 @@ describe('AccountService', () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+
+    describe('the membership remembered here (MEM-2)', () => {
+        const member = { until: null };
+        const current = () => TestBed.inject(MembershipService).current();
+
+        beforeEach(() =>
+            localStorage.setItem(
+                'membership',
+                JSON.stringify({ account: 'user-me@example.com', membership: member })
+            )
+        );
+
+        it("stays while the sign-in can't be renewed, offline", async () => {
+            const account = start(null, { offline: true });
+            await settled();
+            expect(account.state()).toEqual({ status: 'signed-out' });
+            expect(current()).toEqual(member);
+        });
+
+        it('goes once the sign-in has', async () => {
+            start(null, { offline: true });
+            await settled();
+            // Turned down by the server, back online, so Supabase removes it
+            client.change(null);
+            expect(current()).toBeUndefined();
+            expect(localStorage.getItem('membership')).toBeNull();
+        });
+
+        it('goes with no sign-in here as the app opens', async () => {
+            start();
+            expect(current()).toBeUndefined();
+            expect(localStorage.getItem('membership')).toBeNull();
+        });
     });
 
     describe('deleteAccount', () => {

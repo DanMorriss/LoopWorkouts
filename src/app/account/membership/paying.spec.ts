@@ -8,7 +8,7 @@ import {
 } from '../../shared/testing/fake-account-client';
 import { fakeSyncStarter, provideFakeSyncStarter } from '../../shared/testing/fake-sync';
 import { LeavingComponent } from '../leaving/leaving.component';
-import type { Membership } from '../membership.service';
+import type { Membership } from '../membership';
 import { LEAVE_FOR } from './leave-for';
 import { MembershipComponent } from './membership.component';
 
@@ -83,12 +83,14 @@ describe('paying for a membership (MEM-3, MEM-4)', () => {
     const alert = () => element.querySelector('[role="alert"]')?.textContent?.trim();
 
     beforeEach(() => {
+        vi.setSystemTime(Date.UTC(2026, 11, 28, 12));
         membership = null;
         answers = { offer: OFFER };
         leaveFor.mockReset();
     });
 
     afterEach(() => {
+        vi.useRealTimers();
         fixture.destroy();
         element.remove();
         delete (globalThis as { Capacitor?: unknown }).Capacitor;
@@ -191,6 +193,21 @@ describe('paying for a membership (MEM-3, MEM-4)', () => {
         expect(alert()).toContain("That couldn't be done, and nothing's changed.");
         expect(status()).toContain('Your free trial ends on');
         expect(document.activeElement?.id).toBe('membership-cancel');
+    });
+
+    it('says so once one it remembers was due to renew, and the server cannot say', async () => {
+        membership = { until: UNTIL, paid: { ...PAID, status: 'active' } };
+        await create();
+        expect(status()).toBe('Your membership renews on 4 January 2027.');
+        fixture.destroy();
+        element.remove();
+        TestBed.resetTestingModule();
+
+        vi.setSystemTime(UNTIL + 1);
+        await create();
+        expect(status()).toBe(
+            'Your membership was due to be paid for on 4 January 2027. Connect to the internet to check that it was.'
+        );
     });
 
     it("opens Stripe's page for the card, but not from the apps, which can cancel", async () => {

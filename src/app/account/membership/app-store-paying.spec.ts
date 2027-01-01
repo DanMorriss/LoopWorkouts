@@ -12,7 +12,7 @@ import { AccountComponent } from '../account.component';
 import { AccountService } from '../account.service';
 import { AppStoreService } from '../app-store.service';
 import { LeavingComponent } from '../leaving/leaving.component';
-import type { Membership } from '../membership.service';
+import type { Membership } from '../membership';
 import { MembershipComponent } from './membership.component';
 
 const UNTIL = Date.UTC(2027, 0, 4, 12);
@@ -31,12 +31,13 @@ describe('paying in the iPhone app (MEM-6)', () => {
         email = null as string | null,
         membership = null as Membership | null,
         page = MembershipComponent as Type<unknown>,
+        offline = false,
     } = {}) {
         (globalThis as { Capacitor?: unknown }).Capacitor = {
             isNativePlatform: () => true,
             getPlatform: () => 'ios',
         };
-        client = fakeAccountClient(email, { membership });
+        client = fakeAccountClient(email, { membership, offline });
         TestBed.configureTestingModule({
             providers: [
                 provideRouter([]),
@@ -69,10 +70,12 @@ describe('paying in the iPhone app (MEM-6)', () => {
     const alert = () => element.querySelector('[role="alert"]')?.textContent?.trim();
 
     beforeEach(() => {
+        vi.setSystemTime(Date.UTC(2026, 11, 28, 12));
         store = fakeAppStore();
     });
 
     afterEach(() => {
+        vi.useRealTimers();
         fixture.destroy();
         element.remove();
         delete (globalThis as { Capacitor?: unknown }).Capacitor;
@@ -234,6 +237,20 @@ describe('paying in the iPhone app (MEM-6)', () => {
         expect(element.querySelector('app-app-store-join')).toBeNull();
         expect(status()).toBe('Your membership renews on 4 January 2027.');
         expect(text()).not.toContain('paying Apple too');
+    });
+
+    it("sells nothing to a member whose sign-in can't be renewed offline", async () => {
+        await create({ email: 'me@example.com', membership: { until: UNTIL, paid: WEB } });
+        fixture.destroy();
+        element.remove();
+        TestBed.resetTestingModule();
+
+        await create({ offline: true });
+        expect(status()).toBe('You have a membership, last known to run until 4 January 2027.');
+        expect(text()).toContain("Your account can't be reached.");
+        expect(element.querySelector('app-app-store-join')).toBeNull();
+        expect(element.querySelector('app-apple-membership')).toBeNull();
+        expect(element.querySelector('app-sign-in')).toBeNull();
     });
 
     it('says so to someone paying twice', async () => {

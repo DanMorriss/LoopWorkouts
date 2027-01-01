@@ -616,6 +616,46 @@ test.describe('a code for a free membership', () => {
     );
 });
 
+test.describe('a membership with no signal', () => {
+    test.use({ storage: signedIn('me@example.com', Date.parse(NOW)) });
+
+    test(
+        "REG-ACC-10 it's remembered offline, past the sign-in's hour (MEM-2)",
+        { tag: '@p1' },
+        async ({ app, page }) => {
+            const supabase = new FakeSupabase(page);
+            const until = Date.parse('2027-11-11T09:00:00Z');
+            supabase.membership = { until };
+            await supabase.install();
+            await app.goto('/account/membership');
+            await expect(
+                page.getByText('Your membership is free until 11 November 2027.')
+            ).toBeVisible();
+
+            supabase.offline = true;
+            await app.goto('/account/membership');
+            await expect(
+                page.getByText('Your membership is free until 11 November 2027.')
+            ).toBeVisible();
+
+            // The sign-in lasts an hour, then has to be renewed, which Supabase tries for a while
+            await page.clock.fastForward('02:00:00');
+            await app.goto('/account/membership');
+            await page.clock.fastForward('01:00');
+            await expect(
+                page.getByText('You have a membership, last known to run until 11 November 2027.')
+            ).toBeVisible();
+            expect(await axeViolations(page)).toEqual([]);
+
+            supabase.offline = false;
+            await app.goto('/account/membership');
+            await expect(
+                page.getByText('Your membership is free until 11 November 2027.')
+            ).toBeVisible();
+        }
+    );
+});
+
 test.describe('paying for a membership', () => {
     test.use({ storage: signedIn('me@example.com', Date.parse(NOW)) });
 

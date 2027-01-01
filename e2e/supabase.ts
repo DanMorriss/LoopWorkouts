@@ -60,6 +60,8 @@ export class FakeSupabase {
     /** Every call made to it, in order. */
     readonly calls: Call[] = [];
 
+    /** Nothing's answered at all: no signal. */
+    offline = false;
     otp: Answer = 200;
     verify: Answer = 200;
     /**
@@ -112,6 +114,9 @@ export class FakeSupabase {
     }
 
     private async answer(route: Route, request: Request) {
+        if (this.offline) {
+            return route.abort('internetdisconnected');
+        }
         const url = new URL(request.url());
         const cors = {
             'access-control-allow-origin': '*',

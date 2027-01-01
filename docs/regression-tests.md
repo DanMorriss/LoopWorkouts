@@ -1409,7 +1409,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     1. Every step works offline; nothing waits on the network.
     2. After the reload everything made offline is there.
     3. No request to Supabase at any point (a guest never loads its code).
-- **Note:** there's no service worker, so the app can't be **opened** offline: a reload while offline fails. That's expected today, and why step 4 goes back online first. A page not yet opened before going offline can't load its code either; record that as expected, or note it if a service worker comes.
+- **Note:** these tests go without the service worker, which would hide a page that needs the network, so step 4 goes back online before reloading. Opening the app offline is REG-OFF-01.
 - **In the pack:** each page's code is loaded by going to it in the app (a full page load would drop the rest), then the device goes offline.
 
 ### REG-DATA-06 · An old device brought up to date, linked to the built-in exercises
@@ -1791,6 +1791,49 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 
 ---
 
+## 16. With no signal, and new versions (`home-and-navigation.md`)
+
+Each test serves a copy of the build on a server of its own, with the service worker, and starts once the app's files are kept (`kept()`). Stopping the server stands in for no signal.
+
+### REG-OFF-01 · Opens with no signal
+
+- **Stories:** NAV-10 · **Priority:** P1
+- **Steps:** Open Today; stop the server; open Progress by its address, then each tab; open `/`; open an exercise by its address; start a workout.
+- **Expected:** Each opens, though none but Today had been; `/` goes on to Today; the workout runs.
+- **By hand, on an iPhone:** the same from Safari and from the Home Screen, in aeroplane mode, as the tests are in Chromium.
+
+### REG-OFF-02 · Someone new isn't affected
+
+- **Stories:** NAV-10, SAL-1 · **Priority:** P2
+- **Steps:** With the app kept, open `/?about`. On a new device, open `/`.
+- **Expected:** Both show the sales page; the new device has no service worker.
+
+### REG-OFF-03 · A new version waits for a workout to end
+
+- **Stories:** NAV-10 · **Priority:** P1
+- **Steps:** Release a new version; open Workouts; start a workout; wait for the new version to be kept; end the workout; go to Today; open the app again.
+- **Expected:** Workouts opens on the old version; nothing is said during the workout; "A new version is ready." after it, gone on Today; the new version opens.
+
+### REG-OFF-04 · Refresh starts the new version
+
+- **Stories:** NAV-10 · **Priority:** P1
+- **Steps:** Release a new version; open Today; press **Refresh**.
+- **Expected:** "A new version is ready." shows, and is read out; the new version opens, with no notice.
+
+### REG-OFF-05 · Turning it off
+
+- **Stories:** NAV-10 · **Priority:** P1
+- **Steps:** Release a build made with `SERVICE_WORKER=off`; open Today, then Workouts.
+- **Expected:** Everything kept is gone from the device, and the app opens from the server.
+
+### REG-OFF-06 · The 3D figure is kept once seen
+
+- **Stories:** NAV-10 · **Priority:** P2
+- **Steps:** Open Today; then an exercise with a figure.
+- **Expected:** The figure's code isn't kept at first, and is once it's been drawn.
+
+---
+
 ## Known issues: what to skip or mark
 
 | TODO.md Known issue                                                                | Where it lands here                                  | How                                                                                              |
@@ -1825,13 +1868,14 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | Exercises                 | REG-EXR-01 – 06  | EXR-1 (via REG-EXR-04's rename across history and REG-RUN-11), EXR-2, EXR-3, EXR-6 – EXR-10, EXR-12, EXR-13                                            |
 | Settings and profile      | REG-SET-01 – 04  | SET-1 – SET-7, ALM-3, PRG-8, BLD-7                                                                                                                     |
 | Your data and offline     | REG-DATA-01 – 06 | SYN-1, SYN-2, SYN-4, SYN-5, SYN-6, SYN-9, EXR-4                                                                                                        |
+| No signal, new versions   | REG-OFF-01 – 06  | NAV-10, SAL-1                                                                                                                                          |
 | Calories                  | REG-CAL-01 – 03  | CAL-1, CAL-2, CAL-6                                                                                                                                    |
 | Account (stubbed)         | REG-ACC-01 – 10  | SYN-3, SYN-4, SYN-7, SYN-8, SYN-10, NAV-3, NAV-4, SET-7, MEM-1 – MEM-4                                                                                 |
 | Accessibility             | REG-A11Y-01 – 07 | A11Y-1, CTL-1, RUN-1, RUN-3, NAV-5, EXR-13                                                                                                             |
 | Gestures and dragging     | REG-GES-01 – 07  | NAV-1, NAV-6, CTL-2, LIB-2, LIB-3, BLD-5, BLD-12, PLN-1, PLN-6                                                                                         |
 | Sales page                | REG-SAL-01 – 04  | SAL-1, SAL-2, SAL-3                                                                                                                                    |
 
-**Count:** 90 tests: 40 P1, 41 P2, 9 P3.
+**Count:** 96 tests: 44 P1, 43 P2, 9 P3.
 
 | Area      | P1     | P2     | P3    | Total  |
 | --------- | ------ | ------ | ----- | ------ |
@@ -1845,10 +1889,11 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 | EXR       | 2      | 3      | 0     | 5      |
 | SET       | 2      | 1      | 1     | 4      |
 | DATA      | 4      | 0      | 1     | 5      |
+| OFF       | 4      | 2      | 0     | 6      |
 | ACC       | 5      | 2      | 0     | 7      |
 | A11Y      | 3      | 4      | 0     | 7      |
 | GES       | 0      | 2      | 3     | 5      |
-| **Total** | **40** | **41** | **9** | **90** |
+| **Total** | **44** | **43** | **9** | **96** |
 
 ### In the pack
 
@@ -1866,6 +1911,7 @@ Tests per project (each runs on `phone` and `desktop`); some ids have more than 
 | EXR  | `e2e/exercises.e2e.ts` | 9     | 0                               | 1 (3D figure, manual)                                 |
 | SET  | `e2e/settings.e2e.ts`  | 6     | 0                               | 0                                                     |
 | DATA | `e2e/data.e2e.ts`      | 6     | 0                               | 0                                                     |
+| OFF  | `e2e/offline.e2e.ts`   | 6     | 0                               | 0 (on an iPhone, by hand: see REG-OFF-01)             |
 | ACC  | `e2e/account.e2e.ts`   | 17    | 0                               | 1 (real Google, manual)                               |
 | A11Y | `e2e/a11y.e2e.ts`      | 22    | 0                               | 0 (the 5 phone-width tests skip on `desktop`)         |
 | GES  | `e2e/gestures.e2e.ts`  | 11    | 1 (Known issue: superset folds) | 1 (iPhone, manual); the touch tests skip on `desktop` |

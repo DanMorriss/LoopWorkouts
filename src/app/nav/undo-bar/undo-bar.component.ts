@@ -19,7 +19,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
  * (unless the offer's `keepFocus`, where the page moves it somewhere more useful);
  * screen readers hear what happened as it does. It goes when it's used, closed (or Escape),
  * replaced, or the page changes. A notice (UndoService.notify()) has no Undo, and leaves focus
- * where it is; it may have a link instead (View library), and a quiet one isn't read out, as
+ * where it is; it may have a link (View library) or an action (Refresh) instead, and a quiet one isn't read out, as
  * its page already says it. See UndoService.
  */
 @Component({

@@ -64,6 +64,22 @@ describe('UndoBarComponent', () => {
         );
     });
 
+    it('shows an action in place of Undo, and does it, without taking focus', () => {
+        let done = 0;
+        undo.notify('A new version is ready', { action: { label: 'Refresh', run: () => done++ } });
+        fixture.detectChanges();
+        TestBed.tick();
+
+        const refresh = element.querySelector<HTMLButtonElement>('.undo-bar__action')!;
+        expect(refresh.textContent!.trim()).toBe('Refresh');
+        expect(undoButton()).toBeUndefined();
+        expect(element.contains(document.activeElement)).toBe(false);
+
+        refresh.click();
+        expect(done).toBe(1);
+        expect(undo.offer()).toBeNull();
+    });
+
     it('lets an offer that goes with the next press go when anything else is pressed', () => {
         let undone = 0;
         const elsewhere = document.createElement('button');

@@ -21,7 +21,7 @@ npm run e2e                                   # end-to-end, on the production bu
 npm run e2e:p1                                # just the P1 regression tests
 ```
 
-`npm run build:site` is what Vercel runs: the build, then the sales page (`src/sales/`) put at `/`, with the app's page as `app.html` for every other address. The apps' build leaves it out.
+`npm run build:site` is what Vercel runs: the build, then the sales page (`src/sales/`) put at `/`, with the app's page as `app.html` for every other address, and the service worker that opens it with no signal (`tools/build-service-worker.mjs`, which has to come last). The apps' build leaves it out.
 
 `npm run native` builds the app and copies it into the iPhone and Android projects (`docs/native-apps.md`); CI doesn't run it.
 

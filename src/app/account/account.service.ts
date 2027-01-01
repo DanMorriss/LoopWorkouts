@@ -1,7 +1,8 @@
-import { computed, DOCUMENT, inject, Service, signal } from '@angular/core';
+import { computed, DestroyRef, DOCUMENT, inject, Service, signal } from '@angular/core';
 import type { Session } from '@supabase/supabase-js';
 import { Router } from '@angular/router';
 import { SyncStarter } from '../sync/sync-starter.service';
+import { onComingBack } from '../shared/on-coming-back';
 import { UndoService } from '../shared/undo/undo.service';
 import {
     AccountClient,
@@ -47,6 +48,12 @@ export const SIGN_OUT_WAIT_MS = 5000;
  * out asks before losing what's here rather than waiting on it for ever.
  */
 export const SYNC_BEFORE_SIGN_OUT_MS = 10_000;
+
+/** How long looking up the membership may take before it's taken as not reached. */
+export const CHECK_MEMBERSHIP_MS = 8000;
+
+/** How long after looking up the membership coming back to the app looks again. */
+const MEMBERSHIP_AGAIN_MS = 60 * 60 * 1000;
 
 const SIGN_IN_UNFINISHED = "Signing in didn't finish. Try again, or sign in another way.";
 
@@ -103,6 +110,30 @@ export class AccountService {
             this.membership.signedOut();
             this._state.set({ status: 'signed-out' });
         }
+        // It may have renewed, or ended, since the app was opened
+        onComingBack(this.document, inject(DestroyRef), MEMBERSHIP_AGAIN_MS, () => {
+            if (this._state().status === 'signed-in') {
+                void this.checkMembership();
+            }
+        });
+    }
+
+    /**
+     * Looks up again whether they have a membership, giving whether that could be told: not
+     * with an account that can't be reached. Signed out, there's only Apple's to know of.
+     */
+    checkMembership(): Promise<boolean> {
+        const look = async () => {
+            await this.appStore.settled();
+            if (!this.mightBeSignedIn()) {
+                return true;
+            }
+            const client = await this.connect();
+            const { data } = await client.auth.getSession();
+            const user = data.session?.user.id;
+            return !!user && (await this.membership.signedIn(client, user));
+        };
+        return within(look(), CHECK_MEMBERSHIP_MS, false);
     }
 
     /**

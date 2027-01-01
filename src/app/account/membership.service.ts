@@ -16,8 +16,8 @@ export type RedeemResult = (typeof RESULTS)[number] | 'failed';
 /**
  * The signed-in account's membership, as the server has it (`supabase/migrations/`), looked up
  * on each sign-in and remembered on this device for when it can't be, with the one this iPhone
- * has from Apple, signed in or not; and the codes that give one free. Nothing in the app needs
- * one yet.
+ * has from Apple, signed in or not; and the codes that give one free. Starting a workout needs
+ * one once StartLock's on.
  */
 @Service()
 export class MembershipService {
@@ -38,21 +38,21 @@ export class MembershipService {
     /** Looking up the account's. */
     readonly checking = this._checking.asReadonly();
 
-    /** Signed in to an account (its id): looks up its membership. */
-    async signedIn(client: AccountClient, account: string) {
+    /** Signed in to an account (its id): looks up its membership, giving whether it could. */
+    async signedIn(client: AccountClient, account: string): Promise<boolean> {
         if (account !== this.account) {
             // What's remembered is someone else's
             this.signedOut();
             this.account = account;
         }
-        await this.lookUp(client);
+        return this.lookUp(client);
     }
 
     /**
      * Looks up the signed-in account's, as it may have changed on the server. Leaves it as it
-     * was if it can't, unless that's run out.
+     * was if it can't, unless that's run out. Gives whether it could.
      */
-    async lookUp(client: AccountClient) {
+    async lookUp(client: AccountClient): Promise<boolean> {
         const { account } = this;
         this._checking.set(true);
         const { data, error } = await client.rpc('my_membership').then(
@@ -66,6 +66,7 @@ export class MembershipService {
             this.kept.update((kept) => (kept && !stillRunning(kept) ? undefined : kept));
         }
         this._checking.set(false);
+        return !error;
     }
 
     /** `account`'s, from the server, unless someone else has signed in, or they're out, since. */

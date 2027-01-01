@@ -14,7 +14,7 @@ import {
 } from './fixtures';
 import { CreatePage } from './create-page';
 import { LibraryPage, openFilters } from './library-page';
-import { WorkoutPage } from './workout-page';
+import { frames, WorkoutPage } from './workout-page';
 
 // Accessibility at the level of whole journeys (accessibility.md): REG-A11Y in
 // docs/regression-tests.md. a11y.spec.ts (Vitest) runs axe over every state of each component;
@@ -328,6 +328,8 @@ test.describe('only a keyboard', () => {
         await expect(run.done).toBeVisible();
         const wheel = run.wheel('reps');
         await wheel.focus();
+        // A wheel just shown scrolls to its value a frame later, which would undo the key
+        await frames(page, 2);
         await page.keyboard.press('ArrowUp');
         await expect(wheel).toHaveAttribute('aria-valuenow', '11');
         await page.keyboard.press('Space');

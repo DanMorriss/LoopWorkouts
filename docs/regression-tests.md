@@ -1788,7 +1788,7 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
 
 ## 15. The sales page (`sales-page.md`)
 
-### REG-SAL-01 – 04 · The page at /
+### REG-SAL-01 – 07 · The page at /
 
 - **Stories:** SAL-1, SAL-2, SAL-3 · **Priority:** P2
 - **Preconditions:** a device new to the app; for 04, also one that's welcomed, and one signed in.
@@ -1797,11 +1797,17 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
     2. On the set to try: **Done**; let the rest run out; **Skip**; **Try it again**.
     3. Run axe, and measure the page's width.
     4. Open `/?ref=reddit` having used the app, then `/?about`; open `/` signed in; open `/` with a sign-in's error in the address.
+    5. With motion allowed, scroll to the foot; run axe.
+    6. With reduced motion, scroll to the swing and press **Play**.
+    7. With motion allowed, point at a screen, then away; on a phone, scroll past it.
 - **Expected:**
     1. The headline, with nothing asked of another server; the welcome screen; the page again.
     2. The rest, with focus still on the button; the plank by itself; "New best"; the first step.
     3. No violations, and nothing wider than the screen.
     4. Today, with `?ref=reddit` kept; the page; the app; You.
+    5. "Why I made it" is hidden at first; at the foot every part has come in, and there are no violations.
+    6. Nothing's hidden and the swing is still; it says Pause, still with focus.
+    7. It tilts under the mouse, and goes flat after; on a phone it tilts one way coming up, flat in the middle, and the other way leaving.
 
 ---
 
@@ -1887,7 +1893,7 @@ Each test serves a copy of the build on a server of its own, with the service wo
 | Account (stubbed)         | REG-ACC-01 – 12  | SYN-3, SYN-4, SYN-7, SYN-8, SYN-10, NAV-3, NAV-4, SET-7, MEM-1 – MEM-4, MEM-7                                                                          |
 | Accessibility             | REG-A11Y-01 – 07 | A11Y-1, CTL-1, RUN-1, RUN-3, NAV-5, EXR-13                                                                                                             |
 | Gestures and dragging     | REG-GES-01 – 07  | NAV-1, NAV-6, CTL-2, LIB-2, LIB-3, BLD-5, BLD-12, PLN-1, PLN-6                                                                                         |
-| Sales page                | REG-SAL-01 – 04  | SAL-1, SAL-2, SAL-3                                                                                                                                    |
+| Sales page                | REG-SAL-01 – 07  | SAL-1, SAL-2, SAL-3                                                                                                                                    |
 
 **Count:** 98 tests: 46 P1, 43 P2, 9 P3.
 

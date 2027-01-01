@@ -8,13 +8,16 @@ export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // What's on the phone to start with
 
-/** Kettlebell full body done `weeks` ago, all with one kettlebell. */
-function fullBody(weeks, weight = 16) {
+/**
+ * Kettlebell full body done `weeks` ago, all with one kettlebell: `short` is how many reps
+ * short of the workout's three of its exercises were.
+ */
+function fullBody(weeks, short, weight = 16) {
     const exercises = [
         ['kettlebell-halo', 'Kettlebell halo', 8, 1],
-        ['goblet-squat', 'Goblet squat', 10, 3],
-        ['kettlebell-swing', 'Kettlebell swing', 15, 3],
-        ['kettlebell-press', 'Kettlebell press', 8, 3, 'each side'],
+        ['goblet-squat', 'Goblet squat', 10 - short, 3],
+        ['kettlebell-swing', 'Kettlebell swing', 15 - short, 3],
+        ['kettlebell-press', 'Kettlebell press', 8 - short, 3, 'each side'],
         ['chainsaw-row', 'Chainsaw row', 10, 3, 'each side'],
         ['kettlebell-floor-press', 'Kettlebell floor press', 10, 3, 'each side'],
     ];
@@ -51,10 +54,10 @@ function fullBody(weeks, weight = 16) {
 }
 
 /**
- * A phone past the welcome screen, the setup and the tours, with a 20 kg kettlebell now, and
- * the 16 kg one used in each of the `weeks` before.
+ * A phone past the welcome screen, the setup and the tours, with a `bell` kg kettlebell now, and
+ * the 16 kg one used in each of the `weeks` before, some of it `short` of the workout's reps.
  */
-export function phone(weeks = 1) {
+export function phone({ weeks = 1, bell = 20, short = 0 } = {}) {
     const seen = ['tour', 'tour-create', 'tour-workout', 'tour-plan', 'tip-join', 'tour-exercise'];
     return {
         'data-version': '6',
@@ -64,9 +67,11 @@ export function phone(weeks = 1) {
         settings: JSON.stringify({
             theme: 'dark',
             weightUnit: 'kg',
-            kettlebellWeight: 20,
+            kettlebellWeight: bell,
         }),
-        'history-pending': JSON.stringify(Array.from({ length: weeks }, (_, i) => fullBody(i + 1))),
+        'history-pending': JSON.stringify(
+            Array.from({ length: weeks }, (_, i) => fullBody(i + 1, short))
+        ),
     };
 }
 
@@ -132,14 +137,17 @@ export async function start(page, origin, title) {
     await done(page).waitFor();
 }
 
+/** Pressed at once: a tap waits for the button to settle, and Done can be Pause by then. */
+const press = (button) => button.evaluate((el) => el.click(), undefined, { timeout: 1000 });
+
 /** Does a set off camera, 45 seconds' worth, or the rest of a rest. */
 async function nextStep(page) {
     if (await skipRest(page).isVisible()) {
         await moveClockOn(page, 55);
-        await skipRest(page).tap({ timeout: 1000 });
+        await press(skipRest(page));
     } else {
         await moveClockOn(page, 45);
-        await done(page).tap({ timeout: 1000 });
+        await press(done(page));
     }
     await wait(60);
 }

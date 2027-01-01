@@ -293,7 +293,7 @@ A glass ball in a glass tube, which fills as each step goes by, clockwise in wor
 
 ### The sales page
 
-`src/sales/` (loopworkouts.com, for people new to it) is the app's look at a larger size: its tokens, buttons and glass, always dark, as the app opens. The ring is the hero, and works: a set to try. Its headline and section headings are in Audiowide, up to 3.5rem, the one place they go past a page title's size. Violet, blue and pink still mean reps, rest and timed steps there, in the ring and the picture of a workout. Screens are photographs of the real app, fading out at their foot, never drawn. No cards, and **Start free** is the only `.btn-main`, at the top and the foot.
+`src/sales/` (loopworkouts.com, for people new to it) is the app's look at a larger size: its tokens, buttons and glass, always dark, as the app opens. The ring is the hero, and works: a set to try. Its headline and section headings are in Audiowide, up to 3.5rem, the one place they go past a page title's size. Violet, blue and pink still mean reps, rest and timed steps there, in the ring and the picture of a workout. Screens are photographs of the real app, fading out at their foot, never drawn. It's the one place that moves as it's scrolled, since it's seen once or twice rather than every day: words and rows rise in, the screens swing upright, and the workout fills in set by set (`.enter` and `.enter-each`, on the spring, once each). The two screens tilt too, under the mouse or with the scroll on a phone (`.tilt`). With reduced motion it's all simply there, and flat. No cards, and **Start free** is the only `.btn-main`: at the top, after each part that shows workouts, and at the foot. **Open the app** is a plain link, as it's for people who have it.
 
 ## Do's and Don'ts
 

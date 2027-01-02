@@ -122,7 +122,7 @@ test.describe('the scenes', () => {
         }
 
         // Each scene's gone by the time the next takes its place, and is all there when it has
-        const scenes = ['.beat', '.cool', '.week'];
+        const scenes = ['.swap', '.beat', '.cool', '.week'];
         for (const scene of scenes) {
             await through(scene, 0.9);
             for (const each of scenes) {
@@ -141,13 +141,18 @@ test.describe('the scenes', () => {
             page.locator('.bars'),
         ];
         const partsShown = () => Promise.all([front, back, bars].map(shownAt));
+        // The heading turns with them, from what's worked to what's missed
+        const turns = ['.week__worked', '.week__missed'].map((each) => page.locator(each));
+        const turnsShown = () => Promise.all(turns.map(shownAt));
         await through('.week', 0.38);
         await expect.poll(partsShown).toEqual([1, 1, 0]);
+        await expect.poll(turnsShown).toEqual([1, 0]);
         await expect(front).toBeInViewport({ ratio: 0.9 });
         await expect(back).toBeInViewport({ ratio: 0.9 });
         await through('.week', 1);
         await expect.poll(partsShown).toEqual([0, 0, 1]);
-        await expect(page.locator('.bars__picked').last()).toBeInViewport({ ratio: 0.9 });
+        await expect.poll(turnsShown).toEqual([0, 1]);
+        await expect(page.locator('.bars li').last()).toBeInViewport({ ratio: 0.9 });
         await expect(page.locator('.bars li').first()).toHaveText('Abs12 of 6 sets');
         await expect(page.locator('.week__card')).toBeInViewport({ ratio: 0.9 });
         await expect(page.locator('.week__card')).toContainText('Kettlebell push and pull');
@@ -216,24 +221,29 @@ test.describe('the workout run by the scroll', () => {
         // All its steps are there to be read out
         await expect(page.locator('.plan__list')).toContainText('Plank.');
 
-        // The last goes on to what to beat, then the stretches, each done by the figure
+        // The last goes on to the swaps, and later the stretches, each done by the figure
         await session.getByRole('button', { name: 'Skip' }).click();
-        await expect(page.locator('#beat-title')).toBeInViewport();
-        const stretch = page.locator('#cool-figure');
-        for (const [share, shows] of [
-            [0.1, 'worked'],
-            [0.4, 'doorway-chest-stretch'],
-            [0.9, 'downward-dog'],
-            [0.4, 'doorway-chest-stretch'],
+        await expect(page.locator('#swap-title')).toBeInViewport();
+        for (const [list, share, shows] of [
+            ['#swap', 0.1, 'kettlebell-swing'],
+            ['#swap', 0.4, 'kettlebell-romanian-deadlift'],
+            ['#swap', 0.1, 'kettlebell-swing'],
+            ['#swap', 0.9, 'kettlebell-snatch'],
+            ['#cool', 0.1, 'worked'],
+            ['#cool', 0.4, 'doorway-chest-stretch'],
+            ['#cool', 0.9, 'downward-dog'],
+            ['#cool', 0.4, 'doorway-chest-stretch'],
         ] as const) {
-            await page.locator('#cool').evaluate((el, at) => {
+            await page.locator(list).evaluate((el, at) => {
                 const { top, height } = el.getBoundingClientRect();
                 scrollTo({
                     top: top + scrollY + (height - innerHeight) * at,
                     behavior: 'instant',
                 });
             }, share);
-            await expect(stretch).toHaveAttribute('data-shows', shows, { timeout: 20_000 });
+            await expect(page.locator(`${list}-figure`)).toHaveAttribute('data-shows', shows, {
+                timeout: 20_000,
+            });
         }
 
         await page.locator('#session').evaluate((el) => {
@@ -342,7 +352,13 @@ test.describe('with reduced motion', () => {
         // The workout's listed, rather than run by the scroll
         await expect(page.locator('#session')).toBeHidden();
         await expect(page.locator('.plan__list > li')).toHaveCount(4);
-        for (const part of ['.plan__list > li', '.wheel li', '.cool__list li', '.week__card']) {
+        for (const part of [
+            '.plan__list > li',
+            '.swap__list li',
+            '.wheel li',
+            '.cool__list li',
+            '.week__card',
+        ]) {
             for (const each of await page.locator(part).all()) {
                 await expect(each).toBeVisible();
                 await expect(each).toHaveCSS('opacity', '1');

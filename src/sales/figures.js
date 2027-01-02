@@ -1,5 +1,5 @@
 // The app's own 3D figures, for the parts of the page run by the scroll (session.js and
-// cool-down.js), drawn by the app's worker (figure.worker.ts). Their poses are worked out by
+// figure-lists.js), drawn by the app's worker (figure.worker.ts). Their poses are worked out by
 // tools/sales-content.mjs.
 const figures = (function () {
     const POSES_A_SECOND = 30;
@@ -92,7 +92,9 @@ const figures = (function () {
         }
         make(shows);
         make(next);
-        if (drawing) {
+        // Nor one whose scene isn't there, as two are on the screen while one takes the other's
+        // place, and it would keep the other waiting
+        if (drawing || getComputedStyle(canvas.parentElement).opacity === '0') {
             return;
         }
         const sharp = Math.min(devicePixelRatio || 1, 2);

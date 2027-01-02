@@ -1800,8 +1800,8 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
     5. With motion allowed but no scroll timelines, scroll to the foot; run axe.
     6. With reduced motion, look at every part.
     7. As 5, point at a card that tilts, then away; on a phone, scroll past it.
-    8. With motion allowed, scroll to and fro through the reps to beat, then on through the cool-down and the week to the foot, with axe in each.
-    9. With motion allowed, press **Done** through the workout, with **Pause** on the plank, then scroll through the cool-down and back.
+    8. With motion allowed, scroll through the swaps, to and fro through the reps to beat, then on through the cool-down and the week to the foot, with axe in each.
+    9. With motion allowed, press **Done** through the workout, with **Pause** on the plank, then scroll through the swaps, and through the cool-down and back.
 - **Expected:**
     1. The headline, with nothing asked of another server; the welcome screen; the page again.
     2. The rest, with focus still on the button; the plank by itself; "New best"; the first step.
@@ -1810,8 +1810,8 @@ How to stub: `page.route('https://cpgacyzlfyskifzhkotu.supabase.co/**', handler)
     5. "Why I made it" is hidden at first; at the foot every part has come in, and there are no violations.
     6. Nothing's hidden or moved, and the workout is a list of its four steps.
     7. It tilts under the mouse, and goes flat after; on a phone it tilts one way coming up, flat in the middle, and the other way leaving.
-    8. 14, 15, 16, then 14 again; only one part shows at a time; the body's front and back give way to the bars and the workout suggested next. No violations, and nothing wider than the screen.
-    9. Each step has its own 3D figure, and focus stays on the button; the cool-down's figure changes with its stretch, both ways.
+    8. 14, 15, 16, then 14 again; only one part shows at a time; the body's front and back give way to the bars and the workout suggested next, as the heading goes from "worked" to "missed". No violations, and nothing wider than the screen.
+    9. Each step has its own 3D figure, and focus stays on the button; the swaps' figure changes with each exercise, and the cool-down's with its stretch, both ways.
 
 ---
 

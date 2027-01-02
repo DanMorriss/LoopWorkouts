@@ -283,6 +283,40 @@
                 </div>
             </section>
 
+            <section class="swap" id="swap" aria-labelledby="swap-title">
+                <div class="swap__still">
+                    <div class="swap__words">
+                        <h2 class="enter" id="swap-title">
+                            <span>Swap the exercise.</span> <span>Work the same muscles.</span>
+                        </h2>
+                        <p class="enter">
+                            Not in the mood for swings, or someone's got your kit? Swap it before
+                            you start or mid-workout. It finds the closest matches for the kit you
+                            have.
+                        </p>
+                    </div>
+                    <canvas
+                        class="swap__figure"
+                        id="swap-figure"
+                        data-first="kettlebell-swing"
+                        aria-hidden="true"
+                    ></canvas>
+                    <div class="swap__choices">
+                        <p class="swap__from">
+                            <span
+                                class="icon material-symbols-outlined notranslate"
+                                aria-hidden="true"
+                                >swap_horiz</span
+                            >
+                            <span><small>Swap</small> Kettlebell swing</span>
+                        </p>
+                        <ol class="swap__list enter-each">
+                            <!-- swaps -->
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
             <section class="beat" aria-labelledby="beat-title">
                 <div class="beat__still">
                     <div class="beat__words">
@@ -342,13 +376,28 @@
                             >
                         </p>
                     </div>
-                    <canvas class="cool__figure" id="cool-figure" aria-hidden="true"></canvas>
+                    <canvas
+                        class="cool__figure"
+                        id="cool-figure"
+                        data-first="worked"
+                        aria-hidden="true"
+                    ></canvas>
                     <ol class="cool__list enter-each">
-                        <li><span>Doorway chest stretch</span> <small>30s a side</small></li>
-                        <li><span>Cross-body shoulder stretch</span> <small>30s a side</small></li>
-                        <li><span>Cobra stretch</span> <small>30s</small></li>
-                        <li><span>Pigeon stretch</span> <small>30s a side</small></li>
-                        <li><span>Downward dog</span> <small>30s</small></li>
+                        <li data-shows="doorway-chest-stretch">
+                            <span>Doorway chest stretch</span> <small>30s a side</small>
+                        </li>
+                        <li data-shows="cross-body-shoulder-stretch">
+                            <span>Cross-body shoulder stretch</span> <small>30s a side</small>
+                        </li>
+                        <li data-shows="cobra-stretch">
+                            <span>Cobra stretch</span> <small>30s</small>
+                        </li>
+                        <li data-shows="pigeon-stretch">
+                            <span>Pigeon stretch</span> <small>30s a side</small>
+                        </li>
+                        <li data-shows="downward-dog">
+                            <span>Downward dog</span> <small>30s</small>
+                        </li>
                     </ol>
                 </div>
             </section>
@@ -356,7 +405,17 @@
             <section class="week" aria-labelledby="week-title">
                 <div class="week__still">
                     <div class="week__words">
-                        <h2 class="enter" id="week-title">See what you've missed this week</h2>
+                        <h2 class="enter" id="week-title">
+                            See what you've
+                            <span class="week__turns"
+                                ><span class="week__worked"
+                                    >worked<span class="week__again" aria-hidden="true">
+                                        this week</span
+                                    ></span
+                                ><span class="week__and"> and </span
+                                ><span class="week__missed">missed this week</span></span
+                            >
+                        </h2>
                         <p class="enter">
                             Your wins, the muscles you've worked and the ones you haven't, with a
                             workout picked to fill the gap.
@@ -387,9 +446,6 @@
                             </ul>
                         </div>
                         <div class="week__next">
-                            <p class="week__key week__key--next">
-                                <b>Still to work</b> Biceps, traps and upper back
-                            </p>
                             <div class="week__card tilt">
                                 <h3><small>Suggested next</small> Kettlebell push and pull</h3>
                                 <p>
@@ -411,25 +467,39 @@
                 <div class="ready__rows" aria-hidden="true"><!-- ready-made --></div>
                 <ul class="ready__ways enter-each">
                     <li>
+                        <span
+                            class="ready__icon icon material-symbols-outlined notranslate"
+                            aria-hidden="true"
+                            >fitness_center</span
+                        >
                         <h3>Pick one</h3>
                         <p>
                             Over 40 ready-made workouts, for kettlebells, dumbbells, the gym or no
-                            kit at all. Change the reps, weights and exercises, or copy one and make
-                            it yours.
+                            kit. Change anything you like.
                         </p>
                     </li>
                     <li>
+                        <span
+                            class="ready__icon icon material-symbols-outlined notranslate"
+                            aria-hidden="true"
+                            >edit</span
+                        >
                         <h3>Build one</h3>
                         <p>
-                            Put reps, rests and timed steps in any order, from 142 exercises. Each
-                            has a 3D demo you can turn round.
+                            Reps, rests and timed steps, in any order. 142 exercises, each with a 3D
+                            demo.
                         </p>
                     </li>
                     <li>
+                        <span
+                            class="ready__icon icon material-symbols-outlined notranslate"
+                            aria-hidden="true"
+                            >playlist_add</span
+                        >
                         <h3>Bring your plan</h3>
                         <p>
-                            Got one from a coach, a book or a spreadsheet? An AI chat can turn it
-                            into workouts here. The app gives you the words to ask it with.
+                            From a coach, a book or a spreadsheet. An AI chat turns it into
+                            workouts, and the app tells you what to ask it.
                         </p>
                     </li>
                 </ul>
@@ -476,10 +546,11 @@
                         </dd>
                     </div>
                     <div>
-                        <dt>Can I lock my phone during a workout?</dt>
+                        <dt>Will my screen turn off mid-workout?</dt>
                         <dd>
-                            You won't need to: the app keeps your screen on while you train. Leave
-                            it unlocked, as locking an iPhone stops the beeps.
+                            No. The app keeps it on while you train, so you can see what's next from
+                            across the room, with no tapping to wake it. Just don't lock an iPhone
+                            yourself, as that stops the beeps.
                         </dd>
                     </div>
                 </dl>
@@ -507,6 +578,6 @@
         <!-- sales.js -->
         <!-- figures.js -->
         <!-- session.js -->
-        <!-- cool-down.js -->
+        <!-- figure-lists.js -->
     </body>
 </html>

@@ -16,7 +16,7 @@ import {
     rmSync,
     writeFileSync,
 } from 'node:fs';
-import { body, figures, muscleBars, readyMade } from './sales-content.mjs';
+import { body, figures, muscleBars, readyMade, swaps } from './sales-content.mjs';
 
 const dist = new URL('../dist/loop-workouts/browser/', import.meta.url);
 const source = new URL('../src/sales/', import.meta.url);
@@ -40,7 +40,7 @@ let page = readFileSync(new URL('index.html', source), 'utf8');
 const css = readFileSync(styles, 'utf8').trim();
 page = put(page, '<!-- sales.scss -->', `<style>${css}</style>`);
 const script = (name) => readFileSync(new URL(name, source), 'utf8');
-const scripts = ['sales.js', 'figures.js', 'session.js', 'cool-down.js'];
+const scripts = ['sales.js', 'figures.js', 'session.js', 'figure-lists.js'];
 for (const name of scripts) {
     page = put(page, `<!-- ${name} -->`, `<script>${script(name)}</script>`);
 }
@@ -53,14 +53,13 @@ if (workers.length !== 1) {
 page = put(page, '<!-- figure worker -->', `/${workers[0]}`);
 page = put(page, '<!-- body front -->', body('front'));
 page = put(page, '<!-- body back -->', body('back'));
+page = put(page, '<!-- swaps -->', swaps());
 page = put(page, '<!-- muscle bars -->', muscleBars());
 page = put(page, '<!-- ready-made -->', readyMade());
-const shown = [
-    ...scripts
-        .map(script)
-        .join('')
-        .matchAll(/shows: '([\w-]+)'/g),
-].map(([, id]) => id);
+// The exercises its figures do: the workout's in session.js, the rest in the page
+const shown = [...page.matchAll(/\bshows: '([\w-]+)'|\bdata-(?:shows|first)="([\w-]+)"/g)].map(
+    ([, inScript, inPage]) => inScript ?? inPage
+);
 const hashes = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
     ([, script]) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`
 );

@@ -17,8 +17,10 @@ const EXAMPLE = [
 const WEEKS_ROUNDS = 6;
 /** The sets a week each muscle aims at on the page: Fitness's. */
 const AIM = 6;
-/** The workout the page says it's then suggested, and how many of its muscles it names. */
-const [SUGGESTED, NAMED] = ['Kettlebell push and pull', 3];
+/** The workout the page says it's then suggested. */
+const SUGGESTED = 'Kettlebell push and pull';
+/** The exercise it swaps, what there is to do another with, and how many it's offered. */
+const SWAPPED = { id: 'builtin:kettlebell-swing', kit: ['none', 'kettlebell'], limit: 3 };
 const ROWS = 3;
 
 // The app's code as Node can run it: its imports have no extension, and some are only types
@@ -47,6 +49,9 @@ const { MUSCLE_LABELS } = await app('models/exercise');
 const { muscleBalance, setsByMuscle, suggestNextWorkouts } = await app('models/muscle-balance');
 const { estimateText, estimateWorkout } = await app('models/workout-estimate');
 const { loopLength, poseAt } = await app('models/exercise-motion');
+const { closeness, swapSuggestions } = await app(
+    'shared/components/swap-exercise-dialog/swap-suggestions'
+);
 const { BODY_FIGURES } = await app('shared/components/body-map/body-shapes');
 hooks.deregister();
 
@@ -60,15 +65,12 @@ const weekSets = setsByMuscle(
     byId
 );
 const balance = muscleBalance(weekSets, AIM);
-/** The muscles the app would suggest the next workout for, to someone with a kettlebell. */
-const picked = (() => {
-    const doable = BUILT_IN_WORKOUTS.filter(({ title }) => title.startsWith('Kettlebell'));
-    const [first] = suggestNextWorkouts(doable, weekSets, byId, new Map(), AIM);
-    if (first.workout.title !== SUGGESTED) {
-        throw new Error(`sales-content: the app would suggest "${first.workout.title}"`);
-    }
-    return first.muscles.slice(0, NAMED);
-})();
+// What the app would suggest next, to someone with a kettlebell
+const doable = BUILT_IN_WORKOUTS.filter(({ title }) => title.startsWith('Kettlebell'));
+const [next] = suggestNextWorkouts(doable, weekSets, byId, new Map(), AIM);
+if (next.workout.title !== SUGGESTED) {
+    throw new Error(`sales-content: the app would suggest "${next.workout.title}"`);
+}
 
 const rounded = (_, value) => (typeof value === 'number' ? Math.round(value * 100) / 100 : value);
 
@@ -114,19 +116,18 @@ function tidied(d) {
 
 /**
  * The body map's front or back, shaded as the app's Muscles worked this week is: brightest for
- * a muscle that's reached its aim, softer for one short of it. Those to work next are ringed,
- * as the app rings a muscle that's picked.
+ * a muscle that's reached its aim, softer for one short of it.
  */
 export function body(side) {
     const { viewBox, outline, shapes } = BODY_FIGURES.male[side];
     const kind = (muscle) => {
-        if (muscle === null || picked.includes(muscle)) {
-            return muscle ? 'picked' : 'other';
+        if (muscle === null) {
+            return 'other';
         }
         const { sets, status } = balance.find((each) => each.muscle === muscle);
         return status === 'reached' ? 'main' : sets ? 'supporting' : 'idle';
     };
-    const drawn = ['other', 'idle', 'supporting', 'main', 'picked'].map((each) => {
+    const drawn = ['other', 'idle', 'supporting', 'main'].map((each) => {
         const paths = shapes.filter(({ muscle }) => kind(muscle) === each);
         const d = paths.flatMap((shape) => shape.paths.map(tidied)).join('');
         return d && `<path class="body__${each}" d="${d}"/>`;
@@ -140,9 +141,22 @@ export function muscleBars() {
     const share = (sets) => `${Math.round((sets / scale) * 1000) / 10}%`;
     return balance
         .map(({ muscle, sets, aim, status }) => {
-            const kind = `bars__${status}${picked.includes(muscle) ? ' bars__picked' : ''}${aim < AIM ? ' bars__small' : ''}`;
+            const kind = `bars__${status}${aim < AIM ? ' bars__small' : ''}`;
             const line = `bars__aim${sets > aim ? ' bars__aim--covered' : ''}`;
             return `<li class="${kind}"><span>${MUSCLE_LABELS[muscle]}</span><span class="bars__track"><span class="bars__fill" style="width:${share(sets)}"></span><span class="${line}" style="left:${share(aim)}"></span></span><span>${sets}<span class="sr-only"> of ${aim} sets</span></span></li>`;
+        })
+        .join('');
+}
+
+/** What the app offers to do instead of one of the workout's exercises, closest first. */
+export function swaps() {
+    const { id, kit, limit } = SWAPPED;
+    const inWorkout = EXAMPLE.map(({ exerciseId }) => exerciseId);
+    const current = byId(id);
+    return swapSuggestions(current, 'reps', BUILT_IN_EXERCISES, kit, { inWorkout, limit })
+        .map((exercise, i) => {
+            const best = i ? '' : ' <b class="swap__best">Best match</b>';
+            return `<li data-shows="${exercise.id.replace('builtin:', '')}"><span>${exercise.name}${best}</span> <small>${closeness(current, exercise)}</small></li>`;
         })
         .join('');
 }

@@ -101,6 +101,11 @@ export interface WeekBest {
     at: number;
 }
 
+/** Weight × reps, the total lifted, in the unit shown: "1,680 kg". Empty with none. */
+export function formatVolume(volume: number, unit: WeightUnit, locale: string): string {
+    return volume > 0 ? `${volumeIn(volume, unit).toLocaleString(locale)} ${unit}` : '';
+}
+
 export function describeWeek(week: ExerciseWeek, unit: WeightUnit, locale: string): WeekLine {
     const side = week.eachSide ? ' each side' : '';
     const shown: string[] = [];
@@ -113,8 +118,7 @@ export function describeWeek(week: ExerciseWeek, unit: WeightUnit, locale: strin
         shown.push(formatDuration(week.seconds) + side);
         heard.push(spokenDuration(week.seconds) + side);
     }
-    const volume =
-        week.volume > 0 ? `${volumeIn(week.volume, unit).toLocaleString(locale)} ${unit}` : '';
+    const volume = formatVolume(week.volume, unit, locale);
     const sets = counted(week.sets, 'set');
     return {
         text: [...shown, ...(volume ? [volume] : [])].join(' · '),

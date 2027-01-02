@@ -5,12 +5,15 @@
     display: block;
 }
 
+// On the page itself rather than in a card, as each best is one
 .week-bests {
-    @include panel-card;
+    display: grid;
+    gap: 0.75rem;
 }
 
 .week-bests__title {
     @include panel-title;
+    margin-bottom: 0;
 }
 
 .week-bests__none {

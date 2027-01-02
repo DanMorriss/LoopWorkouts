@@ -270,6 +270,14 @@ test.describe("the week's exercises", () => {
             await tab('Exercises').click();
             await expect(page).toHaveURL('/history?tab=exercises');
             await expect(rows).toHaveCount(3);
+            // Added up over them: the same workout, each side's reps once
+            const totals = week.getByLabel('This week in numbers');
+            await expect(totals.getByRole('definition')).toHaveText(['3', '1', '40', '1,250 kg']);
+            await week.getByRole('radio', { name: 'Stretches' }).click();
+            await expect(page).toHaveURL('/history?tab=exercises&kind=stretches');
+            await expect(week.getByText('None in the last 7 days yet.')).toBeVisible();
+            await week.getByRole('radio', { name: 'Exercises' }).click();
+            await expect(page).toHaveURL('/history?tab=exercises');
             // Most sets first, then A to Z
             await expect(rows.nth(0)).toContainText('Back squat');
             await expect(rows.nth(0)).toContainText('20 reps in 2 sets, 1,250 kg lifted');

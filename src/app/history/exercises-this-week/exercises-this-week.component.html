@@ -1,45 +1,60 @@
-@if (rows().length) {
-    <section class="exercises-week" aria-labelledby="exercises-week-title">
-        <h3 class="exercises-week__title" id="exercises-week-title">Exercises this week</h3>
-        <div class="exercises-week__head" aria-hidden="true">
-            <span>All exercises</span>
-            <span>Sets</span>
-        </div>
-        <ul class="exercises-week__list">
-            @for (row of rows(); track row.id) {
-                <li class="exercises-week__item">
-                    <a
-                        class="exercises-week__row"
-                        [id]="'week-' + row.slug"
-                        [href]="row.url"
-                        (click)="slide.follow($event, row.url, 'in')"
-                    >
-                        <span class="exercises-week__name">{{ row.name }}</span>
-                        <span
-                            class="exercises-week__pips"
-                            aria-hidden="true"
-                            [style.--sets]="row.sets"
+<section class="exercises-week" aria-labelledby="exercises-week-title">
+    <h3 class="exercises-week__title" id="exercises-week-title">Exercises this week</h3>
+    @if (any()) {
+        <app-kind-switch
+            name="weekKind"
+            [choices]="kinds"
+            [kind]="kind()"
+            (kindChange)="setKind($event)"
+        />
+    }
+    @if (rows().length) {
+        <app-summary-cards label="This week in numbers" [cards]="summary()" />
+        <div class="exercises-week__card">
+            <div class="exercises-week__head" aria-hidden="true">
+                <span>{{ stretches() ? 'Stretches' : 'Exercises' }}</span>
+                <span>Sets</span>
+            </div>
+            <ul class="exercises-week__list">
+                @for (row of rows(); track row.id) {
+                    <li class="exercises-week__item">
+                        <a
+                            class="exercises-week__row"
+                            [id]="'week-' + row.slug"
+                            [href]="row.url"
+                            (click)="slide.follow($event, row.url, 'in')"
                         >
-                            @for (pip of row.pips; track $index) {
-                                <span
-                                    class="exercises-week__pip"
-                                    [class.exercises-week__pip--timed]="pip === 'timed'"
-                                ></span>
-                            }
-                        </span>
-                        <span class="exercises-week__total" aria-hidden="true">{{ row.text }}</span>
-                        <span class="sr-only">, {{ row.spoken }}</span>
-                        <app-icon class="exercises-week__chevron">chevron_right</app-icon>
-                    </a>
-                </li>
-            }
-        </ul>
-    </section>
-} @else {
-    <section class="exercises-week" aria-labelledby="exercises-week-title">
-        <h3 class="exercises-week__title" id="exercises-week-title">Exercises this week</h3>
+                            <span class="exercises-week__name">{{ row.name }}</span>
+                            <span
+                                class="exercises-week__pips"
+                                aria-hidden="true"
+                                [style.--sets]="row.sets"
+                            >
+                                @for (pip of row.pips; track $index) {
+                                    <span
+                                        class="exercises-week__pip"
+                                        [class.exercises-week__pip--timed]="pip === 'timed'"
+                                    ></span>
+                                }
+                            </span>
+                            <span class="exercises-week__total" aria-hidden="true">{{
+                                row.text
+                            }}</span>
+                            <span class="sr-only">, {{ row.spoken }}</span>
+                            <app-icon class="exercises-week__chevron">chevron_right</app-icon>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    } @else {
         <p class="exercises-week__none">
-            None in the last 7 days yet. Do a workout and each of its exercises shows here.
+            None in the last 7 days yet.
+            {{
+                stretches()
+                    ? 'Do a stretch in a workout and it shows here.'
+                    : 'Do a workout and each of its exercises shows here.'
+            }}
         </p>
-    </section>
-}
+    }
+</section>

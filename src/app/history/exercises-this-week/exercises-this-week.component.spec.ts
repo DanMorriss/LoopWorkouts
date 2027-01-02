@@ -1,4 +1,4 @@
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HistoryEntry, LoggedSet } from '../../models/history';
@@ -25,6 +25,13 @@ const bench = (reps: number, weight = 60): LoggedSet => ({
     reps,
     weight,
     exerciseId: 'builtin:bench-press',
+});
+const cobra = (seconds: number): LoggedSet => ({
+    round: 0,
+    step: 3,
+    name: 'Cobra stretch',
+    seconds,
+    exerciseId: 'builtin:cobra-stretch',
 });
 const plank = (seconds: number): LoggedSet => ({
     round: 0,
@@ -59,7 +66,10 @@ describe('ExercisesThisWeekComponent (PRG-13)', () => {
         localStorage.clear();
         TestBed.configureTestingModule({
             providers: [
-                provideRouter([{ path: 'history', component: ExercisesThisWeekComponent }]),
+                provideRouter([
+                    { path: '', pathMatch: 'full', children: [] },
+                    { path: 'history', component: ExercisesThisWeekComponent },
+                ]),
             ],
         });
     });
@@ -116,6 +126,70 @@ describe('ExercisesThisWeekComponent (PRG-13)', () => {
         );
     });
 
+    const cards = () =>
+        [...el().querySelectorAll('.summary-cards__card')].map((card) =>
+            [...card.children].map((part) => part.textContent!.trim()).join(' ')
+        );
+    const choices = () => [...el().querySelectorAll<HTMLInputElement>('.segmented__input')];
+
+    it('adds up what the rows list, leaving out what would be 0', () => {
+        create(
+            entry(1, [squat(10, 60), squat(10, 60), bench(8), cobra(30)]),
+            entry(2, [bench(8)]),
+            entry(3, [cobra(30)]),
+            entry(10, [squat(50)])
+        );
+        // The third day's workout had only a stretch in it
+        expect(cards()).toEqual(['Exercises 2', 'Workouts 2', 'Reps 36', 'Weight lifted 2,160 kg']);
+
+        fixture.destroy();
+        localStorage.clear();
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({ providers: [provideRouter([])] });
+        create(entry(1, [plank(45)]));
+        expect(cards()).toEqual(['Exercise 1', 'Workout 1']);
+    });
+
+    it('lists stretches apart, under the switch', () => {
+        create(entry(1, [squat(10), cobra(30)]), entry(2, [cobra(30)]));
+        expect(texts('.exercises-week__name')).toEqual(['Back squat']);
+        expect(texts('.segmented__label')).toEqual(['Exercises', 'Stretches']);
+
+        choices()[1].click();
+        fixture.detectChanges();
+        expect(texts('.exercises-week__name')).toEqual(['Cobra stretch']);
+        expect(cards()).toEqual(['Stretch 1', 'Workouts 2']);
+    });
+
+    it('says so on the kind with none, still with the switch', () => {
+        create(entry(1, [squat(10)]));
+        choices()[1].click();
+        fixture.detectChanges();
+        expect(texts('.exercises-week__none')).toEqual([
+            'None in the last 7 days yet. Do a stretch in a workout and it shows here.',
+        ]);
+        expect(choices()).toHaveLength(2);
+    });
+
+    it('comes back to the stretches, by the address or from one', async () => {
+        TestBed.inject(HistoryStore).record(entry(1, [squat(10), cobra(30)]));
+        const harness = await RouterTestingHarness.create();
+        const names = () =>
+            [...harness.routeNativeElement!.querySelectorAll('.exercises-week__name')].map(
+                (name) => name.textContent
+            );
+        await harness.navigateByUrl('/history?tab=exercises');
+        harness.routeNativeElement!.querySelectorAll<HTMLElement>('.segmented__input')[1].click();
+        const router = TestBed.inject(Router);
+        await vi.waitFor(() => expect(router.url).toBe('/history?tab=exercises&kind=stretches'));
+
+        for (const back of ['tab=exercises&kind=stretches', 'exercise=cobra-stretch']) {
+            await harness.navigateByUrl('/');
+            await harness.navigateByUrl(`/history?${back}`);
+            expect(names()).toEqual(['Cobra stretch']);
+        }
+    });
+
     it('shows the volume in pounds when they are chosen', () => {
         TestBed.inject(SettingsStore).update({ weightUnit: 'lb' });
         create(entry(1, [squat(10, weightToKg(135, 'lb')), squat(10, weightToKg(135, 'lb'))]));
@@ -125,6 +199,7 @@ describe('ExercisesThisWeekComponent (PRG-13)', () => {
     it('says so with nothing done in the last 7 days', () => {
         create(entry(8, [squat(10)]));
         expect(el().querySelector('.exercises-week__row')).toBeNull();
+        expect(choices()).toEqual([]);
         expect(texts('.exercises-week__none')).toEqual([
             'None in the last 7 days yet. Do a workout and each of its exercises shows here.',
         ]);

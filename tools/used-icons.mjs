@@ -11,7 +11,7 @@ const EXTRA = [];
 
 export const root = new URL('..', import.meta.url).pathname;
 
-/** The names of the icons the app uses, A to Z. */
+/** The names of the icons the app and the sales page use, A to Z. */
 export function usedIcons() {
     const files = readdirSync(join(root, 'src/app'), { recursive: true })
         .filter((f) => /\.(ts|html)$/.test(f) && !f.endsWith('.spec.ts'))
@@ -28,6 +28,10 @@ export function usedIcons() {
         for (const [, table] of text.matchAll(/_ICONS\b[^=]*=\s*\{([^}]*)\}/g)) {
             quoted(table).forEach((n) => used.add(n));
         }
+    }
+    const salesPage = readFileSync(join(root, 'src/sales/index.html'), 'utf8');
+    for (const [, name] of salesPage.matchAll(/\bmaterial-symbols-outlined\b[^>]*>\s*(\w+)/g)) {
+        used.add(name);
     }
     return [...used].sort();
 }

@@ -135,6 +135,7 @@ main {
 .far,
 .loop,
 .session,
+.swap__figure,
 .cool__figure {
     display: none;
 }
@@ -603,8 +604,9 @@ main:focus {
     }
 }
 
-// The stretches
+// A list whose exercises a figure does: the swaps for one, and the stretches
 
+.swap,
 .cool {
     padding-block: 2.75rem;
 
@@ -647,6 +649,56 @@ main:focus {
     }
 }
 
+.swap {
+    &__choices {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    // The exercise that's swapped
+    &__from {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--text-strong);
+        font-weight: 600;
+        line-height: 1.3;
+
+        .icon {
+            @include glass-bead(var(--reps));
+            flex: none;
+            padding: 0.6rem;
+        }
+
+        small {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 400;
+        }
+    }
+
+    // A long one goes under the exercise's name
+    &__list li {
+        flex-wrap: wrap;
+        gap: 0 1rem;
+    }
+
+    &__list span {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 0.6rem;
+    }
+
+    &__best {
+        color: var(--glow-text);
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+}
+
 // The body, with what's been worked and missed, and what to do about it
 
 .week {
@@ -661,6 +713,15 @@ main:focus {
 
     &__words p {
         margin-top: 1rem;
+    }
+
+    // "worked and missed this week", or with the scenes, "worked this week" then "missed this week"
+    &__turns {
+        display: inline;
+    }
+
+    &__again {
+        display: none;
     }
 
     &__done,
@@ -686,13 +747,6 @@ main:focus {
             background: var(--muscle-main);
             color: var(--muscle-main-ink);
             font-weight: 600;
-        }
-
-        &--next b {
-            outline: 2px solid var(--text-strong);
-            outline-offset: -2px;
-            background: var(--muscle-idle);
-            color: var(--text-strong);
         }
     }
 
@@ -763,8 +817,7 @@ main:focus {
     &__idle,
     &__other,
     &__main,
-    &__supporting,
-    &__picked {
+    &__supporting {
         @include muscle-shape;
     }
 
@@ -778,11 +831,6 @@ main:focus {
 
     &__supporting {
         fill: var(--muscle-supporting);
-    }
-
-    &__picked {
-        stroke: var(--text-strong);
-        stroke-width: 2.5;
     }
 
     &__outline {
@@ -856,14 +904,6 @@ main:focus {
         --bar-color: var(--balance-under);
     }
 
-    // The ones to work next
-    &__picked {
-        background: var(--accent-soft);
-        box-shadow: inset 0 0 0 1px var(--glow-text);
-        color: var(--text-strong);
-        font-weight: 600;
-    }
-
     &__aim {
         position: absolute;
         inset-block: 0;
@@ -929,17 +969,34 @@ main:focus {
 
         li {
             @include glass-card;
-            padding: 1.1rem 1.25rem;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-items: center;
+            gap: 0.75rem 1rem;
+            padding: 1.25rem;
             border-radius: 1.5rem;
+        }
+
+        p {
+            grid-column: 1 / 3;
         }
 
         h3 {
             @include display;
-            margin-bottom: 0.4rem;
             color: var(--text-strong);
             font-size: 1.25rem;
             line-height: 1.3;
         }
+
+        @each $way, $color in (1: --reps, 2: --work, 3: --rest) {
+            :nth-child(#{$way}) > .icon {
+                @include glass-bead(var(#{$color}));
+            }
+        }
+    }
+
+    &__icon {
+        padding: 0.75rem;
     }
 }
 
@@ -1043,6 +1100,7 @@ main:focus {
     }
 
     .steps,
+    .swap,
     .beat,
     .cool,
     .week,
@@ -1052,6 +1110,7 @@ main:focus {
         padding-block: 4rem;
     }
 
+    .swap__still,
     .beat__still,
     .cool__still,
     .week__still {

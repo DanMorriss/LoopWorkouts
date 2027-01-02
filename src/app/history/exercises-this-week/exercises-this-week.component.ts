@@ -9,6 +9,7 @@ import { PageSlide } from '../../shared/navigation/page-slide';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 import { SummaryCard, SummaryCardsComponent } from '../summary-cards/summary-cards.component';
 import { injectWeekRows } from '../week-rows';
+import { SetPipsComponent } from './set-pips/set-pips.component';
 
 const KINDS: readonly { value: WorkoutKind; label: string }[] = [
     { value: 'training', label: 'Exercises' },
@@ -25,7 +26,7 @@ const KINDS: readonly { value: WorkoutKind; label: string }[] = [
  */
 @Component({
     selector: 'app-exercises-this-week',
-    imports: [IconComponent, KindSwitchComponent, SummaryCardsComponent],
+    imports: [IconComponent, KindSwitchComponent, SetPipsComponent, SummaryCardsComponent],
     templateUrl: './exercises-this-week.component.html',
     styleUrl: './exercises-this-week.component.scss',
 })

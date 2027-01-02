@@ -295,6 +295,8 @@
     // Its mirror, for going back the way something came: slow to start and quickest at the
     // end, where the spring is quickest at the start and slow at the end
     --ease-spring-out: cubic-bezier(0.64, 0, 0.78, 0);
+    // Off quickly, then easing to a stop: numbers and bars arriving as they're first seen
+    --ease-arrive: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 // The page's glow and gradient, here and under a page sliding in over another

@@ -26,6 +26,7 @@
             >
             <svg
                 class="weeks__svg"
+                [class.weeks__svg--grown]="seen()"
                 [attr.viewBox]="'0 0 ' + width + ' ' + height"
                 aria-hidden="true"
                 (pointerdown)="onPointer($event)"
@@ -65,6 +66,7 @@
                         <rect
                             class="weeks__bar"
                             [class.weeks__bar--shown]="bar === week"
+                            [style.--week]="$index"
                             [attr.fill]="'url(#' + id + (bar === week ? '-shown)' : '-bar)')"
                             [attr.x]="bar.x"
                             [attr.y]="bar.y"

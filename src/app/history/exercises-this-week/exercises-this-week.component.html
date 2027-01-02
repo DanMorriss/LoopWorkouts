@@ -9,7 +9,10 @@
         />
     }
     @if (rows().length) {
-        <app-summary-cards label="This week in numbers" [cards]="summary()" />
+        <!-- New ones for each kind, so every number rolls in, even one that's the same for both -->
+        @for (shown of [kind()]; track shown) {
+            <app-summary-cards label="This week in numbers" [cards]="summary()" />
+        }
         <div class="exercises-week__card">
             <div class="exercises-week__head" aria-hidden="true">
                 <span>{{ stretches() ? 'Stretches' : 'Exercises' }}</span>
@@ -25,18 +28,7 @@
                             (click)="slide.follow($event, row.url, 'in')"
                         >
                             <span class="exercises-week__name">{{ row.name }}</span>
-                            <span
-                                class="exercises-week__pips"
-                                aria-hidden="true"
-                                [style.--sets]="row.sets"
-                            >
-                                @for (pip of row.pips; track $index) {
-                                    <span
-                                        class="exercises-week__pip"
-                                        [class.exercises-week__pip--timed]="pip === 'timed'"
-                                    ></span>
-                                }
-                            </span>
+                            <app-set-pips class="exercises-week__pips" [pips]="row.pips" />
                             <span class="exercises-week__total" aria-hidden="true">{{
                                 row.text
                             }}</span>

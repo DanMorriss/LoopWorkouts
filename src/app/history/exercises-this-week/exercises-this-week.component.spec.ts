@@ -110,9 +110,9 @@ describe('ExercisesThisWeekComponent (PRG-13)', () => {
             ', 16 reps in 2 sets, 960 kg lifted',
             ', 1 minute 45 seconds in 2 sets',
         ]);
-        const pips = [...el().querySelectorAll('.exercises-week__pips')].map((row) =>
+        const pips = [...el().querySelectorAll('app-set-pips')].map((row) =>
             [...row.children].map((pip) =>
-                pip.classList.contains('exercises-week__pip--timed') ? 'timed' : 'reps'
+                pip.classList.contains('pip--timed') ? 'timed' : 'reps'
             )
         );
         expect(pips).toEqual([
@@ -157,10 +157,25 @@ describe('ExercisesThisWeekComponent (PRG-13)', () => {
         expect(texts('.exercises-week__name')).toEqual(['Back squat']);
         expect(texts('.segmented__label')).toEqual(['Exercises', 'Stretches']);
 
+        // New cards, so their numbers all roll in again, even one that's the same for both
+        const before = el().querySelector('app-summary-cards');
         choices()[1].click();
         fixture.detectChanges();
+        expect(el().querySelectorAll('app-summary-cards')).toHaveLength(1);
+        expect(el().querySelector('app-summary-cards')).not.toBe(before);
         expect(texts('.exercises-week__name')).toEqual(['Cobra stretch']);
         expect(cards()).toEqual(['Stretch 1', 'Workouts 2']);
+    });
+
+    it('grows the pips in once they come into view', async () => {
+        create(entry(1, [squat(10), squat(10)]));
+        const grown = () => el().querySelector('app-set-pips')!.classList.contains('grown');
+        expect(grown()).toBe(false);
+        el().scrollIntoView();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(grown()).toBe(true);
+        });
     });
 
     it('says so on the kind with none, still with the switch', () => {

@@ -82,34 +82,8 @@
     font-weight: 600;
 }
 
-// A pip for each set (`--sets`), 9px wide, thinning to fit when there are many
 .exercises-week__pips {
-    display: flex;
     grid-area: pips;
-    gap: 3px;
-    width: calc(var(--sets) * 12px - 3px);
-    max-width: 7.5rem;
-}
-
-.exercises-week__pip {
-    flex: 1 1 0;
-    min-width: 1px;
-    height: 16px;
-    border-radius: 3px;
-    background:
-        linear-gradient(
-            100deg,
-            color-mix(in srgb, var(--bubble-light) 45%, transparent),
-            transparent 55%
-        ),
-        var(--text-muted);
-}
-
-// A timed set's pip is hollow, so the two differ in shape as well as name. Quiet, not the
-// brand cyan, which is kept for what's reached and new bests
-.exercises-week__pip--timed {
-    border: 2px solid var(--text-muted);
-    background: none;
 }
 
 .exercises-week__total {

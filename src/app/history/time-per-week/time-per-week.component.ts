@@ -4,6 +4,7 @@ import { CaloriesText } from '../../models/calories';
 import { timePerWeek, WeekTotal } from '../../models/time-per-week';
 import { chartKeyMove } from '../../shared/chart-keys';
 import { counted } from '../../shared/format-count';
+import { injectSeen } from '../../shared/seen';
 import { CaloriesService } from '../../shared/state/calories.service';
 import { ShownHistory } from '../shown-history';
 import { formatDuration } from '../history-format';
@@ -53,7 +54,8 @@ interface WeekBar extends WeekTotal {
  * week of the first workout for someone newer. The chosen week's time and workouts sit over
  * the bars, starting on this week; a tap or the arrow keys choose another, which stays chosen,
  * and hovering shows one for as long as the pointer's over it. A table of the same weeks
- * is under the bars. With a body weight given, each week also says about how many
+ * is under the bars. The bars grow up into place, oldest first, the first time they're on
+ * screen. With a body weight given, each week also says about how many
  * calories it burnt, its workouts' afterburn included (CAL-3).
  */
 @Component({
@@ -67,6 +69,7 @@ export class TimePerWeekComponent {
     private readonly locale = inject(LOCALE_ID);
     private readonly calories = inject(CaloriesService);
     private readonly now = Date.now();
+    protected readonly seen = injectSeen(0.15);
 
     protected readonly id = 'time-per-week';
     protected readonly weekCount = WEEKS;

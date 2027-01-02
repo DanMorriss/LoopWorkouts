@@ -2,7 +2,7 @@
 <!-- The sales page at loopworkouts.com, plain HTML so it's quick and search engines can read
      it. tools/build-sales-page.mjs puts sales.scss and sales.js into it: see
      docs/features/sales-page.md. Its words follow docs/marketing.md. -->
-<html lang="en-GB" data-theme="dark">
+<html lang="en-GB" data-theme="dark" data-figure-worker="<!-- figure worker -->">
     <head>
         <meta charset="utf-8" />
         <title>Loop Workouts: the workout timer that remembers what you lifted</title>
@@ -90,12 +90,15 @@
         </header>
 
         <main id="main" tabindex="-1">
+            <!-- Only for the scenes (_scenes.scss), as is .loop -->
+            <div class="far" aria-hidden="true"></div>
+            <div class="far far--near" aria-hidden="true"></div>
             <section class="hero">
                 <div class="hero__words">
                     <h1>The workout timer that remembers what you lifted.</h1>
                     <p class="hero__lead">
-                        Stop juggling a timer, a notebook and your memory. It runs your kettlebell
-                        or circuit workout, then shows you what to beat.
+                        It runs your kettlebell or circuit workout, rests included. Then it shows
+                        you what to beat, what to stretch and what to train next.
                     </p>
                     <a class="btn-main" href="/home">Start free</a>
                     <p class="hero__terms">Free while in beta. No account needed.</p>
@@ -139,213 +142,306 @@
             </section>
 
             <section class="steps" aria-labelledby="steps-title">
-                <h2 class="enter" id="steps-title">You lift. It runs the rest.</h2>
-                <p class="steps__intro enter">
-                    Prop your phone up and train. The ring's colour tells you what to do from across
-                    the room, and beeps tell you when to switch.
-                </p>
-                <ul class="steps__kinds enter-each">
-                    <li class="kind kind--reps">
-                        <h3>Reps</h3>
-                        <p>
-                            The ring stays full and waits until you tap Done. Take as long as the
-                            set takes.
-                        </p>
-                    </li>
-                    <li class="kind kind--rest">
-                        <h3>Rest</h3>
-                        <p>It counts you down and shows what's next, so you can get set.</p>
-                    </li>
-                    <li class="kind kind--work">
-                        <h3>Timed</h3>
-                        <p>Planks, carries and intervals. The ring fills until the time's up.</p>
-                    </li>
-                </ul>
-                <!-- Kettlebell full body, as it is in built-in-workouts.ts -->
-                <div class="plan">
-                    <div class="plan__words enter">
-                        <h3>Inside a workout: Kettlebell full body</h3>
-                        <p>
-                            One of the ready-made ones, about 29 minutes long. Press Start and it
-                            takes you through every set, in order.
+                <div class="loops">
+                    <div class="loops__still">
+                        <div aria-hidden="true">
+                            <span class="loop" style="--loop: var(--reps)"></span
+                            ><span class="loop" style="--loop: var(--rest)"></span
+                            ><span class="loop" style="--loop: var(--work)"></span
+                            ><span class="loop" style="--loop: var(--glow)"></span
+                            ><span class="loop" style="--loop: var(--reps)"></span>
+                        </div>
+                        <h2 class="enter" id="steps-title">
+                            <span>You lift.</span> <span>It runs the rest.</span>
+                        </h2>
+                        <p class="steps__intro enter">
+                            Prop your phone up and train. The ring's colour tells you what to do
+                            from across the room, and beeps tell you when to switch.
                         </p>
                     </div>
-                    <div class="plan__list">
-                        <ul class="enter-each plan__rows">
-                            <li>
-                                <span class="plan__name">Kettlebell halo</span>
-                                <span class="plan__sets" role="img" aria-label="1 set of 8">
-                                    <b>8</b>
-                                </span>
-                            </li>
-                            <li>
-                                <span class="plan__name">Goblet squat</span>
-                                <span class="plan__sets" role="img" aria-label="3 sets of 10">
-                                    <b>10</b>
-                                    <i></i>
-                                    <b>10</b>
-                                    <i></i>
-                                    <b>10</b>
-                                </span>
-                            </li>
-                            <li>
-                                <span class="plan__name">Kettlebell swing</span>
-                                <span class="plan__sets" role="img" aria-label="3 sets of 15">
-                                    <b>15</b>
-                                    <i></i>
-                                    <b>15</b>
-                                    <i></i>
-                                    <b>15</b>
-                                </span>
-                            </li>
-                            <li>
-                                <span class="plan__name"
-                                    >Kettlebell press <small>each side</small></span
+                </div>
+                <div class="plan">
+                    <!-- The workout run by the scroll (session.js), only with the scenes -->
+                    <div class="session" id="session" data-step="reps" data-next="reps">
+                        <div class="session__still" role="group" aria-label="Try the workout">
+                            <div class="session__top">
+                                <p class="session__title">
+                                    <span class="session__along" id="session-along"></span
+                                    ><span>Swings, push-ups, planks</span>
+                                </p>
+                                <p class="session__where">Round 1 of 3</p>
+                            </div>
+                            <canvas
+                                class="session__figure"
+                                id="session-figure"
+                                aria-hidden="true"
+                            ></canvas>
+                            <div class="session__app">
+                                <div class="ring">
+                                    <svg
+                                        class="ring__band"
+                                        viewBox="0 0 200 200"
+                                        aria-hidden="true"
+                                    >
+                                        <circle class="ring__track" cx="100" cy="100" r="95.3" />
+                                        <circle
+                                            class="ring__fill"
+                                            id="session-fill"
+                                            cx="100"
+                                            cy="100"
+                                            r="95.3"
+                                            pathLength="100"
+                                        />
+                                    </svg>
+                                    <div class="ring__shine"></div>
+                                    <div class="ring__ball ring__ball--work"></div>
+                                    <div class="ring__ball ring__ball--rest"></div>
+                                    <div class="ring__ball ring__ball--reps"></div>
+                                    <div class="ring__face">
+                                        <p class="ring__name" id="session-name"></p>
+                                        <p class="ring__big">
+                                            <span id="session-count"></span
+                                            ><span class="ring__unit" id="session-unit"></span>
+                                        </p>
+                                        <p class="ring__detail" id="session-detail"></p>
+                                        <p class="ring__last" id="session-last"></p>
+                                    </div>
+                                </div>
+                                <p class="next-card session__card">
+                                    <span class="next-card__bead" aria-hidden="true"></span
+                                    ><span class="session__rolls"
+                                        ><small id="session-label"></small
+                                        ><span id="session-says"></span
+                                    ></span>
+                                </p>
+                                <div class="session__buttons">
+                                    <button type="button" class="btn-pill" id="session-pause">
+                                        Pause</button
+                                    ><button
+                                        type="button"
+                                        class="btn-pill demo__button"
+                                        id="session-done"
+                                    >
+                                        Done
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- The same steps, listed: read out in the session's place, and seen without it -->
+                    <ul class="plan__list enter-each">
+                        <li class="kind kind--reps">
+                            <div class="kind__ball">
+                                <p><b>15</b> reps</p>
+                            </div>
+                            <p class="next-card" data-next="reps">
+                                <span class="next-card__bead" aria-hidden="true"></span
+                                ><span
+                                    ><b>Kettlebell swing, 16 kg.</b> On reps, it waits until you tap
+                                    Done.</span
                                 >
-                                <span class="plan__sets" role="img" aria-label="3 sets of 8">
-                                    <b>8</b>
-                                    <i></i>
-                                    <b>8</b>
-                                    <i></i>
-                                    <b>8</b>
-                                </span>
+                            </p>
+                        </li>
+                        <li class="kind kind--rest">
+                            <div class="kind__ball">
+                                <p><b>0:30</b></p>
+                            </div>
+                            <p class="next-card" data-next="rest">
+                                <span class="next-card__bead" aria-hidden="true"></span
+                                ><span
+                                    ><b>Rest.</b> It counts you down and shows what's next, so you
+                                    can get set.</span
+                                >
+                            </p>
+                        </li>
+                        <li class="kind kind--reps">
+                            <div class="kind__ball">
+                                <p><b>12</b> reps</p>
+                            </div>
+                            <p class="next-card" data-next="reps">
+                                <span class="next-card__bead" aria-hidden="true"></span
+                                ><span
+                                    ><b>Push-up, no kit.</b> Nothing to lift but you, and it still
+                                    remembers your reps.</span
+                                >
+                            </p>
+                        </li>
+                        <li class="kind kind--work">
+                            <div class="kind__ball">
+                                <p><b>0:40</b></p>
+                            </div>
+                            <p class="next-card" data-next="work">
+                                <span class="next-card__bead" aria-hidden="true"></span
+                                ><span
+                                    ><b>Plank.</b> On timed steps, hold on until the ring is
+                                    full.</span
+                                >
+                            </p>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="beat" aria-labelledby="beat-title">
+                <div class="beat__still">
+                    <div class="beat__words">
+                        <h2 class="enter" id="beat-title">Beat it next time</h2>
+                        <p class="enter">
+                            Every set is saved as you go. Get all your reps, and it suggests one
+                            more, or the next weight up. With a kettlebell, that's a rep at a time
+                            to 20, then a heavier bell.
+                        </p>
+                    </div>
+                    <div class="beat__holds">
+                        <div class="beat__card tilt">
+                            <h3>Kettlebell swing <small>16 kg</small></h3>
+                            <ol class="wheel">
+                                <li><small>Last time</small> <b>14</b> reps</li>
+                                <li>
+                                    <small>Today <span class="beat__tag">New best</span></small>
+                                    <b>15</b> reps
+                                </li>
+                                <li><small>Next time, try</small> <b>16</b> reps</li>
+                            </ol>
+                            <!-- Most reps in a set, each workout -->
+                            <svg class="chart" viewBox="0 0 320 96" aria-hidden="true">
+                                <path
+                                    class="chart__line"
+                                    pathLength="1"
+                                    d="M10 84 58 74 106 74 154 58 202 46 250 30"
+                                />
+                                <path class="chart__next" d="M250 30 298 16" />
+                                <circle class="chart__dot" cx="250" cy="30" r="5" />
+                                <circle class="chart__try" cx="300" cy="15" r="7" />
+                            </svg>
+                        </div>
+                        <ul class="beat__more enter-each" aria-label="Also next time">
+                            <li>
+                                <span>Push-up</span> <span>12 reps, <b>try 13</b></span>
                             </li>
                             <li>
-                                <span class="plan__name"
-                                    >Chainsaw row <small>each side</small></span
-                                >
-                                <span class="plan__sets" role="img" aria-label="3 sets of 10">
-                                    <b>10</b>
-                                    <i></i>
-                                    <b>10</b>
-                                    <i></i>
-                                    <b>10</b>
-                                </span>
-                            </li>
-                            <li>
-                                <span class="plan__name"
-                                    >Kettlebell floor press <small>each side</small></span
-                                >
-                                <span class="plan__sets" role="img" aria-label="3 sets of 10">
-                                    <b>10</b>
-                                    <i></i>
-                                    <b>10</b>
-                                    <i></i>
-                                    <b>10</b>
-                                </span>
+                                <span>Plank</span> <span>0:40, <b>try 0:45</b></span>
                             </li>
                         </ul>
-                        <p class="plan__key">
-                            <span><b></b> Reps to do</span>
-                            <span><i></i> A minute's rest</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="cool" id="cool" aria-labelledby="cool-title">
+                <div class="cool__still">
+                    <div class="cool__words">
+                        <h2 class="enter" id="cool-title">
+                            A cool-down made for what you just did
+                        </h2>
+                        <p class="enter">
+                            You worked your <b>chest, abs, glutes and hamstrings</b>.
+                            <span
+                                >So these are the stretches it puts together, about 4 minutes in
+                                all.</span
+                            >
                         </p>
                     </div>
-                    <a class="btn-main plan__start" href="/home">Start free</a>
+                    <canvas class="cool__figure" id="cool-figure" aria-hidden="true"></canvas>
+                    <ol class="cool__list enter-each">
+                        <li><span>Doorway chest stretch</span> <small>30s a side</small></li>
+                        <li><span>Cross-body shoulder stretch</span> <small>30s a side</small></li>
+                        <li><span>Cobra stretch</span> <small>30s</small></li>
+                        <li><span>Pigeon stretch</span> <small>30s a side</small></li>
+                        <li><span>Downward dog</span> <small>30s</small></li>
+                    </ol>
                 </div>
             </section>
 
-            <section class="memory" aria-labelledby="memory-title">
-                <div class="memory__words">
-                    <h2 class="enter" id="memory-title">Then it tells you what to beat</h2>
-                    <p class="enter">
-                        Every set is saved as you go. Next time, each exercise shows what you did
-                        last time, before you pick up the weight.
-                    </p>
-                    <p class="enter">
-                        When you finish, you see what you've beaten and what to try next: one more
-                        rep, or a heavier bell once you're up to 20. The only person you're up
-                        against is you, last week.
-                    </p>
-                </div>
-                <figure class="screen screen--best enter">
-                    <div class="tilt">
-                        <img
-                            src="/sales/best.webp"
-                            alt="The end of a workout in the app, at 16 kg: new bests for the goblet squat, swing and press, each a rep up on last time, and a rep more to try next time."
-                            width="780"
-                            height="1560"
-                            loading="lazy"
-                        />
+            <section class="week" aria-labelledby="week-title">
+                <div class="week__still">
+                    <div class="week__words">
+                        <h2 class="enter" id="week-title">See what you've missed this week</h2>
+                        <p class="enter">
+                            Your wins, the muscles you've worked and the ones you haven't, with a
+                            workout picked to fill the gap.
+                        </p>
                     </div>
-                    <figcaption>The end of a workout, with example numbers.</figcaption>
-                </figure>
-            </section>
-
-            <section class="bell" aria-labelledby="bell-title">
-                <figure class="screen screen--demo enter">
-                    <!-- The script plays the swing over its picture -->
-                    <div class="swing tilt" id="swing">
-                        <img
-                            src="/sales/demo.webp"
-                            alt="The kettlebell swing's page in the app: a 3D figure swinging the bell."
-                            width="780"
-                            height="1560"
-                            loading="lazy"
-                        />
-                        <button
-                            type="button"
-                            class="btn-pill swing__button"
-                            id="swing-button"
-                            hidden
-                        >
-                            Play
-                        </button>
+                    <div class="week__map">
+                        <div class="body" aria-hidden="true">
+                            <div class="body__sides"><!-- body front --><!-- body back --></div>
+                        </div>
+                        <div class="bars">
+                            <h3>Sets per muscle</h3>
+                            <p>The line is the week's aim.</p>
+                            <ul>
+                                <!-- muscle bars -->
+                            </ul>
+                        </div>
                     </div>
-                </figure>
-                <div class="bell__words">
-                    <h2 class="enter" id="bell-title">One kettlebell is enough</h2>
-                    <p class="enter">
-                        There are 13 kettlebell workouts ready to start, and two weekly plans to put
-                        them in. Three more of them:
-                    </p>
-                    <dl class="bell__list enter-each">
-                        <div>
-                            <dt>Kettlebell push</dt>
-                            <dd>Presses, then push-ups. About 25 minutes.</dd>
+                    <div class="week__shows">
+                        <div class="week__done">
+                            <p class="week__key">
+                                <b>Aim reached</b> Abs, glutes, shoulders, chest and hamstrings
+                            </p>
+                            <h3>New bests this week</h3>
+                            <ul class="week__bests">
+                                <li><b>15</b> Swings <small>up from 14</small></li>
+                                <li><b>12</b> Push-ups <small>up from 11</small></li>
+                                <li><b>0:40</b> Plank <small>up from 0:35</small></li>
+                            </ul>
                         </div>
-                        <div>
-                            <dt>Kettlebell swing ladder</dt>
-                            <dd>10, 15, 20, 25 swings, then back down. About 11 minutes.</dd>
+                        <div class="week__next">
+                            <p class="week__key week__key--next">
+                                <b>Still to work</b> Biceps, traps and upper back
+                            </p>
+                            <div class="week__card tilt">
+                                <h3><small>Suggested next</small> Kettlebell push and pull</h3>
+                                <p>
+                                    It works your Biceps, Traps and Upper back, which you haven't
+                                    trained in the last 7 days.
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <dt>Kettlebell AMRAP</dt>
-                            <dd>
-                                Thrusters, swings, rows: as many rounds as you can in 15 minutes.
-                            </dd>
-                        </div>
-                    </dl>
-                    <p class="enter">
-                        Or build your own from 142 exercises. Each has a 3D demo you can turn round,
-                        to see the move from any side.
-                    </p>
-                    <a class="btn-main" href="/home">Start free</a>
+                    </div>
                 </div>
             </section>
 
-            <section class="bare" aria-labelledby="bare-title">
-                <div class="bare__words">
-                    <h2 class="enter" id="bare-title">No kit? Start with this</h2>
-                    <p class="enter">
-                        Seven of the workouts need nothing but some floor, and so do six stretches.
-                        This one is Bodyweight basics: three rounds, with 90 seconds' rest after
-                        each. About 14 minutes.
-                    </p>
+            <section class="ready" aria-labelledby="ready-title">
+                <div class="ready__words">
+                    <h2 class="enter" id="ready-title">
+                        Start with one of ours, or bring your own
+                    </h2>
                 </div>
-                <ul class="bare__list enter-each">
-                    <li><b>15</b> Bodyweight squats</li>
-                    <li><b>10</b> Push-ups</li>
-                    <li><b>8</b> Reverse lunges, each side</li>
-                    <li><b>15</b> Glute bridges</li>
-                    <li class="bare__timed"><b>30s</b> Plank</li>
+                <div class="ready__rows" aria-hidden="true"><!-- ready-made --></div>
+                <ul class="ready__ways enter-each">
+                    <li>
+                        <h3>Pick one</h3>
+                        <p>
+                            Over 40 ready-made workouts, for kettlebells, dumbbells, the gym or no
+                            kit at all. Change the reps, weights and exercises, or copy one and make
+                            it yours.
+                        </p>
+                    </li>
+                    <li>
+                        <h3>Build one</h3>
+                        <p>
+                            Put reps, rests and timed steps in any order, from 142 exercises. Each
+                            has a 3D demo you can turn round.
+                        </p>
+                    </li>
+                    <li>
+                        <h3>Bring your plan</h3>
+                        <p>
+                            Got one from a coach, a book or a spreadsheet? An AI chat can turn it
+                            into workouts here. The app gives you the words to ask it with.
+                        </p>
+                    </li>
                 </ul>
+                <a class="btn-main" href="/home">Start free</a>
             </section>
 
             <section class="maker" aria-labelledby="maker-title">
                 <h2 class="enter" id="maker-title">Why I made it</h2>
                 <p class="enter">
-                    I train at home, and I kept forgetting which bell I'd used last week. A plain
-                    countdown is no use for 15 swings, then 8 presses each side, then a minute's
-                    rest. So I built a timer that waits while you do your reps, and remembers them.
+                    I train at home, without a coach to tell me what I lifted last week or what I've
+                    been skipping. I kept forgetting both. So I built a timer that waits while I do
+                    my reps, remembers what I lifted, and shows me what I've missed.
                 </p>
                 <p class="enter">
                     It's in beta, and I'd like to hear what's missing:
@@ -390,11 +486,14 @@
             </section>
 
             <section class="close" aria-labelledby="close-title">
-                <h2 class="enter-each" id="close-title">
-                    <span>Build it.</span> <span>Run it.</span> <span>Beat it next time.</span>
-                </h2>
-                <a class="btn-main" href="/home">Start free</a>
-                <p>Free while in beta. No account needed.</p>
+                <div class="close__still">
+                    <span aria-hidden="true" class="loop" style="--loop: var(--glow)"></span>
+                    <h2 class="enter-each" id="close-title">
+                        <span>Build it.</span> <span>Run it.</span> <span>Beat it next time.</span>
+                    </h2>
+                    <a class="btn-main" href="/home">Start free</a>
+                    <p>Free while in beta. No account needed.</p>
+                </div>
             </section>
         </main>
 
@@ -406,5 +505,8 @@
             </nav>
         </footer>
         <!-- sales.js -->
+        <!-- figures.js -->
+        <!-- session.js -->
+        <!-- cool-down.js -->
     </body>
 </html>

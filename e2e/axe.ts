@@ -40,9 +40,10 @@ export async function axeViolations(page: Page): Promise<string[]> {
     }
     return page.evaluate(async (exclude) => {
         // Checked once things have moved into place: a dialog fading in would otherwise read
-        // as low contrast. Looping ones carry on.
+        // as low contrast. Looping ones carry on, and those the scroll moves stay where it is.
         document
             .getAnimations()
+            .filter((animation) => animation.timeline === document.timeline)
             .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
             .forEach((animation) => animation.finish());
         const results = await window.axe!.run(

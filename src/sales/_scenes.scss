@@ -1,0 +1,1006 @@
+// The sales page as a run of scenes, moved by the scroll itself: scrolled back, they play
+// backwards. Some hold still on the screen while things come through them, from the sides and
+// from far off. Only for a browser with scroll timelines, motion allowed and a tall enough
+// screen; any other has the plain page, with its parts coming in once each (sales.scss, `.moves`).
+//
+// A `--scene` is a tall part of the page with something stuck to the screen inside it, and its
+// `contain` range is the time that's held still.
+
+// Plays over `$timeline`, from `$from` to `$to`
+@mixin plays($name, $timeline, $from, $to, $ease: linear) {
+    animation: $name $ease both;
+    animation-timeline: $timeline;
+    animation-range: $from $to;
+}
+
+// Plays while its scene is held still
+@mixin in-scene($name, $from: 0%, $to: 100%, $ease: linear) {
+    @include plays($name, --scene, contain $from, contain $to, $ease);
+}
+
+@mixin scenes {
+    @supports (animation-timeline: view()) {
+        // The same words as in sales.js
+        @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+            @include motion;
+        }
+    }
+}
+
+@mixin motion {
+    // What comes in by itself: headings from the left, words from the right
+    .enter {
+        --from: 45vw;
+        --lean: -35deg;
+        @include plays(from-side, view(), entry 0%, cover 34%, var(--ease-out));
+    }
+
+    h2.enter {
+        --from: -60vw;
+        --lean: 35deg;
+    }
+
+    // One from each side, in turn
+    .questions dl > div,
+    .ready__ways > li {
+        --from: -70vw;
+        --lean: 50deg;
+        @include plays(from-side, view(), entry 0%, cover 32%, var(--ease-out));
+
+        &:nth-child(even) {
+            --from: 70vw;
+            --lean: -50deg;
+        }
+    }
+
+    // Glass balls a long way behind the page, passing as it's scrolled
+
+    .far {
+        display: block;
+        position: fixed;
+        z-index: -1;
+        width: 11rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: url('/glass/rest-dark.webp') center / 100% 100%;
+        opacity: 0.22;
+        @include plays(pass-left, scroll(root), 0%, 100%);
+
+        &--near {
+            width: 5rem;
+            background-image: url('/glass/reps-dark.webp');
+            animation-name: pass-right;
+        }
+    }
+
+    // The headline goes off to the left, and the ring comes past you
+
+    .hero {
+        view-timeline: --hero block;
+    }
+
+    .hero__words {
+        @include plays(leave-left, --hero, exit 25%, exit 100%);
+    }
+
+    .demo {
+        @include plays(come-past, --hero, exit 30%, exit 100%);
+    }
+
+    // Through the loops, to the heading
+
+    .loops {
+        height: 145lvh;
+        view-timeline: --scene block;
+
+        &__still {
+            position: sticky;
+            top: 0;
+            display: grid;
+            place-content: center;
+            height: 100lvh;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 1.2rem + 4vw, 4.25rem);
+            @include plays(from-afar, --scene, cover 22%, contain 48%, var(--ease-out));
+        }
+
+        .steps__intro {
+            margin-inline: auto;
+            @include in-scene(from-below, 40%, 68%, var(--ease-out));
+        }
+    }
+
+    .loop {
+        display: block;
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 60vmin;
+        aspect-ratio: 1;
+        border: 2.2vmin solid var(--loop);
+        border-radius: 50%;
+        box-shadow:
+            0 0 3vmin color-mix(in srgb, var(--loop) 60%, transparent),
+            inset 0 0 3vmin color-mix(in srgb, var(--loop) 60%, transparent);
+    }
+
+    .loops .loop {
+        @for $i from 1 through 5 {
+            &:nth-child(#{$i}) {
+                @include plays(
+                    fly-past,
+                    --scene,
+                    cover #{1% + $i * 6%},
+                    cover #{34% + $i * 6%},
+                    cubic-bezier(0.6, 0, 0.9, 0.5)
+                );
+            }
+        }
+    }
+
+    @include session;
+
+    @include parts;
+
+    // Build it, from the left. Run it, from the right. Beat it next time, from behind you, and a
+    // loop closes round them.
+
+    .close {
+        display: block;
+        height: 140lvh;
+        margin-top: -22lvh;
+        padding: 0;
+        view-timeline: --scene block;
+
+        &__still {
+            position: sticky;
+            top: 0;
+            display: grid;
+            place-content: center;
+            justify-items: center;
+            gap: 1.4rem;
+            height: 100lvh;
+            overflow: clip;
+        }
+
+        h2 {
+            display: grid;
+            justify-items: center;
+            font-size: clamp(1.7rem, 1rem + 3.4vmin, 3.25rem);
+
+            :nth-child(1) {
+                @include plays(fly-left, --scene, cover 18%, contain 30%, var(--ease-out));
+            }
+
+            :nth-child(2) {
+                @include in-scene(fly-right, 10%, 50%, var(--ease-out));
+            }
+
+            :nth-child(3) {
+                @include in-scene(from-behind, 38%, 78%, var(--ease-out));
+            }
+        }
+
+        .loop {
+            width: min(90vw, 82svh, 40rem);
+            border-width: 0.6rem;
+            @include in-scene(close-round, 30%, 95%, var(--ease-out));
+        }
+
+        // Always there to be pressed
+        .btn-main,
+        p {
+            position: relative;
+        }
+    }
+}
+
+// The workout run by the scroll (session.js), on the app's own screen: the figure above the ring
+// on a phone, and large beside it where there's room
+@mixin session {
+    .with-session {
+        .plan {
+            display: block;
+        }
+
+        // Still there to be read out, as the session only shows a step at a time
+        .plan__list {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+
+            > * {
+                animation: none;
+            }
+        }
+    }
+
+    .with-session .session {
+        display: block;
+        height: 325lvh;
+        // Up over the foot of the loops, which is empty
+        margin-top: -22lvh;
+        view-timeline: --scene block;
+
+        &__still {
+            @include in-scene(hand-over);
+            position: sticky;
+            top: 0;
+            display: grid;
+            grid-template: auto minmax(0, 1fr) auto / 100%;
+            justify-items: center;
+            height: 100svh;
+            max-height: 56rem;
+            padding-block: 0.75rem;
+        }
+
+        &__top {
+            display: grid;
+            justify-items: center;
+            width: min(100%, 22rem);
+            text-align: center;
+        }
+
+        // The workout's name, filling as it goes
+        &__title {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            margin: 0;
+            padding: 0.4rem 1rem;
+            border: 1px solid var(--glass-edge);
+            border-radius: 999px;
+            background: var(--glass);
+            color: var(--text-strong);
+            font-weight: 600;
+
+            > * {
+                position: relative;
+            }
+        }
+
+        &__along {
+            position: absolute;
+            inset: 0;
+            background: color-mix(in srgb, var(--glow) 28%, transparent);
+            transform: scaleX(0);
+            transform-origin: left;
+        }
+
+        &__where {
+            margin-top: 0.4rem;
+            font-size: 0.9rem;
+        }
+
+        &__figure {
+            width: 100%;
+            min-width: 0;
+            height: 100%;
+        }
+
+        &__app {
+            display: grid;
+            justify-items: center;
+            gap: 0.8rem;
+            width: min(100%, 22rem);
+
+            .ring {
+                width: min(64vw, 34svh);
+                min-width: 0;
+            }
+        }
+
+        // As tall whatever it says, so nothing moves as it changes
+        &__card {
+            width: 100%;
+            min-height: 5.4rem;
+            margin: 0;
+            overflow: hidden;
+            font-size: 0.98rem;
+        }
+
+        &__buttons {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+    }
+
+    @media (min-width: 50rem) {
+        .with-session .session {
+            &__still {
+                grid-template: auto 1fr / 1.25fr 1fr;
+                align-content: center;
+                column-gap: 2rem;
+                height: 100lvh;
+                padding-block: max(1rem, 6svh);
+            }
+
+            &__top {
+                grid-area: 1 / 2;
+            }
+
+            &__figure {
+                grid-area: 1 / 1 / 3 / 2;
+                width: 100%;
+            }
+
+            &__app {
+                grid-area: 2 / 2;
+                align-content: center;
+
+                .ring {
+                    width: min(100%, 46svh);
+                }
+            }
+        }
+    }
+}
+
+// What the app does with the workout, each scene taking the last one's place on the screen: it
+// starts a screen early, over the end of the one before, and isn't there until that's gone
+@mixin parts {
+    .steps {
+        padding-bottom: 0;
+    }
+
+    .beat,
+    .cool,
+    .week {
+        margin-top: -100lvh;
+        padding-block: 0;
+        // Nor in the way of the last one's buttons
+        pointer-events: none;
+        view-timeline: --scene block;
+
+        &__still {
+            position: sticky;
+            top: 0;
+            height: 100svh;
+            padding-block: 1rem;
+            overflow: clip;
+            @include in-scene(take-turn);
+        }
+
+        // They come in with their scene
+        &__words > .enter {
+            animation: none;
+        }
+    }
+
+    // The numbers turn round like the app's own wheels, as the chart draws up to them
+
+    .beat {
+        height: 225lvh;
+
+        &__still {
+            align-content: center;
+        }
+
+        &__holds {
+            perspective: 60rem;
+        }
+
+        &__card {
+            @include in-scene(stand-up, 0%, 14%, var(--ease-out));
+        }
+
+        &__more > li {
+            @include in-scene(from-left, 70%, 82%, var(--ease-out));
+
+            &:nth-child(even) {
+                @include in-scene(from-right, 74%, 86%, var(--ease-out));
+            }
+        }
+    }
+
+    .wheel {
+        grid-template-areas: 'shown';
+        perspective: 30rem;
+
+        li {
+            grid-area: shown;
+            grid-template-columns: auto auto;
+            justify-content: center;
+            align-content: center;
+            gap: 0 0.75rem;
+            backface-visibility: hidden;
+        }
+
+        small {
+            grid-column: 1 / 3;
+            justify-self: center;
+            font-size: 1.05rem;
+        }
+
+        b {
+            font-size: clamp(4rem, 11svh, 6rem);
+            line-height: 1.1;
+        }
+
+        :nth-child(1 of li) {
+            @include in-scene(roll-away, 26%, 42%, var(--ease-in-out));
+        }
+
+        :nth-child(2 of li) {
+            @include in-scene(roll-through, 28%, 68%);
+        }
+
+        :nth-child(3 of li) {
+            @include in-scene(roll-here, 56%, 70%, var(--ease-in-out));
+        }
+    }
+
+    .chart {
+        &__line {
+            @include in-scene(draw, 8%, 38%);
+        }
+
+        &__dot {
+            @include in-scene(pop, 36%, 44%, var(--ease-out));
+        }
+
+        &__next {
+            @include in-scene(appear, 56%, 66%);
+        }
+
+        &__try {
+            @include in-scene(pop, 62%, 72%, var(--ease-out));
+        }
+    }
+
+    // The figure turns, then does each stretch as its row comes out from it (cool-down.js)
+
+    .cool {
+        height: 285lvh;
+
+        &__still {
+            grid-template: auto minmax(0, 1fr) auto / 100%;
+            gap: 0.75rem;
+        }
+
+        &__figure {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            height: 100%;
+        }
+
+        &__list li {
+            --aside: -60vw;
+            transition:
+                border-color 0.2s ease-out,
+                background-color 0.2s ease-out;
+
+            &:nth-child(even) {
+                --aside: 60vw;
+            }
+
+            @for $i from 1 through 5 {
+                &:nth-child(#{$i}) {
+                    @include in-scene(
+                        out-of,
+                        #{27% + ($i - 1) * 12.4%},
+                        #{35% + ($i - 1) * 12.4%},
+                        var(--ease-out)
+                    );
+                }
+            }
+        }
+
+        &__list .cool__now {
+            border-color: var(--glow);
+            background: color-mix(in srgb, var(--glow) 18%, var(--raised));
+        }
+    }
+
+    // The week's bests beside what was worked, front and back, which part for the bars. What's
+    // still to work brings a workout
+
+    .week {
+        height: 285lvh;
+
+        &__still {
+            --gone: none;
+            --pressed: auto;
+            --seen: 1;
+            grid-template: auto minmax(0, 1fr) auto / 100%;
+            gap: 1rem;
+        }
+
+        &__shows {
+            grid-template-areas: 'shown';
+        }
+
+        // The bars take the body's place
+        &__map {
+            grid-template: 'map' minmax(0, 1fr) / 100%;
+            min-height: 0;
+        }
+
+        &__done,
+        &__next {
+            grid-area: shown;
+        }
+
+        &__done {
+            @include in-scene(leave, 40%, 50%);
+        }
+
+        &__bests li {
+            @include in-scene(from-left, 8%, 24%, var(--ease-out));
+
+            &:nth-child(2) {
+                @include in-scene(from-below, 13%, 29%, var(--ease-out));
+            }
+
+            &:nth-child(3) {
+                @include in-scene(from-right, 18%, 34%, var(--ease-out));
+            }
+        }
+
+        &__key--next {
+            @include in-scene(appear, 62%, 70%);
+        }
+
+        &__card {
+            @include in-scene(from-deep, 70%, 88%, var(--ease-out));
+        }
+    }
+
+    .body {
+        grid-area: map;
+        min-height: 0;
+
+        &__sides {
+            align-items: center;
+            gap: 1rem;
+            height: 100%;
+        }
+
+        &__side {
+            --part: -60vw;
+            width: calc(50% - 0.5rem);
+            max-width: 13rem;
+            height: 100%;
+            max-height: 26rem;
+            aspect-ratio: auto;
+            @include in-scene(part, 42%, 54%);
+
+            + .body__side {
+                --part: 60vw;
+            }
+        }
+
+        &__main,
+        &__supporting {
+            @include in-scene(light, 6%, 18%);
+        }
+
+        &__picked {
+            @include in-scene(ring, 28%, 36%);
+        }
+    }
+
+    .bars {
+        display: grid;
+        grid-area: map;
+        grid-template-rows: auto auto minmax(0, 1fr);
+        width: min(100%, 30rem);
+        height: 100%;
+        max-height: 27rem;
+        margin: auto;
+        @include in-scene(from-deep, 48%, 62%, var(--ease-out));
+
+        ul {
+            display: grid;
+            grid-auto-rows: minmax(0, 1fr);
+        }
+
+        li {
+            padding-block: 0;
+        }
+
+        // Slid in along their tracks, one after another
+        @for $i from 1 through 16 {
+            li:nth-child(#{$i}) .bars__fill {
+                @include in-scene(slide-in, #{54% + $i * 1%}, #{62% + $i * 1%}, var(--ease-out));
+            }
+        }
+
+        &__picked {
+            @include in-scene(ring-row, 62%, 72%);
+        }
+    }
+
+    // The workouts go by, each row its own way
+
+    .ready {
+        &__row {
+            --by: -45%;
+            @include plays(go-by, view(), cover 0%, cover 100%);
+
+            &:nth-child(even) {
+                --by: 0%;
+                --start: -45%;
+                margin-left: 0;
+            }
+        }
+    }
+
+    @media (min-width: 50rem) {
+        .cool__still,
+        .week__still {
+            grid-template: 1fr 1fr / 1fr 1fr;
+            column-gap: 4rem;
+        }
+
+        .cool__words,
+        .week__words {
+            grid-area: 1 / 2;
+            align-self: end;
+        }
+
+        .cool__figure,
+        .week__map {
+            grid-area: 1 / 1 / 3 / 2;
+        }
+
+        // Not as far as the words
+        .body__side {
+            --part: -8vw;
+
+            + .body__side {
+                --part: 8vw;
+            }
+        }
+
+        .cool__list,
+        .week__shows {
+            grid-area: 2 / 2;
+            align-self: start;
+        }
+    }
+
+    // The bars need the room more than the words do
+    @media (max-width: 49.99rem) {
+        .week__words p {
+            display: none;
+        }
+    }
+
+    // A small phone has room for less
+    @media (max-height: 42rem) and (max-width: 49.99rem) {
+        .beat__words p,
+        .cool__words span {
+            display: none;
+        }
+
+        .cool__list {
+            gap: 0.3rem;
+            font-size: 0.95rem;
+
+            li {
+                padding-block: 0.3rem;
+            }
+        }
+
+        // The small muscles make way, and the card says what's left to work
+        .bars p,
+        .bars .bars__small,
+        .week__key--next {
+            display: none;
+        }
+
+        .bars {
+            grid-template-rows: auto minmax(0, 1fr);
+            font-size: 0.75rem;
+
+            li {
+                grid-template-columns: 4.8rem 1fr 1.1rem;
+                line-height: 1;
+            }
+
+            &__track {
+                height: 0.55rem;
+            }
+        }
+    }
+}
+
+@mixin scene-keyframes {
+    @keyframes from-side {
+        from {
+            opacity: 0;
+            transform: perspective(60rem) translateX(var(--from)) rotateY(var(--lean));
+        }
+    }
+
+    @keyframes pass-left {
+        from {
+            transform: translate(85vw, 90vh) scale(0.7);
+        }
+
+        to {
+            transform: translate(-30vw, -30vh) scale(1.6);
+        }
+    }
+
+    @keyframes pass-right {
+        from {
+            transform: translate(-20vw, 20vh);
+        }
+
+        50% {
+            transform: translate(95vw, 55vh) scale(1.5);
+        }
+
+        to {
+            transform: translate(5vw, 105vh);
+        }
+    }
+
+    @keyframes leave-left {
+        to {
+            transform: perspective(60rem) translateX(-70vw) rotateY(-40deg);
+        }
+    }
+
+    // Gone by the time the next heading's there
+    @keyframes come-past {
+        40% {
+            opacity: 1;
+        }
+
+        85%,
+        to {
+            opacity: 0;
+            transform: translateY(20vh) scale(1.9);
+        }
+    }
+
+    @keyframes fly-past {
+        from {
+            opacity: 0;
+            transform: scale(0.02);
+        }
+
+        25% {
+            opacity: 1;
+        }
+
+        80% {
+            opacity: 0.9;
+        }
+
+        to {
+            opacity: 0;
+            transform: scale(5);
+        }
+    }
+
+    @keyframes from-afar {
+        from {
+            opacity: 0;
+            transform: scale(0.12);
+        }
+    }
+
+    @keyframes from-below {
+        from {
+            opacity: 0;
+            transform: translateY(40vh);
+        }
+    }
+
+    // In from the right, and off to the left for the next. Only see-through while it's not its turn,
+    // as screen readers read the whole page, whatever's been scrolled to.
+    @keyframes take-turn {
+        from {
+            pointer-events: none;
+            opacity: 0;
+            transform: translateX(45vw) scale(0.9);
+            animation-timing-function: var(--ease-out);
+        }
+
+        12%,
+        92% {
+            pointer-events: auto;
+            opacity: 1;
+            transform: none;
+            animation-timing-function: ease-in;
+        }
+
+        to {
+            pointer-events: var(--pressed, none);
+            opacity: var(--seen, 0);
+            transform: var(--gone, translateX(-45vw) scale(0.9));
+        }
+    }
+
+    @keyframes hand-over {
+        92% {
+            pointer-events: auto;
+            opacity: 1;
+            transform: none;
+            animation-timing-function: ease-in;
+        }
+
+        to {
+            pointer-events: none;
+            opacity: 0;
+            transform: translateX(-45vw) scale(0.9);
+        }
+    }
+
+    @keyframes stand-up {
+        from {
+            opacity: 0;
+            transform: translateY(40vh) rotateX(-70deg);
+        }
+    }
+
+    @each $side, $by in (left: -100vw, right: 100vw) {
+        @keyframes from-#{$side} {
+            from {
+                opacity: 0;
+                transform: translateX($by);
+            }
+        }
+    }
+
+    @keyframes roll-away {
+        to {
+            opacity: 0;
+            transform: translateY(-95%) rotateX(85deg);
+        }
+    }
+
+    @keyframes roll-here {
+        from {
+            opacity: 0;
+            transform: translateY(95%) rotateX(-85deg);
+        }
+    }
+
+    @keyframes roll-through {
+        from {
+            opacity: 0;
+            transform: translateY(95%) rotateX(-85deg);
+            animation-timing-function: var(--ease-in-out);
+        }
+
+        33%,
+        67% {
+            opacity: 1;
+            transform: none;
+            animation-timing-function: var(--ease-in-out);
+        }
+
+        to {
+            opacity: 0;
+            transform: translateY(-95%) rotateX(85deg);
+        }
+    }
+
+    @keyframes draw {
+        from {
+            stroke-dashoffset: 1;
+        }
+    }
+
+    @keyframes pop {
+        from {
+            opacity: 0;
+            transform: scale(0.3);
+        }
+    }
+
+    @keyframes appear {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes leave {
+        to {
+            opacity: 0;
+            transform: translateY(12vh);
+        }
+    }
+
+    // From where the figure is
+    @keyframes out-of {
+        from {
+            opacity: 0;
+            transform: translate(var(--aside), -20vh) scale(0.5);
+        }
+    }
+
+    @keyframes from-deep {
+        from {
+            opacity: 0;
+            transform: perspective(60rem) translateZ(-60rem) rotateX(50deg);
+        }
+    }
+
+    @keyframes part {
+        to {
+            opacity: 0;
+            transform: perspective(60rem) translateX(var(--part)) rotateY(60deg);
+        }
+    }
+
+    @keyframes slide-in {
+        from {
+            transform: translateX(-100%);
+        }
+    }
+
+    @keyframes ring {
+        from {
+            stroke: var(--muscle-outline);
+            stroke-width: 1;
+        }
+    }
+
+    @keyframes ring-row {
+        from {
+            background: transparent;
+            box-shadow: inset 0 0 0 1px transparent;
+        }
+    }
+
+    @keyframes light {
+        from {
+            fill: var(--muscle-idle);
+        }
+    }
+
+    @keyframes go-by {
+        from {
+            transform: translateX(var(--start, 0%));
+        }
+
+        to {
+            transform: translateX(var(--by));
+        }
+    }
+
+    @keyframes fly-left {
+        from {
+            opacity: 0;
+            transform: perspective(60rem) translateX(-90vw) rotateY(60deg);
+        }
+    }
+
+    @keyframes fly-right {
+        from {
+            opacity: 0;
+            transform: perspective(60rem) translateX(90vw) rotateY(-60deg);
+        }
+    }
+
+    @keyframes from-behind {
+        from {
+            opacity: 0;
+            transform: scale(5);
+        }
+
+        40% {
+            opacity: 0.5;
+        }
+    }
+
+    @keyframes close-round {
+        from {
+            opacity: 0;
+            transform: scale(4);
+        }
+    }
+}

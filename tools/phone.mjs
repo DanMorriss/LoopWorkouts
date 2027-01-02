@@ -1,6 +1,5 @@
-// The app on a phone, for the tools that film and photograph it (record-app.mjs and
-// shoot-sales-page.mjs): what's saved on it to start with, made up for the camera, and getting
-// about the app.
+// The app on a phone, for the tool that films it (record-app.mjs): what's saved on it to start
+// with, made up for the camera, and getting about the app.
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -8,16 +7,13 @@ export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // What's on the phone to start with
 
-/**
- * Kettlebell full body done `weeks` ago, all with one kettlebell: `short` is how many reps
- * short of the workout's three of its exercises were.
- */
-function fullBody(weeks, short, weight = 16) {
+/** Kettlebell full body done a week ago, all with one 16 kg kettlebell. */
+function fullBody() {
     const exercises = [
         ['kettlebell-halo', 'Kettlebell halo', 8, 1],
-        ['goblet-squat', 'Goblet squat', 10 - short, 3],
-        ['kettlebell-swing', 'Kettlebell swing', 15 - short, 3],
-        ['kettlebell-press', 'Kettlebell press', 8 - short, 3, 'each side'],
+        ['goblet-squat', 'Goblet squat', 10, 3],
+        ['kettlebell-swing', 'Kettlebell swing', 15, 3],
+        ['kettlebell-press', 'Kettlebell press', 8, 3, 'each side'],
         ['chainsaw-row', 'Chainsaw row', 10, 3, 'each side'],
         ['kettlebell-floor-press', 'Kettlebell floor press', 10, 3, 'each side'],
     ];
@@ -30,13 +26,13 @@ function fullBody(weeks, short, weight = 16) {
                 ...(side && { side }),
                 name,
                 reps,
-                weight,
+                weight: 16,
                 exerciseId: `builtin:${id}`,
             }))
         ).flat()
     );
     const activeSeconds = 31 * 60;
-    const startedAt = Date.now() - weeks * 7 * DAY;
+    const startedAt = Date.now() - 7 * DAY;
     const endedAt = startedAt + activeSeconds * 1000;
     return {
         id: `${startedAt}-builtin:kettlebell-full-body`,
@@ -54,10 +50,10 @@ function fullBody(weeks, short, weight = 16) {
 }
 
 /**
- * A phone past the welcome screen, the setup and the tours, with a `bell` kg kettlebell now, and
- * the 16 kg one used in each of the `weeks` before, some of it `short` of the workout's reps.
+ * A phone past the welcome screen, the setup and the tours, with a 20 kg kettlebell now, and a
+ * 16 kg one last week.
  */
-export function phone({ weeks = 1, bell = 20, short = 0 } = {}) {
+export function phone() {
     const seen = ['tour', 'tour-create', 'tour-workout', 'tour-plan', 'tip-join', 'tour-exercise'];
     return {
         'data-version': '6',
@@ -67,11 +63,9 @@ export function phone({ weeks = 1, bell = 20, short = 0 } = {}) {
         settings: JSON.stringify({
             theme: 'dark',
             weightUnit: 'kg',
-            kettlebellWeight: bell,
+            kettlebellWeight: 20,
         }),
-        'history-pending': JSON.stringify(
-            Array.from({ length: weeks }, (_, i) => fullBody(i + 1, short))
-        ),
+        'history-pending': JSON.stringify([fullBody()]),
     };
 }
 

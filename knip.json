@@ -4,7 +4,7 @@
         ".claude/**",
         "e2e/**",
         "src/app/shared/testing/**",
-        "src/sales/sales.js",
+        "src/sales/*.js",
         "src/test-setup.ts",
         "tools/**",
         "vitest-base.config.mts"

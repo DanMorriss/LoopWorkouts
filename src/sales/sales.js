@@ -87,10 +87,16 @@
     button.addEventListener('click', () => show(at + 1));
 })();
 
+// Whether the scroll moves the page by itself (_scenes.scss, which asks the same)
+const scenes =
+    window.CSS?.supports('animation-timeline: view()') &&
+    matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 34rem)').matches;
+
 // What comes in as it's scrolled to (sales.scss, `.enter`), once each. Hidden only from here, so
 // without this, or with reduced motion, everything's simply there.
 (function () {
     if (
+        scenes ||
         matchMedia('(prefers-reduced-motion: reduce)').matches ||
         !('IntersectionObserver' in window)
     ) {
@@ -98,9 +104,6 @@
     }
     for (const group of document.querySelectorAll('.enter-each')) {
         [...group.children].forEach((child, i) => child.style.setProperty('--turn', String(i)));
-    }
-    for (const sets of document.querySelectorAll('.plan__sets')) {
-        [...sets.children].forEach((child, i) => child.style.setProperty('--set', String(i)));
     }
     const seen = new IntersectionObserver(
         (entries) => {
@@ -119,9 +122,9 @@
     document.querySelectorAll('.enter, .enter-each').forEach((each) => seen.observe(each));
 })();
 
-// The app's screens tilting: towards the mouse, or on a phone with the scroll, leaning back as
-// they come up the screen, flat in the middle and forward as they leave. It's their frame that
-// tilts, inside the figure, so coming in (above) has the figure to itself.
+// The cards that tilt: towards the mouse, or on a phone with the scroll, leaning back as
+// they come up the screen, flat in the middle and forward as they leave. What they're in holds
+// still, so their edges don't slip from the mouse.
 (function () {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return;
@@ -132,8 +135,7 @@
     const CATCH_UP = 110;
 
     document.querySelectorAll('.tilt').forEach((card, i) => {
-        // The figure holds still as its frame tilts, so the edges don't slip from the mouse
-        const figure = card.parentElement;
+        const holds = card.parentElement;
         // Each leans from its own side, as they come in
         const side = i % 2 ? 1 : -1;
         const now = { x: 0, y: 0 };
@@ -164,20 +166,21 @@
             }
         }
 
-        figure.addEventListener('pointermove', ({ pointerType, clientX, clientY }) => {
+        holds.addEventListener('pointermove', ({ pointerType, clientX, clientY }) => {
             if (pointerType === 'touch' || !mouse.matches) {
                 return;
             }
-            const { left, top, width, height } = figure.getBoundingClientRect();
+            const { left, top, width, height } = holds.getBoundingClientRect();
             tilt(1 - (2 * (clientY - top)) / height, (2 * (clientX - left)) / width - 1);
         });
-        figure.addEventListener('pointerleave', () => mouse.matches && tilt(0, 0));
+        holds.addEventListener('pointerleave', () => mouse.matches && tilt(0, 0));
 
         function scrolled() {
-            if (mouse.matches) {
+            // The scenes move them already
+            if (scenes || mouse.matches) {
                 return;
             }
-            const { top, height } = figure.getBoundingClientRect();
+            const { top, height } = holds.getBoundingClientRect();
             // 1 as it comes up from the foot of the screen, 0 in the middle, -1 as it leaves
             const from = (top + height / 2 - innerHeight / 2) / ((innerHeight + height) / 2);
             if (Math.abs(from) <= 1) {
@@ -187,52 +190,6 @@
         addEventListener('scroll', scrolled, { passive: true });
         scrolled();
     });
-})();
-
-// The swing's figure, playing over its picture while it's on screen. With reduced motion, or if
-// the phone won't play it by itself (saving power, say), it waits for Play.
-(function () {
-    const [swing, button] = [
-        document.getElementById('swing'),
-        document.getElementById('swing-button'),
-    ];
-    const video = document.createElement('video');
-    Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'none' });
-    video.setAttribute('aria-hidden', 'true');
-    // Past the service worker, which doesn't keep it
-    video.src = '/sales/swing.mp4?ngsw-bypass';
-    let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let onScreen = false;
-
-    const label = () => (button.textContent = wanted ? 'Pause' : 'Play');
-    function update() {
-        label();
-        if (!wanted || !onScreen) {
-            video.pause();
-            return;
-        }
-        video.play().catch((error) => {
-            // Scrolled away as it started is no refusal
-            if (error.name !== 'AbortError') {
-                wanted = false;
-                label();
-            }
-        });
-    }
-
-    video.addEventListener('playing', () => video.classList.add('swing__playing'));
-    button.setAttribute('aria-describedby', 'bell-title');
-    button.hidden = false;
-    button.addEventListener('click', () => {
-        wanted = !wanted;
-        update();
-    });
-    swing.insertBefore(video, button);
-    label();
-    new IntersectionObserver(([entry]) => {
-        onScreen = entry.isIntersecting;
-        update();
-    }).observe(swing);
 })();
 
 // Counts the visit and how quick the page is, as the app does (src/app/analytics.ts): only on

@@ -1,3 +1,4 @@
+import type { Locator, Page } from '@playwright/test';
 import { axeViolations } from './axe';
 import { expect, test } from './fixtures';
 import { AUTH_KEY } from './supabase';
@@ -66,12 +67,190 @@ test.describe('someone new', () => {
     });
 });
 
+/** How much a part of the page shows, through everything it's in. */
+function shownAt(part: Locator): Promise<number> {
+    return part.evaluate((el) => {
+        let shown = 1;
+        for (let each: Element | null = el; each; each = each.parentElement) {
+            shown *= Number(getComputedStyle(each).opacity);
+        }
+        return shown;
+    });
+}
+
+/** A screen too short for the scenes, which has the page as browsers without them do. */
+async function withoutScenes(page: Page): Promise<void> {
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 540 });
+}
+
+test.describe('the scenes', () => {
+    test.use({ onboarding: 'show', reducedMotion: 'no-preference' });
+
+    test('REG-SAL-08 are moved by the scroll, both ways, and end readable (SAL-1)', async ({
+        page,
+    }) => {
+        await page.goto('/');
+        /** Scrolls so much of the way through a scene held still. */
+        const through = async (scene: string, share: number) => {
+            await page.locator(scene).evaluate((el, at) => {
+                const { top, height } = el.getBoundingClientRect();
+                scrollTo({
+                    top: top + scrollY + (height - innerHeight) * at,
+                    behavior: 'instant',
+                });
+            }, share);
+            await frames(page, 3);
+        };
+        // The reps go up, and back down as it's scrolled back
+        const shown = () =>
+            page
+                .locator('.wheel li')
+                .evaluateAll((rows) =>
+                    rows
+                        .filter((row) => Number(getComputedStyle(row).opacity) > 0.9)
+                        .map((row) => row.querySelector('b')!.textContent)
+                );
+        for (const [share, reps] of [
+            [0.2, '14'],
+            [0.48, '15'],
+            [0.8, '16'],
+            [0.2, '14'],
+        ] as const) {
+            await through('.beat', share);
+            await expect.poll(shown).toEqual([reps]);
+            await expect(page.locator('#beat-title')).toBeInViewport({ ratio: 0.9 });
+        }
+
+        // Each scene's gone by the time the next takes its place, and is all there when it has
+        const scenes = ['.beat', '.cool', '.week'];
+        for (const scene of scenes) {
+            await through(scene, 0.9);
+            for (const each of scenes) {
+                const words = page.locator(`${each} h2`);
+                await expect.poll(() => shownAt(words)).toBe(each === scene ? 1 : 0);
+                if (each === scene) {
+                    await expect(words).toBeInViewport({ ratio: 0.9 });
+                }
+            }
+            expect(await axeViolations(page)).toEqual([]);
+        }
+        // The body's front and back, then the bars in their place
+        const [front, back, bars] = [
+            page.locator('.body__side').first(),
+            page.locator('.body__side').last(),
+            page.locator('.bars'),
+        ];
+        const partsShown = () => Promise.all([front, back, bars].map(shownAt));
+        await through('.week', 0.38);
+        await expect.poll(partsShown).toEqual([1, 1, 0]);
+        await expect(front).toBeInViewport({ ratio: 0.9 });
+        await expect(back).toBeInViewport({ ratio: 0.9 });
+        await through('.week', 1);
+        await expect.poll(partsShown).toEqual([0, 0, 1]);
+        await expect(page.locator('.bars__picked').last()).toBeInViewport({ ratio: 0.9 });
+        await expect(page.locator('.bars li').first()).toHaveText('Abs12 of 6 sets');
+        await expect(page.locator('.week__card')).toBeInViewport({ ratio: 0.9 });
+        await expect(page.locator('.week__card')).toContainText('Kettlebell push and pull');
+
+        // The rest is there to be read once it's in the middle of the screen
+        for (const words of await page
+            .locator('.ready h2, .ready__ways > li, .maker h2, .questions dl > div, .close h2')
+            .all()) {
+            await words.evaluate((el) =>
+                el.scrollIntoView({ block: 'center', behavior: 'instant' })
+            );
+            await expect(words).toBeInViewport({ ratio: 0.9 });
+        }
+        await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+        await frames(page, 3);
+        expect(await axeViolations(page)).toEqual([]);
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+        ).toBeLessThanOrEqual(0);
+    });
+});
+
+test.describe('the workout run by the scroll', () => {
+    test.use({ onboarding: 'show', reducedMotion: 'no-preference' });
+
+    test('REG-SAL-09 shows each step with its 3D figure, and Done goes on (SAL-4)', async ({
+        page,
+    }) => {
+        await page.goto('/');
+        const session = page.getByRole('group', { name: 'Try the workout' });
+        await page.locator('#session').evaluate((el) => {
+            scrollTo({ top: el.getBoundingClientRect().top + scrollY + 40, behavior: 'instant' });
+        });
+        await expect(session).toContainText('Kettlebell swing');
+        // The figure's drawn: something on its canvas isn't see-through
+        await expect
+            .poll(
+                () =>
+                    page.locator('#session-figure').evaluate((el: HTMLCanvasElement) => {
+                        const { data } = el
+                            .getContext('2d')!
+                            .getImageData(0, 0, el.width, el.height);
+                        return data.some((value, i) => i % 4 === 3 && value > 200);
+                    }),
+                { timeout: 20_000 }
+            )
+            .toBe(true);
+
+        const name = page.locator('#session-name');
+        const figure = page.locator('#session-figure');
+        await expect(figure).toHaveAttribute('data-shows', 'kettlebell-swing');
+        await session.getByRole('button', { name: 'Done' }).click();
+        await expect(name).toHaveText('Rest');
+        const skip = session.getByRole('button', { name: 'Skip rest' });
+        await expect(skip).toBeFocused();
+        await expect(page.locator('#session-count')).toHaveText(/^0:[0-2]\d$/);
+        await skip.click();
+        await expect(name).toHaveText('Push-up');
+        await expect(figure).toHaveAttribute('data-shows', 'push-up', { timeout: 20_000 });
+        await session.getByRole('button', { name: 'Done' }).click();
+        await expect(name).toHaveText('Plank');
+        await expect(figure).toHaveAttribute('data-shows', 'plank', { timeout: 20_000 });
+
+        await session.getByRole('button', { name: 'Pause' }).click();
+        await expect(session.getByRole('button', { name: 'Play' })).toBeFocused();
+        // All its steps are there to be read out
+        await expect(page.locator('.plan__list')).toContainText('Plank.');
+
+        // The last goes on to what to beat, then the stretches, each done by the figure
+        await session.getByRole('button', { name: 'Skip' }).click();
+        await expect(page.locator('#beat-title')).toBeInViewport();
+        const stretch = page.locator('#cool-figure');
+        for (const [share, shows] of [
+            [0.1, 'worked'],
+            [0.4, 'doorway-chest-stretch'],
+            [0.9, 'downward-dog'],
+            [0.4, 'doorway-chest-stretch'],
+        ] as const) {
+            await page.locator('#cool').evaluate((el, at) => {
+                const { top, height } = el.getBoundingClientRect();
+                scrollTo({
+                    top: top + scrollY + (height - innerHeight) * at,
+                    behavior: 'instant',
+                });
+            }, share);
+            await expect(stretch).toHaveAttribute('data-shows', shows, { timeout: 20_000 });
+        }
+
+        await page.locator('#session').evaluate((el) => {
+            scrollTo({ top: el.getBoundingClientRect().top + scrollY + 40, behavior: 'instant' });
+        });
+        await expect(name).toHaveText('Kettlebell swing');
+        expect(await axeViolations(page)).toEqual([]);
+    });
+});
+
 test.describe('someone new, with motion', () => {
     test.use({ onboarding: 'show', reducedMotion: 'no-preference' });
 
     test('REG-SAL-05 its parts come in as they are scrolled to, and stay (SAL-1)', async ({
         page,
     }) => {
+        await withoutScenes(page);
         await page.goto('/');
         const heading = page.getByRole('heading', { name: 'Why I made it' });
         await expect(heading).toHaveCSS('opacity', '0');
@@ -115,15 +294,16 @@ test.describe('someone new, with motion', () => {
     });
 });
 
-test.describe('the screens, with motion', () => {
+test.describe('the cards that tilt, with motion', () => {
     test.use({ onboarding: 'show', reducedMotion: 'no-preference' });
 
     test('REG-SAL-07 tilt towards the mouse, or with the scroll on a phone (SAL-1)', async ({
         page,
         isMobile,
     }) => {
+        await withoutScenes(page);
         await page.goto('/');
-        const screen = page.locator('.screen--best');
+        const screen = page.locator('.beat__holds');
         const tilt = () =>
             screen.locator('.tilt').evaluate((el: HTMLElement) => el.style.transform);
         const middleAt = (share: number) =>
@@ -133,7 +313,6 @@ test.describe('the screens, with motion', () => {
                 scrollTo({ top: middle - innerHeight * at, behavior: 'instant' });
             }, share);
         await middleAt(0.5);
-        await expect(screen).toHaveCSS('transform', 'none');
         if (isMobile) {
             await middleAt(0.8);
             await expect.poll(tilt).toMatch(/rotateX\([1-9]/);
@@ -142,36 +321,35 @@ test.describe('the screens, with motion', () => {
             return;
         }
         const { x, y, width, height } = (await screen.boundingBox())!;
-        await page.mouse.move(x + width * 0.9, y + height * 0.1);
+        await page.mouse.move(x + width * 0.9, y + height * 0.3);
         await expect.poll(tilt).toMatch(/rotateX\([1-9].*rotateY\([1-9]/);
-        await page.mouse.move(x + width * 0.1, y + height * 0.9);
+        await page.mouse.move(x + width * 0.1, y + height * 0.7);
         await expect.poll(tilt).toMatch(/rotateX\(-[1-9].*rotateY\(-[1-9]/);
         await page.mouse.move(5, 5);
         await expect.poll(tilt).toBe('');
     });
 });
 
-test.describe('the swing', () => {
+test.describe('with reduced motion', () => {
     test.use({ onboarding: 'show' });
 
-    test('REG-SAL-06 waits for Play with reduced motion, and can be paused (SAL-1)', async ({
-        page,
-    }) => {
+    test('REG-SAL-06 everything is there, and nothing moves (SAL-1)', async ({ page }) => {
         await page.goto('/');
-        // Nothing waits to be scrolled to, either
         await expect(page.getByRole('heading', { name: 'Why I made it' })).toHaveCSS(
             'opacity',
             '1'
         );
-        await page.locator('#swing').scrollIntoViewIfNeeded();
-        const paused = () =>
-            page.locator('#swing video').evaluate((el: HTMLVideoElement) => el.paused);
-        expect(await paused()).toBe(true);
-        await page.getByRole('button', { name: 'Play', exact: true }).click();
-        // And the screens stay flat
-        await expect(page.locator('#swing')).toHaveCSS('transform', 'none');
-        const pause = page.getByRole('button', { name: 'Pause', exact: true });
-        await expect(pause).toBeFocused();
+        // The workout's listed, rather than run by the scroll
+        await expect(page.locator('#session')).toBeHidden();
+        await expect(page.locator('.plan__list > li')).toHaveCount(4);
+        for (const part of ['.plan__list > li', '.wheel li', '.cool__list li', '.week__card']) {
+            for (const each of await page.locator(part).all()) {
+                await expect(each).toBeVisible();
+                await expect(each).toHaveCSS('opacity', '1');
+            }
+        }
+        await page.locator('.beat__card').scrollIntoViewIfNeeded();
+        await expect(page.locator('.beat__card')).toHaveCSS('transform', 'none');
     });
 });
 

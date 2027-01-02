@@ -62,47 +62,6 @@
     @include hit-area(6px);
 }
 
-.progress__chart {
-    @include chart-frame;
-}
-
-.progress__svg {
-    @include chart-svg;
-}
-
-.progress__grid {
-    @include chart-grid;
-}
-
-.progress__axis {
-    @include chart-axis;
-}
-
-.progress__crosshair {
-    stroke: var(--border-strong);
-    stroke-width: 1;
-}
-
-.progress__line {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-// A ring in the page's colour keeps each dot apart from the line
-.progress__dot {
-    fill: var(--accent);
-    stroke: var(--page-bg);
-    stroke-width: 2;
-}
-
-.progress__dot--active {
-    fill: var(--text-strong);
-    stroke: var(--accent);
-}
-
 .progress__table {
     @include chart-table;
 }

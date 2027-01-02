@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { injectSeen } from '../../shared/seen';
-import { RollingNumberComponent } from './rolling-number/rolling-number.component';
+import { RollingNumberComponent } from '../../shared/components/rolling-number/rolling-number.component';
 
 /** One figure of a summary: what it counts, e.g. "Workouts". */
 export interface SummaryCard {

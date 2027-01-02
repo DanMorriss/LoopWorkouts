@@ -135,8 +135,8 @@ test.describe("an exercise's progress", () => {
             const progress = page.getByRole('tabpanel', { name: 'Progress' });
             const best = (term: string) =>
                 progress.getByRole('term').filter({ hasText: term }).locator('+ dd');
-            await expect(best('Heaviest')).toContainText('100 kg × 5');
-            await expect(best('Most reps')).toContainText('60 kg × 12');
+            await expect(best('Heaviest')).toContainText('100 kg for 5 reps');
+            await expect(best('Most reps')).toContainText('12 reps at 60 kg');
             const chart = progress.getByRole('group', { name: 'Heaviest weight' });
             await expect(chart).toContainText('7 workouts in all time');
 
@@ -168,7 +168,7 @@ test.describe("an exercise's progress", () => {
             await app.goto('/account/weights');
             await page.getByRole('radio', { name: 'Pounds (lb)' }).check();
             await app.goto('/exercises/back-squat?tab=progress');
-            await expect(best('Heaviest')).toContainText('220.5 lb × 5');
+            await expect(best('Heaviest')).toContainText('220.5 lb for 5 reps');
         }
     );
 

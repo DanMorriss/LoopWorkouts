@@ -1,0 +1,115 @@
+@use 'chart' as *;
+
+:host {
+    display: block;
+}
+
+.chart__frame {
+    @include chart-frame;
+}
+
+.chart__svg {
+    @include chart-svg;
+}
+
+.chart__grid {
+    @include chart-grid;
+}
+
+.chart__axis {
+    @include chart-axis;
+}
+
+.chart__crosshair {
+    stroke: var(--border-strong);
+    stroke-width: 1;
+}
+
+.chart__line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+// A ring in the page's colour keeps each dot apart from the line
+.chart__dot {
+    fill: var(--accent);
+    stroke: var(--page-bg);
+    stroke-width: 2;
+}
+
+.chart__dot--active {
+    fill: var(--text-strong);
+    stroke: var(--accent);
+}
+
+// A ring going out from the latest dot, once: only there as it goes
+.chart__pulse {
+    fill: none;
+    stroke: var(--glow);
+    stroke-width: 2;
+    opacity: 0;
+}
+
+// Drawn from left to right (--draw) the first time it's seen, by uncovering the line, and each
+// dot popping in as it's reached
+.chart__drawing {
+    --draw: 1.2s;
+
+    @media (prefers-reduced-motion: no-preference) {
+        .chart__line {
+            clip-path: inset(-4px calc(100% + 4px) -4px -4px);
+        }
+
+        .chart__dot {
+            scale: 0;
+        }
+    }
+}
+
+.chart__drawing--seen {
+    @media (prefers-reduced-motion: no-preference) {
+        // 1 - (1 - t)³, as the component's reached() has it
+        .chart__line {
+            animation: chart-draw var(--draw) cubic-bezier(0.3333, 1, 0.6667, 1) forwards;
+        }
+
+        .chart__dot {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: chart-pop 0.4s var(--ease-arrive) calc(var(--reached) * var(--draw)) forwards;
+        }
+
+        .chart__pulse {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: chart-pulse 1s var(--ease-arrive) calc(var(--draw) + 0.2s);
+        }
+    }
+}
+
+@keyframes chart-draw {
+    to {
+        clip-path: inset(-4px);
+    }
+}
+
+@keyframes chart-pop {
+    to {
+        scale: 1;
+    }
+}
+
+@keyframes chart-pulse {
+    from {
+        scale: 1;
+        opacity: 0.9;
+    }
+
+    to {
+        scale: 4;
+        opacity: 0;
+    }
+}

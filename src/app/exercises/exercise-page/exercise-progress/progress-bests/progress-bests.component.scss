@@ -2,10 +2,10 @@
     display: block;
 }
 
-// Two to a row, as tiles
+// Two to a row, as tiles, or one under another where they don't fit (large text)
 .bests {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
     gap: 0.5rem;
     margin: 0;
 }

@@ -58,11 +58,12 @@ Built: last time on each rep step (PRG-1), personal bests and last time on the w
 The page's **Progress** tab (since 2026-12-25; until then a section at its end):
 
 - With no sessions: "Nothing logged yet. Do it in a workout and its bests and progress show up here.", and **Add to workout** under it (since 2026-12-07), as on How to, with focus back on it when its dialog closes.
-- **Bests**, as tiles, each with when it was set.
+- **Bests**, as tiles, each with when it was set. Their numbers **roll into place** the first time they're seen, as Progress's do (since 2027-01-02).
 - **A chart**, titled by what it shows: "Heaviest weight" (by weight), "Most reps in a set" (by reps) or "Longest set" (by time). One point per session: the session's best of that. A session with no set that counts (e.g. a bodyweight session of a weighted exercise) has no point.
     - **Range**: 4 weeks, 3 months, Year (365 days), or All (the default). A fixed range runs to today; All runs from the first session to the latest. With nothing in range: "Not done in the last 4 weeks." (and so on).
     - The value axis runs between round numbers (whole reps, halves of a kg or lb, round seconds) and never below 0. Dates at each end of the time axis, and halfway where that's at least two days from each end (since 2026-12-07; until then only the ends).
     - **Reading it**: hovering snaps to the nearest workout and shows its value, date and workout. With the keyboard, the chart takes focus, starts on the latest workout, and the left and right arrows (and Home and End) step through them; screen readers hear each, e.g. "90 kg, 21 October 2026, Legs".
+    - **It draws itself** (since 2027-01-02) the first time it's on screen, and again for each range picked: the line from the first workout to the latest, each dot popping in as it's reached. Where the latest workout set a **new best** (one that beat an earlier workout, as the summary counts them), a ring goes out from its dot once. With reduced motion it's simply there, with no ring.
 - **Recent workouts** ("Recent sessions" until 2026-11-25: PRODUCT.md keeps "session" out of what the app says), newest first: the 5 latest, then "Show all N". Each has its date and workout, linking to it in the history (`/history?run=<id>`), and its sets as the history writes them.
 - **The table**, last, as it can be long (since 2026-12-25; swiped to from the chart until then, but a swipe now goes to the next tab): the workouts on the chart, titled by what and how far back it shows ("Heaviest weight, the last 4 weeks"), each with its date, workout and value.
 - Weights are in the unit chosen in You → Weights.

@@ -1,7 +1,6 @@
-.rolling {
+.rolling__word {
     display: inline-flex;
     line-height: 1.3;
-    white-space: pre;
 }
 
 // One digit tall, cutting off the rest
@@ -14,6 +13,7 @@
 // one before it
 .rolling__digits {
     display: block;
+    white-space: pre;
     translate: 0 calc(var(--at) * -5%);
     transition: translate 1.1s var(--ease-arrive) calc(var(--place) * 60ms);
 

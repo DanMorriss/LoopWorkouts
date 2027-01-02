@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { describeSets, spokenDuration } from '../../../history/history-format';
+import { isActiveRest } from '../../../models/active-rest';
 import {
     progressionSuggestions,
     ProgressionSuggestion,
@@ -25,7 +26,8 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
  * from 60 kg", for each rep step where every set got its reps: a weight step up (as PRG-5
  * offers mid-workout), or one more rep with no weight (two for a one-sided exercise counted both sides together); and for each timed exercise where every
  * set ran its whole time, a few seconds longer; and for a kettlebell ladder done in full, a
- * shorter rest (PRG-15). Follows the sets as they're corrected.
+ * shorter rest (PRG-15). Follows the sets as they're corrected. Nothing for a workout of only
+ * stretches, such as the cool-down, which isn't there to be beaten.
  * Apply puts a step-up on the saved workout's step, and it stays said as applied; "Yes, use
  * next time" in Sets leaves it there (ActiveRunService.keepStepUp()).
  */
@@ -110,6 +112,9 @@ export class SummaryStepUpsComponent {
         const swappedAway = (step: number) =>
             this.run.swappedSteps().has(step) && !this.run.keptSwaps().has(step);
         const workout = this.run.workout() ?? { blocks: [] };
+        if (isActiveRest(workout)) {
+            return [];
+        }
         const steps = allSteps(workout);
         // A kettlebell workout's go up in reps (PRG-14), or a ladder's rest down (PRG-15)
         const kettlebell = kettlebellSteps(steps, (id) => this.exercises.byId(id));

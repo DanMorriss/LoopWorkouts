@@ -955,7 +955,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     2. Press **Stretch**, the main button in the bottom bar.
     3. Reload.
 - **Expected:** 1. The summary's Stretch what you worked has the doorway chest stretch. 2. The summary goes and Doorway chest stretch is running, focus on Pause. 3. Still running; Workouts still has only Push.
-- **Left to Vitest:** which stretches are picked, and their order (`stretch-routine.spec.ts`); the push-ups logged as finished, and no stretches on the stretches' own summary (`workout.component.spec.ts`).
+- **Left to Vitest:** which stretches are picked, and their order (`stretch-routine.spec.ts`); the push-ups logged as finished, and no stretches or Next time on the stretches' own summary (`workout.component.spec.ts`).
 - **Left to Vitest:** a change that would move the clock (saved for next time, the run as it was after a reload), and the sets before the change staying as they were (`workout.component.spec.ts`, `run-edit.spec.ts`, `workout-store.service.spec.ts`).
 
 ### REG-RUN-19 · Do a skipped exercise later

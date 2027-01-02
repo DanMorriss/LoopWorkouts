@@ -3558,9 +3558,11 @@ describe('WorkoutComponent', () => {
             expect(text()).toContain('Doorway chest stretch');
             expect(document.activeElement?.getAttribute('aria-label')).toBe('Pause');
 
-            // Finishing them offers no stretches for the stretches, and Done is the main button
+            // Finishing them offers no stretches for the stretches, nor longer ones next time,
+            // and Done is the main button
             advance(10 * 60 * 1000);
             expect(summary()).not.toBeNull();
+            expect(summaryText()).not.toContain('Next time');
             expect(summary()!.querySelector('[aria-labelledby="summary-stretch"]')).toBeNull();
             expect(summary()!.querySelector('.summary__stretch')).toBeNull();
             expect(summary()!.querySelector('.summary__done')!.classList).toContain('btn-main');

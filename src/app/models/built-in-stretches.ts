@@ -36,7 +36,6 @@ export function isStretch(exerciseId: string | undefined): boolean {
 
 /**
  * The id the stretches after a workout run under (see `stretchRoutine()`). It's never saved,
- * so a reload takes the run up from its own copy, and the summary has nothing to put a
- * step-up on.
+ * so a reload takes the run up from its own copy.
  */
 export const STRETCH_ROUTINE_ID = 'stretch-routine';

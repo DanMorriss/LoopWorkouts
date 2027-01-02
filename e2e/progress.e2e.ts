@@ -135,8 +135,8 @@ test.describe("an exercise's progress", () => {
             const progress = page.getByRole('tabpanel', { name: 'Progress' });
             const best = (term: string) =>
                 progress.getByRole('term').filter({ hasText: term }).locator('+ dd');
-            await expect(best('Heaviest')).toContainText('100 kg × 5');
-            await expect(best('Most reps')).toContainText('60 kg × 12');
+            await expect(best('Heaviest')).toContainText('100 kg for 5 reps');
+            await expect(best('Most reps')).toContainText('12 reps at 60 kg');
             const chart = progress.getByRole('group', { name: 'Heaviest weight' });
             await expect(chart).toContainText('7 workouts in all time');
 
@@ -168,7 +168,7 @@ test.describe("an exercise's progress", () => {
             await app.goto('/account/weights');
             await page.getByRole('radio', { name: 'Pounds (lb)' }).check();
             await app.goto('/exercises/back-squat?tab=progress');
-            await expect(best('Heaviest')).toContainText('220.5 lb × 5');
+            await expect(best('Heaviest')).toContainText('220.5 lb for 5 reps');
         }
     );
 
@@ -270,6 +270,19 @@ test.describe("the week's exercises", () => {
             await tab('Exercises').click();
             await expect(page).toHaveURL('/history?tab=exercises');
             await expect(rows).toHaveCount(3);
+            // Added up over them: the same workout, each side's reps once
+            const totals = week.getByLabel('This week in numbers');
+            await expect(totals.getByRole('definition').locator('.sr-only')).toHaveText([
+                '3',
+                '1',
+                '40',
+                '1,250 kg',
+            ]);
+            await week.getByRole('radio', { name: 'Stretches' }).click();
+            await expect(page).toHaveURL('/history?tab=exercises&kind=stretches');
+            await expect(week.getByText('None in the last 7 days yet.')).toBeVisible();
+            await week.getByRole('radio', { name: 'Exercises' }).click();
+            await expect(page).toHaveURL('/history?tab=exercises');
             // Most sets first, then A to Z
             await expect(rows.nth(0)).toContainText('Back squat');
             await expect(rows.nth(0)).toContainText('20 reps in 2 sets, 1,250 kg lifted');

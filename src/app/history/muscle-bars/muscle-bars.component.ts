@@ -1,16 +1,6 @@
-import {
-    afterNextRender,
-    Component,
-    computed,
-    DestroyRef,
-    ElementRef,
-    inject,
-    input,
-    output,
-    signal,
-} from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { MUSCLE_LABELS, MuscleGroup } from '../../models/exercise';
-import { prefersReducedMotion } from '../../shared/reduced-motion';
+import { injectSeen } from '../../shared/seen';
 import { MuscleBalance } from '../../models/muscle-balance';
 
 /**
@@ -36,29 +26,7 @@ export class MuscleBarsComponent {
     readonly muscleTapped = output<MuscleGroup>();
 
     /** Whether the bars are at their length: once they've been in view, or straight away. */
-    protected readonly grown = signal(prefersReducedMotion());
-
-    constructor() {
-        const host = inject(ElementRef<HTMLElement>).nativeElement;
-        const destroyRef = inject(DestroyRef);
-        afterNextRender(() => {
-            if (this.grown()) {
-                return;
-            }
-            const observer = new IntersectionObserver(
-                ([entry]) => {
-                    if (entry.isIntersecting) {
-                        this.grown.set(true);
-                        observer.disconnect();
-                    }
-                },
-                // A little of the list on screen, not just its top edge
-                { threshold: 0.15 }
-            );
-            observer.observe(host);
-            destroyRef.onDestroy(() => observer.disconnect());
-        });
-    }
+    protected readonly grown = injectSeen(0.15);
 
     /** The sets at the right end of the tracks: twice the highest aim, or the most done. */
     private readonly scale = computed(() =>

@@ -1,0 +1,44 @@
+@use 'panel-card' as *;
+
+:host {
+    display: block;
+}
+
+// Side by side, sharing the width, and onto more rows where they don't fit (large text)
+.summary-cards {
+    --basis: 6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+// Two and two, rather than three and one left over
+.summary-cards--four {
+    --basis: max(34%, 6rem);
+}
+
+// The number over its label, which is first for screen readers
+.summary-cards__card {
+    display: flex;
+    flex: 1 1 var(--basis);
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.1rem;
+    @include panel-card;
+    padding: 0.7rem 0.9rem;
+}
+
+.summary-cards__label {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    line-height: 1.3;
+}
+
+.summary-cards__value {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}

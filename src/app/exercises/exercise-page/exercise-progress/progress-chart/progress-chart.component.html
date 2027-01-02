@@ -1,0 +1,105 @@
+<!-- Arrow keys step through the workouts; the readout says each one -->
+<div
+    class="chart__frame"
+    tabindex="0"
+    role="group"
+    [attr.aria-labelledby]="id() + '-chart'"
+    [attr.aria-describedby]="id() + '-chart-help ' + id() + '-readout'"
+    (keydown)="onKeydown($event)"
+    (focus)="onFocus()"
+    (blur)="active.set(null)"
+>
+    <span class="sr-only" [id]="id() + '-chart-help'"
+        >{{ points().length }} {{ points().length === 1 ? 'workout' : 'workouts' }} in
+        {{ rangeSpoken() }}. Use the left and right arrow keys to hear each one.</span
+    >
+    <svg
+        class="chart__svg"
+        [attr.viewBox]="'0 0 ' + width + ' ' + height"
+        aria-hidden="true"
+        (pointerdown)="onPointerMove($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerleave)="active.set(null)"
+    >
+        @for (tick of ticks(); track tick.label) {
+            <line
+                class="chart__grid"
+                [attr.x1]="left"
+                [attr.x2]="right"
+                [attr.y1]="tick.y"
+                [attr.y2]="tick.y"
+            />
+            <text
+                class="chart__axis"
+                [attr.x]="left - 6"
+                [attr.y]="tick.y"
+                dy="0.32em"
+                text-anchor="end"
+            >
+                {{ tick.label }}
+            </text>
+        }
+        @if (dates(); as dates) {
+            <text class="chart__axis" [attr.x]="left" [attr.y]="height - 6">
+                {{ dates.start | date: dates.format }}
+            </text>
+            @if (dates.middle; as middle) {
+                <text
+                    class="chart__axis"
+                    [attr.x]="(left + right) / 2"
+                    [attr.y]="height - 6"
+                    text-anchor="middle"
+                >
+                    {{ middle | date: dateFormat(middle) }}
+                </text>
+            }
+            <text class="chart__axis" [attr.x]="right" [attr.y]="height - 6" text-anchor="end">
+                {{ dates.end | date: dateFormat(dates.end) }}
+            </text>
+        }
+        @if (activePoint(); as point) {
+            <line
+                class="chart__crosshair"
+                [attr.x1]="point.x"
+                [attr.x2]="point.x"
+                [attr.y1]="12"
+                [attr.y2]="bottom"
+            />
+        }
+        <g class="chart__drawing" [class.chart__drawing--seen]="seen()">
+            <path class="chart__line" [attr.d]="line()" />
+            <!-- Out from the latest dot, once the line gets there -->
+            @if (newBest()) {
+                @let latest = points()[points().length - 1];
+                <circle class="chart__pulse" [attr.cx]="latest.x" [attr.cy]="latest.y" r="4" />
+            }
+            @for (point of points(); track point.entryId; let i = $index) {
+                <circle
+                    class="chart__dot"
+                    [class.chart__dot--active]="i === active()"
+                    [style.--reached]="reached()[i]"
+                    [attr.cx]="point.x"
+                    [attr.cy]="point.y"
+                    [attr.r]="i === active() ? 6 : 4"
+                />
+            }
+        </g>
+    </svg>
+
+    @if (activePoint(); as point) {
+        <app-progress-tooltip
+            [text]="point.text"
+            [at]="point.at"
+            [dateFormat]="dateFormat(point.at)"
+            [title]="point.title"
+            [x]="point.x / width"
+            [y]="point.y / height"
+        />
+    }
+    <span class="sr-only" [id]="id() + '-readout'" aria-live="polite">
+        @if (activePoint(); as point) {
+            {{ point.spoken }}, {{ point.at | date: 'd MMMM y' }},
+            {{ point.title }}
+        }
+    </span>
+</div>

@@ -67,6 +67,13 @@ describe('WeekBestsComponent (PRG-13)', () => {
     const texts = (selector: string) =>
         [...el().querySelectorAll(selector)].map((e) => e.textContent!.replace(/\s+/g, ' ').trim());
 
+    const cards = () =>
+        [...el().querySelectorAll('.summary-cards__card')].map((card) =>
+            [...card.querySelectorAll('.summary-cards__label, .sr-only')]
+                .map((part) => part.textContent!.trim())
+                .join(' ')
+        );
+
     it("shows this week's new bests as tiles, each with what it beat", () => {
         create(
             entry(1, [squat(10, 60), squat(10, 60), squat(8, 60)]),
@@ -79,6 +86,8 @@ describe('WeekBestsComponent (PRG-13)', () => {
         expect(texts('.bests__label')).toEqual(['Heaviest', 'Most reps']);
         expect(texts('.bests__value')).toEqual(['60 kg × 10', '60 kg × 8']);
         expect(texts('.bests__was')).toEqual(['up from 55 kg × 12', 'up from 70 kg × 6']);
+        // How many of each kind, over them; a kind with none isn't there
+        expect(cards()).toEqual(['Most reps 1', 'Heaviest 1']);
         // With the day each was set: yesterday's, and the day before's by its weekday
         const twoDaysAgo = formatDate(NOW - 2 * DAY, 'EEEE', 'en-US');
         expect(texts('.bests__name')).toEqual([
@@ -97,6 +106,7 @@ describe('WeekBestsComponent (PRG-13)', () => {
     it('says the last best set, with none this week', () => {
         create(entry(1, [squat(10, 60)]), entry(12, [squat(10, 62.5)]), entry(20, [squat(10, 60)]));
         expect(el().querySelector('app-new-best-tiles')).toBeNull();
+        expect(cards()).toEqual([]);
         expect(texts('.week-bests__none')[0]).toContain('None in the last 7 days yet.');
         expect(texts('.week-bests__last')).toEqual(['Back squat 62.5 kg × 10']);
     });

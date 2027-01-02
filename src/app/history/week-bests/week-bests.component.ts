@@ -8,20 +8,25 @@ import { PageSlide } from '../../shared/navigation/page-slide';
 import { SettingsStore } from '../../shared/state/settings-store.service';
 import { ShownHistory } from '../shown-history';
 import { injectWeekRows } from '../week-rows';
+import { SummaryCard, SummaryCardsComponent } from '../summary-cards/summary-cards.component';
 import { NewBestTilesComponent } from './new-best-tiles/new-best-tiles.component';
+
+/** The kinds of best there are, as `bestLines()` names them, in the order they're counted. */
+const KINDS = ['Most reps', 'Heaviest', 'Heaviest and most reps', 'Longest'];
 
 /**
  * Progress's first tab: the new bests set in the last 7 days (PRG-13), each with what it
- * beat, as tiles, since beating your last time is what the app is for. With
- * none this week, the last one ever set, and where it was; with none ever, what sets one.
+ * beat, as tiles, since beating your last time is what the app is for, under how many there are
+ * of each kind. With none this week, the last one ever set, and where it was; with none ever, what sets one.
  */
 @Component({
     selector: 'app-week-bests',
-    imports: [DatePipe, NewBestTilesComponent],
+    imports: [DatePipe, NewBestTilesComponent, SummaryCardsComponent],
     template: `
         <section class="week-bests" aria-labelledby="week-bests-title">
             <h3 class="week-bests__title" id="week-bests-title">New bests this week</h3>
             @if (bests().length) {
+                <app-summary-cards label="New bests of each kind" [cards]="summary()" />
                 <app-new-best-tiles [bests]="bests()" />
             } @else {
                 <p class="week-bests__none">
@@ -50,6 +55,13 @@ export class WeekBestsComponent {
 
     protected readonly slide = inject(PageSlide);
     protected readonly bests = injectWeekRows().bests;
+
+    protected readonly summary = computed((): SummaryCard[] =>
+        KINDS.map((label) => ({
+            label,
+            count: this.bests().filter((best) => best.label === label).length,
+        }))
+    );
 
     /** The latest best ever set that beat an earlier session, or null with none. */
     protected readonly lastBest = computed(() => {

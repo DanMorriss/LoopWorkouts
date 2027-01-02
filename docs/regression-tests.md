@@ -1138,7 +1138,7 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
     5. All seven sessions, each linking to `/history?run=<id>`.
     6. Heaviest reads "220.5 lb × 5".
 - **Not done yet:** an exercise never done says "Nothing logged yet. Do it in a workout and its bests and progress show up here."
-- **In the pack:** the bests read "100 kg × 5", "116.5 kg from 100 kg × 5" and "12 @ 60 kg" (with the date); 4 weeks has two workouts, and the table's dot shows a table of them beside the chart.
+- **In the pack:** the bests are heard as "100 kg for 5 reps" and so on, as their rolling digits are drawn by the styles; they read "100 kg × 5", "116.5 kg from 100 kg × 5" and "12 @ 60 kg" (with the date); 4 weeks has two workouts, and the table's dot shows a table of them beside the chart.
 
 ### REG-PRG-03 · The suggested next workout on Today
 
@@ -1151,10 +1151,10 @@ All timer tests: `guest()`, `page.clock` installed, reduced motion, the AudioCon
 
 - **Stories:** PRG-13 · **Priority:** P2
 - **Preconditions:** `guest()`, clock Wed 11 Nov. History on 10 Nov: Back squat 2 × 10 at 62.5 kg, a 1:00 Plank, and Dumbbell lunge 2 × 10 each side; on 2 Nov (9 days before): Back squat 10 at 60 kg and a 0:45 Plank.
-- **Steps:** Open Progress; read New bests this week, and Exercises this week on the Exercises tab; press Plank's best, then ‹ Progress; press Back squat's row on Exercises, then ‹ Progress; press Plank in the log, then ‹ Progress.
+- **Steps:** Open Progress; read New bests this week, and Exercises this week on the Exercises tab; pick Stretches, then Exercises; press Plank's best, then ‹ Progress; press Back squat's row on Exercises, then ‹ Progress; press Plank in the log, then ‹ Progress.
 - **Expected:**
-    1. On Bests, where it opens, New bests this week: two tiles, heard as "New best, heaviest and most reps: 62.5 kg for 10 reps, up from 60 kg for 10 reps, Back squat" (one tile, as it's the same set) and "New best, longest: 1 minute, up from 45 seconds, Plank"; none for Dumbbell lunge, as it's the first time.
-    2. Three rows, most sets first, then A to Z: Back squat, "20 reps in 2 sets, 1,250 kg lifted" (3 violet pips shown); Dumbbell lunge, "20 reps each side in 2 sets"; Plank, "1 minute in 1 set" (one blue pip).
+    1. On Bests, where it opens, New bests this week: two tiles, heard as "New best, heaviest and most reps: 62.5 kg for 10 reps, up from 60 kg for 10 reps, Back squat" (one tile, as it's the same set) and "New best, longest: 1 minute, up from 45 seconds, Plank"; none for Dumbbell lunge, as it's the first time. Over them, a count of each kind.
+    2. Three rows, most sets first, then A to Z: Back squat, "20 reps in 2 sets, 1,250 kg lifted" (3 violet pips shown); Dumbbell lunge, "20 reps each side in 2 sets"; Plank, "1 minute in 1 set" (one blue pip). Over them, 3 exercises, 1 workout, 40 reps and 1,250 kg lifted. Stretches (`&kind=stretches`) says "None in the last 7 days yet."
     3. Back squat goes to `/exercises/back-squat?from=progress`; its **‹ Progress** comes back to `/history?exercise=back-squat`, with Back squat's row focused. Plank's best goes to `/exercises/plank?from=bests`, and comes back to Bests with its tile focused.
     4. A set's exercise in the log goes to its page with `?run=<id>`, and ‹ Progress comes back to that run (`/history?run=<id>`).
 - **In the pack:** as above (the screen reader wording, which says the same as what's shown).

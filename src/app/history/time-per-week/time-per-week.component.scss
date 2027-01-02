@@ -63,6 +63,22 @@
     @include chart-axis;
 }
 
+// Up from the foot of the chart once it's been seen, each week a moment after the one before it
+.weeks__bar {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    scale: 1 0;
+    transition: scale 0.7s var(--ease-arrive) calc(var(--week) * 50ms);
+
+    .weeks__svg--grown & {
+        scale: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
 // Quieter than the chosen week, which is in its time's colour; still 3:1 on the card
 .weeks__tube--bar {
     --tube: color-mix(in srgb, var(--accent) 75%, var(--page-bg));

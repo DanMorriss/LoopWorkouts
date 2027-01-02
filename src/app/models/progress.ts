@@ -193,6 +193,8 @@ export function newBests(sessions: readonly ExerciseSession[]): ExerciseBests {
 /** An exercise's week (PRG-13): what was done of it in the last 7 days, and its new bests. */
 export interface ExerciseWeek {
     exerciseId: string;
+    /** The history entries it was done in, one for each workout. */
+    entryIds: string[];
     /** Sets done; a left and a right make one. */
     sets: number;
     /** How many of those were timed sets, held rather than counted in reps. */
@@ -223,9 +225,8 @@ export interface ExerciseWeek {
 export function exerciseWeeks(history: readonly HistoryEntry[], from: number): ExerciseWeek[] {
     const weeks: ExerciseWeek[] = [];
     for (const [exerciseId, sessions] of sessionsByExercise(history)) {
-        const sets = sessions
-            .filter((session) => session.startedAt >= from)
-            .flatMap((session) => session.sets);
+        const recent = sessions.filter((session) => session.startedAt >= from);
+        const sets = recent.flatMap((session) => session.sets);
         if (sets.length === 0) {
             continue;
         }
@@ -249,6 +250,7 @@ export function exerciseWeeks(history: readonly HistoryEntry[], from: number): E
         ) as ExerciseBests;
         weeks.push({
             exerciseId,
+            entryIds: recent.map((session) => session.entryId),
             sets: sided('sets'),
             timedSets: sided('timedSets'),
             reps: sided('reps'),

@@ -1,8 +1,9 @@
 import { computed, inject, LOCALE_ID, Signal } from '@angular/core';
 import { describeWeek, WeekBest, WeekLine } from '../exercises/progress-format';
+import { isStretch } from '../models/built-in-stretches';
 import { exercisePath, exerciseSlug } from '../models/exercise';
 import { lastSevenDaysFrom } from '../models/history';
-import { exerciseWeeks } from '../models/progress';
+import { exerciseWeeks, ExerciseWeek } from '../models/progress';
 import { ExerciseStore } from '../shared/state/exercise-store.service';
 import { SettingsStore } from '../shared/state/settings-store.service';
 import { ShownHistory } from './shown-history';
@@ -14,6 +15,10 @@ export interface WeekRow extends WeekLine {
     /** The last part of its page's address, e.g. "back-squat". */
     slug: string;
     path: string;
+    /** A stretch, which Progress lists apart. */
+    stretch: boolean;
+    /** What it was done in and adds up to, for the totals over the list. */
+    week: ExerciseWeek;
     sets: number;
     /** A pip for each set: solid, or hollow for a timed set. */
     pips: ('reps' | 'timed')[];
@@ -50,6 +55,8 @@ export function injectWeekRows(): {
                     name: exercise.name,
                     slug: exerciseSlug(exercise),
                     path: exercisePath(exercise),
+                    stretch: isStretch(week.exerciseId),
+                    week,
                     sets: week.sets,
                     pips: [
                         ...Array<'reps'>(week.sets - week.timedSets).fill('reps'),

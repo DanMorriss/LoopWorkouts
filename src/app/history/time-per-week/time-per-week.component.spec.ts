@@ -66,6 +66,17 @@ describe('TimePerWeekComponent (PRG-12)', () => {
         expect(text('.weeks__axis:last-of-type')).toBe('2 Nov');
     });
 
+    it('grows the bars in once they come into view', async () => {
+        create(entry(day(11, 3), 1800));
+        const grown = () => el().querySelector('.weeks__svg--grown') !== null;
+        expect(grown()).toBe(false);
+        el().scrollIntoView();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(grown()).toBe(true);
+        });
+    });
+
     it('has no calories without a body weight', () => {
         create(entry(day(11, 3), 1800));
 

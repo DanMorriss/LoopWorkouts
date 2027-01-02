@@ -128,7 +128,9 @@ describe('ExercisesThisWeekComponent (PRG-13)', () => {
 
     const cards = () =>
         [...el().querySelectorAll('.summary-cards__card')].map((card) =>
-            [...card.children].map((part) => part.textContent!.trim()).join(' ')
+            [...card.querySelectorAll('.summary-cards__label, .sr-only')]
+                .map((part) => part.textContent!.trim())
+                .join(' ')
         );
     const choices = () => [...el().querySelectorAll<HTMLInputElement>('.segmented__input')];
 

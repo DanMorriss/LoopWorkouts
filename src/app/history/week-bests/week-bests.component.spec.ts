@@ -69,7 +69,9 @@ describe('WeekBestsComponent (PRG-13)', () => {
 
     const cards = () =>
         [...el().querySelectorAll('.summary-cards__card')].map((card) =>
-            [...card.children].map((part) => part.textContent!.trim()).join(' ')
+            [...card.querySelectorAll('.summary-cards__label, .sr-only')]
+                .map((part) => part.textContent!.trim())
+                .join(' ')
         );
 
     it("shows this week's new bests as tiles, each with what it beat", () => {

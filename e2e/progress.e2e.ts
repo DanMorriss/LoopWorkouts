@@ -272,7 +272,12 @@ test.describe("the week's exercises", () => {
             await expect(rows).toHaveCount(3);
             // Added up over them: the same workout, each side's reps once
             const totals = week.getByLabel('This week in numbers');
-            await expect(totals.getByRole('definition')).toHaveText(['3', '1', '40', '1,250 kg']);
+            await expect(totals.getByRole('definition').locator('.sr-only')).toHaveText([
+                '3',
+                '1',
+                '40',
+                '1,250 kg',
+            ]);
             await week.getByRole('radio', { name: 'Stretches' }).click();
             await expect(page).toHaveURL('/history?tab=exercises&kind=stretches');
             await expect(week.getByText('None in the last 7 days yet.')).toBeVisible();
